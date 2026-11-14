@@ -71,6 +71,12 @@ Format : contexte — décision — raison.
 - **Menu des modules et pagination** — Un guide ajouté dans un dossier de module faisait remonter ce module en tête du menu : Starlight classe un dossier selon le plus petit `sidebar.order` qu'il contient. — Le middleware de route (`src/route-data.ts`) range les modules selon `src/data/modules.ts`, place « Présentation » en tête de chaque module et recalcule « Précédent / Suivant » dans ce même ordre. — Vérifié avec un guide temporaire.
 - **Documentation** — `CONTRIBUTING.md` pour les rédacteurs (créer, publier, vidéo, bloc interne, mise en forme, traduction, prévisualisation, erreurs), `README.md` pour l'équipe technique. Le README du kit (installation du VPS) est déplacé dans `docs/kit-demarrage.md`.
 
+## Correctifs après livraison
+
+- **Recherche inopérante au clic** — Signalé par Michel le 2026-11-14. Les champs de recherche (accueil, en-tête, icône mobile, recherches fréquentes) déclenchaient le bouton de Starlight, qui ouvre sa boîte de dialogue et installe un écouteur « clic à l'extérieur = fermer ». Le clic d'origine, encore en propagation, atteignait cet écouteur et refermait aussitôt la boîte ; seul Ctrl/Cmd + K fonctionnait. Le test de la phase 3 remplissait le champ par script sans vérifier sa visibilité, d'où le faux positif. — Ouverture différée après la fin du clic (`src/scripts/search.ts`). — Vérifié dans un navigateur avec un test qui exige une boîte visible, sur les quatre déclencheurs.
+- **Interface de recherche en anglais** — Starlight ne transmet à Pagefind que le texte indicatif du champ. — Clés `pagefind.*` dans `src/content/i18n/*.json`, reprises des traductions officielles de Pagefind.
+- **Résultats de recherche** — L'accueil et la vidéothèque, qui reprennent les pages de module, sont exclus de l'index (`pagefind: false`). Les textes techniques du lecteur vidéo (numéros, « Bientôt disponible », mention de chargement) sont ignorés (`data-pagefind-ignore`) ; les titres des vidéos restent indexés.
+
 ## Aperçu en ligne (hors phases)
 
 - **Aperçu sur twake-academy.maudet.cloud** — Demande de publication rapide, avant la phase 5. — Seule la version **publique** est publiée : `scripts/deploy-preview.sh` construit l'image de production avec `PUBLIC_SITE_URL` (échec si `check:leaks` ou `check:links` échoue) et la sert sur Athena (`100.64.110.85:8140`). Hermes termine le TLS et relaie via Tailscale, avec `X-Robots-Tag: noindex`. — La version interne attend le SSO Twake IAM (phase 5). L'aperçu n'est pas un site officiel : il ne doit pas être indexé.

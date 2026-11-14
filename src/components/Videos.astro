@@ -45,7 +45,7 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 		<kb-video-player class="kb-videos not-content" data-lang={lang}>
 			<section class="kb-videos__section" aria-labelledby="demos-video">
 				<div class="kb-videos__main">
-					<div class="kb-videos__stage" data-stage>
+					<div class="kb-videos__stage" data-stage data-pagefind-ignore>
 						{videos.map((video, index) => (
 							<div data-for-index={index} hidden={index !== 0}>
 								<VideoThumb
@@ -66,7 +66,7 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 					<div class="kb-videos__bar">
 						<h2 id="demos-video">{t('kb.videos.title')}</h2>
 						{LOCALE_ENTRIES.length > 1 && (
-							<div class="kb-videos__cc" role="group" aria-labelledby="kb-videos-cc">
+							<div class="kb-videos__cc" role="group" aria-labelledby="kb-videos-cc" data-pagefind-ignore>
 								<span id="kb-videos-cc">{t('kb.videos.subtitles')}</span>
 								{LOCALE_ENTRIES.map(([code, data]) => (
 									<button type="button" data-cc={data.lang} aria-pressed={data.lang === lang ? "true" : "false"} lang={data.lang} title={data.label}>
@@ -76,7 +76,7 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 							</div>
 						)}
 					</div>
-					<p class="kb-videos__note">{t('kb.videos.note')}</p>
+					<p class="kb-videos__note" data-pagefind-ignore>{t('kb.videos.note')}</p>
 				</div>
 				{(total > 1 || playlist) && (
 					<div class="kb-videos__side">
@@ -85,7 +85,7 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 								{videos.map((video, index) => (
 									<li>
 										<button type="button" class="kb-videos__item" data-select data-index={index} aria-current={index === 0 ? 'true' : undefined}>
-											<span class="kb-videos__num" aria-hidden="true">
+											<span class="kb-videos__num" aria-hidden="true" data-pagefind-ignore>
 												<span class="kb-videos__digit">{index + 1}</span>
 												<svg viewBox="0 0 24 24" class="kb-videos__dot">
 													<path d="M8 5v14l11-7z" />
@@ -93,7 +93,7 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 											</span>
 											<span class="kb-videos__label">
 												{video.title}
-												{!video.embed && <span class="kb-videos__soon"> · {t('kb.videos.soon')}</span>}
+												{!video.embed && <span class="kb-videos__soon" data-pagefind-ignore> · {t('kb.videos.soon')}</span>}
 											</span>
 										</button>
 									</li>

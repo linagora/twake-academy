@@ -105,5 +105,15 @@
 	"kb.home.path.cio.text": "Architecture, phasage de bascule, migration en bloc ou par vagues, exploitation.",
 	"kb.home.path.cio.cta": "Lire le guide de migration",
 	"kb.sidebar.overview": "Présentation",
-	"kb.user.signedIn": "Connecté"
+	"kb.user.signedIn": "Connecté",
+	"pagefind.clear_search": "Effacer",
+	"pagefind.load_more": "Afficher plus de résultats",
+	"pagefind.search_label": "Recherche sur ce site",
+	"pagefind.filters_label": "Filtres",
+	"pagefind.zero_results": "Aucun résultat pour [SEARCH_TERM]",
+	"pagefind.many_results": "[COUNT] résultats pour [SEARCH_TERM]",
+	"pagefind.one_result": "Un résultat pour [SEARCH_TERM]",
+	"pagefind.alt_search": "Aucun résultat pour [SEARCH_TERM]. Résultats pour [DIFFERENT_TERM] à la place",
+	"pagefind.search_suggestion": "Aucun résultat pour [SEARCH_TERM]. Essayez l’une des recherches suivantes :",
+	"pagefind.searching": "Recherche de [SEARCH_TERM]…"
 }

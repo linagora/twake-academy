@@ -3,8 +3,15 @@
  * l'en-tête) et, si demandé, y saisit une requête.
  */
 export function openSearch(query?: string) {
-	document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
-	if (!query) return;
+	// Ouverture différée : Starlight ferme sa boîte de dialogue au premier clic reçu hors de
+	// celle-ci ; le clic qui a déclenché l'ouverture ne doit plus être en cours de propagation.
+	setTimeout(() => {
+		document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
+		if (query) fillQuery(query);
+	});
+}
+
+function fillQuery(query: string) {
 	const started = performance.now();
 	const fill = () => {
 		const input = document.querySelector<HTMLInputElement>('#starlight__search input');
