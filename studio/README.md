@@ -1,6 +1,88 @@
 # Studio Twake Academy
 
-Chaîne de production des captures et vidéos des pages action (voir `docs/superpowers/specs/2026-11-14-guides-actions-mail-design.md`). Hors des builds du site.
+Chaîne de production des captures et vidéos des pages action (voir `docs/superpowers/specs/2026-11-14-guides-actions-mail-design.md`). Elle rejoue un scénario sur le vrai compte de Michel, dans un Chromium affiché sur un écran virtuel, puis monte la vidéo avec HyperFrames. Hors des builds du site.
+
+## Prérequis
+
+- Node.js ≥ 22, `npm install` dans `studio/` (Playwright, sharp, yaml, GSAP, HyperFrames).
+- Paquets système : `xvfb`, `x11vnc`, `xauth`, `xdotool`, `ffmpeg` (avec `ffprobe`).
+- Quelques Go d'espace disque libre pour les rendus (le CLI HyperFrames refuse sous ~1 Go).
+
+## Secrets
+
+Tout vit hors du dépôt, dans `~/.config/twake-academy-studio/` (dossier `700`, fichiers `600`) :
+
+| Fichier | Contenu |
+|---|---|
+| `chromium-profile/` | profil du navigateur du studio (session Twake) |
+| `session-cookies.json` | cookies de session du SSO, que Chromium efface à la fermeture |
+| `vnc.password` | mot de passe VNC, lu par x11vnc (`-passwdfile`), jamais passé en argument |
+| `Xauthority-<n>` | cookie d'accès à l'écran virtuel |
+| `gradium-api-key` | clé de l'API Gradium |
+| `voices.json` | identifiants des voix, par langue (`fr`, `en`) |
+
+Rien de ce dossier ne s'affiche ni ne se commite. Le jeton JMAP utilisé par la remise en état reste en mémoire.
+
+## Commandes
+
+Toutes depuis `studio/`.
+
+| Commande | Rôle |
+|---|---|
+| `npm run login` | Ouvre le navigateur sur l'écran virtuel, accessible en VNC, pour se connecter au SSO |
+| `npm run explorer -- <url> --langue fr [--clic "role:Nom"]… [--sortie nom]` | Lecture seule : capture et arbre d'accessibilité après chaque clic, dans `out/exploration/` |
+| `npm run tournage -- <module/action> --langue fr\|en --mode repetition\|captures\|film [--voix]` | Joue le scénario : répétition, captures (dans le dossier de la page) ou film (`out/<module>/<action>/<langue>/rush.mp4` et `reperes.json`) |
+| `npm run voix -- generer <module/action> --langue fr\|en` | Synthétise les phrases du scénario (`voix/`, `voix.json` avec les durées) |
+| `npm run voix -- essai --langue fr --texte "…"` · `definir --langue en --voix <id>` · `cloner <wav> --langue fr` | Essai d'une voix, choix ou clonage |
+| `npm run montage -- <module/action> --langue fr\|en [--voix] [--brouillon]` | Monte `video.mp4`, `sous-titres.vtt` et `miniature.png` |
+| `npm test` · `npm run test:integration` | Tests unitaires · tests avec écran virtuel et navigateur |
+
+Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a été faite) ; **`2` remise en état échouée, ou langue du compte non remise : vérifier le compte à la main** ; `3` session expirée (relancer `npm run login`).
+
+### Se connecter (`npm run login`)
+
+1. Sur le Mac : `ssh -N -L 5901:localhost:5901 <user>@athena`, dans un onglet à part.
+2. Mot de passe VNC : `ssh <user>@athena 'cat ~/.config/twake-academy-studio/vnc.password'` (guillemets simples : le `~` est celui d'Athena).
+3. ⌘K, `vnc://localhost:5901`, se connecter au SSO, ouvrir une fois chaque application.
+4. Entrée dans le terminal du studio (ou `kill -TERM`) : la session est enregistrée. Elle dure ce que le SSO accorde ; le tournage s'arrête sur « Session expirée » quand il faut recommencer.
+
+## Écrire un scénario
+
+Un fichier YAML par action : `scenarios/<module>/<action>.yml`. Exemple complet : `scenarios/mail/message-absence.yml`.
+
+1. **Explorer en lecture seule** avec `npm run explorer` : relever le chemin et les libellés exacts (rôle et nom accessibles), sans jamais cliquer sur un bouton qui enregistre.
+2. **Montrer à Michel** la liste exacte des modifications du compte et obtenir son accord avant le premier tournage.
+3. **Écrire le scénario** :
+   - `url`, `titre` et `page` (FR/EN) ; `apercu` (étape dont l'écran ouvre la vidéo) ; `langue_compte` si l'application suit la langue du compte ;
+   - `masques` : toute donnée réelle visible, par rôle et nom, par rectangle, ou par sélecteur CSS (`css`) pour un contenu qui apparaît d'un coup (suivi à chaque image) ;
+   - `etapes` : un geste par étape (`cliquer`, `saisir`, `vider`, `cocher`, `touche`, `attendre`, `verifier`), avec `titre` et `voix` en FR et EN. Options : `capture` (`fichier`, `zone`, `marge`, `apres`), `suite: true` (geste rattaché à l'étape précédente, même numéro), `zoom: false` (plan fixe), `diction` (orthographe pour la synthèse vocale), `duree` minimale ; cible délimitée par `dans: { role, name }` ;
+   - `remise_en_etat` : jouée **toujours**, même après un échec. Elle ramène le compte à son état de départ et le vérifie (`verifier`). `cocher` ne clique que si l'état diffère, pour qu'une remise jouée trop tôt n'active rien. `jmap` permet un appel JMAP avec la session de la page (`$compte` = identifiant du compte).
+4. **Répéter** (`--mode repetition`), puis contrôler l'état du compte avec `npm run explorer`.
+
+## Produire une page action
+
+```bash
+npm run tournage -- mail/message-absence --langue fr --mode captures
+npm run voix -- generer mail/message-absence --langue fr
+npm run tournage -- mail/message-absence --langue fr --mode film --voix
+npm run montage -- mail/message-absence --langue fr --voix
+```
+
+Puis la même chose avec `--langue en`.
+
+## Relecture avant publication
+
+- Ouvrir chaque capture : la cible est encadrée, aucune donnée réelle hors du nom et de l'avatar de Michel.
+- Extraire des images de la vidéo (`ffmpeg -i out/…/video.mp4 -vf fps=1/2 images/%03d.png`) et les relire.
+- Vérifier le film brut **image par image** sur les zones sensibles (liste des messages, identités) : une donnée en clair ne dure parfois que quelques images. Une mesure de netteté par image (filtre de contours) fait ressortir ces images.
+- Lire `sous-titres.vtt`.
+- Michel valide les captures et les vidéos avant tout commit et tout téléversement ; il téléverse lui-même sur YouTube.
+
+## Environnement d'Athena
+
+- Les conteneurs Docker de la machine changent ses adresses IPv6 toutes les 20 à 30 s : Chromium coupe alors ses navigations (`ERR_NETWORK_CHANGED`). Le studio relance la navigation et refait une prise pendant laquelle une requête a été coupée.
+- Sans gestionnaire de fenêtres, Chrome en plein écran perd un pixel : l'écran virtuel fait 1921×1081 pour que la page fasse exactement 1920×1080.
+- ffmpeg tourne en `zerolatency` : sinon l'instant de la première image, qui cale les repères, est faux d'environ 1,5 s.
 
 ## HyperFrames
 
@@ -9,4 +91,4 @@ Chaîne de production des captures et vidéos des pages action (voir `docs/super
 - GSAP et polices sont copiés localement dans `assets/` (aucun CDN).
 - Un `<video>` daté ne doit pas être dans un élément daté (`video_nested_in_timed_element`) : le conteneur zoomé `#ecran > #zoom` n'a pas de `data-start`, seule la vidéo est datée. Le zoom GSAP sur `#zoom` (transform-origin 0 0) fonctionne au rendu.
 - `hyperframes check` signale les contrastes faibles et les textes de fin trop brefs (au moins 2 s à l'écran).
-- Rendu brouillon d'un essai de 9 s : environ 13 s. Prévoir de l'espace disque libre (le CLI refuse sous ~1 Go).
+- Rendu d'une vidéo de 50 s : environ 3 min.

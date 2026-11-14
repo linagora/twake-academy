@@ -26,7 +26,9 @@ npm run dev:public     # version publique
 | `npm run build:interne` | Build interne dans `dist/interne/` |
 | `npm run check:leaks` | Build public + test de fuite (échoue si du contenu interne sort) |
 | `npm run check:links` | Liens internes cassés dans les deux builds |
-| `npm run check` | `astro check` + fuite + build interne + liens |
+| `npm run check:images` | Aucune métadonnée (EXIF, position…) dans les images publiées |
+| `npm test` | Tests unitaires (`node:test`) du site et des scripts |
+| `npm run check` | Tests + images + `astro check` + fuite + build interne + liens |
 
 `KB_AUDIENCE` (`public` ou `interne`, défaut `interne`) choisit le build ; `astro.config.mjs` en déduit `outDir` et un cache de contenu séparé.
 
@@ -61,7 +63,8 @@ src/
   lib/                     pages, navigation, vidéos, barre latérale
   scripts/                 scripts navigateur (lecteur vidéo, recherche)
   styles/                  tokens.css (charte), theme.css (habillage)
-scripts/                   check-leaks.mjs, check-links.mjs, csp.mjs, deploy-preview.sh
+scripts/                   check-leaks.mjs, check-links.mjs, check-images.mjs, csp.mjs, deploy-preview.sh
+studio/                    chaîne de production des captures et vidéos des pages action (hors builds, voir studio/README.md)
 deploy/                    Dockerfile, nginx/, docker-compose.{public,interne}.yml
 docs/                      SPEC, DESIGN, DECISIONS, sources, kit de démarrage
 content-seed/              contenus d'origine du kit (référence, non publiés)

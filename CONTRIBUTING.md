@@ -9,14 +9,15 @@ Une règle avant tout : **n'inventez rien.** Chiffres, clients et fonctionnalit�
 1. [Où sont les pages](#1-où-sont-les-pages)
 2. [Modifier une page existante](#2-modifier-une-page-existante)
 3. [Créer une page](#3-créer-une-page)
-4. [Rendre une page publique](#4-rendre-une-page-publique)
-5. [Ajouter une vidéo](#5-ajouter-une-vidéo)
-6. [Ajouter un bloc interne](#6-ajouter-un-bloc-interne)
-7. [Mettre en forme](#7-mettre-en-forme)
-8. [Traduire une page](#8-traduire-une-page)
-9. [Prévisualiser](#9-prévisualiser)
-10. [Faire relire et publier](#10-faire-relire-et-publier)
-11. [En cas d'erreur](#11-en-cas-derreur)
+4. [Créer une page action](#4-créer-une-page-action)
+5. [Rendre une page publique](#5-rendre-une-page-publique)
+6. [Ajouter une vidéo](#6-ajouter-une-vidéo)
+7. [Ajouter un bloc interne](#7-ajouter-un-bloc-interne)
+8. [Mettre en forme](#8-mettre-en-forme)
+9. [Traduire une page](#9-traduire-une-page)
+10. [Prévisualiser](#10-prévisualiser)
+11. [Faire relire et publier](#11-faire-relire-et-publier)
+12. [En cas d'erreur](#12-en-cas-derreur)
 
 ## 1. Où sont les pages
 
@@ -54,7 +55,7 @@ audience: public
 Le texte de la page…
 ```
 
-Modifiez le texte, puis passez à l'étape [10](#10-faire-relire-et-publier).
+Modifiez le texte, puis passez à l'étape [11](#11-faire-relire-et-publier).
 
 ## 3. Créer une page
 
@@ -78,7 +79,7 @@ Le texte du guide…
 |---|---|---|
 | `title` | oui | Titre de la page, du menu et de l'onglet |
 | `description` | conseillé | Résumé pour les moteurs de recherche et la grille des modules |
-| `audience` | conseillé | `public` ou `interne` (voir [4](#4-rendre-une-page-publique)) |
+| `audience` | conseillé | `public` ou `interne` (voir [5](#5-rendre-une-page-publique)) |
 | `sidebar.label` | non | Libellé plus court dans le menu |
 | `sidebar.order` | non | Position dans le menu (1, 2, 3…) |
 
@@ -86,7 +87,29 @@ Pour une page de module, il existe aussi `module` (`space`, `mail`, `office`, `v
 
 Pour **ajouter un guide à un module**, créez le fichier dans le dossier du module, par exemple `fr/modules/mail/delegation.mdx`. Le menu affiche alors « Mail » avec la page de présentation et le guide en dessous.
 
-## 4. Rendre une page publique
+## 4. Créer une page action
+
+Une page action explique **un seul geste** d'un module, pas à pas, avec une capture par étape et une vidéo : par exemple « Activer un message d’absence » dans Mail. Elle se range dans un **dossier à son nom**, dans le dossier du module, avec ses captures à côté :
+
+```
+src/content/docs/fr/modules/mail/message-absence/
+  index.mdx
+  01-parametres.png
+  02-reponse-automatique.png
+  …
+```
+
+1. Copiez le dossier `src/content/docs/fr/modules/mail/message-absence/` et renommez-le (minuscules, tirets, sans accent) : ce nom devient l'adresse de la page.
+2. Dans `index.mdx`, adaptez `title`, `description` et `sidebar.order` (la position de la carte dans « Que voulez-vous faire ? » de la page du module). **N'ajoutez pas de ligne `module`** : le module est déduit du dossier.
+3. Gardez la structure : la vidéo (`<Videos />`), la ligne **En bref** (le chemin dans l'interface et la durée), puis les étapes dans `<Steps>`, chacune avec sa capture. Reprenez les libellés de l'interface **mot pour mot**, en gras.
+4. Les `import` remontent de **six** dossiers jusqu'à `src/` : `import Videos from '../../../../../../components/Videos.astro';` (un de plus que la page du module).
+5. Chaque capture a un texte de remplacement qui décrit ce qu'elle montre (`![Le menu des paramètres, avec l’entrée Réponse automatique encadrée](./02-reponse-automatique.png)`).
+
+La page apparaît d'elle-même dans le menu, sous le module, et dans la grille « Que voulez-vous faire ? » de la page du module.
+
+Les captures et les vidéos sont produites par le studio (`studio/README.md`), qui rejoue l'action sur un vrai compte et floute les données personnelles : ne faites pas de captures à la main.
+
+## 5. Rendre une page publique
 
 Il existe deux versions du site, construites à partir des mêmes fichiers :
 
@@ -97,7 +120,7 @@ Il existe deux versions du site, construites à partir des mêmes fichiers :
 
 Dans la version interne, les pages internes portent un cadenas dans le menu.
 
-## 5. Ajouter une vidéo
+## 6. Ajouter une vidéo
 
 Les vidéos sont hébergées sur YouTube. Elles ne se chargent que lorsqu'on clique dessus : aucune requête vers Google avant le clic.
 
@@ -127,7 +150,7 @@ import Videos from '../../../../../components/Videos.astro';
 
 Une vidéo pas encore tournée s'écrit `youtube: A_COMPLETER` : sa miniature s'affiche avec la mention « Bientôt disponible ». Toutes les vidéos apparaissent aussi dans la vidéothèque (`/fr/videos/`). Activez les sous-titres français et anglais sur YouTube : le lecteur choisit ceux de la langue de la page.
 
-## 6. Ajouter un bloc interne
+## 7. Ajouter un bloc interne
 
 Dans une page publique, un passage peut être réservé aux collaborateurs : références clients, argumentaires, points d'attention. Entourez-le de `<Interne>` et `</Interne>` :
 
@@ -154,7 +177,7 @@ Deux règles, contrôlées automatiquement :
 
 Laissez une ligne vide après `<Interne>` et avant `</Interne>`.
 
-## 7. Mettre en forme
+## 8. Mettre en forme
 
 | Pour obtenir | Écrire |
 |---|---|
@@ -192,7 +215,7 @@ import Essentiel from '../../../../../components/Essentiel.astro';
 
 **Chemins des `import`** : le nombre de `../` dépend de la profondeur du fichier. Copiez la ligne d'une page rangée au même niveau. Pour une page dans `fr/modules/<module>/`, c'est `../../../../../components/…`.
 
-## 8. Traduire une page
+## 9. Traduire une page
 
 1. Copiez le fichier français au **même emplacement** sous `en/` : `fr/modules/drive/index.mdx` donne `en/modules/drive/index.mdx`.
 2. Traduisez le texte, le `title`, la `description` et la `tagline`. Gardez les autres champs, et copiez aussi les images si la page en utilise.
@@ -202,7 +225,7 @@ Tant qu'une page n'est pas traduite, la version anglaise affiche la page frança
 
 Les libellés de l'interface (menus, boutons, accueil) se trouvent dans `src/content/i18n/fr.json` et `en.json`.
 
-## 9. Prévisualiser
+## 10. Prévisualiser
 
 **Avec l'équipe technique** : la chaîne GitLab construit les deux versions à chaque modification. Demandez un aperçu si besoin.
 
@@ -214,14 +237,14 @@ Les libellés de l'interface (menus, boutons, accueil) se trouvent dans `src/con
 
 La page se met à jour à chaque enregistrement du fichier.
 
-## 10. Faire relire et publier
+## 11. Faire relire et publier
 
 1. Enregistrez votre modification sur une **nouvelle branche** : GitLab le propose quand vous validez.
 2. Ouvrez une **merge request** et décrivez ce que vous avez changé, en citant la source des chiffres.
-3. La chaîne automatique vérifie la page. Si elle échoue, le message explique pourquoi (voir [11](#11-en-cas-derreur)).
+3. La chaîne automatique vérifie la page. Si elle échoue, le message explique pourquoi (voir [12](#12-en-cas-derreur)).
 4. Une personne relit et fusionne : la page est publiée au déploiement suivant.
 
-## 11. En cas d'erreur
+## 12. En cas d'erreur
 
 | Message | Que faire |
 |---|---|
