@@ -29,7 +29,7 @@ if (!couleur || !nom) throw new Error(`Module « ${moduleKey} » introuvable dan
 const reperes = JSON.parse(await readFile(join(sortie, 'reperes.json'), 'utf8'));
 const voix = values.voix ? JSON.parse(await readFile(join(sortie, 'voix.json'), 'utf8')) : {};
 const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', join(sortie, 'rush.mp4')]);
-const timeline = buildTimeline({ reperes, dureeRush: Number(stdout.trim()), voix });
+const timeline = buildTimeline({ reperes, dureeRush: Number(stdout.trim()), voix, intro: 5 });
 
 await rm(projet, { recursive: true, force: true });
 await mkdir(join(projet, 'assets'), { recursive: true });
@@ -37,8 +37,11 @@ await cp(join(STUDIO_DIR, 'compositions', 'assets'), join(projet, 'assets'), { r
 await copyFile(join(STUDIO_DIR, 'node_modules', 'gsap', 'dist', 'gsap.min.js'), join(projet, 'assets', 'gsap.min.js'));
 await copyFile(join(sortie, 'rush.mp4'), join(projet, 'assets', 'rush.mp4'));
 for (const v of Object.values(voix)) await copyFile(join(sortie, 'voix', v.fichier), join(projet, 'assets', v.fichier));
+// Aperçu animé de l'ouverture : l'écran du film à la fin de l'étape désignée par le scénario (écran de la fonctionnalité).
+const etapeApercu = reperes.etapes.find((e) => e.id === scenario.apercu);
+if (etapeApercu) await run('ffmpeg', ['-y', '-v', 'error', '-ss', String(Math.max(0, etapeApercu.fin - 0.2)), '-i', join(sortie, 'rush.mp4'), '-frames:v', '1', join(projet, 'assets', 'apercu.png')]);
 const adresse = `Twake Academy · ${scenario.page}`;
-await writeFile(join(projet, 'index.html'), buildComposition({ timeline, ecran: SCREEN, titre: scenario.titre, module: { nom, couleur }, adresse, locale }));
+await writeFile(join(projet, 'index.html'), buildComposition({ timeline, ecran: SCREEN, titre: scenario.titre, module: { nom, couleur }, adresse, locale, apercu: etapeApercu ? 'apercu.png' : undefined }));
 await writeFile(join(sortie, 'sous-titres.vtt'), toVtt(timeline));
 
 const hf = (...args) => run('npx', ['--prefix', STUDIO_DIR, 'hyperframes', ...args], { cwd: projet, maxBuffer: 64 * 1024 * 1024 });

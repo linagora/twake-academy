@@ -45,6 +45,7 @@ function etape(e, chemin, erreurs, filmee) {
 		if (e.voix !== undefined) texte(e.voix, `${chemin}.voix`, erreurs);
 		if (e.duree !== undefined && !(Number.isFinite(e.duree) && e.duree > 0)) erreurs.push(`${chemin}.duree : nombre de secondes positif attendu`);
 		if (e.suite !== undefined && typeof e.suite !== 'boolean') erreurs.push(`${chemin}.suite : true ou false attendu`);
+		if (e.zoom !== undefined && typeof e.zoom !== 'boolean') erreurs.push(`${chemin}.zoom : true ou false attendu`);
 		if (e.capture !== undefined) {
 			if (!FICHIER.test(e.capture?.fichier ?? '')) erreurs.push(`${chemin}.capture.fichier : nom « 01-mot-cle.png » attendu`);
 			if (e.capture?.zone !== undefined) rect(e.capture.zone, `${chemin}.capture.zone`, erreurs);
@@ -97,6 +98,8 @@ export function parseScenario(source) {
 	if (etapes[0]?.suite) erreurs.push('etapes[0].suite : la première étape ne peut pas prolonger une étape précédente');
 	const ids = etapes.map((e) => e?.id);
 	for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) erreurs.push(`etapes : identifiant « ${id} » en double`);
+	// apercu : étape à la fin de laquelle l'image de l'écran sert d'aperçu animé dans l'ouverture de la vidéo.
+	if (s.apercu !== undefined && !ids.includes(s.apercu)) erreurs.push(`apercu : identifiant d'étape attendu (« ${s.apercu} » inconnu)`);
 	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, true);
 	if (erreurs.length) throw new ScenarioError(erreurs);
 	return {

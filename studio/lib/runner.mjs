@@ -173,7 +173,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 				const reste = minimum - (secondes() - t0 - debut);
 				if (reste > 0) await sleep(reste * 1000);
 			} else await sleep(mode === 'captures' ? 400 : 150);
-			reperes.etapes.push({ id: e.id, numero, titre: e.titre, voix: e.voix, debut, fin: secondes() - t0, cible: r.box });
+			reperes.etapes.push({ id: e.id, numero, zoom: e.zoom, titre: e.titre, voix: e.voix, debut, fin: secondes() - t0, cible: r.box });
 		}
 	} catch (error) {
 		premiere = error;

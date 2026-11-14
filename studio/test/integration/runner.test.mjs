@@ -251,3 +251,15 @@ test('jmap : rejoue la session de la page (jeton, compte) pour un appel de remis
 		server.close();
 	}
 });
+
+test('les repères gardent l’option zoom de chaque geste', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes[2].zoom = false;
+	try {
+		const r = await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.deepEqual(r.etapes.map((e) => e.zoom), [undefined, undefined, false, undefined]);
+	} finally {
+		await context.close();
+	}
+});

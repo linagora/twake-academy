@@ -6,6 +6,8 @@ id: mail/message-absence
 url: https://mail-ng.linagora.com/
 titre: { fr: Activer un message d’absence, en: Turn on an out-of-office reply }
 page: { fr: /fr/modules/mail/message-absence/, en: /en/modules/mail/message-absence/ }
+# Aperçu animé de l'ouverture : l'écran de la réponse automatique, interrupteur activé.
+apercu: activer
 masques:
   - { role: navigation, name: Boîtes aux lettres }
   - { role: navigation, name: Libellés }
@@ -45,12 +47,14 @@ etapes:
     voix:
       fr: Pour le début, cliquez sur Choisir une date, puis indiquez le premier jour de votre absence.
       en: For the start, click Choose a date, then enter the first day of your absence.
+    zoom: false # saisie en plan fixe (retour de Michel)
     action: cliquer
     cible: { role: button, name: Choisir une date, dans: { role: group, name: "Début :" } }
     duree: 2
   - id: date-debut
     titre: { fr: Date de début, en: Start date }
     suite: true
+    zoom: false # saisie en plan fixe (retour de Michel)
     action: saisir
     cible: { role: textbox, name: Date de début }
     texte: 2027-11-15
@@ -61,12 +65,14 @@ etapes:
     voix:
       fr: Faites de même pour la fin, avec le jour de votre retour.
       en: Do the same for the end, with the day you are back.
+    zoom: false # saisie en plan fixe (retour de Michel)
     action: cliquer
     cible: { role: button, name: Choisir une date, dans: { role: group, name: "Fin :" } }
     duree: 2
   - id: date-fin
     titre: { fr: Date de fin, en: End date }
     suite: true
+    zoom: false # saisie en plan fixe (retour de Michel)
     action: saisir
     cible: { role: textbox, name: Date de fin }
     texte: 2027-11-22
@@ -77,6 +83,7 @@ etapes:
     voix:
       fr: Saisissez le sujet de la réponse,
       en: Enter the subject of the reply,
+    zoom: false # saisie en plan fixe (retour de Michel)
     action: saisir
     cible: { role: textbox, name: Sujet }
     texte: { fr: Absent du bureau, en: Out of office }
@@ -87,6 +94,7 @@ etapes:
     voix:
       fr: puis le message que recevront vos correspondants.
       en: then the message your correspondents will receive.
+    zoom: false # saisie en plan fixe (retour de Michel)
     action: saisir
     cible: { role: textbox, name: Message }
     texte:

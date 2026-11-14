@@ -104,3 +104,9 @@ test('jmap demande using et appels, pas de cible', () => {
 	assert.ok(erreurs(base.replace('using: [urn:ietf:params:jmap:core], ', '')).some((e) => e.includes('using')));
 	assert.ok(erreurs(base.replace(', appels: [[VacationResponse/set, { accountId: $compte }]]', '')).some((e) => e.includes('appels')));
 });
+
+test('zoom booléen et aperçu désignant une étape', () => {
+	assert.deepEqual(erreurs(valide.replace('    action: saisir\n', '    zoom: false\n    action: saisir\n').replace('etapes:\n', 'apercu: ouvrir\netapes:\n')), []);
+	assert.ok(erreurs(valide.replace('    action: saisir\n', '    zoom: non\n    action: saisir\n')).some((e) => e.includes('zoom')));
+	assert.ok(erreurs(valide.replace('etapes:\n', 'apercu: inconnue\netapes:\n')).some((e) => e.includes('apercu')));
+});
