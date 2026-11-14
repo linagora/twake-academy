@@ -1,0 +1,21 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Page introuvable',
+		description: 'Cette page n’existe pas ou a été déplacée.',
+		template: 'splash',
+		pagefind: false,
+		editUrl: false,
+		hero: {
+			title: 'Page introuvable',
+			tagline: 'Cette page n’existe pas ou a été déplacée. — Page not found.',
+			actions: [
+				{ text: 'Accueil', link: '/fr/', icon: 'right-arrow' },
+				{ text: 'Home', link: '/en/', variant: 'minimal' },
+			],
+		},
+	}}
+/>

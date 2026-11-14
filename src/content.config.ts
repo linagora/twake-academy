@@ -1,0 +1,44 @@
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
+import { i18nLoader } from '@astrojs/starlight/loaders';
+import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
+import { AUDIENCES, DEFAULT_PAGE_AUDIENCE, DEFAULT_VIDEO_AUDIENCE } from './config/audiences.mjs';
+import { audienceDocsLoader } from './plugins/audience-loader.mjs';
+
+const audience = z.enum(AUDIENCES);
+
+/** Texte par langue ; `fr` sert de repli. */
+const localized = z.object({ fr: z.string(), en: z.string().optional() }).catchall(z.string());
+
+const video = z.object({
+	youtube: z.string(),
+	peertube: z.string().optional(), // réservé pour une migration future, non utilisé
+	titre: localized,
+	description: localized.optional(),
+	audience: audience.default(DEFAULT_VIDEO_AUDIENCE),
+});
+
+export const collections = {
+	docs: defineCollection({
+		loader: audienceDocsLoader(),
+		schema: docsSchema({
+			extend: z.object({
+				audience: audience.default(DEFAULT_PAGE_AUDIENCE),
+				module: z.string().optional(),
+				tagline: z.string().optional(),
+				tags: z.array(z.string()).optional(),
+				playlist: z.string().optional(),
+				videos: z.array(video).optional(),
+			}),
+		}),
+	}),
+	i18n: defineCollection({
+		loader: i18nLoader(),
+		schema: i18nSchema({
+			extend: z.object({
+				'kb.interne.badge': z.string().optional(),
+				'kb.interne.label': z.string().optional(),
+			}),
+		}),
+	}),
+};

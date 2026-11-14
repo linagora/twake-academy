@@ -1,0 +1,16 @@
+---
+title: Test de fuite — page interne
+description: Page technique du test de fuite. Ne doit jamais apparaître dans le build public.
+audience: interne
+sidebar:
+  hidden: true
+pagefind: false
+head:
+  - tag: meta
+    attrs: { name: robots, content: noindex }
+---
+
+Cette page est réservée au build interne. Si la chaîne ci-dessous apparaît dans
+`dist/public/`, `npm run check:leaks` échoue.
+
+SENTINELLE-INTERNE-7f3a

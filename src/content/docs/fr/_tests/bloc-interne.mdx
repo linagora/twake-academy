@@ -1,0 +1,25 @@
+---
+title: Test de fuite — bloc interne
+description: Page technique du test de fuite. Page publique contenant un bloc interne.
+audience: public
+sidebar:
+  hidden: true
+head:
+  - tag: meta
+    attrs: { name: robots, content: noindex }
+---
+
+import Interne from '../../../../components/Interne.astro';
+
+Cette page est publique. Le bloc suivant ne doit exister que dans le build interne
+(texte, titre et table des matières compris).
+
+<Interne>
+
+## Titre interne SENTINELLE-INTERNE-7f3a
+
+Paragraphe interne SENTINELLE-INTERNE-7f3a.
+
+</Interne>
+
+Fin de la page publique.
