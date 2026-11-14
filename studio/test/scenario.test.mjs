@@ -1,0 +1,79 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { localiser, parseScenario, ScenarioError } from '../lib/scenario.mjs';
+
+const valide = `
+id: essai/action
+url: https://exemple.test/
+titre: { fr: Titre, en: Title }
+page: { fr: /fr/essai/, en: /en/essai/ }
+masques:
+  - { rect: [0, 0, 100, 100] }
+etapes:
+  - id: ouvrir
+    titre: { fr: Ouvrir, en: Open }
+    action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    capture: { fichier: 01-ouvrir.png }
+  - id: ecrire
+    titre: Écrire
+    action: saisir
+    cible: { role: textbox, name: Message }
+    texte: { fr: Bonjour, en: Hello }
+remise_en_etat:
+  - { action: cliquer, cible: { texte: Désactiver } }
+`;
+
+test('un scénario valide est accepté et complété', () => {
+	const s = parseScenario(valide);
+	assert.equal(s.etapes.length, 2);
+	assert.equal(s.etapes[1].duree, 2);
+	assert.deepEqual(s.preparation, []);
+});
+
+test('localiser remplace chaque { fr, en } par la langue demandée', () => {
+	const en = localiser(parseScenario(valide), 'en');
+	assert.equal(en.titre, 'Title');
+	assert.equal(en.etapes[0].cible.name, 'Settings');
+	assert.equal(en.etapes[1].titre, 'Écrire');
+	assert.equal(en.etapes[1].texte, 'Hello');
+	assert.deepEqual(en.masques[0].rect, [0, 0, 100, 100]);
+});
+
+const erreurs = (texte) => {
+	try {
+		parseScenario(texte);
+		return [];
+	} catch (error) {
+		assert.ok(error instanceof ScenarioError);
+		return error.erreurs;
+	}
+};
+
+test('texte anglais manquant', () => {
+	assert.ok(erreurs(valide.replace('{ fr: Ouvrir, en: Open }', '{ fr: Ouvrir }')).some((e) => e.includes('etapes[0].titre.en')));
+});
+
+test('action inconnue', () => {
+	assert.ok(erreurs(valide.replace('action: saisir', 'action: glisser')).some((e) => e.includes('etapes[1].action')));
+});
+
+test('identifiants d’étape en double', () => {
+	assert.ok(erreurs(valide.replace('id: ecrire', 'id: ouvrir')).some((e) => e.includes('en double')));
+});
+
+test('nom de capture invalide', () => {
+	assert.ok(erreurs(valide.replace('01-ouvrir.png', 'Capture 1.PNG')).some((e) => e.includes('capture.fichier')));
+});
+
+test('rectangle invalide', () => {
+	assert.ok(erreurs(valide.replace('[0, 0, 100, 100]', '[0, 0, 100]')).some((e) => e.includes('masques[0].rect')));
+});
+
+test('saisir sans texte', () => {
+	assert.ok(erreurs(valide.replace('    texte: { fr: Bonjour, en: Hello }\n', '')).some((e) => e.includes('etapes[1].texte')));
+});
+
+test('remise en état obligatoire (liste, même vide)', () => {
+	assert.ok(erreurs(valide.slice(0, valide.indexOf('remise_en_etat'))).some((e) => e.includes('remise_en_etat')));
+});

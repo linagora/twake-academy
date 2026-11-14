@@ -1,0 +1,115 @@
+// Scénario d'une action : lecture YAML, validation (toutes les erreurs d'un coup), localisation.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parse } from 'yaml';
+import { STUDIO_DIR } from './config.mjs';
+
+export const LANGUES = ['fr', 'en'];
+const ACTIONS = ['cliquer', 'saisir', 'touche', 'attendre', 'verifier'];
+const ID = /^[a-z0-9-]+$/;
+const FICHIER = /^\d{2}-[a-z0-9-]+\.png$/;
+
+export class ScenarioError extends Error {
+	constructor(erreurs) {
+		super(`Scénario invalide :\n  - ${erreurs.join('\n  - ')}`);
+		this.erreurs = erreurs;
+	}
+}
+
+function texte(value, chemin, erreurs) {
+	if (typeof value === 'string' && value.trim()) return;
+	if (value && typeof value === 'object') {
+		for (const l of LANGUES) if (typeof value[l] !== 'string' || !value[l].trim()) erreurs.push(`${chemin}.${l} : texte manquant`);
+		return;
+	}
+	erreurs.push(`${chemin} : texte manquant`);
+}
+
+function rect(value, chemin, erreurs) {
+	if (!Array.isArray(value) || value.length !== 4 || !value.every(Number.isFinite)) erreurs.push(`${chemin} : [x, y, largeur, hauteur] attendu`);
+}
+
+function cible(value, chemin, erreurs) {
+	if (!value || typeof value !== 'object') return erreurs.push(`${chemin} : cible manquante`);
+	if ('rect' in value) return rect(value.rect, `${chemin}.rect`, erreurs);
+	if ('role' in value) return texte(value.name, `${chemin}.name`, erreurs);
+	if ('texte' in value) return texte(value.texte, `${chemin}.texte`, erreurs);
+	erreurs.push(`${chemin} : { role, name }, { texte } ou { rect } attendu`);
+}
+
+function etape(e, chemin, erreurs, filmee) {
+	if (!e || typeof e !== 'object') return erreurs.push(`${chemin} : étape attendue`);
+	if (filmee) {
+		if (typeof e.id !== 'string' || !ID.test(e.id)) erreurs.push(`${chemin}.id : identifiant [a-z0-9-] attendu`);
+		texte(e.titre, `${chemin}.titre`, erreurs);
+		if (e.voix !== undefined) texte(e.voix, `${chemin}.voix`, erreurs);
+		if (e.duree !== undefined && !(Number.isFinite(e.duree) && e.duree > 0)) erreurs.push(`${chemin}.duree : nombre de secondes positif attendu`);
+		if (e.capture !== undefined) {
+			if (!FICHIER.test(e.capture?.fichier ?? '')) erreurs.push(`${chemin}.capture.fichier : nom « 01-mot-cle.png » attendu`);
+			if (e.capture?.zone !== undefined) rect(e.capture.zone, `${chemin}.capture.zone`, erreurs);
+			if (e.capture?.zone === undefined && !e.cible) erreurs.push(`${chemin}.capture : zone ou cible attendue`);
+		}
+	}
+	if (!ACTIONS.includes(e.action)) return erreurs.push(`${chemin}.action : ${ACTIONS.join(', ')} attendu`);
+	if (e.action === 'attendre') {
+		if (e.cible) cible(e.cible, `${chemin}.cible`, erreurs);
+		else if (!(Number.isFinite(e.secondes) && e.secondes > 0)) erreurs.push(`${chemin} : secondes ou cible attendue`);
+		return;
+	}
+	if (e.action === 'touche') {
+		if (typeof e.touche !== 'string' || !e.touche) erreurs.push(`${chemin}.touche : touche attendue (ex. Enter)`);
+		return;
+	}
+	cible(e.cible, `${chemin}.cible`, erreurs);
+	if (e.action === 'saisir') texte(e.texte, `${chemin}.texte`, erreurs);
+	if (e.action === 'verifier' && e.coche !== undefined && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
+}
+
+function liste(value, chemin, erreurs, filmee, obligatoire) {
+	if (value === undefined && !obligatoire) return [];
+	if (!Array.isArray(value)) {
+		erreurs.push(`${chemin} : liste attendue${obligatoire ? ' (obligatoire, même vide)' : ''}`);
+		return [];
+	}
+	value.forEach((e, i) => etape(e, `${chemin}[${i}]`, erreurs, filmee));
+	return value;
+}
+
+export function parseScenario(source) {
+	const s = parse(source) ?? {};
+	const erreurs = [];
+	if (typeof s.id !== 'string' || !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(s.id)) erreurs.push('id : « module/action » attendu');
+	if (typeof s.url !== 'string' || !/^(https|file):\/\//.test(s.url)) erreurs.push('url : adresse https attendue');
+	texte(s.titre, 'titre', erreurs);
+	for (const l of LANGUES) if (typeof s.page?.[l] !== 'string' || !s.page[l].startsWith(`/${l}/`)) erreurs.push(`page.${l} : chemin « /${l}/… » attendu`);
+	(s.masques ?? []).forEach((m, i) => cible(m, `masques[${i}]`, erreurs));
+	const preparation = liste(s.preparation, 'preparation', erreurs, false, false);
+	const etapes = liste(s.etapes, 'etapes', erreurs, true, true);
+	if (Array.isArray(s.etapes) && !s.etapes.length) erreurs.push('etapes : au moins une étape');
+	const ids = etapes.map((e) => e?.id);
+	for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) erreurs.push(`etapes : identifiant « ${id} » en double`);
+	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, true);
+	if (erreurs.length) throw new ScenarioError(erreurs);
+	return {
+		...s,
+		masques: s.masques ?? [],
+		preparation,
+		etapes: etapes.map((e) => ({ duree: 2, ...e })),
+		remise_en_etat: remise,
+	};
+}
+
+/** Remplace récursivement chaque objet { fr, en } par sa valeur dans `locale`. */
+export function localiser(value, locale) {
+	if (Array.isArray(value)) return value.map((v) => localiser(v, locale));
+	if (value && typeof value === 'object') {
+		const keys = Object.keys(value);
+		if (keys.length && keys.every((k) => LANGUES.includes(k))) return value[locale];
+		return Object.fromEntries(keys.map((k) => [k, localiser(value[k], locale)]));
+	}
+	return value;
+}
+
+export async function loadScenario(id) {
+	return parseScenario(await readFile(join(STUDIO_DIR, 'scenarios', `${id}.yml`), 'utf8'));
+}
