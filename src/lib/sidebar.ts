@@ -20,7 +20,15 @@ export function organizeModules(
 ): SidebarEntry[] {
 	const ranked = entries.map((entry, index) => {
 		if (entry.type === 'link') return { entry, rank: moduleAt(entry.href)?.rank ?? -1, index };
-		const children = organizeModules(entry.entries, moduleAt, overviewLabel);
+		const organized = organizeModules(entry.entries, moduleAt, overviewLabel);
+		// Pages action rangées dans un sous-dossier du module (modules/mail/message-absence/) : le sous-groupe
+		// est remplacé par ses liens, pour que le groupe reste reconnu comme celui du module.
+		const moduleHref = organized.find((child): child is SidebarLink => child.type === 'link' && moduleAt(child.href) !== undefined)?.href;
+		const children = moduleHref
+			? organized.flatMap((child) =>
+					child.type === 'group' && flattenLinks(child.entries).every((link) => link.href.startsWith(moduleHref)) ? flattenLinks(child.entries) : [child]
+				)
+			: organized;
 		// Groupe de module : une seule page de module, et toutes les autres pages rangées sous elle.
 		const moduleLinks = children.filter(
 			(child): child is SidebarLink => child.type === 'link' && moduleAt(child.href) !== undefined

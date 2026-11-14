@@ -50,6 +50,7 @@ export default defineConfig({
 				'@fontsource/inter/latin-500.css',
 				'@fontsource/inter/latin-600.css',
 				'@fontsource/inter-tight/latin-600.css',
+				'@fontsource/inter-tight/latin-700.css',
 				'./src/styles/tokens.css',
 				'./src/styles/theme.css',
 			],
