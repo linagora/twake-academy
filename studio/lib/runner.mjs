@@ -1,0 +1,140 @@
+// Joue un scénario dans la page : répétition (sans sortie), captures (PNG recadrés) ou film (repères pour le montage).
+// La remise en état s'exécute toujours, même après un échec ou un abandon.
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { SCREEN } from './config.mjs';
+import { captureClip, centre, cursorPath, moveDuration, rectToBox } from './geometry.mjs';
+import { localiser } from './scenario.mjs';
+
+export class RemiseEnEtatError extends Error {
+	constructor(cause, premiere) {
+		super(`REMISE EN ÉTAT ÉCHOUÉE : vérifiez le compte à la main. ${cause.message}`, { cause: premiere ?? cause });
+		this.remise = cause;
+	}
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const secondes = () => performance.now() / 1000;
+
+async function trouver(page, cible, timeout) {
+	if (cible.rect) return { box: rectToBox(cible.rect) };
+	const exact = cible.exact ?? true;
+	const loc = cible.role ? page.getByRole(cible.role, { name: cible.name, exact }) : page.getByText(cible.texte, { exact });
+	const nom = cible.role ? `${cible.role} « ${cible.name} »` : `texte « ${cible.texte} »`;
+	try {
+		await loc.first().waitFor({ state: 'visible', timeout });
+	} catch {
+		throw new Error(`Cible introuvable : ${nom}`);
+	}
+	const visibles = [];
+	for (const l of await loc.all()) if (await l.isVisible()) visibles.push(l);
+	if (visibles.length > 1) throw new Error(`Cible ambiguë : ${visibles.length} éléments ${nom}`);
+	return { locator: visibles[0], box: await visibles[0].boundingBox() };
+}
+
+async function masquer(page, masques, timeout) {
+	const boxes = [];
+	for (const m of masques) {
+		if (m.rect) boxes.push(rectToBox(m.rect));
+		else {
+			const loc = m.role ? page.getByRole(m.role, { name: m.name, exact: m.exact ?? true }) : page.getByText(m.texte, { exact: m.exact ?? true });
+			for (const l of await loc.all()) if (await l.isVisible()) boxes.push(await l.boundingBox());
+		}
+	}
+	await page.evaluate((b) => window.__kb?.setMasks(b), boxes.filter(Boolean));
+}
+
+async function deplacer(page, from, to, fluide) {
+	if (!fluide) {
+		await page.mouse.move(to.x, to.y);
+		return to;
+	}
+	const duree = moveDuration(from, to);
+	const n = Math.max(2, Math.round(duree / 16));
+	for (const p of cursorPath(from, to, n)) {
+		await page.mouse.move(p.x, p.y);
+		await sleep(duree / n);
+	}
+	return to;
+}
+
+async function executer(page, e, { timeout, fluide, position }) {
+	const trouve = e.cible ? await trouver(page, e.cible, timeout) : undefined;
+	let pos = position;
+	switch (e.action) {
+		case 'cliquer':
+			pos = await deplacer(page, pos, centre(trouve.box), fluide);
+			await page.mouse.click(pos.x, pos.y);
+			break;
+		case 'saisir':
+			pos = await deplacer(page, pos, centre(trouve.box), fluide);
+			await page.mouse.click(pos.x, pos.y);
+			await page.keyboard.press('ControlOrMeta+A');
+			await page.keyboard.type(e.texte, { delay: fluide ? 45 : 0 });
+			break;
+		case 'touche':
+			await page.keyboard.press(e.touche);
+			break;
+		case 'attendre':
+			if (!trouve) await sleep(e.secondes * 1000);
+			break;
+		case 'verifier':
+			if (!trouve.locator) throw new Error('verifier demande une cible par rôle ou par texte, pas un rectangle');
+			if (e.coche !== undefined && (await trouve.locator.isChecked()) !== e.coche)
+				throw new Error(`Vérification échouée : ${e.cible.name ?? e.cible.texte} devrait être ${e.coche ? 'activé' : 'désactivé'}`);
+			break;
+	}
+	return { box: trouve?.box, position: pos };
+}
+
+export async function runScenario({ page, scenario, locale, mode, recorder, durees = {}, captureDir, signal, timeout = 10000, log = console.log }) {
+	const s = localiser(scenario, locale);
+	const fluide = mode === 'film';
+	const reperes = { scenario: s.id, locale, ecran: SCREEN, etapes: [] };
+	let position = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
+	let premiere;
+	try {
+		for (const e of s.preparation) {
+			signal?.throwIfAborted();
+			({ position } = await executer(page, e, { timeout, fluide: false, position }));
+		}
+		await masquer(page, s.masques, timeout);
+		if (mode === 'captures') await mkdir(captureDir, { recursive: true });
+		const t0 = mode === 'film' ? (await recorder.start()) / 1000 : secondes();
+		for (const [i, e] of s.etapes.entries()) {
+			signal?.throwIfAborted();
+			const debut = secondes() - t0;
+			log(`  ${i + 1}. ${e.titre}`);
+			if (mode === 'captures' && e.capture) {
+				const cibleBox = e.cible ? (await trouver(page, e.cible, timeout)).box : null;
+				await page.evaluate((b) => { window.__kb?.highlight(b); window.__kb?.cursor(false); }, cibleBox);
+				await sleep(300);
+				const clip = e.capture.zone ? rectToBox(e.capture.zone) : captureClip(cibleBox, { marge: e.capture.marge ?? 24, ecran: SCREEN });
+				const png = await page.screenshot({ clip });
+				await sharp(png).png({ compressionLevel: 9 }).toFile(join(captureDir, e.capture.fichier));
+				await page.evaluate(() => { window.__kb?.highlight(null); window.__kb?.cursor(true); });
+			}
+			const r = await executer(page, e, { timeout, fluide, position });
+			position = r.position;
+			await masquer(page, s.masques, timeout);
+			if (mode === 'film') {
+				const minimum = Math.max(e.duree, (durees[e.id] ?? 0) + 0.6);
+				const reste = minimum - (secondes() - t0 - debut);
+				if (reste > 0) await sleep(reste * 1000);
+			} else await sleep(mode === 'captures' ? 400 : 150);
+			reperes.etapes.push({ id: e.id, numero: i + 1, titre: e.titre, voix: e.voix, debut, fin: secondes() - t0, cible: r.box });
+		}
+	} catch (error) {
+		premiere = error;
+	} finally {
+		if (recorder?.actif) await recorder.stop().catch((error) => log(`Arrêt de l'enregistrement : ${error.message}`));
+	}
+	try {
+		for (const e of s.remise_en_etat) ({ position } = await executer(page, e, { timeout, fluide: false, position }));
+	} catch (error) {
+		throw new RemiseEnEtatError(error, premiere);
+	}
+	if (premiere) throw premiere;
+	return reperes;
+}

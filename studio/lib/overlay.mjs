@@ -1,0 +1,33 @@
+// Script injecté dans chaque page : curseur dessiné (les déplacements Playwright sont instantanés),
+// onde au clic, zones floutées (données réelles) et encadré rouge des captures.
+export const OVERLAY_SCRIPT = `(() => {
+	if (window.__kb) return;
+	const css = \`
+		#kb-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2147483647; }
+		#kb-layer .kb-mask { position: absolute; border-radius: 8px; backdrop-filter: blur(14px); background: rgba(255,255,255,.35); }
+		#kb-layer .kb-highlight { position: absolute; border: 3px solid #e2001a; border-radius: 10px; box-shadow: 0 0 0 4px rgba(226,0,26,.18); }
+		#kb-cursor { position: absolute; width: 28px; height: 28px; margin: -2px 0 0 -4px; transition: none; }
+		#kb-layer .kb-ripple { position: absolute; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 3px solid #e2001a; animation: kb-ripple .5s ease-out forwards; }
+		@keyframes kb-ripple { from { transform: scale(.3); opacity: .9 } to { transform: scale(1.2); opacity: 0 } }\`;
+	const ready = () => {
+		const style = document.createElement('style'); style.textContent = css; document.documentElement.append(style);
+		const layer = document.createElement('div'); layer.id = 'kb-layer'; document.documentElement.append(layer);
+		const masks = document.createElement('div'); const marks = document.createElement('div'); layer.append(masks, marks);
+		const cursor = document.createElement('div'); cursor.id = 'kb-cursor';
+		cursor.innerHTML = '<svg viewBox="0 0 28 28" width="28" height="28"><path d="M4 2l18 12-8 1.5L18 25l-4 1.8-4-9.4L4 22z" fill="#0a204a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
+		cursor.style.left = innerWidth / 2 + 'px'; cursor.style.top = innerHeight / 2 + 'px';
+		layer.append(cursor);
+		addEventListener('pointermove', (e) => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; }, true);
+		addEventListener('pointerdown', (e) => {
+			const r = document.createElement('div'); r.className = 'kb-ripple'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+			layer.append(r); setTimeout(() => r.remove(), 600);
+		}, true);
+		const place = (el, b) => Object.assign(el.style, { left: b.x + 'px', top: b.y + 'px', width: b.width + 'px', height: b.height + 'px' });
+		window.__kb = {
+			setMasks(boxes) { masks.replaceChildren(...boxes.map((b) => { const m = document.createElement('div'); m.className = 'kb-mask'; place(m, b); return m; })); },
+			highlight(box) { marks.replaceChildren(); if (box) { const h = document.createElement('div'); h.className = 'kb-highlight'; place(h, { x: box.x - 6, y: box.y - 6, width: box.width + 12, height: box.height + 12 }); marks.append(h); } },
+			cursor(visible) { cursor.style.display = visible ? '' : 'none'; },
+		};
+	};
+	if (document.documentElement) ready(); else document.addEventListener('DOMContentLoaded', ready, { once: true });
+})();`;

@@ -1,0 +1,34 @@
+id: essai/absence
+url: https://exemple.test/
+titre: { fr: Essai, en: Test }
+page: { fr: /fr/essai/, en: /en/essai/ }
+masques:
+  - { role: navigation, name: Dossiers }
+  - { role: region, name: Inexistant }
+etapes:
+  - id: ouvrir
+    titre: { fr: Ouvrez les paramètres, en: Open the settings }
+    action: cliquer
+    cible: { role: button, name: Paramètres }
+    capture: { fichier: 01-ouvrir.png }
+    duree: 0.2
+  - id: activer
+    titre: Activer
+    action: cliquer
+    cible: { role: switch, name: Activer }
+    duree: 0.2
+  - id: message
+    titre: Message
+    action: saisir
+    cible: { role: textbox, name: Message }
+    texte: { fr: Absent, en: Away }
+    duree: 0.2
+  - id: enregistrer
+    titre: Enregistrer
+    action: cliquer
+    cible: { role: button, name: Enregistrer }
+    capture: { fichier: 02-enregistrer.png, marge: 40 }
+    duree: 0.2
+remise_en_etat:
+  - { action: cliquer, cible: { role: button, name: Désactiver } }
+  - { action: verifier, cible: { role: switch, name: Activer }, coche: false }
