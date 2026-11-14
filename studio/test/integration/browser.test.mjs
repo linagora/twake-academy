@@ -58,3 +58,17 @@ test('les cookies de session (SSO) survivent à la fermeture du navigateur grâc
 		server.close();
 	}
 });
+
+test('la traduction automatique est coupée dans le profil (sa bulle apparaîtrait dans les vidéos)', async () => {
+	const { readFile: lire } = await import('node:fs/promises');
+	const xvfb = await startXvfb({ display: ':98' });
+	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
+	try {
+		const { context } = await openBrowser({ url: fixture('sso.html'), mode: 'tournage', display: ':98', profileDir });
+		await context.close();
+		const prefs = JSON.parse(await lire(join(profileDir, 'Default', 'Preferences'), 'utf8'));
+		assert.equal(prefs.translate?.enabled, false);
+	} finally {
+		await stopProcess(xvfb);
+	}
+});

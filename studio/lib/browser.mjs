@@ -1,6 +1,7 @@
 // Chromium à profil persistant (la session SSO de Michel y reste) affiché sur l'écran virtuel.
 import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { DISPLAY, PROFILE_DIR, SCREEN, SESSION_FILE } from './config.mjs';
 import { displayEnv } from './display.mjs';
@@ -11,10 +12,20 @@ export class SessionExpiree extends Error {
 	}
 }
 
+/** La bulle « Traduire cette page ? » de Chromium apparaîtrait dans les captures et les vidéos. */
+async function couperTraduction(profileDir) {
+	const fichier = join(profileDir, 'Default', 'Preferences');
+	const prefs = existsSync(fichier) ? JSON.parse(await readFile(fichier, 'utf8')) : {};
+	prefs.translate = { ...prefs.translate, enabled: false };
+	await mkdir(join(profileDir, 'Default'), { recursive: true });
+	await writeFile(fichier, JSON.stringify(prefs));
+}
+
 export async function openBrowser({ url, mode, locale = 'fr', display = DISPLAY, profileDir = PROFILE_DIR, sessionFile = SESSION_FILE, initScript }) {
 	const lang = locale === 'en' ? 'en-US' : 'fr-FR';
 	const args = ['--window-position=0,0', `--window-size=${SCREEN.width + 1},${SCREEN.height + 1}`, `--lang=${lang}`, '--no-first-run', '--disable-session-crashed-bubble'];
 	if (mode === 'tournage') args.push('--kiosk');
+	await couperTraduction(profileDir);
 	const context = await chromium.launchPersistentContext(profileDir, {
 		headless: false,
 		viewport: null,
@@ -30,8 +41,34 @@ export async function openBrowser({ url, mode, locale = 'fr', display = DISPLAY,
 	if (existsSync(sessionFile)) await context.addCookies(JSON.parse(await readFile(sessionFile, 'utf8')));
 	if (initScript) await context.addInitScript(initScript);
 	const page = context.pages()[0] ?? (await context.newPage());
-	await page.goto(url, { waitUntil: 'domcontentloaded' });
+	await naviguer(page, url);
 	return { context, page };
+}
+
+// Les conteneurs Docker de la machine changent ses adresses IPv6 (fe80::) toutes les 20 à 30 s : Chromium
+// coupe alors les navigations en cours (ERR_NETWORK_CHANGED), pas les requêtes d'une page déjà ouverte.
+const coupeeParLeReseau = (texte) => /ERR_NETWORK_CHANGED/.test(texte ?? '');
+
+/** page.goto relancé tant que la navigation est coupée par un changement de réseau. */
+export async function naviguer(page, url, { essais = 4, pause = 1000 } = {}) {
+	for (let i = 1; ; i++) {
+		try {
+			return await page.goto(url, { waitUntil: 'domcontentloaded' });
+		} catch (error) {
+			if (i >= essais || !coupeeParLeReseau(error.message)) throw error;
+			await new Promise((r) => setTimeout(r, pause));
+		}
+	}
+}
+
+/** Compte les requêtes coupées par un changement de réseau (une prise filmée pendant une coupure est à refaire). */
+export function surveillerCoupures(page) {
+	let nombre = 0;
+	const ecouter = (request) => {
+		if (coupeeParLeReseau(request.failure()?.errorText)) nombre++;
+	};
+	page.on('requestfailed', ecouter);
+	return { nombre: () => nombre, arreter: () => page.off('requestfailed', ecouter) };
 }
 
 /** Garde les cookies de session (SSO) que Chromium efface à la fermeture ; le profil garde les autres. */
