@@ -7,7 +7,7 @@ import Brand from './Brand.astro';
 import Icon from './Icon.astro';
 import { BUILD } from '../config/site';
 import { DEFAULT_LOCALE, LOCALE_ENTRIES, languageSwitchHref, pagesById } from '../lib/pages';
-import { moduleEntries, navLinks, otherVersionUrl } from '../lib/navigation';
+import { moduleEntries, navLinks, otherVersionUrl, signOutUrl } from '../lib/navigation';
 import { localized } from '../data/modules';
 
 const { locale = 'fr', entry } = Astro.locals.starlightRoute;
@@ -81,16 +81,21 @@ const locales = LOCALE_ENTRIES;
 		}
 	</div>
 
-	{
-		BUILD === 'public' && (
-			<div class="kb-menu__foot">
+	<div class="kb-menu__foot">
+		{
+			BUILD === 'public' ? (
 				<a class="kb-menu__staff" href={otherVersionUrl(Astro.url.pathname, 'interne')}>
 					<Icon name="lock" size={17} />
 					{t('kb.staff')}
 				</a>
-			</div>
-		)
-	}
+			) : (
+				<a class="kb-menu__staff kb-menu__signout" href={signOutUrl(locale)}>
+					<Icon name="arrow-left" size={17} />
+					{t('kb.user.signOut')}
+				</a>
+			)
+		}
+	</div>
 </div>
 
 <style>
@@ -224,6 +229,11 @@ const locales = LOCALE_ENTRIES;
 		flex: 0 0 auto;
 		padding: 16px 20px 28px;
 		border-top: 1px solid var(--kb-border);
+	}
+	.kb-menu__staff.kb-menu__signout {
+		background: #fff;
+		color: var(--kb-navy);
+		border: 1px solid var(--kb-border);
 	}
 	.kb-menu__staff {
 		display: flex;

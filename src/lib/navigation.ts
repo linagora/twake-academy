@@ -45,3 +45,12 @@ export function moduleEntries(
 export function otherVersionUrl(pathname: string, target: 'public' | 'interne'): string {
 	return new URL(pathname, SITE_URLS[target]).href;
 }
+
+/**
+ * Déconnexion (build interne) : endpoint standard d'oauth2-proxy, puis retour sur la même
+ * langue du site public. En démo, Hermes traduit cette adresse en déconnexion Authelia.
+ */
+export function signOutUrl(locale: string): string {
+	const back = new URL(pageUrl(locale), SITE_URLS.public).href;
+	return `/oauth2/sign_out?rd=${encodeURIComponent(back)}`;
+}

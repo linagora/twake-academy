@@ -19,6 +19,9 @@ const walk = (dir) =>
 		return statSync(path).isDirectory() ? walk(path) : [path];
 	});
 
+// Adresses servies par le proxy d'authentification (oauth2-proxy), pas par le site statique.
+const PROXY_PREFIXES = ['/oauth2/'];
+
 const pages = walk(distDir).filter((path) => path.endsWith('.html'));
 const broken = [];
 
@@ -30,6 +33,7 @@ for (const file of pages) {
 		const path = decodeURI(link.split(/[?#]/)[0]);
 		if (!path) continue;
 		const target = path.startsWith('/') ? path : posix.join(posix.dirname(pageUrl + 'x'), path);
+		if (PROXY_PREFIXES.some((prefix) => target.startsWith(prefix))) continue;
 		if (!resolves(target)) broken.push(`${relative('.', file)} → ${link}`);
 	}
 }

@@ -115,5 +115,7 @@
 	"pagefind.one_result": "Un résultat pour [SEARCH_TERM]",
 	"pagefind.alt_search": "Aucun résultat pour [SEARCH_TERM]. Résultats pour [DIFFERENT_TERM] à la place",
 	"pagefind.search_suggestion": "Aucun résultat pour [SEARCH_TERM]. Essayez l’une des recherches suivantes :",
-	"pagefind.searching": "Recherche de [SEARCH_TERM]…"
+	"pagefind.searching": "Recherche de [SEARCH_TERM]…",
+	"kb.user.menu": "Compte",
+	"kb.user.signOut": "Se déconnecter"
 }

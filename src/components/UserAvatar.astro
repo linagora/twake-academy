@@ -1,16 +1,36 @@
 ---
 /**
- * Initiales de la personne connectée (build interne). Lues côté navigateur sur
+ * Personne connectée (build interne) : initiales dans un bouton qui ouvre un menu
+ * (nom, adresse, « Se déconnecter »). L'identité est lue côté navigateur sur
  * /oauth2/userinfo, servi par oauth2-proxy (même origine). Masqué si indisponible.
  */
+import Icon from './Icon.astro';
+import { signOutUrl } from '../lib/navigation';
+
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
 const t = Astro.locals.t;
 ---
 
-<span class="kb-avatar" data-kb-avatar data-label={t('kb.user.signedIn')} hidden></span>
+<div class="kb-user" data-kb-user hidden>
+	<button type="button" class="kb-avatar" popovertarget="kb-user-menu" aria-haspopup="menu" data-label={t('kb.user.menu')}></button>
+	<div id="kb-user-menu" class="kb-user-menu" popover>
+		<p class="kb-user-menu__who">
+			<span class="kb-user-menu__name" data-kb-user-name></span>
+			<span class="kb-user-menu__email" data-kb-user-email></span>
+		</p>
+		<a class="kb-user-menu__signout" href={signOutUrl(locale)}>
+			<Icon name="arrow-left" size={16} />
+			{t('kb.user.signOut')}
+		</a>
+	</div>
+</div>
 
 <script>
-	const avatar = document.querySelector<HTMLElement>('[data-kb-avatar]');
-	if (avatar) {
+	const root = document.querySelector<HTMLElement>('[data-kb-user]');
+	const button = root?.querySelector<HTMLButtonElement>('.kb-avatar');
+	const menu = root?.querySelector<HTMLElement>('.kb-user-menu');
+
+	if (root && button && menu) {
 		fetch('/oauth2/userinfo', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
 			.then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
 			.then((user: { email?: string; preferredUsername?: string; user?: string }) => {
@@ -18,31 +38,102 @@ const t = Astro.locals.t;
 				const parts = name.split(/[._\s-]+/).filter(Boolean);
 				const initials = (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase();
 				if (!initials) return;
-				avatar.textContent = initials;
-				avatar.setAttribute('role', 'img');
-				avatar.setAttribute('aria-label', `${avatar.dataset.label} : ${user.email ?? name}`);
-				avatar.title = user.email ?? name;
-				avatar.hidden = false;
+				button.textContent = initials;
+				button.setAttribute('aria-label', `${button.dataset.label} : ${user.email ?? name}`);
+				root.querySelector('[data-kb-user-name]')!.textContent = name;
+				root.querySelector('[data-kb-user-email]')!.textContent = user.email ?? '';
+				root.hidden = false;
 			})
 			.catch(() => {});
+
+		// Le menu (couche supérieure du navigateur) se place sous l'avatar.
+		menu.addEventListener('beforetoggle', (event) => {
+			if ((event as ToggleEvent).newState !== 'open') return;
+			const rect = button.getBoundingClientRect();
+			menu.style.top = `${rect.bottom + 8}px`;
+			menu.style.right = `${Math.max(8, document.documentElement.clientWidth - rect.right)}px`;
+		});
+		menu.addEventListener('toggle', (event) => {
+			button.setAttribute('aria-expanded', String((event as ToggleEvent).newState === 'open'));
+		});
 	}
 </script>
 
 <style>
+	.kb-user[hidden] {
+		display: none;
+	}
 	.kb-avatar {
 		width: 40px;
 		height: 40px;
 		flex: 0 0 40px;
+		border: 0;
 		border-radius: 50%;
 		background: #2e8b57;
 		color: #fff;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		font: inherit;
 		font-size: 14px;
 		font-weight: 600;
+		cursor: pointer;
+		position: relative;
 	}
-	.kb-avatar[hidden] {
-		display: none;
+	.kb-avatar::after {
+		content: '';
+		position: absolute;
+		inset: -2px;
+		border-radius: 50%;
+	}
+	.kb-avatar:hover {
+		background: #267a4b;
+	}
+	.kb-user-menu {
+		position: fixed;
+		inset: auto;
+		margin: 0;
+		min-width: 240px;
+		max-width: min(320px, calc(100vw - 16px));
+		padding: 8px;
+		border: 1px solid var(--kb-border);
+		border-radius: 14px;
+		background: #fff;
+		color: var(--kb-ink);
+		box-shadow: 0 16px 40px -12px rgba(10, 32, 74, 0.3);
+	}
+	.kb-user-menu__who {
+		margin: 0;
+		padding: 10px 12px 12px;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		border-bottom: 1px solid var(--kb-border);
+	}
+	.kb-user-menu__name {
+		font-weight: 600;
+		color: var(--kb-navy);
+	}
+	.kb-user-menu__email {
+		font-size: 13px;
+		color: var(--kb-slate);
+		overflow-wrap: anywhere;
+	}
+	.kb-user-menu__signout {
+		margin-top: 6px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		padding: 0 12px;
+		border-radius: 10px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--kb-navy);
+		text-decoration: none;
+	}
+	.kb-user-menu__signout:hover {
+		background: var(--kb-bg-chip);
+		color: var(--kb-red);
 	}
 </style>

@@ -115,5 +115,7 @@
 	"pagefind.one_result": "[COUNT] result for [SEARCH_TERM]",
 	"pagefind.alt_search": "No results for [SEARCH_TERM]. Showing results for [DIFFERENT_TERM] instead",
 	"pagefind.search_suggestion": "No results for [SEARCH_TERM]. Try one of the following searches:",
-	"pagefind.searching": "Searching for [SEARCH_TERM]…"
+	"pagefind.searching": "Searching for [SEARCH_TERM]…",
+	"kb.user.menu": "Account",
+	"kb.user.signOut": "Sign out"
 }
