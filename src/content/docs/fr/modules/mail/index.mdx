@@ -16,8 +16,6 @@ videos:
   - youtube: A_COMPLETER
     titre: { fr: "Configurer des règles de tri", en: "Set up sorting rules" }
   - youtube: A_COMPLETER
-    titre: { fr: "Activer un message d’absence", en: "Turn on an out-of-office message" }
-  - youtube: A_COMPLETER
     titre: { fr: "Travailler dans une boîte partagée", en: "Work in a shared mailbox" }
 sidebar:
   order: 2
@@ -26,6 +24,7 @@ sidebar:
 import Videos from '../../../../../components/Videos.astro';
 import Interne from '../../../../../components/Interne.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
 
 <Videos />
 
@@ -38,6 +37,10 @@ import Essentiel from '../../../../../components/Essentiel.astro';
 - **Rapidité** : usage multi-appareils, envoi d’e-mails et échange de données en temps réel.
 
 </Essentiel>
+
+## Que voulez-vous faire ?
+
+<ModuleActions module="mail" />
 
 ## Aperçu
 
