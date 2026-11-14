@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { DISPLAY, ensureSecretsDir, SCREEN, SECRETS_DIR, VNC_PASSWD_FILE, VNC_PORT } from './config.mjs';
+import { DISPLAY, ensureSecretsDir, SCREEN, SECRETS_DIR, VNC_PASSWORD_FILE, VNC_PORT } from './config.mjs';
 
 const run = promisify(execFile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -49,9 +49,23 @@ export async function startXvfb({ display = DISPLAY, screen = SCREEN } = {}) {
 	return proc;
 }
 
-export async function startVnc({ display = DISPLAY, port = VNC_PORT, passwdFile = VNC_PASSWD_FILE } = {}) {
-	const proc = spawn('x11vnc', ['-display', display, '-auth', xauthFile(display), '-localhost', '-rfbport', String(port), '-rfbauth', passwdFile, '-forever', '-shared', '-noxdamage', '-quiet'], { stdio: 'ignore' });
-	await waitFor(async () => (await run('bash', ['-c', `exec 3<>/dev/tcp/127.0.0.1/${port}`])) !== undefined, `x11vnc :${port}`);
+// Le mot de passe est lu dans son fichier (600), jamais passé en argument : `ps` le montrerait à tous.
+// x11vnc doit écouter lui-même sur 127.0.0.1 et ::1 : un autre compte qui aurait pris le port
+// recevrait sinon le tunnel de Michel et pourrait lui montrer une fausse page de connexion.
+export async function startVnc({ display = DISPLAY, port = VNC_PORT, passwordFile = VNC_PASSWORD_FILE } = {}) {
+	const proc = spawn('x11vnc', ['-display', display, '-auth', xauthFile(display), '-localhost', '-rfbport', String(port), '-passwdfile', passwordFile, '-forever', '-shared', '-noxdamage', '-quiet'], { stdio: 'ignore' });
+	const ecoute = async () => {
+		if (proc.exitCode !== null) throw new Error('x11vnc arrêté');
+		const { stdout } = await run('ss', ['-Hltnp', `sport = :${port}`]);
+		const siennes = stdout.split('\n').filter((l) => l.includes(`pid=${proc.pid},`));
+		return ['127.0.0.1', '[::1]'].every((a) => siennes.some((l) => l.includes(`${a}:${port} `)));
+	};
+	try {
+		await waitFor(ecoute, `x11vnc :${port}`, 30);
+	} catch {
+		await stopProcess(proc);
+		throw new Error(`x11vnc n'a pas pu prendre le port ${port} (déjà utilisé par un autre programme ?)`);
+	}
 	return proc;
 }
 

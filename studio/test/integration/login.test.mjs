@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -32,5 +32,31 @@ test('login garde les cookies de session SSO quand on l’arrête par SIGTERM', 
 	} finally {
 		login.kill('SIGKILL');
 		server.close();
+	}
+});
+
+test('login ne passe jamais le mot de passe VNC en argument de commande (visible dans ps)', async () => {
+	const secrets = await mkdtemp(join(tmpdir(), 'kb-secrets-'));
+	const bin = await mkdtemp(join(tmpdir(), 'kb-bin-'));
+	const journal = join(bin, 'argv.log');
+	// x11vnc espion : note ses arguments puis lance le vrai.
+	await writeFile(join(bin, 'x11vnc'), `#!/bin/sh\necho "$@" >> ${journal}\nexec /usr/bin/x11vnc "$@"\n`);
+	await chmod(join(bin, 'x11vnc'), 0o755);
+	const login = spawn(process.execPath, ['bin/login.mjs', 'about:blank'], {
+		cwd: join(import.meta.dirname, '..', '..'),
+		env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':98', STUDIO_VNC_PORT: '5998' },
+		stdio: ['pipe', 'pipe', 'inherit'],
+	});
+	try {
+		let sortie = '';
+		for await (const chunk of login.stdout) if ((sortie += chunk).includes('Appuyez sur Entrée')) break;
+		login.kill('SIGTERM');
+		await once(login, 'exit');
+		const password = (await readFile(join(secrets, 'vnc.password'), 'utf8')).trim();
+		const argv = await readFile(journal, 'utf8');
+		assert.ok(argv.includes('-rfbport'), 'x11vnc espion non appelé');
+		assert.ok(!argv.includes(password), `mot de passe visible dans les arguments : ${argv}`);
+	} finally {
+		login.kill('SIGKILL');
 	}
 });

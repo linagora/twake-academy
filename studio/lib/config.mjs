@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 export const SECRETS_DIR = process.env.STUDIO_SECRETS_DIR ?? join(homedir(), '.config', 'twake-academy-studio');
 export const PROFILE_DIR = join(SECRETS_DIR, 'chromium-profile');
-export const VNC_PASSWD_FILE = join(SECRETS_DIR, 'vnc.passwd');
 export const VNC_PASSWORD_FILE = join(SECRETS_DIR, 'vnc.password');
 export const GRADIUM_KEY_FILE = join(SECRETS_DIR, 'gradium-api-key');
 export const VOICES_FILE = join(SECRETS_DIR, 'voices.json');
