@@ -18,3 +18,7 @@ Format : contexte — décision — raison.
 - **Favicon** — Starlight attend un favicon dans `public/`, ce que la règle 3 interdit pour les médias. — Exception unique : `public/favicon.png`, découpé dans le logo Twake. — Élément d'interface identique dans les deux builds, sans contenu : aucun risque de fuite.
 - **URL des sites** — Nécessaires au sitemap et aux bascules public/interne. — Variables `PUBLIC_SITE_URL`, `INTERNAL_SITE_URL`, `EDIT_LINK_BASE_URL` ; valeurs par défaut en `.example` (domaine réservé). — [À COMPLÉTER] avec les vrais domaines avant la mise en production. Le lien « Modifier » n'apparaît que si `EDIT_LINK_BASE_URL` est défini.
 - **Polices** — Pas de Google Fonts. — `@fontsource/inter` (400, 500, 600) et `@fontsource/inter-tight` (600), sous-ensemble latin seulement. — Couvre le français et l'anglais ; fichiers servis depuis `_astro/`.
+
+## Aperçu en ligne (hors phases)
+
+- **Aperçu sur twake-academy.maudet.cloud** — Demande de publication rapide, avant la phase 5. — Seule la version **publique** est publiée : `scripts/deploy-preview.sh` la construit avec `PUBLIC_SITE_URL`, bloque si `check:leaks` ou `check:links` échoue, puis la synchronise vers `~/apps/twake-academy/site` sur Athena (nginx 1.30.6 en conteneur, lecture seule, `100.64.110.85:8140`). Hermes termine le TLS et relaie via Tailscale, avec `X-Robots-Tag: noindex`. — La version interne attend le SSO Twake IAM (phase 5). L'aperçu n'est pas un site officiel : il ne doit pas être indexé.
