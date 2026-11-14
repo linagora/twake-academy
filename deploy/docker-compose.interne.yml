@@ -1,0 +1,68 @@
+# Version interne derrière oauth2-proxy (OIDC générique ; émetteur : Twake IAM / LemonLDAP::NG).
+#
+#   cp deploy/interne.env.example deploy/interne.env   # puis renseigner les valeurs
+#   docker compose -f deploy/docker-compose.interne.yml --env-file deploy/interne.env up -d --build
+#
+# Seul oauth2-proxy est exposé ; le serveur web n'est joignable que par lui (réseau interne).
+# Placer un reverse proxy TLS devant le port publié (HSTS, certificat).
+
+name: twake-academy-interne
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        KB_AUDIENCE: interne
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL manquant}
+        INTERNAL_SITE_URL: ${INTERNAL_SITE_URL:?INTERNAL_SITE_URL manquant}
+        EDIT_LINK_BASE_URL: ${EDIT_LINK_BASE_URL:-}
+    image: ${KB_IMAGE:-twake-academy:interne}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    networks:
+      - site
+
+  oauth2-proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+    restart: unless-stopped
+    depends_on:
+      - web
+    read_only: true
+    environment:
+      OAUTH2_PROXY_PROVIDER: oidc
+      OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: Twake IAM
+      OAUTH2_PROXY_OIDC_ISSUER_URL: ${OIDC_ISSUER_URL:?OIDC_ISSUER_URL manquant}
+      OAUTH2_PROXY_CLIENT_ID: ${OIDC_CLIENT_ID:?OIDC_CLIENT_ID manquant}
+      OAUTH2_PROXY_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?OIDC_CLIENT_SECRET manquant}
+      OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
+      OAUTH2_PROXY_SCOPE: openid email profile
+      OAUTH2_PROXY_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAIN:?ALLOWED_EMAIL_DOMAIN manquant}
+      OAUTH2_PROXY_REDIRECT_URL: ${INTERNAL_SITE_URL}/oauth2/callback
+      OAUTH2_PROXY_UPSTREAMS: http://web:8080/
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      # Adresses du reverse proxy autorisées à fournir les en-têtes X-Forwarded-*.
+      OAUTH2_PROXY_TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10}
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      OAUTH2_PROXY_COOKIE_NAME: _twake_academy
+      OAUTH2_PROXY_COOKIE_SECRET: ${COOKIE_SECRET:?COOKIE_SECRET manquant}
+      OAUTH2_PROXY_COOKIE_SECURE: "true"
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_EXPIRE: 12h
+      OAUTH2_PROXY_SILENCE_PING_LOGGING: "true"
+    ports:
+      - "${KB_BIND:-127.0.0.1}:${KB_PORT:-4180}:4180"
+    networks:
+      - site
+      - egress
+
+networks:
+  # Réseau sans accès extérieur : le site n'est atteignable qu'à travers oauth2-proxy.
+  site:
+    internal: true
+  # Accès sortant d'oauth2-proxy vers l'émetteur OIDC.
+  egress: {}

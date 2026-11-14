@@ -1,0 +1,25 @@
+# Version publique : nginx seul, sans authentification.
+#
+#   PUBLIC_SITE_URL=https://academy.example.org docker compose -f deploy/docker-compose.public.yml up -d --build
+#
+# Placer un reverse proxy TLS devant le port publié (HSTS, certificat).
+
+name: twake-academy-public
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        KB_AUDIENCE: public
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL manquant}
+        INTERNAL_SITE_URL: ${INTERNAL_SITE_URL:-}
+        EDIT_LINK_BASE_URL: ${EDIT_LINK_BASE_URL:-}
+    image: ${KB_IMAGE:-twake-academy:public}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "${KB_BIND:-127.0.0.1}:${KB_PORT:-8080}:8080"

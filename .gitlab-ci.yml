@@ -1,0 +1,60 @@
+# Intégration continue : vérifications, puis les deux builds avec des artefacts séparés.
+# Le build public échoue si le test de fuite (check:leaks) échoue.
+
+default:
+  image: node:24.22.1-alpine
+  before_script:
+    - apk add --no-cache git
+    - npm ci --no-audit --no-fund
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+
+variables:
+  # Historique complet : dates « Mis à jour le » exactes.
+  GIT_DEPTH: 0
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  ASTRO_TELEMETRY_DISABLED: "1"
+  # URL des sites : à définir dans Settings > CI/CD > Variables.
+  # PUBLIC_SITE_URL, INTERNAL_SITE_URL, EDIT_LINK_BASE_URL
+
+stages:
+  - check
+  - build
+
+check:
+  stage: check
+  script:
+    # astro check + build public + test de fuite + build interne + liens cassés
+    - npm run check
+
+build:public:
+  stage: build
+  needs: [check]
+  script:
+    - npm run check:leaks
+    - node scripts/check-links.mjs dist/public
+    - node scripts/csp.mjs dist/public --nginx > dist/csp-public.conf
+  artifacts:
+    name: twake-academy-public-$CI_COMMIT_SHORT_SHA
+    paths:
+      - dist/public/
+      - dist/csp-public.conf
+    expire_in: 30 days
+
+build:interne:
+  stage: build
+  needs: [check]
+  script:
+    - npm run build:interne
+    - node scripts/check-links.mjs dist/interne
+    - node scripts/csp.mjs dist/interne --nginx > dist/csp-interne.conf
+  artifacts:
+    name: twake-academy-interne-$CI_COMMIT_SHORT_SHA
+    paths:
+      - dist/interne/
+      - dist/csp-interne.conf
+    expire_in: 30 days

@@ -11,6 +11,7 @@ import InternalBanner from '../components/InternalBanner.astro';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
 import MobileMenu from '../components/MobileMenu.astro';
 import SearchTrigger from '../components/SearchTrigger.astro';
+import UserAvatar from '../components/UserAvatar.astro';
 import { BUILD } from '../config/site';
 import { pagesById } from '../lib/pages';
 import { navLinks, otherVersionUrl } from '../lib/navigation';
@@ -43,6 +44,7 @@ const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((li
 		)}
 		<div class="kb-desktop-only kb-header__end">
 			<LanguageSwitch />
+			{BUILD === 'interne' && <UserAvatar />}
 			{BUILD === 'public' && isHome && (
 				<a class="kb-button-navy" href={otherVersionUrl(Astro.url.pathname, 'interne')}>
 					<Icon name="lock" size={16} />

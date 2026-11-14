@@ -7,7 +7,7 @@
  */
 import { BLOCKS, isVisible } from '../config/audiences.mjs';
 
-const visible = isVisible(BLOCKS.Interne, import.meta.env.KB_AUDIENCE);
+const visible = isVisible(BLOCKS.Interne, __KB_BUILD__);
 ---
 
 {

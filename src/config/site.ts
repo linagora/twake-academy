@@ -9,12 +9,11 @@ export type FooterKey = KeysUnder<'kb.footer.'>;
 
 export type Build = 'public' | 'interne';
 
-export const BUILD = import.meta.env.KB_AUDIENCE as Build;
+/** Build courant (KB_AUDIENCE), fixé par astro.config.mjs. */
+export const BUILD: Build = __KB_BUILD__;
 
-export const SITE_URLS: Record<Build, string> = {
-	public: import.meta.env.PUBLIC_SITE_URL,
-	interne: import.meta.env.INTERNAL_SITE_URL,
-};
+/** URL de base des deux versions (PUBLIC_SITE_URL, INTERNAL_SITE_URL). */
+export const SITE_URLS: Record<Build, string> = __KB_SITE_URLS__;
 
 /**
  * Liens externes. Une valeur `undefined` masque le lien partout.

@@ -1,0 +1,48 @@
+---
+/**
+ * Initiales de la personne connectée (build interne). Lues côté navigateur sur
+ * /oauth2/userinfo, servi par oauth2-proxy (même origine). Masqué si indisponible.
+ */
+const t = Astro.locals.t;
+---
+
+<span class="kb-avatar" data-kb-avatar data-label={t('kb.user.signedIn')} hidden></span>
+
+<script>
+	const avatar = document.querySelector<HTMLElement>('[data-kb-avatar]');
+	if (avatar) {
+		fetch('/oauth2/userinfo', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+			.then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+			.then((user: { email?: string; preferredUsername?: string; user?: string }) => {
+				const name = user.preferredUsername || user.email?.split('@')[0] || user.user || '';
+				const parts = name.split(/[._\s-]+/).filter(Boolean);
+				const initials = (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase();
+				if (!initials) return;
+				avatar.textContent = initials;
+				avatar.setAttribute('role', 'img');
+				avatar.setAttribute('aria-label', `${avatar.dataset.label} : ${user.email ?? name}`);
+				avatar.title = user.email ?? name;
+				avatar.hidden = false;
+			})
+			.catch(() => {});
+	}
+</script>
+
+<style>
+	.kb-avatar {
+		width: 40px;
+		height: 40px;
+		flex: 0 0 40px;
+		border-radius: 50%;
+		background: #2e8b57;
+		color: #fff;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 14px;
+		font-weight: 600;
+	}
+	.kb-avatar[hidden] {
+		display: none;
+	}
+</style>

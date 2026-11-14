@@ -1,0 +1,8 @@
+node_modules
+dist
+.astro
+.playwright-mcp
+design
+content-seed
+.env
+.env.*

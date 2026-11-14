@@ -30,10 +30,11 @@ export default defineConfig({
 		processor: satteri({ mdastPlugins: [audienceBlocksPlugin(build)] }),
 	},
 	vite: {
+		// Constantes de build dédiées : Astro remplace import.meta.env.* par les variables
+		// d'environnement, même vides, ce qui écraserait les valeurs par défaut.
 		define: {
-			'import.meta.env.KB_AUDIENCE': JSON.stringify(build),
-			'import.meta.env.PUBLIC_SITE_URL': JSON.stringify(PUBLIC_SITE_URL),
-			'import.meta.env.INTERNAL_SITE_URL': JSON.stringify(INTERNAL_SITE_URL),
+			__KB_BUILD__: JSON.stringify(build),
+			__KB_SITE_URLS__: JSON.stringify({ public: PUBLIC_SITE_URL, interne: INTERNAL_SITE_URL }),
 		},
 	},
 	integrations: [
@@ -61,6 +62,7 @@ export default defineConfig({
 				PageSidebar: './src/overrides/PageSidebar.astro',
 				PageTitle: './src/overrides/PageTitle.astro',
 				Footer: './src/overrides/Footer.astro',
+				ThemeProvider: './src/overrides/ThemeProvider.astro',
 			},
 			expressiveCode: {
 				themes: ['github-dark-default'],

@@ -5,3 +5,5 @@ dist/
 .env.*
 !.env.example
 .playwright-mcp/
+deploy/interne.env
+deploy/public.env
