@@ -1,0 +1,22 @@
+# Aperçu de démonstration (scripts/deploy-preview.sh) : une version servie par nginx
+# sur l'IP Tailscale d'Athena ; Hermes fait le reverse proxy TLS.
+# Version interne : protégée sur Hermes par Authelia (démo), pas par oauth2-proxy.
+# En production, utiliser docker-compose.public.yml et docker-compose.interne.yml.
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        KB_AUDIENCE: ${KB_AUDIENCE:?KB_AUDIENCE manquant}
+        PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL manquant}
+        INTERNAL_SITE_URL: ${INTERNAL_SITE_URL:?INTERNAL_SITE_URL manquant}
+        EDIT_LINK_BASE_URL: ${EDIT_LINK_BASE_URL:-}
+    image: twake-academy:preview-${KB_AUDIENCE}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "${KB_BIND:-100.64.110.85}:${KB_PORT:?KB_PORT manquant}:8080"

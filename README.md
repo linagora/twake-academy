@@ -117,7 +117,7 @@ docker build -f deploy/Dockerfile --build-arg KB_AUDIENCE=public \
 
 **Intégration continue** (`.gitlab-ci.yml`) : `check`, puis `build:public` (échoue si `check:leaks` échoue) et `build:interne`, artefacts séparés. La construction et la publication d'images restent à brancher sur le registre choisi.
 
-**Aperçu** : la version publique tourne sur https://twake-academy.maudet.cloud (`scripts/deploy-preview.sh`, image de production servie par Athena, reverse proxy Hermes).
+**Aperçu de démonstration** : version publique sur https://twake-academy.maudet.cloud (`scripts/deploy-preview.sh`), version interne sur https://twake-academy-interne.maudet.cloud (`scripts/deploy-preview.sh interne`). Les images de production tournent sur Athena, derrière le reverse proxy Hermes. Pour la démo, la version interne est protégée par l'Authelia de Hermes et non par oauth2-proxy ; les vhosts sont copiés dans `deploy/preview/`.
 
 ## Qualité
 

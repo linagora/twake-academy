@@ -1,24 +1,34 @@
 #!/usr/bin/env bash
-# Publie la version PUBLIQUE sur l'aperçu https://twake-academy.maudet.cloud
-# avec l'image de production (deploy/Dockerfile : test de fuite, CSP, nginx non root).
-# Athena sert l'image sur son IP Tailscale ; Hermes fait le reverse proxy TLS.
-# La version interne n'est jamais publiée ici : elle exige le SSO (deploy/docker-compose.interne.yml).
+# Publie l'aperçu de démonstration avec l'image de production (deploy/Dockerfile :
+# test de fuite, CSP, nginx non root). Athena sert l'image sur son IP Tailscale,
+# Hermes fait le reverse proxy TLS.
+#
+#   scripts/deploy-preview.sh            version publique  → https://twake-academy.maudet.cloud
+#   scripts/deploy-preview.sh interne    version interne   → https://twake-academy-interne.maudet.cloud
+#                                        (protégée par Authelia sur Hermes)
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+export KB_AUDIENCE="${1:-public}"
 export PUBLIC_SITE_URL="${PUBLIC_SITE_URL:-https://twake-academy.maudet.cloud}"
+export INTERNAL_SITE_URL="${INTERNAL_SITE_URL:-https://twake-academy-interne.maudet.cloud}"
 export KB_BIND="${KB_BIND:-100.64.110.85}"
-export KB_PORT="${KB_PORT:-8140}"
-export KB_IMAGE="${KB_IMAGE:-twake-academy:preview}"
+case "$KB_AUDIENCE" in
+	public) export KB_PORT="${KB_PORT:-8140}" ;;
+	interne) export KB_PORT="${KB_PORT:-8141}" ;;
+	*) echo "Usage : $0 [public|interne]" >&2; exit 1 ;;
+esac
 
 compose() {
-	sudo --preserve-env=PUBLIC_SITE_URL,KB_BIND,KB_PORT,KB_IMAGE \
-		docker compose -p twake-academy-preview -f deploy/docker-compose.public.yml "$@"
+	sudo --preserve-env=KB_AUDIENCE,PUBLIC_SITE_URL,INTERNAL_SITE_URL,KB_BIND,KB_PORT \
+		docker compose -p "twake-academy-preview-$KB_AUDIENCE" -f deploy/docker-compose.preview.yml "$@"
 }
 
-# Le build de l'image échoue si check:leaks ou check:links échoue.
+# Le build de l'image échoue si check:leaks (version publique) ou check:links échoue.
 compose build
 compose up -d
 
-echo "Publié : $PUBLIC_SITE_URL ($(git rev-parse --short HEAD))"
+url="$PUBLIC_SITE_URL"
+[ "$KB_AUDIENCE" = interne ] && url="$INTERNAL_SITE_URL"
+echo "Publié : $url ($KB_AUDIENCE, $(git rev-parse --short HEAD))"
