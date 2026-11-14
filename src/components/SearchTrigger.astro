@@ -16,10 +16,10 @@ const placeholder = t(BUILD === 'interne' ? 'kb.search.placeholderInterne' : 'kb
 
 {
 	variant === 'field' ? (
-		<button type="button" class="kb-search-field" data-kb-search aria-label={t('kb.search.open')}>
+		<button type="button" class="kb-search-field" data-kb-search>
 			<Icon name="search" size={18} />
 			<span class="kb-search-field__placeholder">{placeholder}</span>
-			{BUILD !== 'interne' && <kbd class="kb-search-field__kbd">Ctrl K</kbd>}
+			{BUILD !== 'interne' && <kbd class="kb-search-field__kbd" aria-hidden="true">Ctrl K</kbd>}
 		</button>
 	) : (
 		<button type="button" class="kb-icon-button" data-kb-search aria-label={t('kb.search.open')}>

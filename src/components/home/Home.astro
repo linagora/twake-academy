@@ -49,13 +49,13 @@ const paths = PATHS.map((item) => ({
 			<p class="kb-eyebrow-pink"><span class="kb-hero__dot" aria-hidden="true"></span>{t('kb.home.eyebrow')}</p>
 			<h1 id="_top">{t('kb.home.heading')}</h1>
 			<p class="kb-hero__lead">{t('kb.home.lead')}</p>
-			<button type="button" class="kb-hero__search" data-kb-search aria-label={t('kb.search.open')}>
+			<button type="button" class="kb-hero__search" data-kb-search>
 				<Icon name="search" size={22} class="kb-hero__search-icon" />
 				<span class="kb-hero__placeholder">
 					<span class="kb-hero__placeholder-long">{t('kb.home.searchPlaceholder')}</span>
 					<span class="kb-hero__placeholder-short">{t('kb.home.searchPlaceholderShort')}</span>
 				</span>
-				<kbd class="kb-search-field__kbd kb-hero__kbd">Ctrl K</kbd>
+				<kbd class="kb-search-field__kbd kb-hero__kbd" aria-hidden="true">Ctrl K</kbd>
 				<span class="kb-hero__submit">
 					<span class="kb-hero__submit-text">{t('kb.home.searchButton')}</span>
 					<Icon name="search" size={20} class="kb-hero__submit-icon" />
@@ -420,7 +420,7 @@ const paths = PATHS.map((item) => ({
 	.kb-shot__caption {
 		margin-left: 16px;
 		font-size: 12px;
-		color: var(--kb-muted);
+		color: var(--kb-slate);
 	}
 	.kb-shot img {
 		display: block;

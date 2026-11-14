@@ -8,33 +8,44 @@ export const groupHasCurrent = (group: SidebarGroup): boolean =>
 	group.entries.some((entry) => (entry.type === 'link' ? entry.isCurrent : groupHasCurrent(entry)));
 
 /**
- * Groupes de module (dossier `modules/<module>/`) : libellé = nom du module.
- * Un groupe qui ne contient que la page du module devient un simple lien ;
- * sinon la page du module y figure sous le libellé « Présentation ».
+ * Groupes de module (dossier `modules/<module>/`) : libellé = nom du module, page du module
+ * en premier sous le libellé « Présentation ». Un groupe qui ne contient que la page du module
+ * devient un simple lien. Les modules sont rangés dans l'ordre de src/data/modules.ts, quel que
+ * soit le `sidebar.order` des guides qu'ils contiennent.
  */
-export function relabelModuleGroups(
+export function organizeModules(
 	entries: SidebarEntry[],
-	moduleNameAt: (href: string) => string | undefined,
+	moduleAt: (href: string) => { name: string; rank: number } | undefined,
 	overviewLabel: string
 ): SidebarEntry[] {
-	return entries.map((entry) => {
-		if (entry.type === 'link') return entry;
-		const entriesInGroup = relabelModuleGroups(entry.entries, moduleNameAt, overviewLabel);
+	const ranked = entries.map((entry, index) => {
+		if (entry.type === 'link') return { entry, rank: moduleAt(entry.href)?.rank ?? -1, index };
+		const children = organizeModules(entry.entries, moduleAt, overviewLabel);
 		// Groupe de module : une seule page de module, et toutes les autres pages rangées sous elle.
-		const moduleLinks = entriesInGroup.filter(
-			(child): child is SidebarLink => child.type === 'link' && moduleNameAt(child.href) !== undefined
+		const moduleLinks = children.filter(
+			(child): child is SidebarLink => child.type === 'link' && moduleAt(child.href) !== undefined
 		);
 		const moduleLink = moduleLinks.length === 1 ? moduleLinks[0] : undefined;
 		const isModuleGroup =
 			moduleLink !== undefined &&
-			entriesInGroup.every((child) => child === moduleLink || (child.type === 'link' && child.href.startsWith(moduleLink.href)));
-		if (!moduleLink || !isModuleGroup) return { ...entry, entries: entriesInGroup };
-		const name = moduleNameAt(moduleLink.href)!;
-		if (entriesInGroup.length === 1) return { ...moduleLink, label: name };
-		return {
-			...entry,
-			label: name,
-			entries: entriesInGroup.map((child) => (child === moduleLink ? { ...child, label: overviewLabel } : child)),
-		};
+			children.every((child) => child === moduleLink || (child.type === 'link' && child.href.startsWith(moduleLink.href)));
+		if (!moduleLink || !isModuleGroup) return { entry: { ...entry, entries: children } as SidebarEntry, rank: -1, index };
+		const module = moduleAt(moduleLink.href)!;
+		const grouped: SidebarEntry =
+			children.length === 1
+				? { ...moduleLink, label: module.name }
+				: {
+						...entry,
+						label: module.name,
+						entries: [{ ...moduleLink, label: overviewLabel }, ...children.filter((child) => child !== moduleLink)],
+					};
+		return { entry: grouped, rank: module.rank, index };
 	});
+	// Tri stable : les entrées hors module gardent leur place relative, en tête.
+	return ranked.sort((a, b) => a.rank - b.rank || a.index - b.index).map(({ entry }) => entry);
+}
+
+/** Liens de la barre latérale, dans l'ordre d'affichage. */
+export function flattenLinks(entries: SidebarEntry[]): SidebarLink[] {
+	return entries.flatMap((entry) => (entry.type === 'link' ? [entry] : flattenLinks(entry.entries)));
 }

@@ -1,0 +1,235 @@
+# Contribuer à Twake Academy
+
+Ce guide s'adresse aux rédactrices et rédacteurs, sans connaissances techniques. Toutes les pages du site sont de simples fichiers texte au format Markdown, rangés dans le dossier `src/content/docs/`. On les modifie dans GitLab, puis une autre personne relit la modification avant publication.
+
+Une règle avant tout : **n'inventez rien.** Chiffres, clients et fonctionnalités doivent venir de la présentation officielle (`docs/sources/presentation-twake.md`). Quand une information manque, écrivez `[À COMPLÉTER]`.
+
+## Sommaire
+
+1. [Où sont les pages](#1-où-sont-les-pages)
+2. [Modifier une page existante](#2-modifier-une-page-existante)
+3. [Créer une page](#3-créer-une-page)
+4. [Rendre une page publique](#4-rendre-une-page-publique)
+5. [Ajouter une vidéo](#5-ajouter-une-vidéo)
+6. [Ajouter un bloc interne](#6-ajouter-un-bloc-interne)
+7. [Mettre en forme](#7-mettre-en-forme)
+8. [Traduire une page](#8-traduire-une-page)
+9. [Prévisualiser](#9-prévisualiser)
+10. [Faire relire et publier](#10-faire-relire-et-publier)
+11. [En cas d'erreur](#11-en-cas-derreur)
+
+## 1. Où sont les pages
+
+```
+src/content/docs/
+  fr/                        pages en français (langue principale)
+    index.mdx                accueil
+    modules/
+      index.mdx              page « Fonctionnalités »
+      mail/
+        index.mdx            page Twake Mail
+        mail.jpg             capture affichée dans la page
+    guides/  administration/  nouveautes/
+    avant-vente/  projets/   sections internes
+  en/                        traductions anglaises (même nom de fichier)
+```
+
+L'adresse d'une page suit son emplacement : `fr/modules/mail/index.mdx` devient `/fr/modules/mail/`.
+
+## 2. Modifier une page existante
+
+Le plus simple : sur le site, cliquez sur **« Modifier le Markdown »** en bas de la page. GitLab ouvre le fichier dans son éditeur. Sinon, ouvrez le fichier dans GitLab et cliquez sur **Modifier**.
+
+Un fichier commence par un en-tête entre deux lignes `---`, puis le texte :
+
+```mdx
+---
+title: Twake Mail
+description: La première messagerie universelle basée sur JMAP…
+audience: public
+---
+
+## L’essentiel
+
+Le texte de la page…
+```
+
+Modifiez le texte, puis passez à l'étape [10](#10-faire-relire-et-publier).
+
+## 3. Créer une page
+
+Le plus sûr est de **copier une page existante** qui ressemble à celle que vous voulez, puis de l'adapter.
+
+1. Dans GitLab, ouvrez le dossier voulu, par exemple `src/content/docs/fr/guides/`.
+2. Créez un fichier dont le nom deviendra l'adresse : `deleguer-sa-boite.mdx`, en minuscules, sans espace ni accent.
+3. Collez le contenu de la page copiée et adaptez l'en-tête :
+
+```mdx
+---
+title: Déléguer sa boîte aux lettres
+description: Donner accès à sa boîte mail à une ou un collègue.
+audience: public
+---
+
+Le texte du guide…
+```
+
+| Champ | Obligatoire | Rôle |
+|---|---|---|
+| `title` | oui | Titre de la page, du menu et de l'onglet |
+| `description` | conseillé | Résumé pour les moteurs de recherche et la grille des modules |
+| `audience` | conseillé | `public` ou `interne` (voir [4](#4-rendre-une-page-publique)) |
+| `sidebar.label` | non | Libellé plus court dans le menu |
+| `sidebar.order` | non | Position dans le menu (1, 2, 3…) |
+
+Pour une page de module, il existe aussi `module` (`space`, `mail`, `office`, `visio`, `drive`, `agenda`, `chat`, `ia`, `grist`, `softphone`), qui donne la couleur et l'icône, ainsi que `tagline` (accroche sous le titre) et `tags` (étiquettes).
+
+Pour **ajouter un guide à un module**, créez le fichier dans le dossier du module, par exemple `fr/modules/mail/delegation.mdx`. Le menu affiche alors « Mail » avec la page de présentation et le guide en dessous.
+
+## 4. Rendre une page publique
+
+Il existe deux versions du site, construites à partir des mêmes fichiers :
+
+- **la version publique**, ouverte à tous, ne montre que les pages `audience: public` ;
+- **la version interne**, réservée aux collaborateurs LINAGORA (connexion Twake IAM), montre tout.
+
+**Une page sans ligne `audience` est interne.** C'est voulu : une page oubliée ne fuit pas. Pour publier une page, ajoutez `audience: public` dans son en-tête.
+
+Dans la version interne, les pages internes portent un cadenas dans le menu.
+
+## 5. Ajouter une vidéo
+
+Les vidéos sont hébergées sur YouTube. Elles ne se chargent que lorsqu'on clique dessus : aucune requête vers Google avant le clic.
+
+1. Récupérez l'identifiant de la vidéo : dans `https://www.youtube.com/watch?v=abc123XYZ`, c'est `abc123XYZ`.
+2. Dans l'en-tête de la page du module, ajoutez ou complétez la liste `videos` :
+
+```yaml
+videos:
+  - youtube: abc123XYZ
+    titre: { fr: "Déléguer sa boîte aux lettres", en: "Delegate your mailbox" }
+    description: { fr: "Donner accès à sa boîte à un collègue.", en: "Give a colleague access to your mailbox." }
+```
+
+3. Pour la playlist du module, copiez l'identifiant qui suit `list=` dans l'adresse de la playlist :
+
+```yaml
+playlist: PLxxxxxxxxxxxx
+```
+
+4. Dans le texte, placez le lecteur à l'endroit voulu, avec la ligne `import` en haut du fichier, juste après l'en-tête :
+
+```mdx
+import Videos from '../../../../../components/Videos.astro';
+
+<Videos />
+```
+
+Une vidéo pas encore tournée s'écrit `youtube: A_COMPLETER` : sa miniature s'affiche avec la mention « Bientôt disponible ». Toutes les vidéos apparaissent aussi dans la vidéothèque (`/fr/videos/`). Activez les sous-titres français et anglais sur YouTube : le lecteur choisit ceux de la langue de la page.
+
+## 6. Ajouter un bloc interne
+
+Dans une page publique, un passage peut être réservé aux collaborateurs : références clients, argumentaires, points d'attention. Entourez-le de `<Interne>` et `</Interne>` :
+
+```mdx
+import Interne from '../../../../../components/Interne.astro';
+
+Texte visible par tout le monde.
+
+<Interne>
+
+## Références à citer en rendez-vous
+
+- Conseil National des Barreaux : 20 000 avocats.
+
+</Interne>
+```
+
+Le bloc s'affiche sur fond rose avec la mention « Interne · non publié » dans la version interne. Il **n'existe pas du tout** dans la version publique : ni dans la page, ni dans la recherche, ni dans la table des matières. Un test automatique le vérifie avant chaque publication.
+
+Deux règles, contrôlées automatiquement :
+
+- le fichier doit se terminer par **`.mdx`**, pas `.md` ;
+- la ligne `import` doit garder le nom **`Interne`**.
+
+Laissez une ligne vide après `<Interne>` et avant `</Interne>`.
+
+## 7. Mettre en forme
+
+| Pour obtenir | Écrire |
+|---|---|
+| Un intertitre (dans la table des matières) | `## Intertitre` |
+| Un sous-titre | `### Sous-titre` |
+| Du gras | `**texte**` |
+| Une liste | `- élément` |
+| Un lien | `[texte](/fr/modules/mail/)` |
+| Une image (fichier à côté de la page) | `![Description de l’image](./capture.jpg)` |
+
+**Encadré « Bon à savoir »** :
+
+```mdx
+:::tip[Bon à savoir]
+JMAP est le successeur d’IMAP.
+:::
+```
+
+Variantes : `:::note`, `:::caution` (attention) et `:::danger`.
+
+**Cartes « L'essentiel »**, comme sur les pages de module : le texte en gras devient le titre de la carte.
+
+```mdx
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+<Essentiel>
+
+- **Rapidité** : usage multi-appareils, envoi d’e-mails en temps réel.
+- **Sobriété** : moins de données échangées.
+
+</Essentiel>
+```
+
+**Images** : placez le fichier dans le même dossier que la page, jamais dans `public/`. Décrivez toujours l'image entre crochets ; c'est ce que lisent les personnes aveugles.
+
+**Chemins des `import`** : le nombre de `../` dépend de la profondeur du fichier. Copiez la ligne d'une page rangée au même niveau. Pour une page dans `fr/modules/<module>/`, c'est `../../../../../components/…`.
+
+## 8. Traduire une page
+
+1. Copiez le fichier français au **même emplacement** sous `en/` : `fr/modules/drive/index.mdx` donne `en/modules/drive/index.mdx`.
+2. Traduisez le texte, le `title`, la `description` et la `tagline`. Gardez les autres champs, et copiez aussi les images si la page en utilise.
+3. Les titres de vidéos se traduisent dans la page française, avec le champ `en` de `titre`.
+
+Tant qu'une page n'est pas traduite, la version anglaise affiche la page française avec le bandeau « This page has not been translated yet ».
+
+Les libellés de l'interface (menus, boutons, accueil) se trouvent dans `src/content/i18n/fr.json` et `en.json`.
+
+## 9. Prévisualiser
+
+**Avec l'équipe technique** : la chaîne GitLab construit les deux versions à chaque modification. Demandez un aperçu si besoin.
+
+**Sur votre poste** (une seule installation, puis deux commandes) :
+
+1. Installez [Node.js](https://nodejs.org/) version 24 et Git.
+2. Récupérez le projet, puis, dans son dossier, lancez une fois `npm install`.
+3. Lancez `npm run dev` et ouvrez http://localhost:4321 : c'est la version interne, avec les blocs internes signalés. Pour voir la version publique, lancez plutôt `npm run dev:public`.
+
+La page se met à jour à chaque enregistrement du fichier.
+
+## 10. Faire relire et publier
+
+1. Enregistrez votre modification sur une **nouvelle branche** : GitLab le propose quand vous validez.
+2. Ouvrez une **merge request** et décrivez ce que vous avez changé, en citant la source des chiffres.
+3. La chaîne automatique vérifie la page. Si elle échoue, le message explique pourquoi (voir [11](#11-en-cas-derreur)).
+4. Une personne relit et fusionne : la page est publiée au déploiement suivant.
+
+## 11. En cas d'erreur
+
+| Message | Que faire |
+|---|---|
+| `<Interne> n'est possible que dans un fichier .mdx` | Renommez le fichier en `.mdx` |
+| `importez Interne.astro sous le nom « Interne »` | Écrivez `import Interne from …` |
+| `check:leaks ÉCHEC` | Du contenu interne apparaîtrait sur le site public : vérifiez la ligne `audience` et les balises `<Interne>`. Demandez de l'aide si besoin. |
+| `check:links ÉCHEC — lien(s) cassé(s)` | Un lien mène à une page qui n'existe pas : corrigez l'adresse |
+| `Vidéos pas encore tournées (A_COMPLETER)` | Simple avertissement : la liste des vidéos à tourner |
+| Erreur dans l'en-tête (`title`, `audience`…) | Vérifiez l'indentation (deux espaces) et les guillemets |
+
+En cas de doute, ouvrez la merge request quand même et demandez de l'aide dans sa description.

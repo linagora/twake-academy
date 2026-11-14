@@ -5,20 +5,13 @@
  * cadenas sur les pages internes. Les groupes vides (ex. section interne
  * dans le build public) ne sont pas affichés.
  */
-import { relabelModuleGroups, type SidebarEntry } from '../lib/sidebar';
-import { findPage, pagesById, splitPathname } from '../lib/pages';
-import { getModule, localized } from '../data/modules';
+import type { SidebarEntry } from '../lib/sidebar';
+import { pagesById, splitPathname } from '../lib/pages';
 import SidebarList from '../components/SidebarList.astro';
 
-const { sidebar: rawSidebar, locale = 'fr' } = Astro.locals.starlightRoute;
+// Modules déjà renommés et rangés par le middleware de route (src/route-data.ts).
+const { sidebar } = Astro.locals.starlightRoute;
 const pages = await pagesById();
-
-// Nom du module si le lien mène à la page principale d'un module (frontmatter `module`).
-const moduleNameAt = (href: string) => {
-	const module = getModule(findPage(pages, locale, splitPathname(href).path)?.data.module);
-	return module ? localized(module.name, locale) : undefined;
-};
-const sidebar = relabelModuleGroups(rawSidebar, moduleNameAt, Astro.locals.t('kb.sidebar.overview'));
 const internalPaths = new Set(
 	[...pages.values()].filter((page) => page.data.audience !== 'public').map((page) => splitPathname(`/${page.id}/`).path)
 );

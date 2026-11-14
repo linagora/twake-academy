@@ -1,82 +1,137 @@
-# Kit de démarrage — Twake Academy
+# Twake Academy
 
-Ce dossier contient tout ce qu'il faut pour que **Claude Code** développe le site de base de connaissance Twake sur un VPS : consignes, spécification, design validé, sources et contenus de départ.
+Base de connaissance de **Twake Workplace** (LINAGORA) : un site statique Astro + Starlight, alimenté uniquement par des fichiers Markdown/MDX, en français et en anglais, publié en deux versions à partir des mêmes sources.
 
-## Contenu du kit
+| Version | Contenu | Accès |
+|---|---|---|
+| Publique | Pages et blocs `public` | Libre |
+| Interne | Tout (public + interne) | SSO Twake IAM (OIDC) via oauth2-proxy |
 
-| Élément | Rôle |
+Rédacteurs : voir [CONTRIBUTING.md](CONTRIBUTING.md). Ce document s'adresse à l'équipe technique.
+
+## Démarrage
+
+Prérequis : Node.js ≥ 22.23.4 (24 LTS conseillé), npm, git.
+
+```bash
+npm install
+npm run dev            # version interne, http://localhost:4321
+npm run dev:public     # version publique
+```
+
+| Commande | Rôle |
 |---|---|
-| `CLAUDE.md` | Consignes permanentes lues automatiquement par Claude Code à chaque session |
-| `PROMPT-DEMARRAGE.md` | Le premier message à coller dans Claude Code (plan en 6 phases) |
-| `docs/SPEC.md` | Spécification fonctionnelle et critères d'acceptation |
-| `docs/DESIGN.md` | Charte, couleurs, typographie, composants |
-| `design/screenshots/` | Rendus des maquettes validées |
-| `design/reference/` | HTML des maquettes (valeurs exactes) |
-| `design/assets/` | Logos et captures produit |
-| `docs/sources/presentation-twake.md` | Texte de la présentation Twake.AI (slides 1 à 60, sans le projet client) |
-| `content-seed/` | Premières pages Markdown : 10 modules en FR, Twake Mail en EN |
+| `npm run dev` / `dev:public` | Serveur de développement (interne / public) |
+| `npm run build:public` | Build public dans `dist/public/` |
+| `npm run build:interne` | Build interne dans `dist/interne/` |
+| `npm run check:leaks` | Build public + test de fuite (échoue si du contenu interne sort) |
+| `npm run check:links` | Liens internes cassés dans les deux builds |
+| `npm run check` | `astro check` + fuite + build interne + liens |
 
-## 1. Préparer le VPS
+`KB_AUDIENCE` (`public` ou `interne`, défaut `interne`) choisit le build ; `astro.config.mjs` en déduit `outDir` et un cache de contenu séparé.
 
-Un VPS modeste suffit : 2 vCPU, 4 Go de RAM, Ubuntu 24.04 ou Debian 12.
+## Pile
 
-```bash
-sudo apt update && sudo apt install -y git curl unzip tmux build-essential
+- **Astro 7** et **Starlight 0.43**, versions épinglées. Le moteur Markdown par défaut d'Astro 7 est Sätteri : les plugins Markdown du projet utilisent son API (`mdastPlugins`), pas remark.
+- **Pagefind** pour la recherche, avec un index par build et par langue.
+- **Polices auto-hébergées** (`@fontsource/inter`, `@fontsource/inter-tight`). Aucun CDN, aucun traceur.
+- **Vidéos YouTube** via `youtube-nocookie.com`, chargées seulement au clic.
 
-# Node.js 24 LTS via nvm (Astro 7 exige Node ≥ 22.23.4)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-source ~/.bashrc
-nvm install 24
-node --version
+## Organisation
+
+```
+astro.config.mjs           build courant, i18n, composants remplacés, plugins
+src/
+  config/
+    audiences.mjs          niveaux de visibilité et builds (source unique)
+    locales.mjs            langues
+    site.ts                navigation, liens externes, URL des deux versions
+    home.ts                réglages de l'accueil
+  content.config.ts        schéma du frontmatter (audience, module, videos…)
+  content/docs/<langue>/   pages (Markdown/MDX)
+  content/i18n/<langue>.json  libellés d'interface (clés kb.*)
+  data/modules.ts          modules : noms, couleurs, icônes, ordre
+  plugins/
+    audience-loader.mjs    filtre des pages par audience
+    audience-blocks.mjs    retrait des blocs <Interne> (plugin Sätteri)
+    video-placeholders.mjs avertissement « vidéos à tourner »
+  route-data.ts            middleware Starlight : menu des modules, pagination, entrée « Démos vidéo »
+  overrides/               composants Starlight remplacés (Header, PageFrame, Sidebar, PageTitle…)
+  components/              Videos, VideoThumb, VideoLibrary, Interne, Essentiel, ModuleGrid, home/Home…
+  lib/                     pages, navigation, vidéos, barre latérale
+  scripts/                 scripts navigateur (lecteur vidéo, recherche)
+  styles/                  tokens.css (charte), theme.css (habillage)
+scripts/                   check-leaks.mjs, check-links.mjs, csp.mjs, deploy-preview.sh
+deploy/                    Dockerfile, nginx/, docker-compose.{public,interne}.yml
+docs/                      SPEC, DESIGN, DECISIONS, sources, kit de démarrage
+content-seed/              contenus d'origine du kit (référence, non publiés)
+design/                    maquettes validées (référence, non publiées)
 ```
 
-## 2. Installer Claude Code
+## Séparation public / interne
+
+C'est le critère d'acceptation n° 1. Le contenu interne est arrêté à trois niveaux, puis vérifié.
+
+1. **Pages** : `audienceDocsLoader` enveloppe le loader de Starlight et n'accepte que les pages visibles dans le build. Une page écartée n'a ni route, ni entrée de menu, ni index de recherche, ni sitemap, ni module compilé. Sans `audience`, une page est interne.
+2. **Blocs** : le plugin Sätteri `audienceBlocksPlugin` retire les éléments `<Interne>` de l'arbre MDX avant compilation, si bien que leurs titres n'atteignent pas la table des matières. Le build échoue si `<Interne>` est utilisé dans un `.md` ou importé sous un autre nom. Le composant `Interne.astro` revérifie l'audience.
+3. **Navigation** : un lien d'en-tête, de menu ou de pied de page n'apparaît que si sa page existe dans le build.
+4. **Vérification** : `scripts/check-leaks.mjs` parcourt tout `dist/public/`, index Pagefind décompressé compris. Il cherche la sentinelle `SENTINELLE-INTERNE-7f3a` des pages de `src/content/docs/fr/_tests/`, les URL des pages internes dans toutes les langues, les pages construites, et chaque phrase des blocs `<Interne>` des pages publiques. Il échoue aussi si la sentinelle manque dans les sources.
+
+**Ajouter un niveau** (par exemple `partenaires`) se fait dans `src/config/audiences.mjs` (audiences, builds, composant de bloc), avec un script `build:partenaires` et une image.
+
+## Multilingue
+
+`fr` est la langue par défaut sous `/fr/`, `en` sous `/en/` ; `/` redirige vers `/fr/`. Une traduction porte le même nom de fichier sous `en/`. Sans traduction, Starlight affiche la page française avec un bandeau.
+
+Pour **ajouter une langue** : une entrée dans `src/config/locales.mjs`, un dossier `src/content/docs/<code>/` et un fichier `src/content/i18n/<code>.json`.
+
+## Vidéos
+
+Le frontmatter `videos` (`youtube`, `titre {fr,en}`, `description`, `audience`, `peertube` réservé) et `playlist` alimentent `<Videos />`, l'accueil et la vidéothèque (`/<langue>/videos/`).
+
+- **Miniatures** : elles sont dessinées en CSS (`VideoThumb.astro`). Aucune requête vers Google avant le clic.
+- **Lecteur** : l'élément `<kb-video-player>` (`src/scripts/video-player.ts`) crée l'iframe au clic, avec `cc_lang_pref` et `hl` selon la langue.
+- **Vidéos à venir** : `A_COMPLETER` affiche « Bientôt disponible », et le build public liste les pages concernées.
+
+## Déploiement
+
+Une image par version :
 
 ```bash
-curl -fsSL https://claude.ai/install.sh | bash
-claude --version
+docker build -f deploy/Dockerfile --build-arg KB_AUDIENCE=public \
+  --build-arg PUBLIC_SITE_URL=https://academy.example.org -t twake-academy:public .
 ```
 
-Au premier lancement, `claude` vous demande de vous connecter. Sur un serveur sans écran, il affiche un lien à ouvrir dans le navigateur de votre poste. Il faut un abonnement Claude payant (Pro, Max, Team ou Enterprise) ou un compte Claude Console.
+- **Image** : construction Node 24, puis `nginxinc/nginx-unprivileged` (utilisateur 101, système de fichiers en lecture seule possible). L'image publique ne se construit pas si `check:leaks` échoue.
+- **CSP** : `scripts/csp.mjs` calcule au build les empreintes des scripts en ligne. Elle contient `script-src 'self'` plus ces empreintes et `'wasm-unsafe-eval'` (Pagefind), et `frame-src https://www.youtube-nocookie.com` seul. Elle garde `style-src 'unsafe-inline'` pour les attributs `style`.
+- **En-têtes** : `deploy/nginx/security-headers.conf`, avec `X-Robots-Tag: noindex` sur l'image interne. HSTS et TLS relèvent du reverse proxy placé devant.
+- **Version publique** : `deploy/docker-compose.public.yml`.
+- **Version interne** : `deploy/docker-compose.interne.yml`, avec oauth2-proxy (OIDC générique, PKCE) devant nginx. Le site tourne sur un réseau Docker interne, joignable uniquement par le proxy. Partez de `deploy/interne.env.example`. Chez Twake IAM, déclarez un client OIDC avec l'URL de retour `<INTERNAL_SITE_URL>/oauth2/callback`.
 
-## 3. Déposer le kit et lancer le développement
+| Variable | Rôle |
+|---|---|
+| `PUBLIC_SITE_URL`, `INTERNAL_SITE_URL` | URL des deux versions (sitemap, bascules, bouton « Espace collaborateurs ») |
+| `EDIT_LINK_BASE_URL` | Lien « Modifier le Markdown » (masqué si absent) |
+| `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Client OIDC (Twake IAM) |
+| `ALLOWED_EMAIL_DOMAIN`, `COOKIE_SECRET`, `TRUSTED_PROXY_IPS` | oauth2-proxy |
 
-Depuis votre poste :
+**Intégration continue** (`.gitlab-ci.yml`) : `check`, puis `build:public` (échoue si `check:leaks` échoue) et `build:interne`, artefacts séparés. La construction et la publication d'images restent à brancher sur le registre choisi.
 
-```bash
-scp twake-academy-kit.zip <user>@<vps>:~
-```
+**Aperçu** : la version publique tourne sur https://twake-academy.maudet.cloud (`scripts/deploy-preview.sh`, image de production servie par Athena, reverse proxy Hermes).
 
-Sur le VPS :
+## Qualité
 
-```bash
-unzip twake-academy-kit.zip
-mv twake-academy-kit twake-academy
-cd twake-academy
-tmux new -s kb        # la session survit si la connexion SSH coupe
-claude
-```
+- **Lighthouse** (accueil, image de production, CSP active) :
+  - desktop : performance 100, accessibilité 100, bonnes pratiques 100, SEO 100 ;
+  - mobile : performance 99, les trois autres à 100.
+- **Accessibilité** : 100 sur l'accueil, la page Fonctionnalités, Mail, Visio en anglais (repli), la vidéothèque, la 404 et deux pages internes, en desktop et mobile.
+- **Navigation au clavier** vérifiée : lien d'évitement, ordre de tabulation, focus du menu mobile (ouverture et fermeture par Échap), focus sur le lecteur après lecture.
 
-Collez ensuite le bloc de `PROMPT-DEMARRAGE.md`. Claude Code avance phase par phase et attend votre feu vert entre chaque.
+## À compléter
 
-Pour retrouver la session plus tard : `tmux attach -t kb`.
+- **URL** : vraies adresses des deux sites, URL d'édition GitLab, liens « Demander une démo », « Code source » et contact (`src/config/site.ts`).
+- **Vidéos** : identifiants YouTube et playlists (`A_COMPLETER` dans les pages de module).
+- **Contenus** : traductions anglaises au-delà de Mail ; pages Guides, Administration, Nouveautés, Avant-vente, Projets ; guide de migration (parcours DSI de l'accueil).
+- **Arbitrages LINAGORA** : voir `docs/DECISIONS.md`, phase 4 (noms des fonctions IA, statut de MCP, nom Softphone ou Twake Phone).
 
-## 4. Voir le site pendant le développement
-
-Le serveur de dev écoute sur le port 4321 du VPS. Depuis votre poste :
-
-```bash
-ssh -L 4321:localhost:4321 <user>@<vps>
-```
-
-Puis ouvrez http://localhost:4321 dans votre navigateur.
-
-## 5. En parallèle, côté YouTube
-
-- Créer la chaîne Twake (ou utiliser l'existante) et une playlist par module.
-- Activer les sous-titres FR et EN sur chaque vidéo.
-- Copier l'identifiant de playlist (`list=PL…` dans l'URL) dans le champ `playlist:` de la page du module.
-
-## Nom du projet
-
-`twake-academy` (nom affiché : **Twake Academy**). Pour le renommer, remplacez ce nom dans `CLAUDE.md` et dites-le à Claude Code au premier message.
+Les choix d'architecture et leurs raisons sont consignés dans [docs/DECISIONS.md](docs/DECISIONS.md).

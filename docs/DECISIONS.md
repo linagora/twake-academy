@@ -64,6 +64,13 @@ Format : contexte — décision — raison.
 - **Recherche** — Le héros de l'accueil est exclu de l'index Pagefind (`data-pagefind-ignore`) : ses puces de recherches fréquentes se trouvaient elles-mêmes.
 - **Aperçu** — `twake-academy.maudet.cloud` tourne désormais sur l'image de production (`scripts/deploy-preview.sh`, `deploy/docker-compose.public.yml`).
 
+## Phase 6 — Vérifications et documentation
+
+- **Lighthouse** — Exécuté sur l'image de production (CSP active) servie localement. L'aperçu en ligne ajoute `noindex`, ce qui fausserait le SEO. Desktop 100/100/100/100, mobile 99/100/100/100 ; accessibilité 100 sur neuf pages des deux versions, en desktop et mobile.
+- **Accessibilité** — Corrigés pendant la relecture : contraste de la légende de la capture d'accueil (4,41:1, sous le seuil), noms accessibles des champs de recherche (ils reprennent maintenant le texte visible, WCAG 2.5.3), anneau de focus blanc sur fond marine (le rouge n'y atteint que 2,85:1, WCAG 1.4.11), focus placé dans le menu mobile à l'ouverture et rendu au bouton à la fermeture.
+- **Menu des modules et pagination** — Un guide ajouté dans un dossier de module faisait remonter ce module en tête du menu : Starlight classe un dossier selon le plus petit `sidebar.order` qu'il contient. — Le middleware de route (`src/route-data.ts`) range les modules selon `src/data/modules.ts`, place « Présentation » en tête de chaque module et recalcule « Précédent / Suivant » dans ce même ordre. — Vérifié avec un guide temporaire.
+- **Documentation** — `CONTRIBUTING.md` pour les rédacteurs (créer, publier, vidéo, bloc interne, mise en forme, traduction, prévisualisation, erreurs), `README.md` pour l'équipe technique. Le README du kit (installation du VPS) est déplacé dans `docs/kit-demarrage.md`.
+
 ## Aperçu en ligne (hors phases)
 
 - **Aperçu sur twake-academy.maudet.cloud** — Demande de publication rapide, avant la phase 5. — Seule la version **publique** est publiée : `scripts/deploy-preview.sh` construit l'image de production avec `PUBLIC_SITE_URL` (échec si `check:leaks` ou `check:links` échoue) et la sert sur Athena (`100.64.110.85:8140`). Hermes termine le TLS et relaie via Tailscale, avec `X-Robots-Tag: noindex`. — La version interne attend le SSO Twake IAM (phase 5). L'aperçu n'est pas un site officiel : il ne doit pas être indexé.
