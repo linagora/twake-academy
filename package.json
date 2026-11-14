@@ -13,8 +13,9 @@
     "build:interne": "KB_AUDIENCE=interne astro build",
     "check:leaks": "npm run build:public && node scripts/check-leaks.mjs dist/public public",
     "check:links": "node scripts/check-links.mjs dist/public && node scripts/check-links.mjs dist/interne",
-    "check": "astro check && npm run check:leaks && npm run build:interne && npm run check:links",
-    "preview": "astro preview"
+    "check": "npm test && astro check && npm run check:leaks && npm run build:interne && npm run check:links",
+    "preview": "astro preview",
+    "test": "node --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

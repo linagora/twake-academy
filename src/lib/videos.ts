@@ -2,6 +2,7 @@
 import { isVisible } from '../config/audiences.mjs';
 import { BUILD } from '../config/site';
 import { getModule, localized, moduleRank, type Module } from '../data/modules';
+import { pageModuleKey } from './module-pages.mjs';
 import { DEFAULT_LOCALE, pageUrl, pagesById, splitPathname, type Page } from './pages';
 
 /** Valeur des contenus de départ pour une vidéo pas encore tournée (SPEC § 4.2). */
@@ -27,7 +28,7 @@ type VideoData = NonNullable<Page['data']['videos']>[number];
 
 function toVideo(video: VideoData, index: number, page: Page, locale: string): Video {
 	const { path } = splitPathname(`/${page.id}/`);
-	const module = getModule(page.data.module);
+	const module = getModule(pageModuleKey(page));
 	return {
 		key: `${path}#${index}`,
 		youtube: isPlaceholder(video.youtube) ? undefined : video.youtube.trim(),
@@ -72,7 +73,7 @@ export async function allVideos(locale: string): Promise<Video[]> {
 	return [...byPath.values()]
 		.sort(
 			(a, b) =>
-				moduleRank(a.data.module) - moduleRank(b.data.module) ||
+				moduleRank(pageModuleKey(a)) - moduleRank(pageModuleKey(b)) ||
 				(a.data.sidebar.order ?? 0) - (b.data.sidebar.order ?? 0) ||
 				a.id.localeCompare(b.id)
 		)
