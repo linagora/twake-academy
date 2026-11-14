@@ -3,7 +3,7 @@
 <style>body{margin:0;font:16px sans-serif} nav{position:fixed;left:0;top:0;width:220px;height:100vh;background:#eef} main{margin-left:240px;padding:24px}</style>
 <nav aria-label="Dossiers"><p>Boîte de réception (42)</p></nav>
 <main>
-	<button onclick="document.getElementById('panneau').hidden=false">Paramètres</button>
+	<button onclick="setTimeout(() => document.getElementById('panneau').hidden = false, 300)">Paramètres</button>
 	<button>Doublon</button><div role="group" aria-label="Deux"><button onclick="document.body.dataset.deux='oui'">Doublon</button></div>
 	<section id="panneau" hidden aria-label="Absence">
 		<label><input type="checkbox" role="switch" id="actif"> Activer</label>

@@ -10,6 +10,7 @@ masques:
   - { role: navigation, name: Boîtes aux lettres }
   - { role: navigation, name: Libellés }
   - { role: table, name: Messages }
+  - { role: region, name: Profils }
 etapes:
   - id: parametres
     titre: { fr: Ouvrez les paramètres, en: Open the settings }
@@ -37,7 +38,7 @@ etapes:
     action: cocher
     cible: { role: switch, name: Réponse automatique }
     coche: true
-    capture: { fichier: 03-activer.png, apres: true }
+    capture: { fichier: 03-activer.png, zone: [250, 70, 680, 360], apres: true }
     duree: 3
   - id: debut
     titre: { fr: Choisissez la date de début, en: Choose the start date }
@@ -100,6 +101,7 @@ etapes:
     duree: 4
 # Toujours jouée, même après un échec : vider avant de désactiver (les champs se grisent),
 # « cocher » ne clique que si l'interrupteur est activé, puis contrôle de l'état enregistré.
+# Limite relevée : un éditeur de message vide n'est pas envoyé, le serveur garde le dernier texte (désactivé).
 remise_en_etat:
   - { action: vider, cible: { role: textbox, name: Sujet } }
   - { action: vider, cible: { role: textbox, name: Message } }

@@ -177,3 +177,33 @@ test('capture.apres photographie l’écran une fois l’action faite', async ()
 	const apres = await prendre(true);
 	assert.ok(!avant.equals(apres), 'la capture après l’ouverture du panneau doit différer de celle d’avant');
 });
+
+test('les zones floutées suivent la page : un contenu apparu après le geste est flouté pendant l’étape suivante', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.masques = [{ role: 'region', name: 'Absence' }]; // le panneau apparaît 300 ms après le clic
+	s.etapes = [s.etapes[0], { id: 'pause', titre: 'Pause', action: 'attendre', secondes: 2, duree: 0.2 }];
+	s.remise_en_etat = [];
+	try {
+		const fin = runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		await page.locator('#panneau').waitFor({ state: 'visible' });
+		await page.waitForTimeout(800);
+		assert.equal(await page.locator('#kb-layer .kb-mask').count(), 1);
+		await fin;
+	} finally {
+		await context.close();
+	}
+});
+
+test('après la saisie d’une date, le champ perd le focus (sinon l’année reste surlignée sur les captures)', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes = [s.etapes[0], { id: 'date', titre: 'Date', action: 'saisir', cible: { role: 'textbox', name: 'Date de début' }, texte: '2027-11-15', duree: 0.2 }];
+	s.remise_en_etat = [];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.notEqual(await page.evaluate(() => document.activeElement?.id), 'debut');
+	} finally {
+		await context.close();
+	}
+});

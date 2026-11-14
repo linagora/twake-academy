@@ -75,6 +75,7 @@ async function executer(page, e, { timeout, fluide, position }) {
 			// Champ date ou heure : Ctrl+A y sélectionne toute la page et la frappe dépend du format local ; on le remplit.
 			if (trouve.locator && ['date', 'time'].includes(await trouve.locator.evaluate((el) => el.type))) {
 				await trouve.locator.fill(e.texte);
+				await trouve.locator.blur(); // sinon le dernier segment (l'année) reste surligné
 				break;
 			}
 			await page.keyboard.press('ControlOrMeta+A');
@@ -115,12 +116,23 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 	const reperes = { scenario: s.id, locale, ecran: SCREEN, etapes: [] };
 	let position = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 	let premiere;
+	// Les zones floutées suivent la page pendant tout le scénario : un contenu réel qui apparaît
+	// après un geste (page des profils, nouvelle liste) est flouté sans attendre la fin de l'étape.
+	let suivre = false;
+	let suivi;
 	try {
 		for (const e of s.preparation) {
 			signal?.throwIfAborted();
 			({ position } = await executer(page, e, { timeout, fluide: false, position }));
 		}
 		await masquer(page, s.masques, timeout);
+		suivre = true;
+		suivi = (async () => {
+			while (suivre) {
+				await masquer(page, s.masques, timeout).catch(() => {});
+				await sleep(200);
+			}
+		})();
 		if (mode === 'captures') await mkdir(captureDir, { recursive: true });
 		const t0 = mode === 'film' ? (await recorder.start()) / 1000 : secondes();
 		for (const [i, e] of s.etapes.entries()) {
@@ -131,6 +143,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 				const cibleBox = e.cible ? (await trouver(page, e.cible, timeout)).box : null;
 				await page.evaluate((b) => { window.__kb?.highlight(b); window.__kb?.cursor(false); }, cibleBox);
 				await sleep(300);
+				await masquer(page, s.masques, timeout);
 				const clip = e.capture.zone ? rectToBox(e.capture.zone) : captureClip(cibleBox, { marge: e.capture.marge ?? 24, ecran: SCREEN });
 				const png = await page.screenshot({ clip });
 				await sharp(png).png({ compressionLevel: 9 }).toFile(join(captureDir, e.capture.fichier));
@@ -156,6 +169,8 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 	} catch (error) {
 		premiere = error;
 	} finally {
+		suivre = false;
+		await suivi;
 		if (recorder?.actif) await recorder.stop().catch((error) => log(`Arrêt de l'enregistrement : ${error.message}`));
 	}
 	try {

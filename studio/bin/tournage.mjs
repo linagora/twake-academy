@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { captureDir, DISPLAY, FPS, outDir, SCREEN } from '../lib/config.mjs';
 import { startXvfb, stopProcess } from '../lib/display.mjs';
-import { ensureSession, openBrowser, SessionExpiree, surveillerCoupures } from '../lib/browser.mjs';
+import { ensureSession, openBrowser, SessionExpiree } from '../lib/browser.mjs';
+import { tournerPrises } from '../lib/prises.mjs';
 import { OVERLAY_SCRIPT } from '../lib/overlay.mjs';
 import { createRecorder } from '../lib/recorder.mjs';
 import { RemiseEnEtatError, runScenario } from '../lib/runner.mjs';
@@ -32,17 +33,7 @@ try {
 	await ensureSession(page, scenario.url);
 	console.log(`${id} (${locale}, ${values.mode})`);
 	const recorder = values.mode === 'film' ? createRecorder({ display: DISPLAY, screen: SCREEN, fps: FPS, file: join(sortie, 'rush.mp4') }) : undefined;
-	// Une coupure réseau pendant une prise peut laisser une erreur à l'écran : la prise est refaite
-	// (la remise en état a déjà ramené le compte à son état de départ).
-	let reperes;
-	for (let prise = 1; ; prise++) {
-		const coupures = surveillerCoupures(page);
-		reperes = await runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal });
-		coupures.arreter();
-		if (values.mode === 'repetition' || coupures.nombre() === 0) break;
-		if (prise === 3) throw new Error(`Coupures réseau pendant les 3 prises (${coupures.nombre()} à la dernière) : relancez plus tard.`);
-		console.log(`${coupures.nombre()} requête(s) coupée(s) par un changement de réseau : prise ${prise + 1}.`);
-	}
+	const reperes = await tournerPrises({ page, url: scenario.url, mode: values.mode, jouer: () => runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal }) });
 	if (values.mode === 'film') await writeFile(join(sortie, 'reperes.json'), JSON.stringify(reperes, null, '\t'));
 	console.log('Terminé, remise en état faite.');
 } catch (error) {
