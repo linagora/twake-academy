@@ -6,12 +6,13 @@
  */
 import SiteFooter from '../components/SiteFooter.astro';
 
-const { hasSidebar } = Astro.locals.starlightRoute;
+const { hasSidebar, entry } = Astro.locals.starlightRoute;
+const fullWidth = entry.data.fullWidth;
 ---
 
 <div class="kb-page">
 	<header class="kb-page__header"><slot name="header" /></header>
-	<div class:list={['kb-layout', { 'kb-layout--sidebar': hasSidebar }]}>
+	<div class:list={['kb-layout', { 'kb-layout--sidebar': hasSidebar, 'kb-layout--full': fullWidth }]}>
 		{
 			hasSidebar && (
 				<nav class="kb-layout__sidebar" aria-label={Astro.locals.t('sidebarNav.accessibleLabel')}>
@@ -49,6 +50,13 @@ const { hasSidebar } = Astro.locals.starlightRoute;
 	}
 	.main-frame {
 		min-width: 0;
+	}
+	.kb-layout--full {
+		max-width: none;
+		padding: 0;
+	}
+	.kb-layout--full :global(main) {
+		padding: 0;
 	}
 	@media (min-width: 56.25rem) {
 		.kb-layout--sidebar {

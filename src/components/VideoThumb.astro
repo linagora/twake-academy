@@ -1,0 +1,321 @@
+---
+/**
+ * Miniature vidéo générée en CSS (aucune image YouTube) : fond marine, grand cercle
+ * à la couleur du module, pastille, titre et bouton lecture.
+ *
+ * variant : stage (lecteur de module), hero (grand format), card (grille), mini (liste).
+ * play : « button » = vrai bouton de lecture (façade), « icon » = décor, « none ».
+ * Vidéo pas encore tournée : pastille « Bientôt disponible » à la place de la lecture.
+ */
+import type { Module } from '../data/modules';
+
+interface Props {
+	title: string;
+	module?: Module;
+	variant: 'stage' | 'hero' | 'card' | 'mini';
+	/** Texte de la pastille (ex. « Twake Mail · 1 / 6 »). */
+	badge?: string;
+	play?: 'button' | 'icon' | 'none';
+	available: boolean;
+	/** Rang de la vidéo dans le lecteur (bouton de lecture). */
+	index?: number;
+	/** Légende en bas à gauche (variante hero). */
+	note?: string;
+	/** Le titre est déjà affiché ailleurs : on ne le répète pas aux lecteurs d'écran. */
+	decorative?: boolean;
+}
+
+const { title, module, variant, badge, play = 'icon', available, index = 0, note, decorative = false } = Astro.props;
+const t = Astro.locals.t;
+const color = module?.color ?? 'var(--kb-navy-2)';
+const pill = module?.pill ?? module?.tint ?? '#fff';
+---
+
+<span class:list={['kb-thumb', `kb-thumb--${variant}`, { 'kb-thumb--soon': !available }]} style={`--thumb-color:${color};--thumb-pill:${pill}`} aria-hidden={decorative ? 'true' : undefined}>
+	<span class="kb-thumb__circle"></span>
+	{variant === 'hero' && <span class="kb-thumb__ring" />}
+	{badge && <span class="kb-thumb__badge">{badge}</span>}
+	{variant !== 'mini' && <span class="kb-thumb__title">{title}</span>}
+	{
+		available ? (
+			play === 'button' ? (
+				<button type="button" class="kb-thumb__play" data-play data-index={index} aria-label={`${t('kb.videos.play')} : ${title}`}>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M8 5v14l11-7z" />
+					</svg>
+				</button>
+			) : (
+				play === 'icon' && (
+					<span class="kb-thumb__play kb-thumb__play--icon">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M8 5v14l11-7z" />
+						</svg>
+					</span>
+				)
+			)
+		) : (
+			variant !== 'mini' && <span class="kb-thumb__soon">{t('kb.videos.soon')}</span>
+		)
+	}
+	{note && variant === 'hero' && <span class="kb-thumb__note">{note}</span>}
+</span>
+
+<style>
+	.kb-thumb {
+		position: relative;
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		background: var(--kb-navy);
+		border-radius: 16px;
+		container-type: inline-size;
+		color: #fff;
+		text-align: start;
+	}
+	.kb-thumb--stage {
+		background: var(--kb-navy-2);
+	}
+	.kb-thumb--hero {
+		background: var(--kb-navy-2);
+		border-radius: 20px;
+	}
+	.kb-thumb--mini {
+		border-radius: 10px;
+	}
+
+	.kb-thumb__circle {
+		position: absolute;
+		right: -14%;
+		bottom: -42%;
+		width: 58%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--thumb-color);
+		opacity: 0.55;
+	}
+	.kb-thumb--card .kb-thumb__circle {
+		right: -16%;
+		bottom: -48%;
+		width: 74%;
+		opacity: 0.6;
+	}
+	.kb-thumb--mini .kb-thumb__circle {
+		right: -20%;
+		bottom: -48%;
+		width: 74%;
+		opacity: 0.6;
+	}
+	.kb-thumb__ring {
+		position: absolute;
+		left: 6%;
+		top: 9%;
+		width: 26%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		border: 2px solid rgba(255, 255, 255, 0.1);
+	}
+
+	.kb-thumb__badge {
+		position: absolute;
+		left: 6%;
+		top: 8%;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1.4;
+		color: var(--kb-navy);
+		background: var(--thumb-pill);
+		border-radius: 999px;
+		padding: 5px 11px;
+		max-width: 80%;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.kb-thumb--card .kb-thumb__badge {
+		left: 22px;
+		top: 20px;
+		padding: 4px 10px;
+	}
+	.kb-thumb--mini .kb-thumb__badge {
+		left: 12px;
+		top: 10px;
+		padding: 0;
+		background: none;
+		color: #fff;
+		font-size: 11px;
+	}
+
+	.kb-thumb__title {
+		position: absolute;
+		left: 6%;
+		top: calc(8% + 40px);
+		right: 6%;
+		max-width: 520px;
+		font-family: var(--kb-font-heading);
+		font-weight: 600;
+		font-size: clamp(20px, 7.6cqi, 40px);
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		color: #fff;
+	}
+	.kb-thumb--card .kb-thumb__title {
+		top: auto;
+		left: 22px;
+		right: 70px;
+		bottom: 22px;
+		font-size: clamp(17px, 5.6cqi, 21px);
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+	}
+
+	.kb-thumb__play {
+		position: absolute;
+		left: 50%;
+		top: 60%;
+		width: 76px;
+		height: 76px;
+		margin: -38px 0 0 -38px;
+		border: 0;
+		border-radius: 50%;
+		background: #fff;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+	}
+	.kb-thumb__play svg {
+		width: 26px;
+		height: 26px;
+		fill: var(--kb-red);
+	}
+	.kb-thumb__play:hover {
+		transform: scale(1.04);
+	}
+	.kb-thumb__play:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: 3px;
+	}
+	.kb-thumb--hero .kb-thumb__play {
+		top: 62%;
+		width: 84px;
+		height: 84px;
+		margin: -42px 0 0 -42px;
+	}
+	.kb-thumb--hero .kb-thumb__play svg {
+		width: 28px;
+		height: 28px;
+	}
+	.kb-thumb--card .kb-thumb__play {
+		left: auto;
+		top: auto;
+		right: 20px;
+		bottom: 20px;
+		width: 40px;
+		height: 40px;
+		margin: 0;
+		box-shadow: none;
+	}
+	.kb-thumb--card .kb-thumb__play svg,
+	.kb-thumb--mini .kb-thumb__play svg {
+		width: 14px;
+		height: 14px;
+		fill: var(--kb-navy);
+	}
+	.kb-thumb--mini .kb-thumb__play {
+		width: 32px;
+		height: 32px;
+		margin: -16px 0 0 -16px;
+		top: 50%;
+		box-shadow: none;
+	}
+	.kb-thumb__play--icon {
+		cursor: inherit;
+	}
+
+	.kb-thumb__soon {
+		position: absolute;
+		left: 50%;
+		top: 62%;
+		transform: translate(-50%, -50%);
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--kb-navy);
+		background: #fff;
+		border-radius: 999px;
+		padding: 8px 16px;
+		white-space: nowrap;
+	}
+	.kb-thumb--card .kb-thumb__soon {
+		left: auto;
+		bottom: auto;
+		right: 20px;
+		top: 20px;
+		transform: none;
+		font-size: 12px;
+		padding: 5px 10px;
+	}
+
+	.kb-thumb__note {
+		position: absolute;
+		left: 6%;
+		bottom: 7%;
+		right: 6%;
+		font-size: 13px;
+		color: var(--kb-on-navy-2);
+	}
+
+	/* Petits lecteurs (mobile) : titre et lecture en bas, comme la maquette Mobile-Mail. */
+	@container (max-width: 360px) {
+		.kb-thumb:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__badge {
+			left: 16px;
+			top: 14px;
+			font-size: 11px;
+			padding: 4px 10px;
+		}
+		.kb-thumb:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__title {
+			top: auto;
+			left: 16px;
+			right: 80px;
+			bottom: 16px;
+			font-size: 22px;
+			line-height: 1.12;
+		}
+		.kb-thumb:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__play {
+			left: auto;
+			top: auto;
+			right: 16px;
+			bottom: 16px;
+			width: 52px;
+			height: 52px;
+			margin: 0;
+		}
+		.kb-thumb:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__play svg {
+			width: 18px;
+			height: 18px;
+		}
+		.kb-thumb:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__soon {
+			left: auto;
+			top: auto;
+			right: 16px;
+			bottom: 20px;
+			transform: none;
+			font-size: 12px;
+			padding: 6px 12px;
+		}
+		.kb-thumb--soon:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__title {
+			right: 150px;
+		}
+		.kb-thumb--hero .kb-thumb__note,
+		.kb-thumb--hero .kb-thumb__ring {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.kb-thumb__play:hover {
+			transform: none;
+		}
+	}
+</style>

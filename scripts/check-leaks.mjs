@@ -10,14 +10,12 @@
 //   3. une phrase issue d'un bloc réservé (<Interne>…</Interne>) d'une page publiée.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, relative } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { slug as githubSlug } from 'github-slugger';
-import { parse as parseYaml } from 'yaml';
-import { BLOCKS, BUILDS, DEFAULT_PAGE_AUDIENCE, isVisible } from '../src/config/audiences.mjs';
+import { BLOCKS, BUILDS, isVisible } from '../src/config/audiences.mjs';
+import { DOCS_DIR, listPages, walk } from './lib/content.mjs';
 
 const SENTINELS = ['SENTINELLE-INTERNE-7f3a'];
-const DOCS_DIR = 'src/content/docs';
 const MIN_FRAGMENT_LENGTH = 24;
 
 const distDir = process.argv[2] ?? 'dist/public';
@@ -28,33 +26,7 @@ if (!existsSync(distDir)) fail([`Dossier introuvable : ${distDir}. Lancez d'abor
 
 // --- Sources ---------------------------------------------------------------
 
-const walk = (dir) =>
-	readdirSync(dir).flatMap((name) => {
-		const path = join(dir, name);
-		return statSync(path).isDirectory() ? walk(path) : [path];
-	});
-
-const pages = walk(DOCS_DIR)
-	.filter((path) => /\.mdx?$/.test(path))
-	.map((path) => {
-		const source = readFileSync(path, 'utf8');
-		const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-		const data = (match && parseYaml(match[1])) || {};
-		const body = match ? match[2] : source;
-		return {
-			path,
-			id: data.slug ?? pageId(path),
-			audience: data.audience ?? DEFAULT_PAGE_AUDIENCE,
-			body,
-		};
-	});
-
-/** Même calcul que l'identifiant par défaut du loader glob d'Astro. */
-function pageId(path) {
-	const segments = relative(DOCS_DIR, path).replace(/\.mdx?$/, '').split(sep);
-	if (segments.at(-1) === 'index') segments.pop();
-	return segments.map((segment) => githubSlug(segment)).join('/');
-}
+const pages = listPages();
 
 const visiblePages = pages.filter((page) => isVisible(page.audience, build));
 const hiddenPages = pages.filter((page) => !isVisible(page.audience, build));

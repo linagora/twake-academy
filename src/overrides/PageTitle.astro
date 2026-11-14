@@ -4,6 +4,8 @@
  * titre, accroche, étiquettes, table des matières repliable (mobile).
  */
 import Icon from '../components/Icon.astro';
+import ModuleIcon from '../components/ModuleIcon.astro';
+import { getModule } from '../data/modules';
 import { BUILD } from '../config/site';
 import { LOCALE_ENTRIES, findPage, localizedPathname, pageUrl, pagesById, splitPathname } from '../lib/pages';
 import { otherVersionUrl } from '../lib/navigation';
@@ -26,7 +28,12 @@ const [otherLocale, other] = LOCALE_ENTRIES.find(([code]) => code !== locale) ??
 const otherLang = other?.lang;
 const isPublicPage = entry.data.audience === 'public';
 const tocItems = toc?.items.filter((item) => item.slug !== '_top') ?? [];
+const module = getModule(entry.data.module);
+// Les pages pleine largeur (accueil, vidéothèque) affichent leur propre titre.
+const hidden = entry.data.fullWidth;
 ---
+
+{!hidden && (<Fragment>
 
 <div class="kb-title-bar">
 	{
@@ -70,7 +77,9 @@ const tocItems = toc?.items.filter((item) => item.slug !== '_top') ?? [];
 	}
 </div>
 
-<div class="kb-title">
+<div class:list={['kb-title', { 'kb-title--module': module }]}>
+	{module && <ModuleIcon module={module.key} size={72} class="kb-title__icon" />}
+	<div class="kb-title__text">
 	<h1 id="_top">{entry.data.title}</h1>
 	{entry.data.tagline && <p class="kb-title__tagline">{entry.data.tagline}</p>}
 	{
@@ -82,6 +91,7 @@ const tocItems = toc?.items.filter((item) => item.slug !== '_top') ?? [];
 			</ul>
 		)
 	}
+	</div>
 </div>
 
 {
@@ -110,6 +120,7 @@ const tocItems = toc?.items.filter((item) => item.slug !== '_top') ?? [];
 		</details>
 	)
 }
+</Fragment>)}
 
 <style>
 	.kb-title-bar {
@@ -195,8 +206,28 @@ const tocItems = toc?.items.filter((item) => item.slug !== '_top') ?? [];
 	}
 	.kb-title {
 		display: flex;
+		gap: 24px;
+		align-items: flex-start;
+	}
+	.kb-title__text {
+		flex: 1 1 400px;
+		min-width: 0;
+		display: flex;
 		flex-direction: column;
 		gap: 12px;
+	}
+	.kb-title :global(.kb-title__icon) {
+		border-radius: 20px;
+	}
+	@media (max-width: 50rem) {
+		.kb-title--module {
+			flex-direction: column;
+			gap: 14px;
+		}
+		.kb-title :global(.kb-title__icon) {
+			--size: 56px !important;
+			border-radius: 16px;
+		}
 	}
 	.kb-title h1 {
 		margin: 0;

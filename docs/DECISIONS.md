@@ -33,6 +33,18 @@ Format : contexte — décision — raison.
 - **Menu mobile** — Conforme à SPEC § 8 et à la maquette : langue, navigation, puces de modules, bouton collaborateurs ; pas d'arborescence de documentation. — API popover, sans JavaScript.
 - **Langues et chaînes** — `src/config/locales.mjs` partagé entre la config et les composants ; clés `kb.*` dans `src/content/i18n/*.json`, typées par `src/env.d.ts`. — Ajouter une langue reste une affaire de configuration.
 
+## Phase 3 — Composants
+
+- **Données des modules** — `src/data/modules.ts` : clé, noms FR/EN, nom de produit, couleurs (icône, teinte, pastille), icône SVG locale. L'ordre du tableau fixe celui de l'accueil, du menu mobile et des filtres. — Une seule source pour la charte des modules (DESIGN § 1).
+- **Façade vidéo** — Aucune requête vers Google avant le clic. — Miniatures 100 % CSS (`VideoThumb.astro`), iframe `youtube-nocookie.com` créée au clic par un élément personnalisé (`src/scripts/video-player.ts`, sans framework), focus déplacé sur le lecteur, sous-titres selon la langue de la page ou le choix FR/EN. — Vérifié : zéro requête externe au chargement, iframe correcte au clic. Une fois lancé, le lecteur YouTube contacte aussi `google.com` et `googleapis.com` depuis l'iframe : c'est hors du contrôle du site.
+- **Vidéos `A_COMPLETER`** — Miniature affichée, pastille « Bientôt disponible », ni bouton ni iframe ; lien de playlist masqué. En build public, l'intégration `src/plugins/video-placeholders.mjs` liste les pages concernées (avertissement non bloquant). — SPEC § 4.2.
+- **« Démos vidéo » dans la table des matières** — Le titre est rendu par le composant, Starlight ne le voit pas. — Middleware de route Starlight (`src/route-data.ts`) qui ajoute l'entrée quand la page contient `<Videos />`. — API documentée de Starlight, pas de surcharge supplémentaire.
+- **Accueil et vidéothèque** — Pages MDX (`fr|en/index.mdx`, `fr|en/videos.mdx`) qui appellent un composant ; nouveau champ `fullWidth` (pas de titre Starlight, pas de marges) pour les héros pleine largeur. Textes fixes dans les fichiers i18n, réglages dans `src/config/home.ts` (recherches fréquentes, vidéos mises en avant, parcours). — La grille des modules et les vidéos viennent des pages du build : elles restent vides tant que les contenus ne sont pas intégrés (phase 4).
+- **Vidéos de l'accueil** — Une vidéo en avant et quatre suivantes, sélectionnables dans le grand lecteur (au lieu de liens vers la vidéothèque comme dans la maquette). — Plus utile sur place ; la vidéothèque reste à un clic.
+- **Recherches fréquentes** — Ouvrent la recherche Pagefind avec une requête pré-remplie (`src/scripts/search.ts`). — Le champ du héros et les puces réutilisent la boîte de dialogue de Starlight.
+- **Parcours** — Une carte dont la page cible n'existe pas s'affiche sans lien (le guide de migration n'existe pas encore). — Pas de lien cassé.
+- **Lecture des sources hors d'Astro** — `scripts/lib/content.mjs`, partagé par `check-leaks` et l'intégration des vidéos à compléter. — Un seul calcul des identifiants et des audiences.
+
 ## Aperçu en ligne (hors phases)
 
 - **Aperçu sur twake-academy.maudet.cloud** — Demande de publication rapide, avant la phase 5. — Seule la version **publique** est publiée : `scripts/deploy-preview.sh` la construit avec `PUBLIC_SITE_URL`, bloque si `check:leaks` ou `check:links` échoue, puis la synchronise vers `~/apps/twake-academy/site` sur Athena (nginx 1.30.6 en conteneur, lecture seule, `100.64.110.85:8140`). Hermes termine le TLS et relaie via Tailscale, avec `X-Robots-Tag: noindex`. — La version interne attend le SSO Twake IAM (phase 5). L'aperçu n'est pas un site officiel : il ne doit pas être indexé.

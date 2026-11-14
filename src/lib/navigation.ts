@@ -1,4 +1,5 @@
 import { BUILD, NAV, SITE_URLS, type NavKey } from '../config/site';
+import { getModule, moduleRank, type Module } from '../data/modules';
 import { DEFAULT_LOCALE, findPage, pageUrl, splitPathname, type Page } from './pages';
 
 export interface NavLink {
@@ -19,21 +20,25 @@ export function navLinks(pages: Map<string, Page>, locale: string, pathname: str
 	}));
 }
 
-/** Pages de module (frontmatter `module`), dans la langue demandée avec repli. */
-export function modulePages(pages: Map<string, Page>, locale: string): { href: string; label: string }[] {
-	const seen = new Map<string, { href: string; label: string; order: number }>();
+/** Pages de module (frontmatter `module`) du build, dans l'ordre de src/data/modules.ts. */
+export function moduleEntries(
+	pages: Map<string, Page>,
+	locale: string
+): { module: Module; href: string; title: string; description?: string }[] {
+	const byPath = new Map<string, Page>();
 	for (const page of pages.values()) {
-		if (!page.data.module) continue;
+		if (!getModule(page.data.module)) continue;
 		const { locale: pageLocale, path } = splitPathname(`/${page.id}/`);
-		if (pageLocale !== locale && pageLocale !== DEFAULT_LOCALE) continue;
-		if (seen.has(path) && pageLocale !== locale) continue;
-		seen.set(path, {
-			href: pageUrl(locale, path),
-			label: (page.data.sidebar.label ?? page.data.title).replace(/^Twake\s+/, ''),
-			order: page.data.sidebar.order ?? Number.MAX_SAFE_INTEGER,
-		});
+		if (pageLocale === locale || (pageLocale === DEFAULT_LOCALE && !byPath.has(path))) byPath.set(path, page);
 	}
-	return [...seen.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
+	return [...byPath.entries()]
+		.map(([path, page]) => ({
+			module: getModule(page.data.module)!,
+			href: pageUrl(locale, path),
+			title: page.data.title,
+			description: page.data.description,
+		}))
+		.sort((a, b) => moduleRank(a.module.key) - moduleRank(b.module.key));
 }
 
 /** URL de la même page sur l'autre version du site (publique ↔ interne). */

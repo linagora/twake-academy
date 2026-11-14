@@ -6,6 +6,7 @@ import { currentBuild } from './src/config/audiences.mjs';
 import { DEFAULT_LOCALE, LOCALES } from './src/config/locales.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { audienceBlocksPlugin } from './src/plugins/audience-blocks.mjs';
+import { videoPlaceholderWarnings } from './src/plugins/video-placeholders.mjs';
 
 const build = currentBuild();
 
@@ -71,6 +72,7 @@ export default defineConfig({
 			},
 			...(EDIT_LINK_BASE_URL ? { editLink: { baseUrl: EDIT_LINK_BASE_URL } } : {}),
 			lastUpdated: true,
+			routeMiddleware: './src/route-data.ts',
 			// Groupes vides (ex. sections internes dans le build public) masqués par src/overrides/Sidebar.astro.
 			sidebar: [
 				{ label: 'Modules', translations: { en: 'Modules' }, items: [{ autogenerate: { directory: 'modules' } }] },
@@ -95,5 +97,6 @@ export default defineConfig({
 			},
 			filter: (page) => !isTestPage(page),
 		}),
+		videoPlaceholderWarnings(build),
 	],
 });

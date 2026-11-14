@@ -1,0 +1,884 @@
+---
+/**
+ * Page d'accueil (maquettes Main, Main-EN, Mobile-Accueil) : héros et recherche,
+ * capture Twake Space, grille des modules, démos vidéo, parcours.
+ * Modules et vidéos sont lus dans les pages du build courant.
+ */
+import { Image } from 'astro:assets';
+import spaceScreenshot from '../../assets/space.jpg';
+import Icon from '../Icon.astro';
+import ModuleIcon from '../ModuleIcon.astro';
+import VideoThumb from '../VideoThumb.astro';
+import { HOME_VIDEOS, PATHS, POPULAR_SEARCHES } from '../../config/home';
+import { localized } from '../../data/modules';
+import { findPage, pageUrl, pagesById } from '../../lib/pages';
+import { moduleEntries } from '../../lib/navigation';
+import { allVideos, embedUrl } from '../../lib/videos';
+
+const route = Astro.locals.starlightRoute;
+const locale = route.locale ?? 'fr';
+const lang = route.lang ?? locale;
+const t = Astro.locals.t;
+const pages = await pagesById();
+
+const modules = moduleEntries(pages, locale);
+const searches = POPULAR_SEARCHES[locale] ?? POPULAR_SEARCHES.fr ?? [];
+
+// Vidéos mises en avant : première vidéo de chaque module choisi, puis les autres.
+const videos = await allVideos(locale);
+const featured = [
+	...HOME_VIDEOS.modules.flatMap((key) => videos.find((video) => video.module?.key === key) ?? []),
+	...videos,
+]
+	.filter((video, index, list) => list.findIndex((other) => other.key === video.key) === index)
+	.slice(0, HOME_VIDEOS.count)
+	.map((video) => ({ ...video, embed: video.youtube ? embedUrl({ youtube: video.youtube }, lang) : undefined }));
+const libraryHref = findPage(pages, locale, 'videos') ? pageUrl(locale, 'videos') : undefined;
+
+const paths = PATHS.map((item) => ({
+	...item,
+	href: findPage(pages, locale, item.path) ? pageUrl(locale, item.path) : undefined,
+}));
+---
+
+<div class="kb-home not-content">
+	<section class="kb-hero" aria-labelledby="_top">
+		<span class="kb-hero__circle kb-hero__circle--lg" aria-hidden="true"></span>
+		<span class="kb-hero__circle kb-hero__circle--sm" aria-hidden="true"></span>
+		<div class="kb-container kb-hero__inner">
+			<p class="kb-eyebrow-pink"><span class="kb-hero__dot" aria-hidden="true"></span>{t('kb.home.eyebrow')}</p>
+			<h1 id="_top">{t('kb.home.heading')}</h1>
+			<p class="kb-hero__lead">{t('kb.home.lead')}</p>
+			<button type="button" class="kb-hero__search" data-kb-search aria-label={t('kb.search.open')}>
+				<Icon name="search" size={22} class="kb-hero__search-icon" />
+				<span class="kb-hero__placeholder">
+					<span class="kb-hero__placeholder-long">{t('kb.home.searchPlaceholder')}</span>
+					<span class="kb-hero__placeholder-short">{t('kb.home.searchPlaceholderShort')}</span>
+				</span>
+				<kbd class="kb-search-field__kbd kb-hero__kbd">Ctrl K</kbd>
+				<span class="kb-hero__submit">
+					<span class="kb-hero__submit-text">{t('kb.home.searchButton')}</span>
+					<Icon name="search" size={20} class="kb-hero__submit-icon" />
+				</span>
+			</button>
+			{
+				searches.length > 0 && (
+					<div class="kb-hero__popular">
+						<span id="kb-popular">{t('kb.home.popular')}</span>
+						<ul aria-labelledby="kb-popular">
+							{searches.map((search) => (
+								<li>
+									<button type="button" data-kb-search data-query={search.query}>
+										{search.label}
+									</button>
+								</li>
+							))}
+						</ul>
+					</div>
+				)
+			}
+		</div>
+	</section>
+
+	<div class="kb-container kb-shot">
+		<figure>
+			<div class="kb-shot__bar" aria-hidden="true">
+				<span></span><span></span><span></span>
+				<span class="kb-shot__caption">{t('kb.home.screenshotCaption')}</span>
+			</div>
+			<Image src={spaceScreenshot} alt={t('kb.home.screenshotAlt')} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1280px) 1216px, calc(100vw - 40px)" loading="eager" fetchpriority="high" />
+		</figure>
+	</div>
+
+	{
+		modules.length > 0 && (
+			<section class="kb-container kb-section" aria-labelledby="kb-home-modules">
+				<div class="kb-section__head">
+					<div class="kb-section__titles">
+						<p class="kb-eyebrow-red">{t('kb.home.modulesEyebrow')}</p>
+						<h2 id="kb-home-modules">{t('kb.home.modulesHeading')}</h2>
+					</div>
+					<p class="kb-section__lead">{t('kb.home.modulesLead')}</p>
+				</div>
+				<ul class="kb-modules">
+					{modules.map((entry) => (
+						<li>
+							<a class="kb-module-card" href={entry.href}>
+								<ModuleIcon module={entry.module.key} size={48} class="kb-module-card__icon" />
+								<span class="kb-module-card__name">{localized(entry.module.name, locale)}</span>
+								{entry.description && <span class="kb-module-card__desc">{entry.description}</span>}
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+
+	{
+		featured.length > 0 && (
+			<section class="kb-container kb-section kb-section--videos" aria-labelledby="kb-home-videos">
+				<div class="kb-section__head">
+					<div class="kb-section__titles">
+						<p class="kb-eyebrow-red">{t('kb.home.videosEyebrow')}</p>
+						<h2 id="kb-home-videos">{t('kb.home.videosHeading')}</h2>
+					</div>
+					{libraryHref && (
+						<a class="kb-section__more" href={libraryHref}>
+							{t('kb.home.videosAll')}
+							<Icon name="arrow-right" size={18} />
+						</a>
+					)}
+				</div>
+				<kb-video-player class="kb-featured" data-lang={lang}>
+					<div class="kb-featured__main">
+						<div class="kb-featured__stage" data-stage>
+							{featured.map((video, index) => (
+								<div data-for-index={index} hidden={index !== 0}>
+									<VideoThumb
+										variant="hero"
+										title={video.title}
+										module={video.module}
+										badge={video.product}
+										play="button"
+										available={Boolean(video.embed)}
+										index={index}
+										note={t('kb.home.videosNote')}
+									/>
+								</div>
+							))}
+						</div>
+						{featured.map((video, index) => (
+							<div class="kb-featured__text" data-for-index={index} hidden={index !== 0}>
+								<span hidden data-video={index} data-embed={video.embed} data-title={video.title} />
+								<h3>{video.title}</h3>
+								{video.description && <p>{video.description}</p>}
+								<a href={video.pageHref}>
+									{video.product}
+									<Icon name="arrow-right" size={16} />
+								</a>
+							</div>
+						))}
+					</div>
+					{featured.length > 1 && (
+						<ul class="kb-featured__list">
+							{featured.map((video, index) => (
+								<li>
+									<button type="button" class="kb-featured__item" data-select data-index={index} aria-current={index === 0 ? 'true' : undefined}>
+										<span class="kb-featured__mini">
+											<VideoThumb variant="mini" title={video.title} module={video.module} badge={video.module ? localized(video.module.name, locale) : undefined} play="icon" available={Boolean(video.embed)} decorative />
+										</span>
+										<span class="kb-featured__item-text">
+											<span class="kb-featured__item-title">{video.title}</span>
+											<span class="kb-featured__item-product">
+												{video.product}
+												{!video.embed && ` · ${t('kb.videos.soon')}`}
+											</span>
+										</span>
+									</button>
+								</li>
+							))}
+						</ul>
+					)}
+				</kb-video-player>
+			</section>
+		)
+	}
+
+	<section class="kb-paths" aria-labelledby="kb-home-paths">
+		<div class="kb-container">
+			<div class="kb-section__titles">
+				<p class="kb-eyebrow-red">{t('kb.home.pathsEyebrow')}</p>
+				<h2 id="kb-home-paths">{t('kb.home.pathsHeading')}</h2>
+			</div>
+			<ul class="kb-paths__grid">
+				{
+					paths.map((item) => {
+						const Tag = item.href ? 'a' : 'div';
+						return (
+							<li>
+								<Tag class:list={['kb-path', { 'kb-path--dark': item.dark }]} href={item.href}>
+									<span class="kb-path__eyebrow">{t(`kb.home.path.${item.key}.eyebrow`)}</span>
+									<span class="kb-path__title">{t(`kb.home.path.${item.key}.title`)}</span>
+									<span class="kb-path__text">{t(`kb.home.path.${item.key}.text`)}</span>
+									{item.href && (
+										<span class="kb-path__cta">
+											{t(`kb.home.path.${item.key}.cta`)}
+											<Icon name="arrow-right" size={18} />
+										</span>
+									)}
+								</Tag>
+							</li>
+						);
+					})
+				}
+			</ul>
+		</div>
+	</section>
+</div>
+
+<script>
+	import '../../scripts/video-player';
+	import { bindSearchButtons } from '../../scripts/search';
+	bindSearchButtons();
+</script>
+
+<style>
+	.kb-home {
+		--home-gap: 112px;
+	}
+	.kb-container {
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: var(--kb-gutter);
+	}
+	.kb-home h1,
+	.kb-home h2,
+	.kb-home h3 {
+		margin: 0;
+	}
+	.kb-eyebrow-red,
+	.kb-eyebrow-pink {
+		margin: 0;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--kb-red);
+	}
+	.kb-eyebrow-pink {
+		color: var(--kb-pink-on-navy);
+	}
+
+	/* Héros */
+	.kb-hero {
+		position: relative;
+		overflow: hidden;
+		background: var(--kb-navy);
+		color: #fff;
+	}
+	.kb-hero__circle {
+		position: absolute;
+		border-radius: 50%;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+	}
+	.kb-hero__circle--lg {
+		right: -160px;
+		top: -220px;
+		width: 640px;
+		height: 640px;
+	}
+	.kb-hero__circle--sm {
+		right: -60px;
+		top: -120px;
+		width: 440px;
+		height: 440px;
+	}
+	.kb-hero__inner {
+		position: relative;
+		padding-block: 88px 200px;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+	}
+	.kb-hero__dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--kb-red);
+	}
+	.kb-hero h1 {
+		font-size: 64px;
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+		max-width: 860px;
+		color: #fff;
+	}
+	.kb-hero__lead {
+		margin: 0;
+		font-size: 19px;
+		line-height: 1.6;
+		color: var(--kb-on-navy-2);
+		max-width: 640px;
+	}
+	.kb-hero__search {
+		margin-top: 12px;
+		max-width: 760px;
+		width: 100%;
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		background: #fff;
+		border: 0;
+		border-radius: 16px;
+		padding: 8px 8px 8px 22px;
+		font: inherit;
+		color: var(--kb-slate);
+		text-align: start;
+		cursor: pointer;
+	}
+	.kb-hero__search :global(.kb-hero__search-icon) {
+		flex-shrink: 0;
+	}
+	.kb-hero__placeholder {
+		flex: 1;
+		min-width: 0;
+		font-size: 17px;
+		color: var(--kb-slate);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		line-height: 48px;
+	}
+	.kb-hero__placeholder-short {
+		display: none;
+	}
+	.kb-hero__kbd {
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--kb-slate);
+		border: 1px solid var(--kb-border);
+		border-radius: 6px;
+		padding: 4px 8px;
+	}
+	.kb-hero__submit {
+		height: 52px;
+		padding: 0 26px;
+		border-radius: 12px;
+		background: var(--kb-red);
+		color: #fff;
+		font-weight: 600;
+		font-size: 15px;
+		display: flex;
+		align-items: center;
+	}
+	.kb-hero__search:hover .kb-hero__submit {
+		background: var(--kb-red-dark);
+	}
+	.kb-hero__submit :global(.kb-hero__submit-icon) {
+		display: none;
+	}
+	.kb-hero__popular {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		align-items: center;
+		font-size: 14px;
+	}
+	.kb-hero__popular > span {
+		color: var(--kb-on-navy-3);
+	}
+	.kb-hero__popular ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: contents;
+	}
+	.kb-hero__popular button {
+		min-height: 36px;
+		color: #fff;
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: 999px;
+		padding: 0 14px;
+		font: inherit;
+		font-size: 14px;
+		cursor: pointer;
+		position: relative;
+	}
+	.kb-hero__popular button::after {
+		content: '';
+		position: absolute;
+		inset: -4px 0;
+	}
+	.kb-hero__popular button:hover {
+		background: rgba(255, 255, 255, 0.16);
+	}
+
+	/* Capture */
+	.kb-shot {
+		margin-top: -150px;
+		position: relative;
+	}
+	.kb-shot figure {
+		margin: 0;
+		border-radius: 20px;
+		overflow: hidden;
+		background: #fff;
+		border: 1px solid var(--kb-border);
+		box-shadow: 0 30px 60px -20px rgba(10, 32, 74, 0.35);
+	}
+	.kb-shot__bar {
+		height: 40px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 0 18px;
+		background: var(--kb-bg-soft);
+		border-bottom: 1px solid var(--kb-border);
+	}
+	.kb-shot__bar > span:not(.kb-shot__caption) {
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
+		background: var(--kb-border);
+	}
+	.kb-shot__caption {
+		margin-left: 16px;
+		font-size: 12px;
+		color: var(--kb-muted);
+	}
+	.kb-shot img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	/* Sections */
+	.kb-section {
+		padding-block: var(--home-gap) 40px;
+	}
+	.kb-section--videos {
+		padding-block: 72px;
+	}
+	.kb-section__head {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 24px;
+		flex-wrap: wrap;
+		margin-bottom: 36px;
+	}
+	.kb-section__titles {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.kb-home h2 {
+		font-size: 40px;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+		color: var(--kb-navy);
+	}
+	.kb-section__lead {
+		margin: 0;
+		font-size: 16px;
+		line-height: 1.6;
+		color: var(--kb-slate);
+		max-width: 440px;
+	}
+	.kb-section__more {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		font-weight: 600;
+		font-size: 15px;
+		color: var(--kb-navy);
+		text-decoration: none;
+	}
+	.kb-section__more:hover {
+		color: var(--kb-red);
+	}
+
+	/* Grille des modules */
+	.kb-modules {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 16px;
+	}
+	.kb-module-card {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		padding: 24px;
+		border: 1px solid var(--kb-border);
+		border-radius: 16px;
+		background: #fff;
+		color: var(--kb-ink);
+		text-decoration: none;
+	}
+	.kb-module-card:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-module-card__name {
+		font-family: var(--kb-font-heading);
+		font-size: 18px;
+		font-weight: 600;
+		color: var(--kb-navy);
+	}
+	.kb-module-card__desc {
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--kb-slate);
+	}
+
+	/* Démos vidéo */
+	.kb-featured {
+		display: flex;
+		gap: 24px;
+		flex-wrap: wrap;
+	}
+	.kb-featured__main {
+		flex: 999 1 640px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.kb-featured__stage {
+		aspect-ratio: 16 / 9;
+		border-radius: 20px;
+		overflow: hidden;
+		background: var(--kb-navy);
+	}
+	.kb-featured__text {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.kb-featured__text[hidden] {
+		display: none;
+	}
+	.kb-featured__text h3 {
+		font-size: 22px;
+		color: var(--kb-navy);
+	}
+	.kb-featured__text p {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--kb-slate);
+	}
+	.kb-featured__text a {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 32px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--kb-navy);
+		text-decoration: none;
+	}
+	.kb-featured__text a:hover {
+		color: var(--kb-red);
+	}
+	.kb-featured__list {
+		flex: 1 1 360px;
+		min-width: 0;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.kb-featured__item {
+		width: 100%;
+		display: flex;
+		gap: 16px;
+		align-items: center;
+		padding: 12px;
+		border-radius: 14px;
+		border: 1px solid var(--kb-border);
+		background: #fff;
+		font: inherit;
+		color: var(--kb-ink);
+		text-align: start;
+		cursor: pointer;
+	}
+	.kb-featured__item:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-featured__item[aria-current='true'] {
+		border-color: var(--kb-red);
+		box-shadow: inset 0 0 0 1px var(--kb-red);
+	}
+	.kb-featured__mini {
+		flex: 0 0 148px;
+	}
+	.kb-featured__item-text {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.kb-featured__item-title {
+		font-weight: 600;
+		font-size: 15px;
+		line-height: 1.35;
+		color: var(--kb-navy);
+	}
+	.kb-featured__item-product {
+		font-size: 13px;
+		color: var(--kb-muted);
+	}
+
+	/* Parcours */
+	.kb-paths {
+		margin-top: 40px;
+		background: var(--kb-bg-soft);
+		border-top: 1px solid var(--kb-border);
+	}
+	.kb-paths > .kb-container {
+		padding-block: 88px;
+	}
+	.kb-paths .kb-section__titles {
+		margin-bottom: 36px;
+	}
+	.kb-paths__grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.kb-path {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 32px;
+		background: #fff;
+		border: 1px solid var(--kb-border);
+		border-radius: 20px;
+		color: var(--kb-ink);
+		text-decoration: none;
+	}
+	a.kb-path:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-path__eyebrow {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--kb-slate);
+	}
+	.kb-path__title {
+		font-family: var(--kb-font-heading);
+		font-size: 26px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.2;
+		color: var(--kb-navy);
+	}
+	.kb-path__text {
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--kb-slate);
+	}
+	.kb-path__cta {
+		margin-top: auto;
+		padding-top: 12px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-weight: 600;
+		font-size: 15px;
+		color: var(--kb-red);
+	}
+	.kb-path--dark {
+		background: var(--kb-navy);
+		border-color: var(--kb-navy);
+	}
+	.kb-path--dark .kb-path__eyebrow {
+		color: var(--kb-on-navy-3);
+	}
+	.kb-path--dark .kb-path__title {
+		color: #fff;
+	}
+	.kb-path--dark .kb-path__text {
+		color: var(--kb-on-navy-2);
+	}
+	.kb-path--dark .kb-path__cta {
+		color: #fff;
+	}
+
+	/* Tablette */
+	@media (max-width: 68.74rem) {
+		.kb-modules {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.kb-hero h1 {
+			font-size: 48px;
+		}
+	}
+
+	/* Mobile (maquette Mobile-Accueil) */
+	@media (max-width: 50rem) {
+		.kb-home {
+			--home-gap: 44px;
+		}
+		.kb-hero__circle--lg {
+			display: none;
+		}
+		.kb-hero__circle--sm {
+			right: -140px;
+			top: -120px;
+			width: 320px;
+			height: 320px;
+		}
+		.kb-hero__inner {
+			padding-block: 36px 124px;
+			gap: 18px;
+		}
+		.kb-eyebrow-pink {
+			font-size: 11px;
+		}
+		.kb-hero h1 {
+			font-size: 34px;
+			line-height: 1.08;
+			letter-spacing: -0.02em;
+		}
+		.kb-hero__lead {
+			font-size: 16px;
+			line-height: 1.55;
+		}
+		.kb-hero__search {
+			margin-top: 0;
+			height: 56px;
+			padding: 0 6px 0 16px;
+			gap: 10px;
+			border-radius: 14px;
+		}
+		.kb-hero__placeholder {
+			font-size: 16px;
+		}
+		.kb-hero__placeholder-long,
+		.kb-hero__kbd,
+		.kb-hero__submit-text {
+			display: none;
+		}
+		.kb-hero__placeholder-short {
+			display: inline;
+		}
+		.kb-hero__submit {
+			width: 44px;
+			height: 44px;
+			padding: 0;
+			justify-content: center;
+			border-radius: 10px;
+		}
+		.kb-hero__submit :global(.kb-hero__submit-icon) {
+			display: block;
+		}
+		.kb-hero__popular {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			margin-inline: calc(-1 * var(--kb-gutter));
+			padding: 4px var(--kb-gutter);
+			scrollbar-width: none;
+		}
+		.kb-hero__popular > span {
+			display: none;
+		}
+		.kb-hero__popular button {
+			min-height: 40px;
+			white-space: nowrap;
+		}
+		.kb-shot {
+			margin-top: -96px;
+		}
+		.kb-shot figure {
+			border-radius: 16px;
+		}
+		.kb-shot__bar {
+			display: none;
+		}
+		.kb-section__head {
+			margin-bottom: 18px;
+		}
+		.kb-home h2 {
+			font-size: 26px;
+			letter-spacing: -0.015em;
+		}
+		.kb-eyebrow-red {
+			font-size: 12px;
+		}
+		.kb-section__lead {
+			display: none;
+		}
+		.kb-modules {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 10px;
+		}
+		.kb-module-card {
+			flex-direction: row;
+			align-items: center;
+			gap: 12px;
+			padding: 14px;
+			border-radius: 14px;
+		}
+		.kb-module-card :global(.kb-module-card__icon) {
+			--size: 36px !important;
+			--radius: 10px !important;
+		}
+		.kb-module-card__name {
+			font-family: var(--sl-font);
+			font-size: 15px;
+		}
+		.kb-module-card__desc {
+			display: none;
+		}
+		.kb-section--videos {
+			padding-block: 36px 12px;
+		}
+		.kb-featured {
+			gap: 12px;
+		}
+		.kb-featured__main,
+		.kb-featured__list {
+			flex-basis: 100%;
+		}
+		.kb-featured__stage {
+			border-radius: 16px;
+		}
+		.kb-featured__mini {
+			flex-basis: 112px;
+		}
+		.kb-featured__item {
+			gap: 14px;
+			padding: 10px;
+		}
+		.kb-paths {
+			margin-top: 36px;
+		}
+		.kb-paths > .kb-container {
+			padding-block: 36px;
+		}
+		.kb-paths .kb-section__titles {
+			margin-bottom: 18px;
+		}
+		.kb-paths__grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 12px;
+		}
+		.kb-path {
+			padding: 18px;
+			gap: 4px;
+			border-radius: 16px;
+		}
+		.kb-path__title {
+			font-family: var(--sl-font);
+			font-size: 17px;
+		}
+		.kb-path__eyebrow {
+			font-size: 12px;
+		}
+		.kb-path__text {
+			display: none;
+		}
+		.kb-path__cta {
+			padding-top: 8px;
+			font-size: 14px;
+		}
+	}
+</style>

@@ -7,13 +7,14 @@ import Brand from './Brand.astro';
 import Icon from './Icon.astro';
 import { BUILD } from '../config/site';
 import { DEFAULT_LOCALE, LOCALE_ENTRIES, languageSwitchHref, pagesById } from '../lib/pages';
-import { modulePages, navLinks, otherVersionUrl } from '../lib/navigation';
+import { moduleEntries, navLinks, otherVersionUrl } from '../lib/navigation';
+import { localized } from '../data/modules';
 
 const { locale = 'fr', entry } = Astro.locals.starlightRoute;
 const t = Astro.locals.t;
 const pages = await pagesById();
 const links = navLinks(pages, locale, Astro.url.pathname);
-const modules = modulePages(pages, locale);
+const modules = moduleEntries(pages, locale).map((entry) => ({ href: entry.href, label: localized(entry.module.name, locale) }));
 const locales = LOCALE_ENTRIES;
 ---
 

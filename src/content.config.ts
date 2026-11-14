@@ -25,6 +25,8 @@ export const collections = {
 		schema: docsSchema({
 			extend: z.object({
 				audience: audience.default(DEFAULT_PAGE_AUDIENCE),
+				// Page qui dessine elle-même toute sa largeur (accueil, vidéothèque) : ni titre ni marges.
+				fullWidth: z.boolean().default(false),
 				module: z.string().optional(),
 				tagline: z.string().optional(),
 				tags: z.array(z.string()).optional(),

@@ -29,8 +29,8 @@ const placeholder = t(BUILD === 'interne' ? 'kb.search.placeholderInterne' : 'kb
 }
 
 <script>
-	const open = () => document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
-	document.querySelectorAll('[data-kb-search]').forEach((button) => button.addEventListener('click', open));
+	import { bindSearchButtons } from '../scripts/search';
+	bindSearchButtons();
 	if (/Mac|iPhone|iPad/.test(navigator.platform)) {
 		document.querySelectorAll('.kb-search-field__kbd').forEach((kbd) => (kbd.textContent = '⌘ K'));
 	}

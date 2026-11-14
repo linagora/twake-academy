@@ -10,7 +10,11 @@
 		flex-direction: column;
 		gap: 24px;
 	}
-	.kb-panel + .kb-panel {
+	/* Bloc vide (titre masqué des pages pleine largeur) : ni rendu, ni marge. */
+	.kb-panel:not(:has(> *)) {
+		display: none;
+	}
+	.kb-panel:has(> *) + .kb-panel {
 		margin-top: 32px;
 	}
 </style>

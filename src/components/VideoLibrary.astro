@@ -1,0 +1,386 @@
+---
+/**
+ * Vidéothèque (maquette Videos) : toutes les vidéos des pages publiées dans ce build,
+ * lecteur principal en haut, filtres par module (avec compteur), grille de cartes.
+ * Filtrage côté client par un petit script, sans framework.
+ */
+import VideoThumb from './VideoThumb.astro';
+import { localized, MODULES } from '../data/modules';
+import { allVideos, embedUrl } from '../lib/videos';
+
+const route = Astro.locals.starlightRoute;
+const locale = route.locale ?? 'fr';
+const lang = route.lang ?? locale;
+const t = Astro.locals.t;
+
+const videos = (await allVideos(locale)).map((video) => ({
+	...video,
+	embed: video.youtube ? embedUrl({ youtube: video.youtube }, lang) : undefined,
+}));
+const chips = MODULES.map((module) => ({
+	key: module.key,
+	label: localized(module.name, locale),
+	count: videos.filter((video) => video.module?.key === module.key).length,
+})).filter((chip) => chip.count > 0);
+const countOne = t('kb.library.count_one');
+const countOther = t('kb.library.count_other');
+const countLabel = (count: number) => (count === 1 ? countOne : countOther).replace('{{count}}', String(count));
+---
+
+<kb-video-player class="kb-library not-content" data-lang={lang}>
+	<section class="kb-library__hero">
+		<div class="kb-library__container kb-library__hero-inner">
+			<div class="kb-library__intro">
+				<p class="kb-library__eyebrow">{t('kb.library.eyebrow')}</p>
+				<h1 id="_top">{t('kb.library.heading')}</h1>
+				<p class="kb-library__lead">{t('kb.library.lead')}</p>
+				{
+					videos.map((video, index) => (
+						<div class="kb-library__now" data-for-index={index} hidden={index !== 0}>
+							<span hidden data-video={index} data-embed={video.embed} data-title={video.title} />
+							<span class="kb-library__now-label">{t('kb.library.nowPlaying')}</span>
+							<span class="kb-library__now-title">{video.title}</span>
+							{video.description && <span class="kb-library__now-desc">{video.description}</span>}
+							<a class="kb-library__now-product" href={video.pageHref}>
+								{video.product}
+							</a>
+						</div>
+					))
+				}
+			</div>
+			{
+				videos.length > 0 && (
+					<div class="kb-library__player">
+						<div class="kb-library__stage" data-stage>
+							{videos.map((video, index) => (
+								<div data-for-index={index} hidden={index !== 0}>
+									<VideoThumb
+										variant="hero"
+										title={video.title}
+										module={video.module}
+										badge={video.product}
+										play="button"
+										available={Boolean(video.embed)}
+										index={index}
+										note={t('kb.library.note')}
+									/>
+								</div>
+							))}
+						</div>
+					</div>
+				)
+			}
+		</div>
+	</section>
+
+	<section class="kb-library__container kb-library__body" aria-labelledby="kb-library-grid">
+		<h2 id="kb-library-grid" class="sr-only">{t('kb.library.title')}</h2>
+		{
+			videos.length === 0 ? (
+				<p class="kb-library__empty">{t('kb.library.empty')}</p>
+			) : (
+				<>
+					<div class="kb-library__toolbar">
+						<div class="kb-library__chips" role="group" aria-label={t('kb.library.filter')} data-filters>
+							<button type="button" data-filter="all" aria-pressed="true">
+								{t('kb.library.all')} <span class="kb-library__chip-count">{videos.length}</span>
+							</button>
+							{chips.map((chip) => (
+								<button type="button" data-filter={chip.key} aria-pressed="false">
+									{chip.label} <span class="kb-library__chip-count">{chip.count}</span>
+								</button>
+							))}
+						</div>
+						<p class="kb-library__count" aria-live="polite" data-count data-one={countOne} data-other={countOther}>
+							{countLabel(videos.length)}
+						</p>
+					</div>
+					<ul class="kb-library__grid">
+						{videos.map((video, index) => (
+							<li data-module={video.module?.key ?? ''}>
+								<button type="button" class="kb-library__card" data-select data-scroll data-index={index} aria-current={index === 0 ? 'true' : undefined}>
+									<VideoThumb
+										variant="card"
+										title={video.title}
+										module={video.module}
+										badge={video.module ? localized(video.module.name, locale) : undefined}
+										play="icon"
+										available={Boolean(video.embed)}
+									/>
+									{video.description && <span class="kb-library__card-desc">{video.description}</span>}
+									<span class="kb-library__card-product">{video.product}</span>
+								</button>
+							</li>
+						))}
+					</ul>
+				</>
+			)
+		}
+	</section>
+</kb-video-player>
+
+<script>
+	import '../scripts/video-player';
+
+	document.querySelectorAll<HTMLElement>('.kb-library').forEach((root) => {
+		const filters = root.querySelector<HTMLElement>('[data-filters]');
+		const count = root.querySelector<HTMLElement>('[data-count]');
+		filters?.addEventListener('click', (event) => {
+			const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+			if (!button) return;
+			const filter = button.dataset.filter;
+			filters.querySelectorAll('[data-filter]').forEach((el) => el.setAttribute('aria-pressed', String(el === button)));
+			let shown = 0;
+			root.querySelectorAll<HTMLElement>('[data-module]').forEach((item) => {
+				const visible = filter === 'all' || item.dataset.module === filter;
+				item.hidden = !visible;
+				if (visible) shown += 1;
+			});
+			if (count) count.textContent = (shown === 1 ? count.dataset.one! : count.dataset.other!).replace('{{count}}', String(shown));
+		});
+	});
+</script>
+
+<style>
+	.kb-library {
+		display: block;
+	}
+	.kb-library__container {
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: var(--kb-gutter);
+	}
+	.kb-library__hero {
+		background: var(--kb-navy);
+		color: #fff;
+	}
+	.kb-library__hero-inner {
+		padding-block: 56px 48px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 40px;
+		align-items: center;
+	}
+	.kb-library__intro {
+		flex: 1 1 380px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	.kb-library__eyebrow {
+		margin: 0;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--kb-pink-on-navy);
+	}
+	.kb-library h1 {
+		margin: 0;
+		font-size: 52px;
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+		color: #fff;
+	}
+	.kb-library__lead {
+		margin: 0;
+		font-size: 17px;
+		line-height: 1.6;
+		color: var(--kb-on-navy-2);
+	}
+	.kb-library__now {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding-top: 8px;
+		border-top: 1px solid rgba(255, 255, 255, 0.12);
+	}
+	.kb-library__now[hidden] {
+		display: none;
+	}
+	.kb-library__now-label {
+		font-size: 13px;
+		color: var(--kb-on-navy-3);
+	}
+	.kb-library__now-title {
+		font-family: var(--kb-font-heading);
+		font-size: 22px;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+	.kb-library__now-desc {
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--kb-on-navy-2);
+	}
+	.kb-library__now-product {
+		align-self: flex-start;
+		margin-top: 4px;
+		font-size: 13px;
+		font-weight: 600;
+		color: #fff;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		min-height: 32px;
+		display: inline-flex;
+		align-items: center;
+	}
+	.kb-library__player {
+		flex: 999 1 560px;
+		min-width: 0;
+	}
+	.kb-library__stage {
+		aspect-ratio: 16 / 9;
+		border-radius: 20px;
+		overflow: hidden;
+		background: var(--kb-navy-2);
+		box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.5);
+	}
+
+	.kb-library__body {
+		padding-block: 40px 96px;
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	.kb-library__empty {
+		margin: 0;
+		color: var(--kb-slate);
+	}
+	.kb-library__toolbar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+	.kb-library__chips {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.kb-library__chips button {
+		height: 40px;
+		padding: 0 16px;
+		border-radius: 999px;
+		border: 1px solid var(--kb-border);
+		background: #fff;
+		color: var(--kb-navy);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		position: relative;
+	}
+	.kb-library__chips button::after {
+		content: '';
+		position: absolute;
+		inset: -2px 0;
+	}
+	.kb-library__chips button:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-library__chips button[aria-pressed='true'] {
+		background: var(--kb-navy);
+		border-color: var(--kb-navy);
+		color: #fff;
+	}
+	.kb-library__chip-count {
+		font-size: 12px;
+		font-weight: 500;
+		opacity: 0.8;
+	}
+	.kb-library__count {
+		margin: 0;
+		font-size: 14px;
+		color: var(--kb-muted);
+	}
+	.kb-library__grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.kb-library__grid li[hidden] {
+		display: none;
+	}
+	.kb-library__card {
+		width: 100%;
+		text-align: start;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		color: var(--kb-ink);
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		border-radius: 16px;
+	}
+	.kb-library__card[aria-current='true'] :global(.kb-thumb) {
+		outline: 3px solid var(--kb-red);
+		outline-offset: 3px;
+	}
+	.kb-library__card-desc {
+		font-size: 15px;
+		line-height: 1.55;
+		color: var(--kb-slate);
+	}
+	.kb-library__card-product {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--kb-navy);
+	}
+
+	@media (max-width: 68.74rem) {
+		.kb-library__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 50rem) {
+		.kb-library__hero-inner {
+			padding-block: 32px;
+			gap: 24px;
+		}
+		.kb-library h1 {
+			font-size: 34px;
+			line-height: 1.08;
+		}
+		.kb-library__lead {
+			font-size: 16px;
+		}
+		.kb-library__body {
+			padding-block: 28px 56px;
+		}
+		.kb-library__chips {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			margin-inline: calc(-1 * var(--kb-gutter));
+			padding: 2px var(--kb-gutter);
+			scrollbar-width: none;
+		}
+		.kb-library__chips button {
+			flex: 0 0 auto;
+			height: 44px;
+		}
+		.kb-library__grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 28px;
+		}
+	}
+</style>

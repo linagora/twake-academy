@@ -8,7 +8,7 @@ import Icon from '../components/Icon.astro';
 
 const { entry, lastUpdated, editUrl, pagination, lang } = Astro.locals.starlightRoute;
 const t = Astro.locals.t;
-const isSplash = entry.data.template === 'splash';
+const isSplash = entry.data.template === 'splash' || entry.data.fullWidth;
 ---
 
 {

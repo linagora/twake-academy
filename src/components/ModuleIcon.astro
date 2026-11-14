@@ -1,0 +1,36 @@
+---
+/** Icône d'un module dans son carré teinté. */
+import { getModule } from '../data/modules';
+
+interface Props {
+	module: string;
+	/** Côté du carré, en pixels. */
+	size?: number;
+	class?: string;
+}
+
+const { module: key, size = 48, class: className } = Astro.props;
+const module = getModule(key);
+const iconSize = Math.round(size / 2);
+const radius = Math.round(size * 0.29);
+---
+
+{
+	module && (
+		<span class:list={['kb-module-icon', className]} style={`--size:${size}px;--radius:${radius}px;background:${module.tint};color:${module.color}`}>
+			<svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={module.icon} />
+		</span>
+	)
+}
+
+<style>
+	.kb-module-icon {
+		flex: 0 0 var(--size);
+		width: var(--size);
+		height: var(--size);
+		border-radius: var(--radius);
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+</style>
