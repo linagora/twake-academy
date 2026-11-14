@@ -1,0 +1,112 @@
+---
+import Icon from './Icon.astro';
+import { splitPathname } from '../lib/pages';
+import { groupHasCurrent, type SidebarEntry } from '../lib/sidebar';
+
+interface Props {
+	entries: SidebarEntry[];
+	internalPaths: Set<string>;
+	nested?: boolean;
+}
+
+const { entries, internalPaths, nested = false } = Astro.props;
+const t = Astro.locals.t;
+const isInternal = (href: string) => internalPaths.has(splitPathname(href).path);
+---
+
+<ul class:list={['kb-side-list', { 'kb-side-list--nested': nested }]}>
+	{
+		entries.map((entry) => (
+			<li>
+				{entry.type === 'link' ? (
+					<a href={entry.href} aria-current={entry.isCurrent ? 'page' : undefined} class:list={['kb-side-link', entry.attrs.class]}>
+						<span>{entry.label}</span>
+						{isInternal(entry.href) && <Icon name="lock" size={14} label={t('kb.sidebar.interne')} class="kb-side-lock" />}
+					</a>
+				) : (
+					<details open={groupHasCurrent(entry) || !entry.collapsed} class:list={{ 'kb-side-group--current': groupHasCurrent(entry) }}>
+						<summary class="kb-side-link">
+							<span>{entry.label}</span>
+							<Icon name="chevron-down" size={16} class="kb-side-chevron" />
+						</summary>
+						<Astro.self entries={entry.entries} internalPaths={internalPaths} nested />
+					</details>
+				)}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.kb-side-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.kb-side-list--nested {
+		gap: 2px;
+		margin: 4px 0 8px 12px;
+		padding-left: 12px;
+		border-left: 1px solid var(--kb-border);
+	}
+	.kb-side-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 38px;
+		padding: 9px 12px;
+		border-radius: 10px;
+		color: var(--kb-slate);
+		text-decoration: none;
+		line-height: 1.35;
+		cursor: pointer;
+	}
+	.kb-side-link:hover {
+		color: var(--kb-red);
+	}
+	.kb-side-list--nested .kb-side-link {
+		min-height: 34px;
+		padding: 7px 10px;
+	}
+	.kb-side-link[aria-current='page'] {
+		background: var(--kb-pink-50);
+		color: var(--kb-red);
+		font-weight: 600;
+	}
+	.kb-side-list--nested .kb-side-link[aria-current='page'] {
+		background: none;
+		color: var(--kb-navy);
+	}
+	summary.kb-side-link {
+		list-style: none;
+	}
+	summary.kb-side-link::-webkit-details-marker {
+		display: none;
+	}
+	.kb-side-group--current > summary {
+		background: var(--kb-pink-50);
+		color: var(--kb-red);
+		font-weight: 600;
+	}
+	.kb-side-link :global(.kb-side-chevron) {
+		flex-shrink: 0;
+		transform: rotate(-90deg);
+	}
+	details[open] > summary :global(.kb-side-chevron) {
+		transform: none;
+	}
+	@media (pointer: coarse) {
+		.kb-side-link,
+		.kb-side-list--nested .kb-side-link {
+			min-height: 44px;
+		}
+	}
+	.kb-side-link :global(.kb-side-lock) {
+		flex-shrink: 0;
+		color: var(--kb-red-dark);
+	}
+</style>

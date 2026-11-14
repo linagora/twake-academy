@@ -1,0 +1,16 @@
+---
+/** Bloc de contenu, sans le cadre ni les marges du thème Starlight. */
+---
+
+<div class="kb-panel"><slot /></div>
+
+<style>
+	.kb-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.kb-panel + .kb-panel {
+		margin-top: 32px;
+	}
+</style>

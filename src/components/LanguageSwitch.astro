@@ -1,0 +1,51 @@
+---
+/** Sélecteur FR/EN en pilule : mène à la même page dans l'autre langue. */
+import { LOCALE_ENTRIES, languageSwitchHref } from '../lib/pages';
+
+const { locale = 'fr', entry } = Astro.locals.starlightRoute;
+const locales = LOCALE_ENTRIES;
+---
+
+{
+	locales.length > 1 && (
+		<div class="kb-lang" role="group" aria-label={Astro.locals.t('kb.lang.label')}>
+			{locales.map(([code, data]) => (
+				<a
+					class="kb-hit"
+					href={languageSwitchHref(entry.id, Astro.url.pathname, code)}
+					hreflang={data.lang}
+					lang={data.lang}
+					aria-current={code === locale ? 'true' : undefined}
+					title={data.label}
+				>
+					{code.toUpperCase()}
+				</a>
+			))}
+		</div>
+	)
+}
+
+<style>
+	.kb-lang {
+		display: flex;
+		background: var(--kb-bg-chip);
+		border-radius: 999px;
+		padding: 3px;
+		font-size: 13px;
+		font-weight: 600;
+		flex-shrink: 0;
+	}
+	.kb-lang a {
+		padding: 6px 12px;
+		border-radius: 999px;
+		color: var(--kb-slate);
+		text-decoration: none;
+	}
+	.kb-lang a:hover {
+		color: var(--kb-red);
+	}
+	.kb-lang a[aria-current='true'] {
+		background: #fff;
+		color: var(--kb-navy);
+	}
+</style>

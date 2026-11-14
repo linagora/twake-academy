@@ -1,0 +1,43 @@
+---
+/** Colonne de droite : table des matières et encadré de contact. */
+import TableOfContents from '@astrojs/starlight/components/TableOfContents.astro';
+import { LINKS } from '../config/site';
+import { hasTocItems } from '../lib/pages';
+const t = Astro.locals.t;
+---
+
+{
+	hasTocItems(Astro.locals.starlightRoute.toc) && (
+		<div class="kb-toc">
+			<TableOfContents />
+			{LINKS.contact && (
+				<div class="kb-toc__contact">
+					<p>{t('kb.contact.title')}</p>
+					<a href={LINKS.contact}>{t('kb.contact.link')}</a>
+				</div>
+			)}
+		</div>
+	)
+}
+
+<style>
+	.kb-toc__contact {
+		margin-top: 24px;
+		padding: 18px;
+		border-radius: 14px;
+		background: var(--kb-bg-soft);
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		font-size: 14px;
+		font-weight: 600;
+	}
+	.kb-toc__contact p {
+		margin: 0;
+		color: var(--kb-navy);
+	}
+	.kb-toc__contact a {
+		color: var(--kb-red);
+		text-decoration: none;
+	}
+</style>

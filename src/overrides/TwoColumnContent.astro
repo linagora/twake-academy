@@ -1,0 +1,42 @@
+---
+/** Contenu + table des matières à droite (écrans larges). */
+import { hasTocItems } from '../lib/pages';
+const toc = hasTocItems(Astro.locals.starlightRoute.toc);
+---
+
+<div class:list={['kb-columns', { 'kb-columns--toc': toc }]}>
+	<div class="kb-columns__main"><slot /></div>
+	{
+		toc && (
+			<aside class="kb-columns__toc">
+				<slot name="right-sidebar" />
+			</aside>
+		)
+	}
+</div>
+
+<style>
+	.kb-columns__main {
+		min-width: 0;
+	}
+	.kb-columns__toc {
+		display: none;
+	}
+	@media (min-width: 75rem) {
+		.kb-columns--toc {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) var(--kb-toc-width);
+			gap: 48px;
+			align-items: start;
+		}
+		.kb-columns__toc {
+			display: block;
+			position: sticky;
+			top: var(--sl-nav-height);
+			max-height: calc(100vh - var(--sl-nav-height));
+			overflow-y: auto;
+			padding: 96px 0 32px;
+			scrollbar-width: none;
+		}
+	}
+</style>

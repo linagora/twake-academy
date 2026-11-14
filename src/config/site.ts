@@ -1,0 +1,87 @@
+// Réglages du site : navigation, liens externes, URL des deux versions.
+// Les libellés sont traduits dans src/content/i18n/<langue>.json (clés kb.*).
+
+type Strings = keyof typeof import('../content/i18n/fr.json');
+/** Suffixes des clés de traduction commençant par `P` (ex. « features » pour kb.nav.features). */
+type KeysUnder<P extends string> = { [K in Strings]: K extends `${P}${infer S}` ? S : never }[Strings];
+export type NavKey = Exclude<KeysUnder<'kb.nav.'>, 'label'>;
+export type FooterKey = KeysUnder<'kb.footer.'>;
+
+export type Build = 'public' | 'interne';
+
+export const BUILD = import.meta.env.KB_AUDIENCE as Build;
+
+export const SITE_URLS: Record<Build, string> = {
+	public: import.meta.env.PUBLIC_SITE_URL,
+	interne: import.meta.env.INTERNAL_SITE_URL,
+};
+
+/**
+ * Liens externes. Une valeur `undefined` masque le lien partout.
+ * [À COMPLÉTER] : demande de démo, code source, dépôt GitLab, contact de l'équipe Twake.
+ */
+export const LINKS: Record<'twake' | 'demo' | 'source' | 'contribute' | 'issues' | 'contact', string | undefined> = {
+	twake: 'https://twake.ai',
+	demo: undefined,
+	source: undefined,
+	contribute: undefined,
+	issues: undefined,
+	contact: undefined,
+};
+
+export interface NavItem {
+	/** Clé de traduction : kb.nav.<key>. */
+	key: NavKey;
+	/** Chemin de la page cible, sans la langue (ex. « modules »). */
+	path: string;
+	/** Masqué dans l'en-tête des pages (celui qui contient la recherche), faute de place. */
+	homeOnly?: boolean;
+}
+
+/**
+ * Navigation principale, par build. Un lien n'apparaît que si sa page cible
+ * existe dans le build courant : une section interne disparaît donc d'elle-même
+ * du site public.
+ */
+export const NAV: Record<Build, NavItem[]> = {
+	public: [
+		{ key: 'features', path: 'modules' },
+		{ key: 'videos', path: 'videos' },
+		{ key: 'guides', path: 'guides' },
+		{ key: 'admin', path: 'administration' },
+		{ key: 'news', path: 'nouveautes', homeOnly: true },
+	],
+	interne: [
+		{ key: 'features', path: 'modules' },
+		{ key: 'videos', path: 'videos' },
+		{ key: 'presales', path: 'avant-vente' },
+		{ key: 'projects', path: 'projets' },
+	],
+};
+
+/** Colonnes du pied de page LINAGORA. Les liens sans cible sont masqués. */
+export const FOOTER: { key: FooterKey; links: ({ key: FooterKey } & ({ path: string } | { href?: string }))[] }[] = [
+	{
+		key: 'kb',
+		links: [
+			{ key: 'features', path: 'modules' },
+			{ key: 'videos', path: 'videos' },
+			{ key: 'news', path: 'nouveautes' },
+		],
+	},
+	{
+		key: 'twake',
+		links: [
+			{ key: 'twakeSite', href: LINKS.twake },
+			{ key: 'demo', href: LINKS.demo },
+			{ key: 'source', href: LINKS.source },
+		],
+	},
+	{
+		key: 'contribute',
+		links: [
+			{ key: 'propose', href: LINKS.contribute },
+			{ key: 'report', href: LINKS.issues },
+		],
+	},
+];

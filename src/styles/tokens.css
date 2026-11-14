@@ -1,11 +1,113 @@
-/* Polices auto-hébergées (@fontsource, déclarées dans astro.config.mjs). Les tokens de couleur arrivent en phase 2. */
-:root {
+/*
+ * Tokens Twake Academy (docs/DESIGN.md) et correspondance avec les variables de Starlight.
+ * Le site n'a qu'un thème clair : les mêmes valeurs s'appliquent quel que soit data-theme.
+ */
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'],
+::backdrop {
+	color-scheme: light;
+
+	/* Couleurs de marque */
+	--kb-navy: #0a204a;
+	--kb-navy-2: #13306a;
+	--kb-red: #cd143b;
+	--kb-red-dark: #a3112f;
+	--kb-pink-50: #fcf3f6;
+	--kb-pink-200: #f3c6d2;
+	--kb-ink: #2b2c30;
+	--kb-slate: #455269;
+	--kb-muted: #6b7488;
+	--kb-border: #e5e6e9;
+	--kb-bg-soft: #f8f8f9;
+	--kb-bg-chip: #f1f2f5;
+	--kb-info-bg: #edf0f5;
+	--kb-on-navy-2: #c9d0de;
+	--kb-on-navy-3: #9aa6bf;
+	--kb-pink-on-navy: #f4a3b5;
+
+	/* Typographie */
+	--kb-font-heading: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--sl-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-	--kb-font-heading: 'Inter Tight', var(--sl-font);
+	--kb-h1-page: 48px;
+	--kb-h2-content: 28px;
+
+	/* Mise en page */
+	--kb-container: 1376px;
+	--kb-gutter: 32px;
+	--kb-sidebar-width: 250px;
+	--kb-toc-width: 220px;
+	--kb-header-height: 72px;
+	--kb-banner-height: 0px;
+
+	/* Variables Starlight */
+	--sl-color-white: var(--kb-navy);
+	--sl-color-gray-1: var(--kb-navy);
+	--sl-color-gray-2: var(--kb-ink);
+	--sl-color-gray-3: var(--kb-slate);
+	--sl-color-gray-4: var(--kb-muted);
+	--sl-color-gray-5: var(--kb-border);
+	--sl-color-gray-6: var(--kb-bg-chip);
+	--sl-color-gray-7: var(--kb-bg-soft);
+	--sl-color-black: #ffffff;
+	--sl-color-accent-low: var(--kb-pink-50);
+	--sl-color-accent: var(--kb-red);
+	--sl-color-accent-high: var(--kb-red-dark);
+	--sl-color-text: var(--kb-ink);
+	--sl-color-text-accent: var(--kb-navy);
+	--sl-color-text-invert: #ffffff;
+	--sl-color-bg: #ffffff;
+	--sl-color-bg-nav: #ffffff;
+	--sl-color-bg-sidebar: #ffffff;
+	--sl-color-bg-inline-code: var(--kb-bg-chip);
+	--sl-color-bg-accent: var(--kb-red);
+	--sl-color-hairline-light: var(--kb-border);
+	--sl-color-hairline: var(--kb-border);
+	--sl-color-hairline-shade: var(--kb-border);
+	--sl-color-backdrop-overlay: rgba(10, 32, 74, 0.55);
+	--sl-shadow-lg: 0 30px 60px -20px rgba(10, 32, 74, 0.35);
+
+	--sl-text-h1: var(--kb-h1-page);
+	--sl-text-h2: var(--kb-h2-content);
+	--sl-text-h3: 18px;
+	--sl-text-h4: 16px;
+	--sl-line-height: 1.7;
+	--sl-line-height-headings: 1.2;
+
+	/* Le bandeau interne défile ; seul l'en-tête reste collé en haut. */
+	--sl-nav-height: var(--kb-header-height);
+	--sl-mobile-toc-height: 0rem;
+	--sl-content-width: 100%;
+	--sl-main-pad: 32px 0 80px;
 }
 
-:where(h1, h2, h3, h4, .sl-markdown-content :is(h1, h2, h3, h4)) {
-	font-family: var(--kb-font-heading);
-	font-weight: 600;
-	letter-spacing: -0.02em;
+/* Hauteur du bandeau interne (il défile, l'en-tête reste collé). */
+:root:has(.kb-banner) {
+	--kb-banner-height: 38px;
+}
+
+@media (max-width: 68.74rem) {
+	:root,
+	:root[data-theme='light'],
+	:root[data-theme='dark'] {
+		--kb-header-height: 64px;
+		--kb-gutter: 20px;
+	}
+}
+
+@media (max-width: 50rem) {
+	:root,
+	:root[data-theme='light'],
+	:root[data-theme='dark'] {
+		--kb-h1-page: 36px;
+		--kb-h2-content: 24px;
+		--sl-main-pad: 20px 0 56px;
+	}
+	:root:has(.kb-banner) {
+		--kb-banner-height: 56px;
+	}
+}
+
+:root:not([data-has-sidebar]) {
+	--kb-container: 1280px;
 }

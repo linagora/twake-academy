@@ -1,0 +1,80 @@
+---
+/**
+ * Champ de recherche de l'en-tête. Ouvre la recherche Pagefind de Starlight
+ * (rendue ailleurs dans l'en-tête, avec son raccourci Ctrl/Cmd + K).
+ */
+import Icon from './Icon.astro';
+import { BUILD } from '../config/site';
+
+interface Props {
+	variant: 'field' | 'icon';
+}
+const { variant } = Astro.props;
+const t = Astro.locals.t;
+const placeholder = t(BUILD === 'interne' ? 'kb.search.placeholderInterne' : 'kb.search.placeholder');
+---
+
+{
+	variant === 'field' ? (
+		<button type="button" class="kb-search-field" data-kb-search aria-label={t('kb.search.open')}>
+			<Icon name="search" size={18} />
+			<span class="kb-search-field__placeholder">{placeholder}</span>
+			{BUILD !== 'interne' && <kbd class="kb-search-field__kbd">Ctrl K</kbd>}
+		</button>
+	) : (
+		<button type="button" class="kb-icon-button" data-kb-search aria-label={t('kb.search.open')}>
+			<Icon name="search" size={22} />
+		</button>
+	)
+}
+
+<script>
+	const open = () => document.querySelector<HTMLButtonElement>('site-search button[data-open-modal]')?.click();
+	document.querySelectorAll('[data-kb-search]').forEach((button) => button.addEventListener('click', open));
+	if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+		document.querySelectorAll('.kb-search-field__kbd').forEach((kbd) => (kbd.textContent = '⌘ K'));
+	}
+</script>
+
+<style>
+	.kb-search-field {
+		flex: 1 1 320px;
+		max-width: 520px;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 44px;
+		padding: 0 14px;
+		border: 0;
+		border-radius: 12px;
+		background: var(--kb-bg-chip);
+		color: var(--kb-slate);
+		font: inherit;
+		font-size: 15px;
+		text-align: start;
+		cursor: pointer;
+	}
+	.kb-search-field:hover {
+		background: #e9ebf0;
+	}
+	.kb-search-field__placeholder {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--kb-slate);
+	}
+	.kb-search-field__kbd {
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--kb-slate);
+		border: 1px solid #d5d8de;
+		border-radius: 6px;
+		padding: 2px 7px;
+		background: #fff;
+		white-space: nowrap;
+	}
+</style>

@@ -1,0 +1,130 @@
+---
+/**
+ * En-tête du site (remplace celui de Starlight).
+ * Accueil : navigation complète et bouton « Espace collaborateurs ».
+ * Autres pages : champ de recherche au centre. Build interne : bandeau en plus.
+ */
+import Search from '@astrojs/starlight/components/Search.astro';
+import Brand from '../components/Brand.astro';
+import Icon from '../components/Icon.astro';
+import InternalBanner from '../components/InternalBanner.astro';
+import LanguageSwitch from '../components/LanguageSwitch.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import SearchTrigger from '../components/SearchTrigger.astro';
+import { BUILD } from '../config/site';
+import { pagesById } from '../lib/pages';
+import { navLinks, otherVersionUrl } from '../lib/navigation';
+
+const route = Astro.locals.starlightRoute;
+const locale = route.locale ?? 'fr';
+const t = Astro.locals.t;
+const isHome = route.id === locale;
+const showSearchField = !isHome || BUILD === 'interne';
+const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((link) => isHome || !link.homeOnly);
+---
+
+{BUILD === 'interne' && <InternalBanner />}
+<div class="kb-header">
+	<div class:list={['kb-header__inner', { 'kb-header__inner--home': !showSearchField }]}>
+		<Brand />
+		{showSearchField && (
+			<div class="kb-desktop-only kb-header__search">
+				<SearchTrigger variant="field" />
+			</div>
+		)}
+		{links.length > 0 && (
+			<nav class="kb-desktop-only kb-header__nav" aria-label={t('kb.nav.label')}>
+				{links.map((link) => (
+					<a class="kb-hit" href={link.href} aria-current={link.current ? 'page' : undefined}>
+						{t(`kb.nav.${link.key}`)}
+					</a>
+				))}
+			</nav>
+		)}
+		<div class="kb-desktop-only kb-header__end">
+			<LanguageSwitch />
+			{BUILD === 'public' && isHome && (
+				<a class="kb-button-navy" href={otherVersionUrl(Astro.url.pathname, 'interne')}>
+					<Icon name="lock" size={16} />
+					{t('kb.staff')}
+				</a>
+			)}
+		</div>
+		<div class="kb-mobile-only kb-header__mobile">
+			<SearchTrigger variant="icon" />
+			<button type="button" class="kb-icon-button kb-icon-button--filled" popovertarget="kb-menu" aria-label={t('kb.menu.open')}>
+				<Icon name="menu" size={22} />
+			</button>
+		</div>
+	</div>
+	<div class="kb-starlight-search"><Search /></div>
+</div>
+<MobileMenu />
+
+<style>
+	.kb-header {
+		background: #fff;
+		border-bottom: 1px solid var(--kb-border);
+	}
+	.kb-header__inner {
+		max-width: var(--kb-container);
+		margin: 0 auto;
+		padding: 0 var(--kb-gutter);
+		height: var(--kb-header-height);
+		display: flex;
+		align-items: center;
+		gap: 32px;
+	}
+	.kb-header__search {
+		flex: 1 1 320px;
+		max-width: 520px;
+		min-width: 0;
+		display: flex;
+	}
+	.kb-header__nav {
+		display: flex;
+		gap: 24px;
+		font-size: 15px;
+		font-weight: 500;
+		margin-inline-start: auto;
+		white-space: nowrap;
+	}
+	.kb-header__inner--home .kb-header__nav {
+		gap: 28px;
+		margin-inline-start: 0;
+		flex: 1 1 auto;
+	}
+	.kb-header__nav a {
+		color: var(--kb-navy);
+		text-decoration: none;
+	}
+	.kb-header__nav a:hover,
+	.kb-header__nav a[aria-current='page'] {
+		color: var(--kb-red);
+	}
+	.kb-header__end {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-shrink: 0;
+	}
+	.kb-header__inner--home .kb-header__end {
+		margin-inline-start: auto;
+	}
+	.kb-header__mobile {
+		display: flex;
+		margin-inline-start: auto;
+		align-items: center;
+		gap: 8px;
+	}
+	/* Starlight garde sa boîte de dialogue de recherche (et Ctrl/Cmd + K) ; son bouton est remplacé. */
+	.kb-starlight-search :global(button[data-open-modal]) {
+		display: none;
+	}
+	@media (max-width: 68.74rem) {
+		.kb-header__inner {
+			padding: 0 12px 0 20px;
+			gap: 8px;
+		}
+	}
+</style>

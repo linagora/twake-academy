@@ -1,0 +1,158 @@
+---
+/**
+ * Bas de page d'un article : avis, date de mise à jour (Git), lien d'édition,
+ * puis précédent / suivant. Rien sur les pages « splash » (pied de page LINAGORA).
+ */
+import Feedback from '../components/Feedback.astro';
+import Icon from '../components/Icon.astro';
+
+const { entry, lastUpdated, editUrl, pagination, lang } = Astro.locals.starlightRoute;
+const t = Astro.locals.t;
+const isSplash = entry.data.template === 'splash';
+---
+
+{
+	!isSplash && (
+		<footer class="kb-article-footer">
+			<div class="kb-article-footer__meta">
+				<Feedback />
+				<div class="kb-article-footer__info">
+					{lastUpdated && (
+						<span>
+							{t('kb.updated')}{' '}
+							<time datetime={lastUpdated.toISOString()}>
+								{lastUpdated.toLocaleDateString(lang, { dateStyle: 'long', timeZone: 'UTC' })}
+							</time>
+						</span>
+					)}
+					{editUrl && (
+						<a class="kb-article-footer__edit" href={editUrl}>
+							<Icon name="pencil" size={15} />
+							{t('page.editLink')}
+						</a>
+					)}
+				</div>
+			</div>
+			{(pagination.prev || pagination.next) && (
+				<nav class="kb-pagination" aria-label={t('page.previousLink') + ' / ' + t('page.nextLink')}>
+					{pagination.prev ? (
+						<a href={pagination.prev.href} rel="prev">
+							<span class="kb-pagination__dir">{t('page.previousLink')}</span>
+							<span class="kb-pagination__title">{pagination.prev.label}</span>
+						</a>
+					) : (
+						<span />
+					)}
+					{pagination.next && (
+						<a href={pagination.next.href} rel="next" class="kb-pagination__next">
+							<span class="kb-pagination__dir">{t('page.nextLink')}</span>
+							<span class="kb-pagination__title">
+								{pagination.next.label}
+								<Icon name="arrow-right" size={20} class="kb-pagination__arrow" />
+							</span>
+						</a>
+					)}
+				</nav>
+			)}
+		</footer>
+	)
+}
+
+<style>
+	.kb-article-footer {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		margin-top: 16px;
+	}
+	.kb-article-footer__meta {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		flex-wrap: wrap;
+		padding-top: 24px;
+		border-top: 1px solid var(--kb-border);
+		font-size: 14px;
+		color: var(--kb-muted);
+	}
+	.kb-article-footer__info {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		flex-wrap: wrap;
+	}
+	.kb-article-footer__edit {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 44px;
+		font-weight: 600;
+		color: var(--kb-navy);
+		text-decoration: none;
+	}
+	.kb-article-footer__edit:hover {
+		color: var(--kb-red);
+	}
+	.kb-pagination {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+	.kb-pagination a {
+		padding: 20px 24px;
+		border: 1px solid var(--kb-border);
+		border-radius: 16px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		text-decoration: none;
+	}
+	.kb-pagination a:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-pagination__next {
+		align-items: flex-end;
+		text-align: right;
+		grid-column: 2;
+	}
+	.kb-pagination__dir {
+		font-size: 13px;
+		color: var(--kb-muted);
+	}
+	.kb-pagination__title {
+		font-size: 17px;
+		font-weight: 600;
+		color: var(--kb-navy);
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.kb-pagination__title :global(.kb-pagination__arrow) {
+		display: none;
+		color: var(--kb-red);
+		flex-shrink: 0;
+	}
+	@media (max-width: 50rem) {
+		.kb-pagination {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.kb-pagination a[rel='prev'] {
+			display: none;
+		}
+		.kb-pagination > span {
+			display: none;
+		}
+		.kb-pagination__next {
+			grid-column: auto;
+			align-items: stretch;
+			text-align: left;
+		}
+		.kb-pagination__title {
+			justify-content: space-between;
+		}
+		.kb-pagination__title :global(.kb-pagination__arrow) {
+			display: block;
+		}
+	}
+</style>

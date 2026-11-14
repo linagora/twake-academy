@@ -1,0 +1,79 @@
+---
+/**
+ * « Cette page vous a-t-elle aidé ? » — sans traceur ni envoi de données :
+ * la réponse reste dans le navigateur. « Non » propose de signaler un problème
+ * quand un lien de contribution est configuré.
+ */
+import { LINKS } from '../config/site';
+
+const { editUrl } = Astro.locals.starlightRoute;
+const t = Astro.locals.t;
+const improveUrl = LINKS.issues ?? editUrl?.href;
+---
+
+<div class="kb-feedback" data-kb-feedback>
+	<div class="kb-feedback__ask">
+		<span id="kb-feedback-q">{t('kb.feedback.question')}</span>
+		<button type="button" data-answer="yes" aria-describedby="kb-feedback-q">{t('kb.feedback.yes')}</button>
+		<button type="button" data-answer="no" aria-describedby="kb-feedback-q">{t('kb.feedback.no')}</button>
+	</div>
+	<p class="kb-feedback__done" data-for="yes" role="status" hidden>{t('kb.feedback.thanks')}</p>
+	<p class="kb-feedback__done" data-for="no" role="status" hidden>
+		{
+			improveUrl ? (
+				<>
+					{t('kb.feedback.improve')} <a href={improveUrl}>{t(LINKS.issues ? 'kb.footer.report' : 'page.editLink')}</a>
+				</>
+			) : (
+				t('kb.feedback.thanks')
+			)
+		}
+	</p>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-kb-feedback]').forEach((root) => {
+		root.querySelectorAll<HTMLButtonElement>('button[data-answer]').forEach((button) => {
+			button.addEventListener('click', () => {
+				root.querySelector<HTMLElement>('.kb-feedback__ask')!.hidden = true;
+				root.querySelector<HTMLElement>(`[data-for="${button.dataset.answer}"]`)!.hidden = false;
+			});
+		});
+	});
+</script>
+
+<style>
+	.kb-feedback__ask {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+	.kb-feedback__ask[hidden],
+	.kb-feedback__done[hidden] {
+		display: none;
+	}
+	.kb-feedback button {
+		height: 44px;
+		min-width: 56px;
+		padding: 0 16px;
+		border-radius: 999px;
+		border: 1px solid var(--kb-border);
+		background: #fff;
+		font: inherit;
+		font-size: 14px;
+		color: var(--kb-navy);
+		cursor: pointer;
+	}
+	.kb-feedback button:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-feedback__done {
+		margin: 0;
+		color: var(--kb-navy);
+	}
+	.kb-feedback__done a {
+		font-weight: 600;
+		color: var(--kb-navy);
+	}
+</style>

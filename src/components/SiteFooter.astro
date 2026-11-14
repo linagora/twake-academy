@@ -1,0 +1,122 @@
+---
+/** Pied de page LINAGORA (accueil et pages sans menu). */
+import { Image } from 'astro:assets';
+import linagora from '../assets/linagora-logo.png';
+import { FOOTER } from '../config/site';
+import { findPage, pageUrl, pagesById } from '../lib/pages';
+
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
+const t = Astro.locals.t;
+const pages = await pagesById();
+
+const columns = FOOTER.map((column) => ({
+	key: column.key,
+	links: column.links.flatMap((link) => {
+		if ('path' in link) return findPage(pages, locale, link.path) ? [{ key: link.key, href: pageUrl(locale, link.path) }] : [];
+		return link.href ? [{ key: link.key, href: link.href }] : [];
+	}),
+})).filter((column) => column.links.length > 0);
+---
+
+<footer class="kb-site-footer" aria-label={t('kb.footer.label')}>
+	<div class="kb-site-footer__inner">
+		<div class="kb-site-footer__brand">
+			<Image src={linagora} alt="LINAGORA" height={28} densities={[1, 2]} />
+			<p>{t('kb.footer.tagline')}</p>
+		</div>
+		<div class="kb-site-footer__columns">
+			{
+				columns.map((column) => (
+					<div class="kb-site-footer__column">
+						<h2>{t(`kb.footer.${column.key}`)}</h2>
+						<ul>
+							{column.links.map((link) => (
+								<li>
+									<a href={link.href}>{t(`kb.footer.${link.key}`)}</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</footer>
+
+<style>
+	.kb-site-footer {
+		border-top: 1px solid var(--kb-border);
+		background: #fff;
+	}
+	.kb-site-footer__inner {
+		max-width: 1280px;
+		margin: 0 auto;
+		padding: 56px var(--kb-gutter) 64px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 40px;
+		justify-content: space-between;
+		align-items: flex-start;
+	}
+	.kb-site-footer__brand {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		max-width: 380px;
+	}
+	.kb-site-footer__brand img {
+		height: 28px;
+		width: auto;
+		align-self: flex-start;
+	}
+	.kb-site-footer__brand p {
+		margin: 0;
+		font-size: 14px;
+		line-height: 1.6;
+		color: var(--kb-slate);
+	}
+	.kb-site-footer__columns {
+		display: flex;
+		gap: 64px;
+		flex-wrap: wrap;
+		font-size: 14px;
+	}
+	.kb-site-footer__column h2 {
+		margin: 0 0 10px;
+		font-family: var(--sl-font);
+		font-size: 14px;
+		font-weight: 600;
+		letter-spacing: 0;
+		color: var(--kb-navy);
+	}
+	.kb-site-footer__column ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.kb-site-footer__column a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 32px;
+		color: var(--kb-slate);
+		text-decoration: none;
+	}
+	.kb-site-footer__column a:hover {
+		color: var(--kb-red);
+	}
+	@media (max-width: 50rem) {
+		.kb-site-footer__inner {
+			padding: 40px 20px 48px;
+		}
+		.kb-site-footer__columns {
+			gap: 32px;
+		}
+	}
+	@media (pointer: coarse) {
+		.kb-site-footer__column a {
+			min-height: 44px;
+		}
+	}
+</style>

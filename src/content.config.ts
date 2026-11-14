@@ -4,6 +4,7 @@ import { i18nLoader } from '@astrojs/starlight/loaders';
 import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 import { AUDIENCES, DEFAULT_PAGE_AUDIENCE, DEFAULT_VIDEO_AUDIENCE } from './config/audiences.mjs';
 import { audienceDocsLoader } from './plugins/audience-loader.mjs';
+import frStrings from './content/i18n/fr.json';
 
 const audience = z.enum(AUDIENCES);
 
@@ -34,11 +35,9 @@ export const collections = {
 	}),
 	i18n: defineCollection({
 		loader: i18nLoader(),
+		// Chaînes propres au site (clés kb.*), déclarées depuis le fichier français.
 		schema: i18nSchema({
-			extend: z.object({
-				'kb.interne.badge': z.string().optional(),
-				'kb.interne.label': z.string().optional(),
-			}),
+			extend: z.object(Object.fromEntries(Object.keys(frStrings).map((key) => [key, z.string().optional()]))),
 		}),
 	}),
 };

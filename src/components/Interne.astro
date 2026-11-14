@@ -27,23 +27,55 @@ const visible = isVisible(BLOCKS.Interne, import.meta.env.KB_AUDIENCE);
 
 <style>
 	.kb-interne {
-		background: var(--kb-pink-50, #fcf3f6);
-		border: 1px solid var(--kb-pink-200, #f3c6d2);
+		background: var(--kb-pink-50);
+		border: 1px solid var(--kb-pink-200);
 		border-radius: 20px;
-		padding: 1.5rem 1.75rem;
+		padding: 28px;
 		margin-block: 2rem;
 	}
+	.kb-interne::after {
+		content: '';
+		display: block;
+		clear: both;
+	}
+	/* Pastille à droite du premier titre du bloc. */
 	.kb-interne__badge {
+		float: inline-end;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.375rem;
-		margin: 0 0 0.75rem;
-		padding: 0.25rem 0.625rem;
-		border: 1px solid var(--kb-pink-200, #f3c6d2);
+		gap: 6px;
+		margin: 0 0 12px 16px;
+		padding: 5px 10px;
+		border: 1px solid var(--kb-pink-200);
 		border-radius: 999px;
 		background: #fff;
-		color: var(--kb-red-dark, #a3112f);
-		font-size: 0.8125rem;
+		color: var(--kb-red-dark);
+		font-size: 12px;
 		font-weight: 600;
+		line-height: 1.4;
+	}
+	.kb-interne :global(:is(h2, h3)) {
+		font-size: 22px;
+		line-height: 1.25;
+		letter-spacing: -0.015em;
+	}
+	.kb-interne > :global(* + *) {
+		margin-top: 1rem;
+	}
+	.kb-interne > :global(* + .sl-heading-wrapper) {
+		margin-top: 2rem;
+	}
+	/* Premier élément après la pastille : collé en haut du bloc. */
+	.kb-interne > :global(:nth-child(2)) {
+		margin-top: 0;
+	}
+	@media (max-width: 50rem) {
+		.kb-interne {
+			padding: 20px;
+		}
+		.kb-interne__badge {
+			float: none;
+			margin: 0 0 12px;
+		}
 	}
 </style>

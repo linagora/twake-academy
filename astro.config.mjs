@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { currentBuild } from './src/config/audiences.mjs';
+import { DEFAULT_LOCALE, LOCALES } from './src/config/locales.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { audienceBlocksPlugin } from './src/plugins/audience-blocks.mjs';
 
@@ -40,31 +41,58 @@ export default defineConfig({
 			// 404 personnalisée dans src/pages/404.astro (une entrée de contenu « 404 » entre en conflit de route).
 			disable404Route: true,
 			favicon: '/favicon.png',
-			defaultLocale: 'fr',
-			locales: {
-				fr: { label: 'Français', lang: 'fr' },
-				en: { label: 'English', lang: 'en' },
-			},
+			defaultLocale: DEFAULT_LOCALE,
+			locales: LOCALES,
 			customCss: [
 				'@fontsource/inter/latin-400.css',
 				'@fontsource/inter/latin-500.css',
 				'@fontsource/inter/latin-600.css',
 				'@fontsource/inter-tight/latin-600.css',
 				'./src/styles/tokens.css',
+				'./src/styles/theme.css',
 			],
+			components: {
+				Header: './src/overrides/Header.astro',
+				PageFrame: './src/overrides/PageFrame.astro',
+				TwoColumnContent: './src/overrides/TwoColumnContent.astro',
+				ContentPanel: './src/overrides/ContentPanel.astro',
+				Sidebar: './src/overrides/Sidebar.astro',
+				PageSidebar: './src/overrides/PageSidebar.astro',
+				PageTitle: './src/overrides/PageTitle.astro',
+				Footer: './src/overrides/Footer.astro',
+			},
+			expressiveCode: {
+				themes: ['github-dark-default'],
+				styleOverrides: {
+					borderRadius: '16px',
+					codeBackground: '#0A204A',
+					frames: { editorBackground: '#0A204A', terminalBackground: '#0A204A' },
+				},
+			},
 			...(EDIT_LINK_BASE_URL ? { editLink: { baseUrl: EDIT_LINK_BASE_URL } } : {}),
 			lastUpdated: true,
+			// Groupes vides (ex. sections internes dans le build public) masqués par src/overrides/Sidebar.astro.
 			sidebar: [
+				{ label: 'Modules', translations: { en: 'Modules' }, items: [{ autogenerate: { directory: 'modules' } }] },
+				{ label: 'Guides', translations: { en: 'Guides' }, items: [{ autogenerate: { directory: 'guides' } }] },
 				{
-					label: 'Modules',
-					translations: { en: 'Modules' },
-					items: [{ autogenerate: { directory: 'modules' } }],
+					label: 'Administration',
+					translations: { en: 'Administration' },
+					items: [{ autogenerate: { directory: 'administration' } }],
+				},
+				{
+					label: 'Interne',
+					translations: { en: 'Internal' },
+					items: [{ autogenerate: { directory: 'avant-vente' } }, { autogenerate: { directory: 'projets' } }],
 				},
 			],
 		}),
 		// Déclaré ici (Starlight n'ajoute alors pas le sien) pour exclure les pages de test.
 		sitemap({
-			i18n: { defaultLocale: 'fr', locales: { fr: 'fr', en: 'en' } },
+			i18n: {
+				defaultLocale: DEFAULT_LOCALE,
+				locales: Object.fromEntries(Object.entries(LOCALES).map(([code, { lang }]) => [code, lang])),
+			},
 			filter: (page) => !isTestPage(page),
 		}),
 	],
