@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><title>JMAP</title>
+<script>
+	// Comme Twake Mail : appels JMAP authentifiés par un jeton Bearer, ici à l'ouverture des paramètres.
+	const appeler = () => fetch('/jmap', { method: 'POST', headers: { Authorization: 'Bearer jeton-test', 'Content-Type': 'application/json' }, body: JSON.stringify({ using: ['urn:ietf:params:jmap:core'], methodCalls: [['Mailbox/get', { accountId: 'A1' }, '0']] }) });
+</script>
+<button onclick="appeler()">Paramètres</button>
+</html>

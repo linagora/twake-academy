@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { SCREEN } from './config.mjs';
 import { captureClip, centre, cursorPath, moveDuration, rectToBox } from './geometry.mjs';
+import { appelerJmap, suivreJmap } from './jmap.mjs';
 import { localiser } from './scenario.mjs';
 
 export class RemiseEnEtatError extends Error {
@@ -35,13 +36,14 @@ async function trouver(page, cible, timeout) {
 	return { locator: visibles[0], box: await visibles[0].boundingBox() };
 }
 
-async function masquer(page, masques, timeout) {
+export async function masquer(page, masques, timeout) {
 	const boxes = [];
 	for (const m of masques) {
 		if (m.rect) boxes.push(rectToBox(m.rect));
 		else {
 			const loc = m.role ? page.getByRole(m.role, { name: m.name, exact: m.exact ?? true }) : page.getByText(m.texte, { exact: m.exact ?? true });
-			for (const l of await loc.all()) if (await l.isVisible()) boxes.push(await l.boundingBox());
+			// Une zone peut quitter la page entre sa détection et sa mesure : on l'ignore au lieu d'attendre 30 s.
+			for (const l of await loc.all()) if (await l.isVisible()) boxes.push(await l.boundingBox({ timeout: 500 }).catch(() => null));
 		}
 	}
 	await page.evaluate((b) => window.__kb?.setMasks(b), boxes.filter(Boolean));
@@ -61,7 +63,11 @@ async function deplacer(page, from, to, fluide) {
 	return to;
 }
 
-async function executer(page, e, { timeout, fluide, position }) {
+async function executer(page, e, { timeout, fluide, position, jmap }) {
+	if (e.action === 'jmap') {
+		await appelerJmap(page, jmap, e);
+		return { position };
+	}
 	const trouve = e.cible ? await trouver(page, e.cible, timeout) : undefined;
 	let pos = position;
 	switch (e.action) {
@@ -114,6 +120,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 	const s = localiser(scenario, locale);
 	const fluide = mode === 'film';
 	const reperes = { scenario: s.id, locale, ecran: SCREEN, etapes: [] };
+	const jmap = suivreJmap(page);
 	let position = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 	let premiere;
 	// Les zones floutées suivent la page pendant tout le scénario : un contenu réel qui apparaît
@@ -135,10 +142,12 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 		})();
 		if (mode === 'captures') await mkdir(captureDir, { recursive: true });
 		const t0 = mode === 'film' ? (await recorder.start()) / 1000 : secondes();
-		for (const [i, e] of s.etapes.entries()) {
+		let numero = 0;
+		for (const e of s.etapes) {
 			signal?.throwIfAborted();
+			if (!e.suite) numero++; // un geste « suite » prolonge l'étape précédente (même numéro)
 			const debut = secondes() - t0;
-			log(`  ${i + 1}. ${e.titre}`);
+			log(`  ${numero}. ${e.titre}`);
 			const capturer = async () => {
 				const cibleBox = e.cible ? (await trouver(page, e.cible, timeout)).box : null;
 				await page.evaluate((b) => { window.__kb?.highlight(b); window.__kb?.cursor(false); }, cibleBox);
@@ -164,7 +173,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 				const reste = minimum - (secondes() - t0 - debut);
 				if (reste > 0) await sleep(reste * 1000);
 			} else await sleep(mode === 'captures' ? 400 : 150);
-			reperes.etapes.push({ id: e.id, numero: i + 1, titre: e.titre, voix: e.voix, debut, fin: secondes() - t0, cible: r.box });
+			reperes.etapes.push({ id: e.id, numero, titre: e.titre, voix: e.voix, debut, fin: secondes() - t0, cible: r.box });
 		}
 	} catch (error) {
 		premiere = error;
@@ -174,7 +183,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 		if (recorder?.actif) await recorder.stop().catch((error) => log(`Arrêt de l'enregistrement : ${error.message}`));
 	}
 	try {
-		for (const e of s.remise_en_etat) ({ position } = await executer(page, e, { timeout, fluide: false, position }));
+		for (const e of s.remise_en_etat) ({ position } = await executer(page, e, { timeout, fluide: false, position, jmap }));
 	} catch (error) {
 		throw new RemiseEnEtatError(error, premiere);
 	}

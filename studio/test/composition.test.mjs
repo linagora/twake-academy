@@ -28,3 +28,17 @@ test('zoom GSAP vers la cible puis retour, chronologie enregistrée', () => {
 	assert.ok(html.includes("window.__timelines['root'] = tl"));
 	assert.ok(!/https?:\/\/(?!academy)/.test(html), 'aucune ressource distante');
 });
+
+test('une bulle de titre par étape numérotée, couvrant tous ses gestes', () => {
+	const t = buildTimeline({
+		reperes: { etapes: [
+			{ id: 'b', numero: 2, titre: 'Dates', debut: 2, fin: 3 },
+			{ id: 'c', numero: 2, titre: 'Date de début', debut: 3, fin: 4.5 },
+		] },
+		dureeRush: 5,
+	});
+	const h = buildComposition({ timeline: t, ecran: { width: 1920, height: 1080 }, titre: 'T', module: { nom: 'M', couleur: '#000' }, adresse: 'a', locale: 'fr' });
+	assert.match(h, /id="titre-b" class="clip titre" data-start="5" data-duration="2.5"/);
+	assert.ok(!h.includes('id="titre-c"'));
+	assert.ok(!h.includes('Date de début'));
+});

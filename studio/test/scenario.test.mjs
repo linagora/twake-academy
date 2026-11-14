@@ -91,3 +91,16 @@ test('cocher demande une cible et coche true ou false', () => {
 	assert.ok(erreurs(base.replace('coche: false', 'coche: non')).some((e) => e.includes('coche')));
 	assert.ok(erreurs(base.replace(', coche: false', '')).some((e) => e.includes('coche')));
 });
+
+test('suite : booléen, interdit sur la première étape', () => {
+	assert.deepEqual(erreurs(valide.replace('    action: saisir\n', '    suite: true\n    action: saisir\n')), []);
+	assert.ok(erreurs(valide.replace('    action: saisir\n', '    suite: oui\n    action: saisir\n')).some((e) => e.includes('suite')));
+	assert.ok(erreurs(valide.replace('    action: cliquer\n    cible: { role: button', '    suite: true\n    action: cliquer\n    cible: { role: button')).some((e) => e.includes('etapes[0].suite')));
+});
+
+test('jmap demande using et appels, pas de cible', () => {
+	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: jmap, using: [urn:ietf:params:jmap:core], appels: [[VacationResponse/set, { accountId: $compte }]] }");
+	assert.deepEqual(erreurs(base), []);
+	assert.ok(erreurs(base.replace('using: [urn:ietf:params:jmap:core], ', '')).some((e) => e.includes('using')));
+	assert.ok(erreurs(base.replace(', appels: [[VacationResponse/set, { accountId: $compte }]]', '')).some((e) => e.includes('appels')));
+});

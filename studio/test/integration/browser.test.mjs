@@ -59,7 +59,7 @@ test('les cookies de session (SSO) survivent à la fermeture du navigateur grâc
 	}
 });
 
-test('la traduction automatique est coupée dans le profil (sa bulle apparaîtrait dans les vidéos)', async () => {
+test('traduction et saisie automatiques coupées dans le profil (leurs bulles apparaîtraient dans les vidéos)', async () => {
 	const { readFile: lire } = await import('node:fs/promises');
 	const xvfb = await startXvfb({ display: ':98' });
 	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
@@ -68,6 +68,7 @@ test('la traduction automatique est coupée dans le profil (sa bulle apparaîtra
 		await context.close();
 		const prefs = JSON.parse(await lire(join(profileDir, 'Default', 'Preferences'), 'utf8'));
 		assert.equal(prefs.translate?.enabled, false);
+		assert.equal(prefs.autofill?.profile_enabled, false); // suggestions « Absent du bureau » sous les champs
 	} finally {
 		await stopProcess(xvfb);
 	}

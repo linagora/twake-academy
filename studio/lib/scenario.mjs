@@ -5,7 +5,7 @@ import { parse } from 'yaml';
 import { STUDIO_DIR } from './config.mjs';
 
 export const LANGUES = ['fr', 'en'];
-const ACTIONS = ['cliquer', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier'];
+const ACTIONS = ['cliquer', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier', 'jmap'];
 const ID = /^[a-z0-9-]+$/;
 const FICHIER = /^\d{2}-[a-z0-9-]+\.png$/;
 
@@ -44,6 +44,7 @@ function etape(e, chemin, erreurs, filmee) {
 		texte(e.titre, `${chemin}.titre`, erreurs);
 		if (e.voix !== undefined) texte(e.voix, `${chemin}.voix`, erreurs);
 		if (e.duree !== undefined && !(Number.isFinite(e.duree) && e.duree > 0)) erreurs.push(`${chemin}.duree : nombre de secondes positif attendu`);
+		if (e.suite !== undefined && typeof e.suite !== 'boolean') erreurs.push(`${chemin}.suite : true ou false attendu`);
 		if (e.capture !== undefined) {
 			if (!FICHIER.test(e.capture?.fichier ?? '')) erreurs.push(`${chemin}.capture.fichier : nom « 01-mot-cle.png » attendu`);
 			if (e.capture?.zone !== undefined) rect(e.capture.zone, `${chemin}.capture.zone`, erreurs);
@@ -54,6 +55,11 @@ function etape(e, chemin, erreurs, filmee) {
 	if (e.action === 'attendre') {
 		if (e.cible) cible(e.cible, `${chemin}.cible`, erreurs);
 		else if (!(Number.isFinite(e.secondes) && e.secondes > 0)) erreurs.push(`${chemin} : secondes ou cible attendue`);
+		return;
+	}
+	if (e.action === 'jmap') {
+		if (!Array.isArray(e.using) || !e.using.length || !e.using.every((u) => typeof u === 'string')) erreurs.push(`${chemin}.using : liste de capacités JMAP attendue`);
+		if (!Array.isArray(e.appels) || !e.appels.length || !e.appels.every((a) => Array.isArray(a) && typeof a[0] === 'string')) erreurs.push(`${chemin}.appels : liste de [méthode, arguments] attendue`);
 		return;
 	}
 	if (e.action === 'touche') {
@@ -87,6 +93,8 @@ export function parseScenario(source) {
 	const preparation = liste(s.preparation, 'preparation', erreurs, false, false);
 	const etapes = liste(s.etapes, 'etapes', erreurs, true, true);
 	if (Array.isArray(s.etapes) && !s.etapes.length) erreurs.push('etapes : au moins une étape');
+	// suite : geste rattaché à l'étape précédente (même numéro, même titre à l'écran), comme une étape de la page.
+	if (etapes[0]?.suite) erreurs.push('etapes[0].suite : la première étape ne peut pas prolonger une étape précédente');
 	const ids = etapes.map((e) => e?.id);
 	for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) erreurs.push(`etapes : identifiant « ${id} » en double`);
 	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, true);

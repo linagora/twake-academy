@@ -21,11 +21,17 @@ const horodatage = (s) => {
 };
 
 export function toVtt(timeline) {
-	const cues = timeline.etapes.map((e, i) => {
-		const debut = e.voix?.debut ?? e.debut;
-		const suivante = timeline.etapes[i + 1];
-		const fin = Math.min(e.fin, suivante ? (suivante.voix?.debut ?? suivante.debut) : e.fin);
-		return `${i + 1}\n${horodatage(debut)} --> ${horodatage(fin)}\n${e.voix?.texte ?? `${e.numero}. ${e.titre}`}\n`;
+	// Un sous-titre par voix, sinon un par étape numérotée : les gestes « suite » sans voix prolongent le précédent.
+	const cues = [];
+	timeline.etapes.forEach((e, i) => {
+		const precedente = timeline.etapes[i - 1];
+		if (e.voix) cues.push({ debut: e.voix.debut, fin: e.fin, texte: e.voix.texte });
+		else if (!precedente || precedente.numero !== e.numero || !cues.length) cues.push({ debut: e.debut, fin: e.fin, texte: `${e.numero}. ${e.titre}` });
+		else cues.at(-1).fin = e.fin;
 	});
-	return `WEBVTT\n\n${cues.join('\n')}`;
+	const lignes = cues.map((c, i) => {
+		const fin = Math.min(c.fin, cues[i + 1]?.debut ?? c.fin);
+		return `${i + 1}\n${horodatage(c.debut)} --> ${horodatage(fin)}\n${c.texte}\n`;
+	});
+	return `WEBVTT\n\n${lignes.join('\n')}`;
 }

@@ -4,7 +4,7 @@
 # Début dans un an : même si la remise en état échouait, aucune réponse automatique ne partirait (accord de Michel).
 id: mail/message-absence
 url: https://mail-ng.linagora.com/
-titre: { fr: Activer un message d'absence, en: Turn on an out-of-office reply }
+titre: { fr: Activer un message d’absence, en: Turn on an out-of-office reply }
 page: { fr: /fr/modules/mail/message-absence/, en: /en/modules/mail/message-absence/ }
 masques:
   - { role: navigation, name: Boîtes aux lettres }
@@ -41,7 +41,7 @@ etapes:
     capture: { fichier: 03-activer.png, zone: [250, 70, 680, 360], apres: true }
     duree: 3
   - id: debut
-    titre: { fr: Choisissez la date de début, en: Choose the start date }
+    titre: { fr: Choisissez les dates, en: Choose the dates }
     voix:
       fr: Pour le début, cliquez sur Choisir une date, puis indiquez le premier jour de votre absence.
       en: For the start, click Choose a date, then enter the first day of your absence.
@@ -50,12 +50,14 @@ etapes:
     duree: 2
   - id: date-debut
     titre: { fr: Date de début, en: Start date }
+    suite: true
     action: saisir
     cible: { role: textbox, name: Date de début }
     texte: 2027-11-15
     duree: 2
   - id: fin
     titre: { fr: Choisissez la date de fin, en: Choose the end date }
+    suite: true
     voix:
       fr: Faites de même pour la fin, avec le jour de votre retour.
       en: Do the same for the end, with the day you are back.
@@ -64,13 +66,14 @@ etapes:
     duree: 2
   - id: date-fin
     titre: { fr: Date de fin, en: End date }
+    suite: true
     action: saisir
     cible: { role: textbox, name: Date de fin }
     texte: 2027-11-22
     capture: { fichier: 04-dates.png, zone: [250, 225, 660, 370], apres: true }
     duree: 2
   - id: sujet
-    titre: { fr: Saisissez le sujet, en: Enter the subject }
+    titre: { fr: Saisissez le sujet et le message, en: Enter the subject and the message }
     voix:
       fr: Saisissez le sujet de la réponse,
       en: Enter the subject of the reply,
@@ -80,6 +83,7 @@ etapes:
     duree: 2
   - id: message
     titre: { fr: Rédigez le message, en: Write the message }
+    suite: true
     voix:
       fr: puis le message que recevront vos correspondants.
       en: then the message your correspondents will receive.
@@ -101,7 +105,8 @@ etapes:
     duree: 4
 # Toujours jouée, même après un échec : vider avant de désactiver (les champs se grisent),
 # « cocher » ne clique que si l'interrupteur est activé, puis contrôle de l'état enregistré.
-# Limite relevée : un éditeur de message vide n'est pas envoyé, le serveur garde le dernier texte (désactivé).
+# Un éditeur de message vide n'est pas envoyé (le serveur garderait le dernier texte) : le message est vidé
+# ensuite par un appel JMAP avec la session de la page (accord de Michel).
 remise_en_etat:
   - { action: vider, cible: { role: textbox, name: Sujet } }
   - { action: vider, cible: { role: textbox, name: Message } }
@@ -110,3 +115,6 @@ remise_en_etat:
   - { action: attendre, secondes: 2 }
   - { action: verifier, cible: { role: switch, name: Réponse automatique }, coche: false }
   - { action: verifier, cible: { texte: Désactivée } }
+  - action: jmap
+    using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:vacationresponse]
+    appels: [[VacationResponse/set, { accountId: $compte, update: { singleton: { textBody: null, htmlBody: null } } }]]

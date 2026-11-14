@@ -207,3 +207,47 @@ test('après la saisie d’une date, le champ perd le focus (sinon l’année re
 		await context.close();
 	}
 });
+
+test('un geste « suite » garde le numéro de l’étape précédente', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes[2].suite = true; // « message » prolonge « activer »
+	try {
+		const r = await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.deepEqual(r.etapes.map((e) => e.numero), [1, 2, 2, 3]);
+	} finally {
+		await context.close();
+	}
+});
+
+test('jmap : rejoue la session de la page (jeton, compte) pour un appel de remise en état', async () => {
+	const { createServer } = await import('node:http');
+	const recues = [];
+	const html = await readFile(join(fixtures, 'jmap.html'), 'utf8');
+	const server = createServer((req, res) => {
+		if (req.method === 'GET') return res.end(html);
+		let corps = '';
+		req.on('data', (c) => (corps += c));
+		req.on('end', () => {
+			recues.push({ auth: req.headers.authorization, corps: JSON.parse(corps) });
+			res.setHeader('Content-Type', 'application/json');
+			res.end(JSON.stringify({ methodResponses: [['VacationResponse/set', { updated: { singleton: null } }, '0']] }));
+		});
+	});
+	await new Promise((r) => server.listen(0, '127.0.0.1', r));
+	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':98', profileDir, initScript: OVERLAY_SCRIPT });
+	try {
+		const s = await scenario();
+		s.etapes = [{ id: 'ouvrir', titre: 'Ouvrir', action: 'cliquer', cible: { role: 'button', name: 'Paramètres' }, duree: 0.2 }, { id: 'pause', titre: 'Pause', action: 'attendre', secondes: 0.5, duree: 0.2 }];
+		s.masques = [];
+		s.remise_en_etat = [{ action: 'jmap', using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:vacationresponse'], appels: [['VacationResponse/set', { accountId: '$compte', update: { singleton: { htmlBody: null } } }]] }];
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		const appel = recues.at(-1);
+		assert.equal(appel.auth, 'Bearer jeton-test');
+		assert.deepEqual(appel.corps.methodCalls[0], ['VacationResponse/set', { accountId: 'A1', update: { singleton: { htmlBody: null } } }, '0']);
+	} finally {
+		await context.close();
+		server.close();
+	}
+});

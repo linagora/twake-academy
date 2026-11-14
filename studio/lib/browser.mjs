@@ -12,11 +12,12 @@ export class SessionExpiree extends Error {
 	}
 }
 
-/** La bulle « Traduire cette page ? » de Chromium apparaîtrait dans les captures et les vidéos. */
-async function couperTraduction(profileDir) {
+/** Les bulles de Chromium (« Traduire cette page ? », suggestions de saisie) apparaîtraient dans les captures et les vidéos. */
+async function couperBulles(profileDir) {
 	const fichier = join(profileDir, 'Default', 'Preferences');
 	const prefs = existsSync(fichier) ? JSON.parse(await readFile(fichier, 'utf8')) : {};
 	prefs.translate = { ...prefs.translate, enabled: false };
+	prefs.autofill = { ...prefs.autofill, profile_enabled: false };
 	await mkdir(join(profileDir, 'Default'), { recursive: true });
 	await writeFile(fichier, JSON.stringify(prefs));
 }
@@ -25,7 +26,7 @@ export async function openBrowser({ url, mode, locale = 'fr', display = DISPLAY,
 	const lang = locale === 'en' ? 'en-US' : 'fr-FR';
 	const args = ['--window-position=0,0', `--window-size=${SCREEN.width + 1},${SCREEN.height + 1}`, `--lang=${lang}`, '--no-first-run', '--disable-session-crashed-bubble'];
 	if (mode === 'tournage') args.push('--kiosk');
-	await couperTraduction(profileDir);
+	await couperBulles(profileDir);
 	const context = await chromium.launchPersistentContext(profileDir, {
 		headless: false,
 		viewport: null,

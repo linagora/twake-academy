@@ -32,3 +32,17 @@ test('toVtt formate les heures au-delà d’une minute', () => {
 	const t = buildTimeline({ reperes: { etapes: [{ id: 'x', numero: 1, titre: 'Long', debut: 60, fin: 61.25 }] }, dureeRush: 62 });
 	assert.match(toVtt(t), /00:01:03\.000 --> 00:01:04\.250/);
 });
+
+const groupe = {
+	etapes: [
+		{ id: 'a', numero: 1, titre: 'Ouvrez', debut: 0, fin: 2 },
+		{ id: 'b', numero: 2, titre: 'Dates', debut: 2, fin: 3 },
+		{ id: 'c', numero: 2, titre: 'Date de début', debut: 3, fin: 4 },
+		{ id: 'd', numero: 3, titre: 'Sauvegardez', debut: 4, fin: 5 },
+	],
+};
+
+test('toVtt : les gestes de la même étape prolongent son sous-titre', () => {
+	const vtt = toVtt(buildTimeline({ reperes: groupe, dureeRush: 5 }));
+	assert.equal(vtt, 'WEBVTT\n\n1\n00:00:03.000 --> 00:00:05.000\n1. Ouvrez\n\n2\n00:00:05.000 --> 00:00:07.000\n2. Dates\n\n3\n00:00:07.000 --> 00:00:08.000\n3. Sauvegardez\n');
+});
