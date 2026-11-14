@@ -80,7 +80,13 @@ export async function saveSession(context, sessionFile = SESSION_FILE) {
 }
 
 /** Vérifie que l'application est restée sur son hôte (sinon : redirection vers le SSO). */
-export async function ensureSession(page, url, { timeout = 15000 } = {}) {
+export async function ensureSession(page, url, { timeout = 15000, essais = 3, pause = 1000 } = {}) {
 	await page.waitForLoadState('networkidle', { timeout }).catch(() => {});
+	// Page d'erreur de Chromium (navigation coupée par un changement de réseau) : ce n'est pas la session.
+	for (let i = 0; i < essais && page.url().startsWith('chrome-error://'); i++) {
+		await new Promise((r) => setTimeout(r, pause));
+		await naviguer(page, url, { pause }).catch(() => {});
+		await page.waitForLoadState('networkidle', { timeout }).catch(() => {});
+	}
 	if (new URL(page.url()).host !== new URL(url).host) throw new SessionExpiree(page.url());
 }

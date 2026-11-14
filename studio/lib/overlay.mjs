@@ -23,8 +23,26 @@ export const OVERLAY_SCRIPT = `(() => {
 			layer.append(r); setTimeout(() => r.remove(), 600);
 		}, true);
 		const place = (el, b) => Object.assign(el.style, { left: b.x + 'px', top: b.y + 'px', width: b.width + 'px', height: b.height + 'px' });
+		// Masques : rectangles calculés par le studio, plus les sélecteurs CSS suivis ici à chaque image,
+		// pour qu'un contenu réel qui apparaît d'un coup soit flouté dès sa première image.
+		let fixes = [];
+		let selecteurs = [];
+		let rendu = '';
+		const dessiner = () => {
+			const suivis = selecteurs.flatMap((s) => [...document.querySelectorAll(s)]).map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => ({ x: r.x, y: r.y, width: r.width, height: r.height }));
+			const boxes = [...fixes, ...suivis];
+			const cle = JSON.stringify(boxes);
+			if (cle !== rendu) {
+				rendu = cle;
+				masks.replaceChildren(...boxes.map((b) => { const m = document.createElement('div'); m.className = 'kb-mask'; place(m, b); return m; }));
+			}
+		};
+		const boucle = () => { if (selecteurs.length) dessiner(); requestAnimationFrame(boucle); };
+		requestAnimationFrame(boucle);
+		new MutationObserver(() => selecteurs.length && dessiner()).observe(document.documentElement, { childList: true, subtree: true, attributes: true });
 		window.__kb = {
-			setMasks(boxes) { masks.replaceChildren(...boxes.map((b) => { const m = document.createElement('div'); m.className = 'kb-mask'; place(m, b); return m; })); },
+			setMasks(boxes) { fixes = boxes; dessiner(); },
+			setSelectors(liste) { selecteurs = liste; dessiner(); },
 			highlight(box) { marks.replaceChildren(); if (box) { const h = document.createElement('div'); h.className = 'kb-highlight'; place(h, { x: box.x - 6, y: box.y - 6, width: box.width + 12, height: box.height + 12 }); marks.append(h); } },
 			cursor(visible) { cursor.style.display = visible ? '' : 'none'; },
 		};

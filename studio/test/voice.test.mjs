@@ -26,3 +26,12 @@ test('synthétise les étapes qui ont une voix, une seule fois grâce au cache',
 	assert.equal(appels, 2);
 	assert.equal((await readdir(dir)).length, 2);
 });
+
+test('diction : le texte prononcé peut différer du sous-titre (prononciation)', async () => {
+	const dir = await mkdtemp(join(tmpdir(), 'kb-voix-'));
+	const textes = [];
+	const fauxTts = async ({ text }) => (textes.push(text), Buffer.from('RIFF'));
+	const r = await synthesizeSteps({ steps: [{ id: 'a', voix: 'Cliquez sur Sauvegarder.', diction: 'Cliquez sur Sauvegardé.' }], voiceId: 'v1', apiKey: 'k', dir, tts: fauxTts, duration: async () => 1 });
+	assert.deepEqual(textes, ['Cliquez sur Sauvegardé.']);
+	assert.equal(r.a.fichier, voiceFileName('v1', 'Cliquez sur Sauvegardé.'));
+});

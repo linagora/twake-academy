@@ -39,6 +39,7 @@ async function trouver(page, cible, timeout) {
 export async function masquer(page, masques, timeout) {
 	const boxes = [];
 	for (const m of masques) {
+		if (m.css) continue; // suivi dans la page par le calque, image par image
 		if (m.rect) boxes.push(rectToBox(m.rect));
 		else {
 			const loc = m.role ? page.getByRole(m.role, { name: m.name, exact: m.exact ?? true }) : page.getByText(m.texte, { exact: m.exact ?? true });
@@ -46,7 +47,8 @@ export async function masquer(page, masques, timeout) {
 			for (const l of await loc.all()) if (await l.isVisible()) boxes.push(await l.boundingBox({ timeout: 500 }).catch(() => null));
 		}
 	}
-	await page.evaluate((b) => window.__kb?.setMasks(b), boxes.filter(Boolean));
+	const css = masques.filter((m) => m.css).map((m) => m.css);
+	await page.evaluate(([b, c]) => { window.__kb?.setMasks(b); window.__kb?.setSelectors(c); }, [boxes.filter(Boolean), css]);
 }
 
 async function deplacer(page, from, to, fluide) {
@@ -141,6 +143,13 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 			}
 		})();
 		if (mode === 'captures') await mkdir(captureDir, { recursive: true });
+		if (mode === 'film') {
+			// Pré-roulement : l'écran virtuel affiche l'état de Chromium avec un léger retard ; on laisse le flou
+			// se dessiner avant la première image filmée (sinon la page fraîchement chargée apparaît en clair).
+			await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+			await sleep(500);
+			await masquer(page, s.masques, timeout);
+		}
 		const t0 = mode === 'film' ? (await recorder.start()) / 1000 : secondes();
 		let numero = 0;
 		for (const e of s.etapes) {

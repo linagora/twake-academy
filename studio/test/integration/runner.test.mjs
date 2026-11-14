@@ -263,3 +263,27 @@ test('les repères gardent l’option zoom de chaque geste', async () => {
 		await context.close();
 	}
 });
+
+test('un masque CSS suit la page image par image : un contenu qui apparaît est flouté aussitôt', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.masques = [{ css: '[aria-label="Secrète"]' }];
+	s.etapes = [{ id: 'pause', titre: 'Pause', action: 'attendre', secondes: 1.5, duree: 0.2 }];
+	s.remise_en_etat = [];
+	try {
+		const fin = runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		await page.waitForTimeout(500);
+		const masquee = await page.evaluate(async () => {
+			const el = document.createElement('ul');
+			el.setAttribute('aria-label', 'Secrète');
+			el.innerHTML = '<li>adresse@exemple.test</li>';
+			document.body.append(el);
+			await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+			return document.querySelectorAll('#kb-layer .kb-mask').length;
+		});
+		assert.equal(masquee, 1);
+		await fin;
+	} finally {
+		await context.close();
+	}
+});

@@ -43,6 +43,7 @@ function etape(e, chemin, erreurs, filmee) {
 		if (typeof e.id !== 'string' || !ID.test(e.id)) erreurs.push(`${chemin}.id : identifiant [a-z0-9-] attendu`);
 		texte(e.titre, `${chemin}.titre`, erreurs);
 		if (e.voix !== undefined) texte(e.voix, `${chemin}.voix`, erreurs);
+		if (e.diction !== undefined) texte(e.diction, `${chemin}.diction`, erreurs);
 		if (e.duree !== undefined && !(Number.isFinite(e.duree) && e.duree > 0)) erreurs.push(`${chemin}.duree : nombre de secondes positif attendu`);
 		if (e.suite !== undefined && typeof e.suite !== 'boolean') erreurs.push(`${chemin}.suite : true ou false attendu`);
 		if (e.zoom !== undefined && typeof e.zoom !== 'boolean') erreurs.push(`${chemin}.zoom : true ou false attendu`);
@@ -90,7 +91,8 @@ export function parseScenario(source) {
 	if (typeof s.url !== 'string' || !/^(https|file):\/\//.test(s.url)) erreurs.push('url : adresse https attendue');
 	texte(s.titre, 'titre', erreurs);
 	for (const l of LANGUES) if (typeof s.page?.[l] !== 'string' || !s.page[l].startsWith(`/${l}/`)) erreurs.push(`page.${l} : chemin « /${l}/… » attendu`);
-	(s.masques ?? []).forEach((m, i) => cible(m, `masques[${i}]`, erreurs));
+	// { css } : masque recalculé dans la page à chaque image (contenu qui apparaît d'un coup, comme la liste des identités).
+	(s.masques ?? []).forEach((m, i) => (m && typeof m === 'object' && 'css' in m ? texte(m.css, `masques[${i}].css`, erreurs) : cible(m, `masques[${i}]`, erreurs)));
 	const preparation = liste(s.preparation, 'preparation', erreurs, false, false);
 	const etapes = liste(s.etapes, 'etapes', erreurs, true, true);
 	if (Array.isArray(s.etapes) && !s.etapes.length) erreurs.push('etapes : au moins une étape');
@@ -99,6 +101,11 @@ export function parseScenario(source) {
 	const ids = etapes.map((e) => e?.id);
 	for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) erreurs.push(`etapes : identifiant « ${id} » en double`);
 	// apercu : étape à la fin de laquelle l'image de l'écran sert d'aperçu animé dans l'ouverture de la vidéo.
+	// langue_compte : où régler la langue du compte quand l'application ne suit pas celle du navigateur.
+	if (s.langue_compte !== undefined) {
+		if (!/^https:\/\//.test(s.langue_compte?.url ?? '')) erreurs.push('langue_compte.url : adresse https attendue');
+		if (!LANGUES.every((l) => typeof s.langue_compte?.libelles?.[l] === 'string')) erreurs.push(`langue_compte.libelles : libellé attendu pour ${LANGUES.join(' et ')}`);
+	}
 	if (s.apercu !== undefined && !ids.includes(s.apercu)) erreurs.push(`apercu : identifiant d'étape attendu (« ${s.apercu} » inconnu)`);
 	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, true);
 	if (erreurs.length) throw new ScenarioError(erreurs);

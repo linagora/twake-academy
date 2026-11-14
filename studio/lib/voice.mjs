@@ -20,9 +20,10 @@ export async function synthesizeSteps({ steps, voiceId, apiKey, dir, tts = gradi
 	const result = {};
 	for (const step of steps) {
 		if (!step.voix) continue;
-		const fichier = voiceFileName(voiceId, step.voix);
+		const texte = step.diction ?? step.voix; // diction : orthographe adaptée à la prononciation, le sous-titre garde voix
+		const fichier = voiceFileName(voiceId, texte);
 		const path = join(dir, fichier);
-		if (!existsSync(path)) await writeFile(path, await tts({ apiKey, voiceId, text: step.voix }));
+		if (!existsSync(path)) await writeFile(path, await tts({ apiKey, voiceId, text: texte }));
 		result[step.id] = { fichier, duree: await duration(path) };
 	}
 	return result;

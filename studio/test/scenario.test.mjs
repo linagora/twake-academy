@@ -110,3 +110,20 @@ test('zoom booléen et aperçu désignant une étape', () => {
 	assert.ok(erreurs(valide.replace('    action: saisir\n', '    zoom: non\n    action: saisir\n')).some((e) => e.includes('zoom')));
 	assert.ok(erreurs(valide.replace('etapes:\n', 'apercu: inconnue\netapes:\n')).some((e) => e.includes('apercu')));
 });
+
+test('langue_compte : adresse https et libellés fr et en', () => {
+	const avec = (v) => valide.replace('etapes:\n', `langue_compte: ${v}\netapes:\n`);
+	assert.deepEqual(erreurs(avec('{ url: "https://reglages.test/#/profile", libelles: { fr: Français, en: English } }')), []);
+	assert.ok(erreurs(avec('{ url: "ftp://x", libelles: { fr: Français, en: English } }')).some((e) => e.includes('langue_compte.url')));
+	assert.ok(erreurs(avec('{ url: "https://x", libelles: { fr: Français } }')).some((e) => e.includes('langue_compte.libelles')));
+});
+
+test('diction : texte localisé facultatif', () => {
+	assert.deepEqual(erreurs(valide.replace('    action: saisir\n', '    voix: { fr: Écrivez, en: Write }\n    diction: { fr: Écrivé, en: Write }\n    action: saisir\n')), []);
+	assert.ok(erreurs(valide.replace('    action: saisir\n', '    diction: { fr: Écrivé }\n    action: saisir\n')).some((e) => e.includes('diction')));
+});
+
+test('masque par sélecteur CSS', () => {
+	assert.deepEqual(erreurs(valide.replace('  - { rect: [0, 0, 100, 100] }', '  - { css: "[aria-label=\\"Identités\\"]" }')), []);
+	assert.ok(erreurs(valide.replace('  - { rect: [0, 0, 100, 100] }', '  - { css: "" }')).some((e) => e.includes('masques[0]')));
+});

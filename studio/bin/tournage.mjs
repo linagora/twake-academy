@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { captureDir, DISPLAY, FPS, outDir, SCREEN } from '../lib/config.mjs';
 import { startXvfb, stopProcess } from '../lib/display.mjs';
-import { ensureSession, openBrowser, SessionExpiree } from '../lib/browser.mjs';
+import { ensureSession, naviguer, openBrowser, SessionExpiree } from '../lib/browser.mjs';
+import { changerLangue } from '../lib/langue.mjs';
 import { tournerPrises } from '../lib/prises.mjs';
 import { OVERLAY_SCRIPT } from '../lib/overlay.mjs';
 import { createRecorder } from '../lib/recorder.mjs';
@@ -28,9 +29,18 @@ const controller = new AbortController();
 process.once('SIGINT', () => controller.abort(new Error('Tournage interrompu (Ctrl+C)')));
 const xvfb = await startXvfb();
 let code = 0;
+const langueCompte = locale !== 'fr' && scenario.langue_compte;
+let langueChangee = false;
 const { context, page } = await openBrowser({ url: scenario.url, mode: 'tournage', locale, initScript: OVERLAY_SCRIPT });
 try {
 	await ensureSession(page, scenario.url);
+	// Mail suit la langue du compte Twake : on la bascule pour le tournage, puis on la remet en français (finally).
+	if (langueCompte) {
+		langueChangee = true;
+		await changerLangue(page, { ...langueCompte, de: 'fr', vers: locale });
+		await naviguer(page, scenario.url);
+		await ensureSession(page, scenario.url);
+	}
 	console.log(`${id} (${locale}, ${values.mode})`);
 	const recorder = values.mode === 'film' ? createRecorder({ display: DISPLAY, screen: SCREEN, fps: FPS, file: join(sortie, 'rush.mp4') }) : undefined;
 	const reperes = await tournerPrises({ page, url: scenario.url, mode: values.mode, jouer: () => runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal }) });
@@ -40,6 +50,15 @@ try {
 	console.error(error instanceof RemiseEnEtatError ? `\n!!! ${error.message}\n` : error.message);
 	code = error instanceof RemiseEnEtatError ? 2 : error instanceof SessionExpiree ? 3 : 1;
 } finally {
+	if (langueChangee) {
+		try {
+			await changerLangue(page, { ...langueCompte, de: locale, vers: 'fr' });
+			console.log('Compte Twake remis en français.');
+		} catch (error) {
+			console.error(`\n!!! LANGUE DU COMPTE : remettez le français à la main (${langueCompte.url}). ${error.message}\n`);
+			code = 2;
+		}
+	}
 	await context.close().catch(() => {});
 	await stopProcess(xvfb);
 }

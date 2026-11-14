@@ -34,3 +34,11 @@ test('surveillerCoupures compte les requêtes coupées par un changement de rés
 	page.emit('requestfailed', echec('net::ERR_NETWORK_CHANGED'));
 	assert.equal(s.nombre(), 1);
 });
+
+test('ensureSession relance la navigation sur une page d’erreur réseau au lieu d’annoncer une session expirée', async () => {
+	const { ensureSession } = await import('../lib/browser.mjs');
+	const urls = ['chrome-error://chromewebdata/', 'https://mail.test/boite'];
+	const page = { url: () => urls[0], waitForLoadState: async () => {}, goto: async () => urls.shift() };
+	await ensureSession(page, 'https://mail.test/', { timeout: 10, pause: 0 });
+	assert.equal(page.url(), 'https://mail.test/boite');
+});

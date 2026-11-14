@@ -1,0 +1,19 @@
+<!doctype html>
+<html><meta charset="utf-8"><title>Langue</title>
+<!-- Comme les paramètres Twake : liste déroulante en texte simple (react-select), langue gardée côté serveur, page rechargée. -->
+<h5>Langue</h5>
+<div id="liste"><div id="valeur"></div><div id="menu" hidden></div></div>
+<script>
+	const actuelle = localStorage.getItem('langue') ?? 'Français';
+	valeur.textContent = actuelle;
+	valeur.onclick = () => {
+		menu.hidden = false;
+		menu.replaceChildren(...['English', 'Français', 'Русский'].map((l) => {
+			const d = document.createElement('div');
+			d.textContent = l;
+			d.onclick = () => { if (!document.body.dataset.bloque) localStorage.setItem('langue', l); location.reload(); };
+			return d;
+		}));
+	};
+</script>
+</html>

@@ -1,18 +1,29 @@
 # Mail › Activer un message d'absence (réponse automatique).
 # Libellés relevés le 2026-11-14 sur mail-ng (version 0.11.1), interface en français.
-# Les libellés anglais seront relevés avec l'interface en anglais (tâche 14).
+# Libellés anglais relevés le 2026-11-14, compte Twake basculé en anglais (Mail suit la langue du compte).
 # Début dans un an : même si la remise en état échouait, aucune réponse automatique ne partirait (accord de Michel).
 id: mail/message-absence
 url: https://mail-ng.linagora.com/
-titre: { fr: Activer un message d’absence, en: Turn on an out-of-office reply }
+titre: { fr: Activer un message d’absence, en: Turn on an out-of-office message }
 page: { fr: /fr/modules/mail/message-absence/, en: /en/modules/mail/message-absence/ }
 # Aperçu animé de l'ouverture : l'écran de la réponse automatique, interrupteur activé.
 apercu: activer
+# Mail suit la langue du compte Twake, pas celle du navigateur : le tournage anglais la bascule puis la remet.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
 masques:
-  - { role: navigation, name: Boîtes aux lettres }
-  - { role: navigation, name: Libellés }
+  # Masques CSS suivis dans la page à chaque image (aucune image en clair quand la liste s'affiche) ;
+  # les masques par rôle restent en secours.
+  # (les libellés n'ont pas d'aria-label : on les vise comme voisins des boîtes aux lettres, pour ne pas flouter
+  # la navigation des paramètres, nommée de la même façon)
+  - { css: 'nav[aria-label="Boîtes aux lettres"], nav[aria-label="Mailboxes"], nav[aria-label="Boîtes aux lettres"] ~ nav[aria-labelledby], nav[aria-label="Mailboxes"] ~ nav[aria-labelledby], table[aria-label="Messages"]' }
+  - { role: navigation, name: { fr: Boîtes aux lettres, en: Mailboxes } }
+  - { role: navigation, name: { fr: Libellés, en: Labels } }
   - { role: table, name: Messages }
-  - { role: region, name: Profils }
+  # Page des profils, affichée un instant après le clic sur Paramètres : seules les identités (adresses, signature) sont floutées.
+  # Masque CSS, suivi dans la page à chaque image : la liste apparaît d'un coup après le chargement.
+  - { css: 'ul[aria-label="Identités"], ul[aria-label="Identities"]' }
 etapes:
   - id: parametres
     titre: { fr: Ouvrez les paramètres, en: Open the settings }
@@ -20,25 +31,25 @@ etapes:
       fr: Dans Twake Mail, cliquez sur la roue dentée pour ouvrir les paramètres.
       en: In Twake Mail, click the gear icon to open the settings.
     action: cliquer
-    cible: { role: button, name: Paramètres }
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
     capture: { fichier: 01-parametres.png }
     duree: 3
   - id: reponse-automatique
-    titre: { fr: Choisissez « Réponse automatique », en: Choose the automatic reply section }
+    titre: { fr: Choisissez « Réponse automatique », en: Choose “Vacation” }
     voix:
       fr: Dans le menu de gauche, choisissez Réponse automatique.
-      en: In the left menu, choose the automatic reply section.
+      en: In the left menu, choose Vacation.
     action: cliquer
-    cible: { role: link, name: Réponse automatique }
+    cible: { role: link, name: { fr: Réponse automatique, en: Vacation } }
     capture: { fichier: 02-reponse-automatique.png }
     duree: 3
   - id: activer
-    titre: { fr: Activez la réponse automatique, en: Turn on the automatic reply }
+    titre: { fr: Activez la réponse automatique, en: Turn on the vacation responder }
     voix:
       fr: Activez l'interrupteur. Les champs du message deviennent modifiables.
       en: Turn on the switch. The message fields can now be edited.
     action: cocher
-    cible: { role: switch, name: Réponse automatique }
+    cible: { role: switch, name: { fr: Réponse automatique, en: Vacation responder } }
     coche: true
     capture: { fichier: 03-activer.png, zone: [250, 70, 680, 360], apres: true }
     duree: 3
@@ -46,17 +57,17 @@ etapes:
     titre: { fr: Choisissez les dates, en: Choose the dates }
     voix:
       fr: Pour le début, cliquez sur Choisir une date, puis indiquez le premier jour de votre absence.
-      en: For the start, click Choose a date, then enter the first day of your absence.
+      en: For the start, click Pick a time, then enter the first day of your absence.
     zoom: false # saisie en plan fixe (retour de Michel)
     action: cliquer
-    cible: { role: button, name: Choisir une date, dans: { role: group, name: "Début :" } }
+    cible: { role: button, name: { fr: Choisir une date, en: Pick a time }, dans: { role: group, name: { fr: "Début :", en: "Starts:" } } }
     duree: 2
   - id: date-debut
     titre: { fr: Date de début, en: Start date }
     suite: true
     zoom: false # saisie en plan fixe (retour de Michel)
     action: saisir
-    cible: { role: textbox, name: Date de début }
+    cible: { role: textbox, name: { fr: Date de début, en: Start date } }
     texte: 2027-11-15
     duree: 2
   - id: fin
@@ -67,14 +78,14 @@ etapes:
       en: Do the same for the end, with the day you are back.
     zoom: false # saisie en plan fixe (retour de Michel)
     action: cliquer
-    cible: { role: button, name: Choisir une date, dans: { role: group, name: "Fin :" } }
+    cible: { role: button, name: { fr: Choisir une date, en: Pick a time }, dans: { role: group, name: { fr: "Fin :", en: "Ends:" } } }
     duree: 2
   - id: date-fin
     titre: { fr: Date de fin, en: End date }
     suite: true
     zoom: false # saisie en plan fixe (retour de Michel)
     action: saisir
-    cible: { role: textbox, name: Date de fin }
+    cible: { role: textbox, name: { fr: Date de fin, en: End date } }
     texte: 2027-11-22
     capture: { fichier: 04-dates.png, zone: [250, 225, 660, 370], apres: true }
     duree: 2
@@ -85,7 +96,7 @@ etapes:
       en: Enter the subject of the reply,
     zoom: false # saisie en plan fixe (retour de Michel)
     action: saisir
-    cible: { role: textbox, name: Sujet }
+    cible: { role: textbox, name: { fr: Sujet, en: Subject } }
     texte: { fr: Absent du bureau, en: Out of office }
     duree: 2
   - id: message
@@ -106,9 +117,13 @@ etapes:
     titre: { fr: Sauvegardez, en: Save }
     voix:
       fr: Cliquez enfin sur Sauvegarder les modifications. Votre réponse automatique est programmée.
-      en: Finally, click Save changes. Your automatic reply is scheduled.
+      en: Finally, click Save changes. Your vacation reply is scheduled.
+    # Prononciation : la synthèse faisait sonner le R de « sauvegarder » (retour de Michel).
+    diction:
+      fr: Cliquez enfin sur Sauvegardé les modifications. Votre réponse automatique est programmée.
+      en: Finally, click Save changes. Your vacation reply is scheduled.
     action: cliquer
-    cible: { role: button, name: Sauvegarder les modifications }
+    cible: { role: button, name: { fr: Sauvegarder les modifications, en: Save changes } }
     capture: { fichier: 06-sauvegarder.png }
     duree: 4
 # Toujours jouée, même après un échec : vider avant de désactiver (les champs se grisent),
@@ -116,13 +131,13 @@ etapes:
 # Un éditeur de message vide n'est pas envoyé (le serveur garderait le dernier texte) : le message est vidé
 # ensuite par un appel JMAP avec la session de la page (accord de Michel).
 remise_en_etat:
-  - { action: vider, cible: { role: textbox, name: Sujet } }
+  - { action: vider, cible: { role: textbox, name: { fr: Sujet, en: Subject } } }
   - { action: vider, cible: { role: textbox, name: Message } }
-  - { action: cocher, cible: { role: switch, name: Réponse automatique }, coche: false }
-  - { action: cliquer, cible: { role: button, name: Sauvegarder les modifications } }
+  - { action: cocher, cible: { role: switch, name: { fr: Réponse automatique, en: Vacation responder } }, coche: false }
+  - { action: cliquer, cible: { role: button, name: { fr: Sauvegarder les modifications, en: Save changes } } }
   - { action: attendre, secondes: 2 }
-  - { action: verifier, cible: { role: switch, name: Réponse automatique }, coche: false }
-  - { action: verifier, cible: { texte: Désactivée } }
+  - { action: verifier, cible: { role: switch, name: { fr: Réponse automatique, en: Vacation responder } }, coche: false }
+  - { action: verifier, cible: { texte: { fr: Désactivée, en: "Off" } } }
   - action: jmap
     using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:vacationresponse]
     appels: [[VacationResponse/set, { accountId: $compte, update: { singleton: { textBody: null, htmlBody: null } } }]]

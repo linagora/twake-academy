@@ -70,3 +70,15 @@ test('zoom: false : le geste reste en plan fixe', () => {
 	assert.equal((h.match(/tl\.to\('#zoom', \{ x: -576/g) ?? []).length, 1);
 	assert.equal((h.match(/tl\.to\('#zoom'/g) ?? []).length, 2); // un aller et un retour, pour le seul clic
 });
+
+test('ouverture : service sans pastille, fonctionnalité centrée sous l’aperçu', () => {
+	const h = buildComposition({ timeline, ecran: { width: 1920, height: 1080 }, titre: 'Activer', module: { nom: 'Twake Mail', couleur: '#1971C2' }, adresse: 'a', locale: 'fr', apercu: 'apercu.png' });
+	assert.ok(!h.includes('.service::before'));
+	assert.match(h, /<h1 class="fonction">Activer<\/h1>/);
+	assert.match(h, /\.fonction \{[^}]*left: 0; right: 0;[^}]*text-align: center/);
+});
+
+test('Academy en gras (Inter Tight 700, police locale)', () => {
+	assert.match(html, /@font-face \{ font-family: 'Inter Tight'; src: url\(assets\/inter-tight-700\.woff2\); font-weight: 700; \}/);
+	assert.match(html, /\.academy \{[^}]*font: 700 /);
+});
