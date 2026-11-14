@@ -1,0 +1,79 @@
+---
+/** Pages d'action d'un module (dossier modules/<module>/), en cartes. Rien si le module n'en a pas. */
+import Icon from './Icon.astro';
+import { moduleActionPages } from '../lib/module-pages.mjs';
+import { pagesById, pageUrl } from '../lib/pages';
+
+interface Props {
+	module: string;
+}
+
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
+const actions = moduleActionPages((await pagesById()).values(), locale, Astro.props.module);
+---
+
+{
+	actions.length > 0 && (
+		<ul class="kb-actions not-content">
+			{actions.map(({ path, page }) => (
+				<li>
+					<a class="kb-action-card" href={pageUrl(locale, path)}>
+						<span class="kb-action-card__title">{page.data.title}</span>
+						{page.data.description && <span class="kb-action-card__desc">{page.data.description}</span>}
+						<Icon name="arrow-right" size={18} class="kb-action-card__arrow" />
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	.kb-actions {
+		list-style: none;
+		margin: 16px 0 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+	}
+	.kb-action-card {
+		position: relative;
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-height: 44px;
+		padding: 18px 48px 18px 20px;
+		border: 1px solid var(--kb-border);
+		border-radius: 14px;
+		background: #fff;
+		color: var(--kb-ink);
+		text-decoration: none;
+	}
+	.kb-action-card:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-action-card__title {
+		font-family: var(--kb-font-heading);
+		font-weight: 600;
+		color: var(--kb-navy);
+	}
+	.kb-action-card__desc {
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--kb-slate);
+	}
+	.kb-action-card :global(.kb-action-card__arrow) {
+		position: absolute;
+		right: 18px;
+		top: 50%;
+		transform: translateY(-50%);
+		color: var(--kb-navy);
+	}
+	@media (max-width: 50rem) {
+		.kb-actions {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

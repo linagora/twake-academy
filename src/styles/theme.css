@@ -406,3 +406,12 @@ site-search dialog .dialog-frame {
 	border-radius: inherit;
 	background: #000;
 }
+
+/* Captures dans les étapes (<Steps>) des pages action. */
+.sl-markdown-content .sl-steps img {
+	display: block;
+	margin-block: 12px 4px;
+	border: 1px solid var(--kb-border);
+	border-radius: 12px;
+	box-shadow: 0 12px 32px -16px rgba(10, 32, 74, 0.35);
+}
