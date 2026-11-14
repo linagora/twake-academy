@@ -77,3 +77,17 @@ test('saisir sans texte', () => {
 test('remise en état obligatoire (liste, même vide)', () => {
 	assert.ok(erreurs(valide.slice(0, valide.indexOf('remise_en_etat'))).some((e) => e.includes('remise_en_etat')));
 });
+
+test('vider demande une cible et pas de texte', () => {
+	const avecVider = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: vider, cible: { role: textbox, name: Sujet } }\n  - { action: vider }");
+	const e = erreurs(avecVider);
+	assert.deepEqual(e.filter((x) => x.startsWith('remise_en_etat')).length, 1);
+	assert.ok(e.some((x) => x.includes('remise_en_etat[1]') && x.includes('cible')));
+});
+
+test('cocher demande une cible et coche true ou false', () => {
+	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: cocher, cible: { role: switch, name: Actif }, coche: false }");
+	assert.deepEqual(erreurs(base), []);
+	assert.ok(erreurs(base.replace('coche: false', 'coche: non')).some((e) => e.includes('coche')));
+	assert.ok(erreurs(base.replace(', coche: false', '')).some((e) => e.includes('coche')));
+});

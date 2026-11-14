@@ -4,10 +4,11 @@
 <nav aria-label="Dossiers"><p>Boîte de réception (42)</p></nav>
 <main>
 	<button onclick="document.getElementById('panneau').hidden=false">Paramètres</button>
-	<button>Doublon</button><button>Doublon</button>
+	<button>Doublon</button><div role="group" aria-label="Deux"><button onclick="document.body.dataset.deux='oui'">Doublon</button></div>
 	<section id="panneau" hidden aria-label="Absence">
 		<label><input type="checkbox" role="switch" id="actif"> Activer</label>
 		<label>Message <input id="message" type="text"></label>
+		<label>Date de début <input id="debut" type="date"></label>
 		<button onclick="document.body.dataset.enregistre=String(document.getElementById('actif').checked)">Enregistrer</button>
 		<button onclick="document.getElementById('actif').checked=false;document.body.dataset.remise='oui'">Désactiver</button>
 	</section>

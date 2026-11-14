@@ -1,0 +1,110 @@
+# Mail › Activer un message d'absence (réponse automatique).
+# Libellés relevés le 2026-11-14 sur mail-ng (version 0.11.1), interface en français.
+# Les libellés anglais seront relevés avec l'interface en anglais (tâche 14).
+# Début dans un an : même si la remise en état échouait, aucune réponse automatique ne partirait (accord de Michel).
+id: mail/message-absence
+url: https://mail-ng.linagora.com/
+titre: { fr: Activer un message d'absence, en: Turn on an out-of-office reply }
+page: { fr: /fr/modules/mail/message-absence/, en: /en/modules/mail/message-absence/ }
+masques:
+  - { role: navigation, name: Boîtes aux lettres }
+  - { role: navigation, name: Libellés }
+  - { role: table, name: Messages }
+etapes:
+  - id: parametres
+    titre: { fr: Ouvrez les paramètres, en: Open the settings }
+    voix:
+      fr: Dans Twake Mail, cliquez sur la roue dentée pour ouvrir les paramètres.
+      en: In Twake Mail, click the gear icon to open the settings.
+    action: cliquer
+    cible: { role: button, name: Paramètres }
+    capture: { fichier: 01-parametres.png }
+    duree: 3
+  - id: reponse-automatique
+    titre: { fr: Choisissez « Réponse automatique », en: Choose the automatic reply section }
+    voix:
+      fr: Dans le menu de gauche, choisissez Réponse automatique.
+      en: In the left menu, choose the automatic reply section.
+    action: cliquer
+    cible: { role: link, name: Réponse automatique }
+    capture: { fichier: 02-reponse-automatique.png }
+    duree: 3
+  - id: activer
+    titre: { fr: Activez la réponse automatique, en: Turn on the automatic reply }
+    voix:
+      fr: Activez l'interrupteur. Les champs du message deviennent modifiables.
+      en: Turn on the switch. The message fields can now be edited.
+    action: cocher
+    cible: { role: switch, name: Réponse automatique }
+    coche: true
+    capture: { fichier: 03-activer.png, apres: true }
+    duree: 3
+  - id: debut
+    titre: { fr: Choisissez la date de début, en: Choose the start date }
+    voix:
+      fr: Pour le début, cliquez sur Choisir une date, puis indiquez le premier jour de votre absence.
+      en: For the start, click Choose a date, then enter the first day of your absence.
+    action: cliquer
+    cible: { role: button, name: Choisir une date, dans: { role: group, name: "Début :" } }
+    duree: 2
+  - id: date-debut
+    titre: { fr: Date de début, en: Start date }
+    action: saisir
+    cible: { role: textbox, name: Date de début }
+    texte: 2027-11-15
+    duree: 2
+  - id: fin
+    titre: { fr: Choisissez la date de fin, en: Choose the end date }
+    voix:
+      fr: Faites de même pour la fin, avec le jour de votre retour.
+      en: Do the same for the end, with the day you are back.
+    action: cliquer
+    cible: { role: button, name: Choisir une date, dans: { role: group, name: "Fin :" } }
+    duree: 2
+  - id: date-fin
+    titre: { fr: Date de fin, en: End date }
+    action: saisir
+    cible: { role: textbox, name: Date de fin }
+    texte: 2027-11-22
+    capture: { fichier: 04-dates.png, zone: [250, 225, 660, 370], apres: true }
+    duree: 2
+  - id: sujet
+    titre: { fr: Saisissez le sujet, en: Enter the subject }
+    voix:
+      fr: Saisissez le sujet de la réponse,
+      en: Enter the subject of the reply,
+    action: saisir
+    cible: { role: textbox, name: Sujet }
+    texte: { fr: Absent du bureau, en: Out of office }
+    duree: 2
+  - id: message
+    titre: { fr: Rédigez le message, en: Write the message }
+    voix:
+      fr: puis le message que recevront vos correspondants.
+      en: then the message your correspondents will receive.
+    action: saisir
+    cible: { role: textbox, name: Message }
+    texte:
+      fr: Bonjour, je suis absent et je vous répondrai à mon retour.
+      en: Hello, I am away and will reply when I am back.
+    capture: { fichier: 05-message.png, apres: true }
+    duree: 3
+  - id: sauvegarder
+    titre: { fr: Sauvegardez, en: Save }
+    voix:
+      fr: Cliquez enfin sur Sauvegarder les modifications. Votre réponse automatique est programmée.
+      en: Finally, click Save changes. Your automatic reply is scheduled.
+    action: cliquer
+    cible: { role: button, name: Sauvegarder les modifications }
+    capture: { fichier: 06-sauvegarder.png }
+    duree: 4
+# Toujours jouée, même après un échec : vider avant de désactiver (les champs se grisent),
+# « cocher » ne clique que si l'interrupteur est activé, puis contrôle de l'état enregistré.
+remise_en_etat:
+  - { action: vider, cible: { role: textbox, name: Sujet } }
+  - { action: vider, cible: { role: textbox, name: Message } }
+  - { action: cocher, cible: { role: switch, name: Réponse automatique }, coche: false }
+  - { action: cliquer, cible: { role: button, name: Sauvegarder les modifications } }
+  - { action: attendre, secondes: 2 }
+  - { action: verifier, cible: { role: switch, name: Réponse automatique }, coche: false }
+  - { action: verifier, cible: { texte: Désactivée } }

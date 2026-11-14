@@ -20,8 +20,10 @@ const secondes = () => performance.now() / 1000;
 async function trouver(page, cible, timeout) {
 	if (cible.rect) return { box: rectToBox(cible.rect) };
 	const exact = cible.exact ?? true;
-	const loc = cible.role ? page.getByRole(cible.role, { name: cible.name, exact }) : page.getByText(cible.texte, { exact });
-	const nom = cible.role ? `${cible.role} « ${cible.name} »` : `texte « ${cible.texte} »`;
+	// « dans » délimite la recherche à un conteneur : deux boutons « Choisir une date », l'un dans « Début : », l'autre dans « Fin : ».
+	const racine = cible.dans ? page.getByRole(cible.dans.role, { name: cible.dans.name, exact: true }) : page;
+	const loc = cible.role ? racine.getByRole(cible.role, { name: cible.name, exact }) : racine.getByText(cible.texte, { exact });
+	const nom = (cible.role ? `${cible.role} « ${cible.name} »` : `texte « ${cible.texte} »`) + (cible.dans ? ` dans ${cible.dans.role} « ${cible.dans.name} »` : '');
 	try {
 		await loc.first().waitFor({ state: 'visible', timeout });
 	} catch {
@@ -70,8 +72,27 @@ async function executer(page, e, { timeout, fluide, position }) {
 		case 'saisir':
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			await page.mouse.click(pos.x, pos.y);
+			// Champ date ou heure : Ctrl+A y sélectionne toute la page et la frappe dépend du format local ; on le remplit.
+			if (trouve.locator && ['date', 'time'].includes(await trouve.locator.evaluate((el) => el.type))) {
+				await trouve.locator.fill(e.texte);
+				break;
+			}
 			await page.keyboard.press('ControlOrMeta+A');
 			await page.keyboard.type(e.texte, { delay: fluide ? 45 : 0 });
+			break;
+		case 'cocher':
+			// Ne clique que si l'état diffère : une remise en état jouée avant l'activation ne doit pas activer.
+			if (!trouve.locator) throw new Error('cocher demande une cible par rôle ou par texte, pas un rectangle');
+			if ((await trouve.locator.isChecked()) !== e.coche) {
+				pos = await deplacer(page, pos, centre(trouve.box), fluide);
+				await page.mouse.click(pos.x, pos.y);
+			}
+			break;
+		case 'vider':
+			pos = await deplacer(page, pos, centre(trouve.box), fluide);
+			await page.mouse.click(pos.x, pos.y);
+			await page.keyboard.press('ControlOrMeta+A');
+			await page.keyboard.press('Backspace');
 			break;
 		case 'touche':
 			await page.keyboard.press(e.touche);
@@ -106,7 +127,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 			signal?.throwIfAborted();
 			const debut = secondes() - t0;
 			log(`  ${i + 1}. ${e.titre}`);
-			if (mode === 'captures' && e.capture) {
+			const capturer = async () => {
 				const cibleBox = e.cible ? (await trouver(page, e.cible, timeout)).box : null;
 				await page.evaluate((b) => { window.__kb?.highlight(b); window.__kb?.cursor(false); }, cibleBox);
 				await sleep(300);
@@ -114,10 +135,17 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 				const png = await page.screenshot({ clip });
 				await sharp(png).png({ compressionLevel: 9 }).toFile(join(captureDir, e.capture.fichier));
 				await page.evaluate(() => { window.__kb?.highlight(null); window.__kb?.cursor(true); });
-			}
+			};
+			const photographier = mode === 'captures' && e.capture;
+			// capture.apres : l'image montre le résultat du geste (champ rempli, interrupteur activé).
+			if (photographier && !e.capture.apres) await capturer();
 			const r = await executer(page, e, { timeout, fluide, position });
 			position = r.position;
 			await masquer(page, s.masques, timeout);
+			if (photographier && e.capture.apres) {
+				await sleep(400);
+				await capturer();
+			}
 			if (mode === 'film') {
 				const minimum = Math.max(e.duree, (durees[e.id] ?? 0) + 0.6);
 				const reste = minimum - (secondes() - t0 - debut);

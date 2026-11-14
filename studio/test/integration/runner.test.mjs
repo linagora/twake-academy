@@ -106,3 +106,74 @@ test('film : les repères respectent la durée minimale et les durées de voix',
 		await context.close();
 	}
 });
+
+test('une cible délimitée par « dans » lève l’ambiguïté', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes.splice(1, 0, { id: 'deux', titre: 'Deux', action: 'cliquer', cible: { role: 'button', name: 'Doublon', dans: { role: 'group', name: 'Deux' } }, duree: 0.2 });
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.deux), 'oui');
+	} finally {
+		await context.close();
+	}
+});
+
+test('saisir dans un champ date le remplit sans sélectionner toute la page', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes.splice(2, 0, { id: 'date', titre: 'Date', action: 'saisir', cible: { role: 'textbox', name: 'Date de début' }, texte: '2027-11-15', duree: 0.2 });
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		assert.equal(await page.locator('#debut').inputValue(), '2027-11-15');
+		assert.equal(await page.evaluate(() => String(getSelection())), '');
+	} finally {
+		await context.close();
+	}
+});
+
+test('vider efface un champ saisi pendant le scénario', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.remise_en_etat.unshift({ action: 'vider', cible: { role: 'textbox', name: 'Message' } });
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		assert.equal(await page.locator('#message').inputValue(), '');
+	} finally {
+		await context.close();
+	}
+});
+
+test('cocher amène l’interrupteur dans l’état voulu sans jamais l’inverser par erreur', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	// Remise en état jouée alors que l'interrupteur est déjà désactivé (échec avant l'activation) : il doit le rester.
+	s.etapes = s.etapes.slice(0, 1);
+	s.remise_en_etat = [{ action: 'cocher', cible: { role: 'switch', name: 'Activer' }, coche: false }, { action: 'verifier', cible: { role: 'switch', name: 'Activer' }, coche: false }];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		s.etapes = (await scenario()).etapes.slice(0, 2); // ouvre et active
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		assert.equal(await page.locator('#actif').isChecked(), false);
+	} finally {
+		await context.close();
+	}
+});
+
+test('capture.apres photographie l’écran une fois l’action faite', async () => {
+	const prendre = async (apres) => {
+		const { context, page } = await ouvrir();
+		const captureDir = await mkdtemp(join(tmpdir(), 'kb-captures-'));
+		const s = await scenario();
+		s.etapes[0].capture = { fichier: '01-ouvrir.png', zone: [240, 0, 700, 200], apres };
+		try {
+			await runScenario({ page, scenario: s, locale: 'fr', mode: 'captures', captureDir, timeout: 2000, log: silence });
+			return (await sharp(join(captureDir, '01-ouvrir.png')).raw().toBuffer({ resolveWithObject: true })).data;
+		} finally {
+			await context.close();
+		}
+	};
+	const avant = await prendre(false);
+	const apres = await prendre(true);
+	assert.ok(!avant.equals(apres), 'la capture après l’ouverture du panneau doit différer de celle d’avant');
+});

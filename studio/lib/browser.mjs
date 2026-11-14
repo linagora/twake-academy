@@ -36,7 +36,8 @@ export async function openBrowser({ url, mode, locale = 'fr', display = DISPLAY,
 		handleSIGINT: false,
 		handleSIGTERM: false,
 		handleSIGHUP: false,
-		env: displayEnv(display),
+		// Sous Linux, Chromium prend la langue de son interface (dont le format des champs date et heure) dans LANGUAGE, pas dans --lang.
+		env: { ...displayEnv(display), LANGUAGE: lang.replace('-', '_'), LANG: `${lang.replace('-', '_')}.UTF-8` },
 	});
 	if (existsSync(sessionFile)) await context.addCookies(JSON.parse(await readFile(sessionFile, 'utf8')));
 	if (initScript) await context.addInitScript(initScript);

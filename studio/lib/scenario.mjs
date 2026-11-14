@@ -5,7 +5,7 @@ import { parse } from 'yaml';
 import { STUDIO_DIR } from './config.mjs';
 
 export const LANGUES = ['fr', 'en'];
-const ACTIONS = ['cliquer', 'saisir', 'touche', 'attendre', 'verifier'];
+const ACTIONS = ['cliquer', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier'];
 const ID = /^[a-z0-9-]+$/;
 const FICHIER = /^\d{2}-[a-z0-9-]+\.png$/;
 
@@ -63,6 +63,7 @@ function etape(e, chemin, erreurs, filmee) {
 	cible(e.cible, `${chemin}.cible`, erreurs);
 	if (e.action === 'saisir') texte(e.texte, `${chemin}.texte`, erreurs);
 	if (e.action === 'verifier' && e.coche !== undefined && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
+	if (e.action === 'cocher' && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
 }
 
 function liste(value, chemin, erreurs, filmee, obligatoire) {
