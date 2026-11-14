@@ -18,5 +18,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp
+    volumes:
+      # Version interne : secret partagé avec Hermes (voir preview/access-interne.conf.example).
+      - ${KB_ACCESS_CONF:-./preview/access-open.conf}:/etc/nginx/snippets/access.conf:ro
     ports:
       - "${KB_BIND:-100.64.110.85}:${KB_PORT:?KB_PORT manquant}:8080"

@@ -16,12 +16,20 @@ export INTERNAL_SITE_URL="${INTERNAL_SITE_URL:-https://twake-academy-interne.mau
 export KB_BIND="${KB_BIND:-100.64.110.85}"
 case "$KB_AUDIENCE" in
 	public) export KB_PORT="${KB_PORT:-8140}" ;;
-	interne) export KB_PORT="${KB_PORT:-8141}" ;;
+	interne)
+		export KB_PORT="${KB_PORT:-8141}"
+		# Seules les requêtes relayées par Hermes (Authelia) portent le secret attendu.
+		export KB_ACCESS_CONF="${KB_ACCESS_CONF:-$HOME/deploy/twake-academy/access-interne.conf}"
+		if [ ! -r "$KB_ACCESS_CONF" ]; then
+			echo "Fichier d'accès introuvable : $KB_ACCESS_CONF (modèle : deploy/preview/access-interne.conf.example)" >&2
+			exit 1
+		fi
+		;;
 	*) echo "Usage : $0 [public|interne]" >&2; exit 1 ;;
 esac
 
 compose() {
-	sudo --preserve-env=KB_AUDIENCE,PUBLIC_SITE_URL,INTERNAL_SITE_URL,KB_BIND,KB_PORT \
+	sudo --preserve-env=KB_AUDIENCE,PUBLIC_SITE_URL,INTERNAL_SITE_URL,KB_BIND,KB_PORT,KB_ACCESS_CONF \
 		docker compose -p "twake-academy-preview-$KB_AUDIENCE" -f deploy/docker-compose.preview.yml "$@"
 }
 

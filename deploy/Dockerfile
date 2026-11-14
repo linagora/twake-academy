@@ -38,6 +38,7 @@ RUN case "$KB_AUDIENCE" in \
 # Configuration nginx propre à cette version : CSP (empreintes des scripts) et indexation.
 RUN mkdir -p /out/snippets \
  && node scripts/csp.mjs "dist/$KB_AUDIENCE" --nginx > /out/snippets/csp.conf \
+ && echo '# Accès ouvert : le contrôle se fait en amont (oauth2-proxy, reverse proxy).' > /out/snippets/access.conf \
  && if [ "$KB_AUDIENCE" = "public" ]; then \
       echo '# Version publique : indexable.' > /out/snippets/robots.conf; \
     else \

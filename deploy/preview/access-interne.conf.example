@@ -1,0 +1,9 @@
+# Aperçu interne : seules les requêtes relayées par Hermes (qui impose Authelia) portent ce secret.
+# Copie réelle hors du dépôt : ~/deploy/twake-academy/access-interne.conf (dossier 700, fichier 644
+# pour l'utilisateur nginx du conteneur). Le même secret est ajouté par le vhost Hermes
+# (proxy_set_header X-KB-Edge). Filtrer par adresse IP ne marche pas : le proxy de Docker
+# présente toutes les requêtes avec l'adresse de la passerelle du réseau.
+set $kb_edge_ok 0;
+if ($http_x_kb_edge = "REMPLACER_PAR_LE_SECRET") { set $kb_edge_ok 1; }
+if ($remote_addr = "127.0.0.1") { set $kb_edge_ok 1; }   # contrôle de santé du conteneur
+if ($kb_edge_ok = 0) { return 403; }
