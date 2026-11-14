@@ -36,7 +36,7 @@ const fermer = () => (fermeture ??= (async () => {
 	await stopProcess(xvfb);
 	process.exit(0);
 })());
-process.once('SIGINT', fermer);
-process.once('SIGTERM', fermer);
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, fermer); // fermer() ne s'exécute qu'une fois
+for (const flux of [process.stdout, process.stderr]) flux.on('error', () => {});
 await createInterface({ input: process.stdin }).question('');
 await fermer();

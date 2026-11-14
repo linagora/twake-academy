@@ -2,7 +2,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { STUDIO_DIR } from './config.mjs';
+import { SCENARIOS_DIR } from './config.mjs';
 
 export const LANGUES = ['fr', 'en'];
 const ACTIONS = ['cliquer', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier', 'jmap'];
@@ -102,12 +102,18 @@ export function parseScenario(source) {
 	for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) erreurs.push(`etapes : identifiant « ${id} » en double`);
 	// apercu : étape à la fin de laquelle l'image de l'écran sert d'aperçu animé dans l'ouverture de la vidéo.
 	// langue_compte : où régler la langue du compte quand l'application ne suit pas celle du navigateur.
+	if (s.garde_reponse_automatique !== undefined && typeof s.garde_reponse_automatique !== 'boolean') erreurs.push('garde_reponse_automatique : true ou false attendu');
 	if (s.langue_compte !== undefined) {
 		if (!/^https:\/\//.test(s.langue_compte?.url ?? '')) erreurs.push('langue_compte.url : adresse https attendue');
 		if (!LANGUES.every((l) => typeof s.langue_compte?.libelles?.[l] === 'string')) erreurs.push(`langue_compte.libelles : libellé attendu pour ${LANGUES.join(' et ')}`);
 	}
 	if (s.apercu !== undefined && !ids.includes(s.apercu)) erreurs.push(`apercu : identifiant d'étape attendu (« ${s.apercu} » inconnu)`);
 	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, true);
+	// facultatif : un échec est noté et la remise continue ; controle : valeurs attendues dans la réponse JMAP.
+	remise.forEach((e, i) => {
+		if (e?.facultatif !== undefined && typeof e.facultatif !== 'boolean') erreurs.push(`remise_en_etat[${i}].facultatif : true ou false attendu`);
+		if (e?.controle !== undefined && (typeof e.controle !== 'object' || Array.isArray(e.controle) || e.controle === null)) erreurs.push(`remise_en_etat[${i}].controle : { chemin: valeur } attendu`);
+	});
 	if (erreurs.length) throw new ScenarioError(erreurs);
 	return {
 		...s,
@@ -130,5 +136,5 @@ export function localiser(value, locale) {
 }
 
 export async function loadScenario(id) {
-	return parseScenario(await readFile(join(STUDIO_DIR, 'scenarios', `${id}.yml`), 'utf8'));
+	return parseScenario(await readFile(join(SCENARIOS_DIR, `${id}.yml`), 'utf8'));
 }

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { SCREEN } from './config.mjs';
 import { captureClip, centre, cursorPath, moveDuration, rectToBox } from './geometry.mjs';
-import { appelerJmap, suivreJmap } from './jmap.mjs';
+import { appelerJmap, garderReponseAutomatique, suivreJmap } from './jmap.mjs';
 import { localiser } from './scenario.mjs';
 
 export class RemiseEnEtatError extends Error {
@@ -123,6 +123,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 	const fluide = mode === 'film';
 	const reperes = { scenario: s.id, locale, ecran: SCREEN, etapes: [] };
 	const jmap = suivreJmap(page);
+	const garde = s.garde_reponse_automatique ? await garderReponseAutomatique(page) : undefined;
 	let position = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 	let premiere;
 	// Les zones floutées suivent la page pendant tout le scénario : un contenu réel qui apparaît
@@ -171,6 +172,8 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 			// capture.apres : l'image montre le résultat du geste (champ rempli, interrupteur activé).
 			if (photographier && !e.capture.apres) await capturer();
 			const r = await executer(page, e, { timeout, fluide, position });
+			recorder?.verifier?.(); // enregistrement planté : inutile de continuer la prise
+			garde?.verifier();
 			position = r.position;
 			await masquer(page, s.masques, timeout);
 			if (photographier && e.capture.apres) {
@@ -184,18 +187,33 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 			} else await sleep(mode === 'captures' ? 400 : 150);
 			reperes.etapes.push({ id: e.id, numero, zoom: e.zoom, titre: e.titre, voix: e.voix, debut, fin: secondes() - t0, cible: r.box });
 		}
+		garde?.verifier();
 	} catch (error) {
 		premiere = error;
 	} finally {
 		suivre = false;
 		await suivi;
-		if (recorder?.actif) await recorder.stop().catch((error) => log(`Arrêt de l'enregistrement : ${error.message}`));
+		if (recorder?.actif) {
+			try {
+				await recorder.stop();
+			} catch (error) {
+				premiere ??= error; // film inutilisable : la prise échoue (la remise en état s'exécute quand même)
+			}
+		}
 	}
 	try {
-		for (const e of s.remise_en_etat) ({ position } = await executer(page, e, { timeout, fluide: false, position, jmap }));
+		for (const e of s.remise_en_etat) {
+			try {
+				({ position } = await executer(page, e, { timeout, fluide: false, position, jmap }));
+			} catch (error) {
+				if (!e.facultatif) throw error;
+				log(`  remise : étape facultative en échec (${error.message.split('\n')[0]}), on continue`);
+			}
+		}
 	} catch (error) {
 		throw new RemiseEnEtatError(error, premiere);
 	}
+	await garde?.retirer();
 	if (premiere) throw premiere;
 	return reperes;
 }

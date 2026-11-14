@@ -223,15 +223,17 @@ test('un geste « suite » garde le numéro de l’étape précédente', async (
 test('jmap : rejoue la session de la page (jeton, compte) pour un appel de remise en état', async () => {
 	const { createServer } = await import('node:http');
 	const recues = [];
+	const etatServeur = { isEnabled: false };
 	const html = await readFile(join(fixtures, 'jmap.html'), 'utf8');
 	const server = createServer((req, res) => {
 		if (req.method === 'GET') return res.end(html);
 		let corps = '';
 		req.on('data', (c) => (corps += c));
 		req.on('end', () => {
-			recues.push({ auth: req.headers.authorization, corps: JSON.parse(corps) });
+			const appel = JSON.parse(corps);
+			recues.push({ auth: req.headers.authorization, corps: appel });
 			res.setHeader('Content-Type', 'application/json');
-			res.end(JSON.stringify({ methodResponses: [['VacationResponse/set', { updated: { singleton: null } }, '0']] }));
+			res.end(JSON.stringify({ methodResponses: appel.methodCalls.map(([m, , id]) => (m === 'VacationResponse/get' ? [m, { list: [{ id: 'singleton', isEnabled: etatServeur.isEnabled }] }, id] : [m, { updated: { singleton: null } }, id])) }));
 		});
 	});
 	await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -283,6 +285,113 @@ test('un masque CSS suit la page image par image : un contenu qui apparaît est 
 		});
 		assert.equal(masquee, 1);
 		await fin;
+	} finally {
+		await context.close();
+	}
+});
+
+test('film : un enregistrement qui plante fait échouer la prise, et la remise en état s’exécute', async () => {
+	const { context, page } = await ouvrir();
+	let etapes = 0;
+	const recorder = {
+		actif: false,
+		async start() { this.actif = true; return performance.now(); },
+		verifier() { if (++etapes >= 2) throw new Error('ffmpeg s’est arrêté pendant le film (code 1)'); },
+		async stop() { this.actif = false; },
+	};
+	try {
+		await assert.rejects(runScenario({ page, scenario: await scenario(), locale: 'fr', mode: 'film', recorder, timeout: 2000, log: silence }), /ffmpeg/);
+		assert.equal(await page.evaluate(() => document.body.dataset.remise), 'oui');
+	} finally {
+		await context.close();
+	}
+});
+
+test('remise : une étape facultative en échec n’empêche pas les suivantes', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.remise_en_etat = [{ action: 'cliquer', cible: { role: 'button', name: 'Inexistant' }, facultatif: true }, ...s.remise_en_etat];
+	const journal = [];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: (m) => journal.push(m) });
+		assert.equal(await page.evaluate(() => document.body.dataset.remise), 'oui');
+		assert.ok(journal.some((m) => /facultative/.test(m) && /Inexistant/.test(m)), journal.join('\n'));
+	} finally {
+		await context.close();
+	}
+});
+
+test('jmap controle : l’état relu sur le serveur fait foi', async () => {
+	const { createServer } = await import('node:http');
+	const etatServeur = { isEnabled: true };
+	const html = await readFile(join(fixtures, 'jmap.html'), 'utf8');
+	const server = createServer((req, res) => {
+		if (req.method === 'GET') return res.end(html);
+		let corps = '';
+		req.on('data', (c) => (corps += c));
+		req.on('end', () => {
+			const appel = JSON.parse(corps);
+			res.setHeader('Content-Type', 'application/json');
+			res.end(JSON.stringify({ methodResponses: appel.methodCalls.map(([m, , id]) => (m === 'VacationResponse/get' ? [m, { list: [{ isEnabled: etatServeur.isEnabled }] }, id] : [m, {}, id])) }));
+		});
+	});
+	await new Promise((r) => server.listen(0, '127.0.0.1', r));
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':98', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
+	const s = await scenario();
+	s.etapes = [{ id: 'ouvrir', titre: 'Ouvrir', action: 'cliquer', cible: { role: 'button', name: 'Paramètres' }, duree: 0.2 }];
+	s.masques = [];
+	s.remise_en_etat = [{ action: 'jmap', using: ['urn:ietf:params:jmap:core'], appels: [['VacationResponse/get', { accountId: '$compte' }]], controle: { '0.list.0.isEnabled': false } }];
+	try {
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence }), (e) => e instanceof RemiseEnEtatError && /isEnabled/.test(e.message));
+		etatServeur.isEnabled = false;
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+	} finally {
+		await context.close();
+		server.close();
+	}
+});
+
+test('garde : une réponse automatique activée sans date de début lointaine est bloquée avant le serveur', async () => {
+	const { createServer } = await import('node:http');
+	const recues = [];
+	const envoyer = (singleton) => `fetch('/jmap', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: JSON.stringify({ using: [], methodCalls: [['VacationResponse/set', { accountId: 'A1', update: { singleton: ${JSON.stringify(singleton)} } }, '0']] }) })`;
+	const loin = new Date(Date.now() + 365 * 86400000).toISOString();
+	const html = `<!doctype html><meta charset="utf-8"><button onclick="${envoyer({ isEnabled: true, fromDate: loin }).replace(/"/g, '&quot;')}">Bon</button><button onclick="${envoyer({ isEnabled: true }).replace(/"/g, '&quot;')}">Immédiat</button>`;
+	const server = createServer((req, res) => {
+		if (req.method === 'GET') return res.end(html);
+		let corps = '';
+		req.on('data', (c) => (corps += c));
+		req.on('end', () => (recues.push(JSON.parse(corps).methodCalls[0][1].update.singleton), res.end('{"methodResponses":[]}')));
+	});
+	await new Promise((r) => server.listen(0, '127.0.0.1', r));
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':98', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
+	const s = await scenario();
+	s.garde_reponse_automatique = true;
+	s.masques = [];
+	s.remise_en_etat = [];
+	const clic = (name) => ({ id: name.toLowerCase(), titre: name, action: 'cliquer', cible: { role: 'button', name }, duree: 0.2 });
+	try {
+		s.etapes = [clic('Bon'), { id: 'pause', titre: 'Pause', action: 'attendre', secondes: 0.5, duree: 0.2 }];
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(recues.length, 1);
+		s.etapes = [clic('Immédiat'), { id: 'pause', titre: 'Pause', action: 'attendre', secondes: 0.5, duree: 0.2 }];
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence }), /garde/i);
+		assert.equal(recues.length, 1, 'la requête dangereuse ne doit pas atteindre le serveur');
+	} finally {
+		await context.close();
+		server.close();
+	}
+});
+
+test('les masques CSS du scénario s’appliquent dès le chargement de chaque page (script injecté)', async () => {
+	const { overlayScript } = await import('../../lib/overlay.mjs');
+	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
+	const { context, page } = await openBrowser({ url, mode: 'tournage', display: ':98', profileDir, initScript: overlayScript(['nav[aria-label="Dossiers"]']) });
+	const masques = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(document.querySelectorAll('#kb-layer .kb-mask').length))));
+	try {
+		assert.equal(await masques(), 1);
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		assert.equal(await masques(), 1);
 	} finally {
 		await context.close();
 	}

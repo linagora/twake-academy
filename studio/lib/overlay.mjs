@@ -1,6 +1,7 @@
 // Script injecté dans chaque page : curseur dessiné (les déplacements Playwright sont instantanés),
 // onde au clic, zones floutées (données réelles) et encadré rouge des captures.
-export const OVERLAY_SCRIPT = `(() => {
+/** Calque injecté ; les sélecteurs CSS du scénario y sont intégrés pour flouter dès la première image de chaque page. */
+export const overlayScript = (selecteursInitiaux = []) => `(() => {
 	if (window.__kb) return;
 	const css = \`
 		#kb-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2147483647; }
@@ -26,7 +27,7 @@ export const OVERLAY_SCRIPT = `(() => {
 		// Masques : rectangles calculés par le studio, plus les sélecteurs CSS suivis ici à chaque image,
 		// pour qu'un contenu réel qui apparaît d'un coup soit flouté dès sa première image.
 		let fixes = [];
-		let selecteurs = [];
+		let selecteurs = ${JSON.stringify(selecteursInitiaux)};
 		let rendu = '';
 		const dessiner = () => {
 			const suivis = selecteurs.flatMap((s) => [...document.querySelectorAll(s)]).map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => ({ x: r.x, y: r.y, width: r.width, height: r.height }));
@@ -49,3 +50,5 @@ export const OVERLAY_SCRIPT = `(() => {
 	};
 	if (document.documentElement) ready(); else document.addEventListener('DOMContentLoaded', ready, { once: true });
 })();`;
+
+export const OVERLAY_SCRIPT = overlayScript();

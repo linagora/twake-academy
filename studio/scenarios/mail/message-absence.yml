@@ -8,6 +8,8 @@ titre: { fr: Activer un message d’absence, en: Turn on an out-of-office messag
 page: { fr: /fr/modules/mail/message-absence/, en: /en/modules/mail/message-absence/ }
 # Aperçu animé de l'ouverture : l'écran de la réponse automatique, interrupteur activé.
 apercu: activer
+# Garde-fou : toute sauvegarde activant la réponse sans date de début à plus de 30 jours est bloquée.
+garde_reponse_automatique: true
 # Mail suit la langue du compte Twake, pas celle du navigateur : le tournage anglais la bascule puis la remet.
 langue_compte:
   url: https://mmaudet-settings.twake.linagora.com/#/profile
@@ -126,18 +128,18 @@ etapes:
     cible: { role: button, name: { fr: Sauvegarder les modifications, en: Save changes } }
     capture: { fichier: 06-sauvegarder.png }
     duree: 4
-# Toujours jouée, même après un échec : vider avant de désactiver (les champs se grisent),
-# « cocher » ne clique que si l'interrupteur est activé, puis contrôle de l'état enregistré.
-# Un éditeur de message vide n'est pas envoyé (le serveur garderait le dernier texte) : le message est vidé
-# ensuite par un appel JMAP avec la session de la page (accord de Michel).
+# Toujours jouée, même après un échec. Les gestes à l'écran sont facultatifs (un échec est noté, la suite continue) ;
+# l'appel JMAP final fait foi : il désactive, vide sujet et message (l'interface n'envoie pas un éditeur vide),
+# puis relit l'état sur le serveur. Il marche où que soit la page (accord de Michel pour le vidage par JMAP).
 remise_en_etat:
-  - { action: vider, cible: { role: textbox, name: { fr: Sujet, en: Subject } } }
-  - { action: vider, cible: { role: textbox, name: Message } }
-  - { action: cocher, cible: { role: switch, name: { fr: Réponse automatique, en: Vacation responder } }, coche: false }
-  - { action: cliquer, cible: { role: button, name: { fr: Sauvegarder les modifications, en: Save changes } } }
+  - { action: vider, cible: { role: textbox, name: { fr: Sujet, en: Subject } }, facultatif: true }
+  - { action: vider, cible: { role: textbox, name: Message }, facultatif: true }
+  - { action: cocher, cible: { role: switch, name: { fr: Réponse automatique, en: Vacation responder } }, coche: false, facultatif: true }
+  - { action: cliquer, cible: { role: button, name: { fr: Sauvegarder les modifications, en: Save changes } }, facultatif: true }
   - { action: attendre, secondes: 2 }
-  - { action: verifier, cible: { role: switch, name: { fr: Réponse automatique, en: Vacation responder } }, coche: false }
-  - { action: verifier, cible: { texte: { fr: Désactivée, en: "Off" } } }
   - action: jmap
     using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:vacationresponse]
-    appels: [[VacationResponse/set, { accountId: $compte, update: { singleton: { textBody: null, htmlBody: null } } }]]
+    appels:
+      - [VacationResponse/set, { accountId: $compte, update: { singleton: { isEnabled: false, subject: null, textBody: null, htmlBody: null } } }]
+      - [VacationResponse/get, { accountId: $compte, ids: [singleton] }]
+    controle: { 1.list.0.isEnabled: false }

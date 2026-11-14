@@ -26,3 +26,41 @@ test('filme l’écran virtuel en 1920×1080, la durée correspond à l’instan
 		await stopProcess(xvfb);
 	}
 });
+
+async function fauxFfmpeg(script) {
+	const { chmod, writeFile } = await import('node:fs/promises');
+	const bin = await mkdtemp(join(tmpdir(), 'kb-ffmpeg-'));
+	await writeFile(join(bin, 'ffmpeg'), `#!/bin/sh\n${script}\n`);
+	await chmod(join(bin, 'ffmpeg'), 0o755);
+	return bin;
+}
+
+test('ffmpeg qui plante en cours de film : verifier() et stop() le signalent', async () => {
+	const bin = await fauxFfmpeg('echo "frame=    1 fps=0.0" >&2; sleep 0.3; exit 1');
+	const chemin = process.env.PATH;
+	process.env.PATH = `${bin}:${chemin}`;
+	try {
+		const rec = createRecorder({ display: ':98', screen: { width: 1920, height: 1080 }, fps: 30, file: join(bin, 'rush.mp4') });
+		await rec.start();
+		await new Promise((r) => setTimeout(r, 800));
+		assert.throws(() => rec.verifier(), /ffmpeg/);
+		await assert.rejects(rec.stop(), /ffmpeg/);
+	} finally {
+		process.env.PATH = chemin;
+	}
+});
+
+test('ffmpeg qui ignore l’arrêt : stop() le tue au bout du délai au lieu de bloquer la remise en état', async () => {
+	const bin = await fauxFfmpeg('echo "frame=    1 fps=0.0" >&2; trap "" INT TERM; while true; do sleep 1; done');
+	const chemin = process.env.PATH;
+	process.env.PATH = `${bin}:${chemin}`;
+	try {
+		const rec = createRecorder({ display: ':98', screen: { width: 1920, height: 1080 }, fps: 30, file: join(bin, 'rush.mp4'), delaiArret: 500 });
+		await rec.start();
+		const debut = Date.now();
+		await assert.rejects(rec.stop(), /ffmpeg/);
+		assert.ok(Date.now() - debut < 3000, `${Date.now() - debut} ms`);
+	} finally {
+		process.env.PATH = chemin;
+	}
+});

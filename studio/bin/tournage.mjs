@@ -8,7 +8,7 @@ import { startXvfb, stopProcess } from '../lib/display.mjs';
 import { ensureSession, naviguer, openBrowser, SessionExpiree } from '../lib/browser.mjs';
 import { changerLangue } from '../lib/langue.mjs';
 import { tournerPrises } from '../lib/prises.mjs';
-import { OVERLAY_SCRIPT } from '../lib/overlay.mjs';
+import { overlayScript } from '../lib/overlay.mjs';
 import { createRecorder } from '../lib/recorder.mjs';
 import { RemiseEnEtatError, runScenario } from '../lib/runner.mjs';
 import { loadScenario, localiser } from '../lib/scenario.mjs';
@@ -26,12 +26,21 @@ await mkdir(sortie, { recursive: true });
 const durees = values.voix ? Object.fromEntries(Object.entries(JSON.parse(await readFile(join(sortie, 'voix.json'), 'utf8'))).map(([k, v]) => [k, v.duree])) : {};
 
 const controller = new AbortController();
-process.once('SIGINT', () => controller.abort(new Error('Tournage interrompu (Ctrl+C)')));
+// Ctrl+C, arrêt ou connexion SSH perdue : on arrête le scénario avant l'étape suivante, la remise en état s'exécute.
+// Les signaux suivants n'interrompent pas la remise en état en cours.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+	process.on(signal, () => {
+		if (controller.signal.aborted) console.error('Remise en état en cours, patientez…');
+		else controller.abort(new Error(`Tournage interrompu (${signal})`));
+	});
+}
+// Terminal fermé (SSH perdu) : écrire dessus ne doit pas faire planter le tournage.
+for (const flux of [process.stdout, process.stderr]) flux.on('error', () => {});
 const xvfb = await startXvfb();
 let code = 0;
 const langueCompte = locale !== 'fr' && scenario.langue_compte;
 let langueChangee = false;
-const { context, page } = await openBrowser({ url: scenario.url, mode: 'tournage', locale, initScript: OVERLAY_SCRIPT });
+const { context, page } = await openBrowser({ url: scenario.url, mode: 'tournage', locale, initScript: overlayScript(scenario.masques.filter((m) => m.css).map((m) => m.css)) });
 try {
 	await ensureSession(page, scenario.url);
 	// Mail suit la langue du compte Twake : on la bascule pour le tournage, puis on la remet en français (finally).

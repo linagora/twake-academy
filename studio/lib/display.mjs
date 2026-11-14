@@ -41,7 +41,9 @@ export async function startXvfb({ display = DISPLAY, screen = SCREEN } = {}) {
 	const h = screen.height + 1;
 	if (existsSync(`/tmp/.X${display.slice(1)}-lock`)) throw new Error(`L'écran ${display} est déjà utilisé (/tmp/.X${display.slice(1)}-lock).`);
 	const auth = await newCookie(display);
-	const proc = spawn('Xvfb', [display, '-auth', auth, '-screen', '0', `${w}x${h}x24`, '-nolisten', 'tcp'], { stdio: 'ignore' });
+	// detached : son propre groupe de processus. Un Ctrl+C (envoyé à tout le groupe du terminal) tuerait sinon l'écran,
+	// et avec lui le navigateur, avant que la remise en état du compte ait pu s'exécuter.
+	const proc = spawn('Xvfb', [display, '-auth', auth, '-screen', '0', `${w}x${h}x24`, '-nolisten', 'tcp'], { stdio: 'ignore', detached: true });
 	await waitFor(
 		async () => (await run('xdotool', ['getdisplaygeometry'], { env: displayEnv(display) })).stdout.trim() === `${w} ${h}`,
 		`Xvfb ${display}`
@@ -53,7 +55,7 @@ export async function startXvfb({ display = DISPLAY, screen = SCREEN } = {}) {
 // x11vnc doit écouter lui-même sur 127.0.0.1 et ::1 : un autre compte qui aurait pris le port
 // recevrait sinon le tunnel de Michel et pourrait lui montrer une fausse page de connexion.
 export async function startVnc({ display = DISPLAY, port = VNC_PORT, passwordFile = VNC_PASSWORD_FILE } = {}) {
-	const proc = spawn('x11vnc', ['-display', display, '-auth', xauthFile(display), '-localhost', '-rfbport', String(port), '-passwdfile', passwordFile, '-forever', '-shared', '-noxdamage', '-quiet'], { stdio: 'ignore' });
+	const proc = spawn('x11vnc', ['-display', display, '-auth', xauthFile(display), '-localhost', '-rfbport', String(port), '-passwdfile', passwordFile, '-forever', '-shared', '-noxdamage', '-quiet'], { stdio: 'ignore', detached: true });
 	const ecoute = async () => {
 		if (proc.exitCode !== null) throw new Error('x11vnc arrêté');
 		const { stdout } = await run('ss', ['-Hltnp', `sport = :${port}`]);

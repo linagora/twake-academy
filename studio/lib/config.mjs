@@ -14,6 +14,7 @@ export const SESSION_FILE = join(SECRETS_DIR, 'session-cookies.json');
 
 export const STUDIO_DIR = fileURLToPath(new URL('..', import.meta.url));
 export const OUT_DIR = join(STUDIO_DIR, 'out');
+export const SCENARIOS_DIR = process.env.STUDIO_SCENARIOS_DIR ?? join(STUDIO_DIR, 'scenarios');
 export const SITE_DOCS = join(STUDIO_DIR, '..', 'src', 'content', 'docs');
 
 export const DISPLAY = process.env.STUDIO_DISPLAY ?? ':99';

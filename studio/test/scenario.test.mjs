@@ -127,3 +127,15 @@ test('masque par sélecteur CSS', () => {
 	assert.deepEqual(erreurs(valide.replace('  - { rect: [0, 0, 100, 100] }', '  - { css: "[aria-label=\\"Identités\\"]" }')), []);
 	assert.ok(erreurs(valide.replace('  - { rect: [0, 0, 100, 100] }', '  - { css: "" }')).some((e) => e.includes('masques[0]')));
 });
+
+test('remise : facultatif booléen, controle JMAP en objet', () => {
+	const avec = (l) => valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", l);
+	assert.deepEqual(erreurs(avec("  - { action: cliquer, cible: { texte: Désactiver }, facultatif: true }\n  - { action: jmap, using: [c], appels: [[VacationResponse/get, {}]], controle: { 0.list.0.isEnabled: false } }")), []);
+	assert.ok(erreurs(avec("  - { action: cliquer, cible: { texte: Désactiver }, facultatif: oui }")).some((e) => e.includes('facultatif')));
+	assert.ok(erreurs(avec("  - { action: jmap, using: [c], appels: [[A/get, {}]], controle: [1] }")).some((e) => e.includes('controle')));
+});
+
+test('garde_reponse_automatique : booléen', () => {
+	assert.deepEqual(erreurs(valide.replace('etapes:\n', 'garde_reponse_automatique: true\netapes:\n')), []);
+	assert.ok(erreurs(valide.replace('etapes:\n', 'garde_reponse_automatique: oui\netapes:\n')).some((e) => e.includes('garde_reponse_automatique')));
+});
