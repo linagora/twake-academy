@@ -66,7 +66,7 @@ Centraliser dans un seul fichier de données (`src/data/modules.ts`) : clé, nom
 | En-tête de page | Variante avec champ de recherche gris (Ctrl K) au centre | `Module.html` |
 | Héros d'accueil | Fond marine, 2 cercles en filet blanc 8 % en haut à droite, surtitre avec point rouge, recherche blanche avec bouton rouge, puces de suggestions translucides | `Main.html` |
 | Carte de module | Icône dans un carré arrondi teinté, nom en Inter Tight, description 14 px | `Main.html` |
-| Miniature vidéo | Fond marine, grand cercle couleur du module (opacité 0,55–0,6) qui déborde en bas à droite, pastille du module, titre blanc en gros, bouton lecture blanc rond (triangle rouge ou marine) | `Videos.html` |
+| Miniature vidéo | Fond marine, grand cercle couleur du module (opacité 0,55–0,6) qui déborde en bas à droite, pastille du module, titre blanc en gros, bouton lecture blanc rond (triangle rouge ou marine). Avec une image `miniature` (pages action) : l'image seule, bouton lecture centré | `Videos.html` |
 | Bloc vidéo de module | Section marine arrondie : lecteur + playlist numérotée, élément courant surligné, choix des sous-titres FR/EN, lien vers YouTube | `Module.html` |
 | Bloc interne | Fond `--kb-pink-50`, bordure `--kb-pink-200`, rayon 20 px, pastille « Interne · non publié » avec cadenas en `--kb-red-dark` | `Interne.html` |
 | Bandeau interne | Barre marine fine en haut de page, icône bouclier rose | `Interne.html` |

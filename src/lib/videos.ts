@@ -22,6 +22,8 @@ export interface Video {
 	product: string;
 	pageHref: string;
 	pageTitle: string;
+	/** Image locale de la vignette (miniature du montage), à la place de la carte dessinée en CSS. */
+	miniature?: ImageMetadata;
 }
 
 type VideoData = NonNullable<Page['data']['videos']>[number];
@@ -38,6 +40,7 @@ function toVideo(video: VideoData, index: number, page: Page, locale: string): V
 		product: module ? localized(module.product, locale) : page.data.title,
 		pageHref: pageUrl(locale, path),
 		pageTitle: page.data.title,
+		miniature: video.miniature as ImageMetadata | undefined,
 	};
 }
 

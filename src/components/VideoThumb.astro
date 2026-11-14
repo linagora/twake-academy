@@ -6,7 +6,10 @@
  * variant : stage (lecteur de module), hero (grand format), card (grille), mini (liste).
  * play : « button » = vrai bouton de lecture (façade), « icon » = décor, « none ».
  * Vidéo pas encore tournée : pastille « Bientôt disponible » à la place de la lecture.
+ * image : miniature du montage, servie par le site (jamais par YouTube) ; elle contient déjà
+ * la marque, le service et le titre, qui ne sont donc pas redessinés.
  */
+import { Image } from 'astro:assets';
 import type { Module } from '../data/modules';
 
 interface Props {
@@ -23,19 +26,30 @@ interface Props {
 	note?: string;
 	/** Le titre est déjà affiché ailleurs : on ne le répète pas aux lecteurs d'écran. */
 	decorative?: boolean;
+	/** Miniature locale de la vidéo (frontmatter `miniature`). */
+	image?: ImageMetadata;
 }
 
-const { title, module, variant, badge, play = 'icon', available, index = 0, note, decorative = false } = Astro.props;
+const { title, module, variant, badge, play = 'icon', available, index = 0, note, decorative = false, image } = Astro.props;
+const widths = variant === 'mini' ? [240, 480] : variant === 'card' ? [480, 960] : [960, 1440, 1920];
 const t = Astro.locals.t;
 const color = module?.color ?? 'var(--kb-navy-2)';
 const pill = module?.pill ?? module?.tint ?? '#fff';
 ---
 
-<span class:list={['kb-thumb', `kb-thumb--${variant}`, { 'kb-thumb--soon': !available }]} style={`--thumb-color:${color};--thumb-pill:${pill}`} aria-hidden={decorative ? 'true' : undefined}>
-	<span class="kb-thumb__circle"></span>
-	{variant === 'hero' && <span class="kb-thumb__ring" />}
-	{badge && <span class="kb-thumb__badge">{badge}</span>}
-	{variant !== 'mini' && <span class="kb-thumb__title">{title}</span>}
+<span class:list={['kb-thumb', `kb-thumb--${variant}`, { 'kb-thumb--soon': !available, 'kb-thumb--image': image }]} style={`--thumb-color:${color};--thumb-pill:${pill}`} aria-hidden={decorative ? 'true' : undefined}>
+	{
+		image ? (
+			<Image class="kb-thumb__image" src={image} alt="" widths={widths} sizes="(max-width: 50rem) 100vw, 50rem" loading="lazy" />
+		) : (
+			<>
+				<span class="kb-thumb__circle" />
+				{variant === 'hero' && <span class="kb-thumb__ring" />}
+				{badge && <span class="kb-thumb__badge">{badge}</span>}
+				{variant !== 'mini' && <span class="kb-thumb__title">{title}</span>}
+			</>
+		)
+	}
 	{
 		available ? (
 			play === 'button' ? (
@@ -61,6 +75,13 @@ const pill = module?.pill ?? module?.tint ?? '#fff';
 </span>
 
 <style>
+	.kb-thumb__image {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
 	.kb-thumb {
 		position: relative;
 		display: block;
@@ -196,6 +217,9 @@ const pill = module?.pill ?? module?.tint ?? '#fff';
 	.kb-thumb__play:focus-visible {
 		outline: 3px solid #fff;
 		outline-offset: 3px;
+	}
+	.kb-thumb--image .kb-thumb__play {
+		top: 50%;
 	}
 	.kb-thumb--hero .kb-thumb__play {
 		top: 62%;

@@ -47,5 +47,5 @@ await writeFile(join(sortie, 'sous-titres.vtt'), toVtt(timeline));
 const hf = (...args) => run('npx', ['--prefix', STUDIO_DIR, 'hyperframes', ...args], { cwd: projet, maxBuffer: 64 * 1024 * 1024 });
 await hf('lint');
 await hf('render', '--quality', values.brouillon ? 'draft' : 'high', '--output', join(sortie, 'video.mp4'));
-await run('ffmpeg', ['-y', '-v', 'error', '-ss', '1.5', '-i', join(sortie, 'video.mp4'), '-frames:v', '1', join(sortie, 'miniature.png')]);
+await run('ffmpeg', ['-y', '-v', 'error', '-ss', '3.5', '-i', join(sortie, 'video.mp4'), '-frames:v', '1', join(sortie, 'miniature.png')]);
 console.log(`Vidéo : ${join(sortie, 'video.mp4')}\nSous-titres : ${join(sortie, 'sous-titres.vtt')}\nMiniature : ${join(sortie, 'miniature.png')}`);

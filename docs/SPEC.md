@@ -57,7 +57,7 @@ Prévoir le champ optionnel `peertube:` (identifiant) pour une migration future,
 ### 4.2 Comportement
 
 - Composant `<Videos />` dans la page du module : lecteur principal + liste (playlist) à droite (desktop) ou en carrousel horizontal (mobile), conforme aux maquettes `Module` et `Mobile-Mail`.
-- **Façade** : avant le clic, une miniature générée en CSS (fond marine, couleur du module, titre en gros, bouton lecture). Au clic, injection de l'iframe `https://www.youtube-nocookie.com/embed/<id>?autoplay=1&rel=0&cc_load_policy=1&cc_lang_pref=<lang>&hl=<lang>`. Pour une playlist : `embed/videoseries?list=<id>`.
+- **Façade** : avant le clic, une miniature générée en CSS (fond marine, couleur du module, titre en gros, bouton lecture) ; si la vidéo déclare `miniature` (image locale rangée à côté de la page, produite par le montage du studio), cette image la remplace, avec le bouton lecture par-dessus. Elle est servie par le site : aucune requête vers Google avant le clic. Au clic, injection de l'iframe `https://www.youtube-nocookie.com/embed/<id>?autoplay=1&rel=0&cc_load_policy=1&cc_lang_pref=<lang>&hl=<lang>`. Pour une playlist : `embed/videoseries?list=<id>`.
 - Mention discrète sous le lecteur : « Le lecteur YouTube se charge au clic ».
 - Lien « Ouvrir la playlist sur YouTube ».
 - Fonctionne au clavier ; `aria-label` explicite sur le bouton lecture.

@@ -11,8 +11,10 @@ const audience = z.enum(AUDIENCES);
 /** Texte par langue ; `fr` sert de repli. */
 const localized = z.object({ fr: z.string(), en: z.string().optional() }).catchall(z.string());
 
-const video = z.object({
+/** `miniature` : image locale (à côté de la page) servie par le site, jamais une image de YouTube. */
+const video = (image: () => z.ZodTypeAny) => z.object({
 	youtube: z.string(),
+	miniature: image().optional(),
 	peertube: z.string().optional(), // réservé pour une migration future, non utilisé
 	titre: localized,
 	description: localized.optional(),
@@ -23,7 +25,7 @@ export const collections = {
 	docs: defineCollection({
 		loader: audienceDocsLoader(),
 		schema: docsSchema({
-			extend: z.object({
+			extend: ({ image }) => z.object({
 				audience: audience.default(DEFAULT_PAGE_AUDIENCE),
 				// Page qui dessine elle-même toute sa largeur (accueil, vidéothèque) : ni titre ni marges.
 				fullWidth: z.boolean().default(false),
@@ -31,7 +33,7 @@ export const collections = {
 				tagline: z.string().optional(),
 				tags: z.array(z.string()).optional(),
 				playlist: z.string().optional(),
-				videos: z.array(video).optional(),
+				videos: z.array(video(image)).optional(),
 			}),
 		}),
 	}),

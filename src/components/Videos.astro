@@ -48,7 +48,7 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 					<div class="kb-videos__stage" data-stage data-pagefind-ignore>
 						{videos.map((video, index) => (
 							<div data-for-index={index} hidden={index !== 0}>
-								<VideoThumb
+								<VideoThumb image={video.miniature}
 									variant="stage"
 									title={video.title}
 									module={video.module}

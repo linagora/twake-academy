@@ -125,7 +125,7 @@ const paths = PATHS.map((item) => ({
 						<div class="kb-featured__stage" data-stage>
 							{featured.map((video, index) => (
 								<div data-for-index={index} hidden={index !== 0}>
-									<VideoThumb
+									<VideoThumb image={video.miniature}
 										variant="hero"
 										title={video.title}
 										module={video.module}
@@ -156,7 +156,7 @@ const paths = PATHS.map((item) => ({
 								<li>
 									<button type="button" class="kb-featured__item" data-select data-index={index} aria-current={index === 0 ? 'true' : undefined}>
 										<span class="kb-featured__mini">
-											<VideoThumb variant="mini" title={video.title} module={video.module} badge={video.module ? localized(video.module.name, locale) : undefined} play="icon" available={Boolean(video.embed)} decorative />
+											<VideoThumb image={video.miniature} variant="mini" title={video.title} module={video.module} badge={video.module ? localized(video.module.name, locale) : undefined} play="icon" available={Boolean(video.embed)} decorative />
 										</span>
 										<span class="kb-featured__item-text">
 											<span class="kb-featured__item-title">{video.title}</span>

@@ -68,7 +68,7 @@ npm run tournage -- mail/message-absence --langue fr --mode film --voix
 npm run montage -- mail/message-absence --langue fr --voix
 ```
 
-Puis la même chose avec `--langue en`.
+Puis la même chose avec `--langue en`. Copier `out/<module>/<action>/<langue>/miniature.png` à côté de la page (réencodée sans métadonnées, `npm run check:images` le vérifie) et ajouter `miniature: ./miniature.png` sous l'identifiant YouTube.
 
 ## Relecture avant publication
 

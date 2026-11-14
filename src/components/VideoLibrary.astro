@@ -54,7 +54,7 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 						<div class="kb-library__stage" data-stage>
 							{videos.map((video, index) => (
 								<div data-for-index={index} hidden={index !== 0}>
-									<VideoThumb
+									<VideoThumb image={video.miniature}
 										variant="hero"
 										title={video.title}
 										module={video.module}
@@ -99,7 +99,7 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 						{videos.map((video, index) => (
 							<li data-module={video.module?.key ?? ''}>
 								<button type="button" class="kb-library__card" data-select data-scroll data-index={index} aria-current={index === 0 ? 'true' : undefined}>
-									<VideoThumb
+									<VideoThumb image={video.miniature}
 										variant="card"
 										title={video.title}
 										module={video.module}

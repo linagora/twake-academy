@@ -148,6 +148,8 @@ import Videos from '../../../../../components/Videos.astro';
 <Videos />
 ```
 
+Pour une page action, ajoutez sous `youtube` la ligne `miniature: ./miniature.png` : l'image produite par le studio, rangée à côté de la page, sert alors de vignette (elle est servie par le site, pas par YouTube).
+
 Une vidéo pas encore tournée s'écrit `youtube: A_COMPLETER` : sa miniature s'affiche avec la mention « Bientôt disponible ». Toutes les vidéos apparaissent aussi dans la vidéothèque (`/fr/videos/`). Activez les sous-titres français et anglais sur YouTube : le lecteur choisit ceux de la langue de la page.
 
 ## 7. Ajouter un bloc interne
