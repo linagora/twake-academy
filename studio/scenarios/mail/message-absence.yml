@@ -113,7 +113,13 @@ etapes:
     texte:
       fr: Bonjour, je suis absent et je vous répondrai à mon retour.
       en: Hello, I am away and will reply when I am back.
-    capture: { fichier: 05-message.png, apres: true }
+    # Cadre du champ Sujet au bouton de sauvegarde : rien de coupé (retour de Michel).
+    capture:
+      fichier: 05-message.png
+      apres: true
+      englobe:
+        - { role: textbox, name: { fr: Sujet, en: Subject } }
+        - { role: button, name: { fr: Sauvegarder les modifications, en: Save changes } }
     duree: 3
   - id: sauvegarder
     titre: { fr: Sauvegardez, en: Save }

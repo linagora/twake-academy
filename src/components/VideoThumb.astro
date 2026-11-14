@@ -291,7 +291,8 @@ const pill = module?.pill ?? module?.tint ?? '#fff';
 	}
 
 	/* Petits lecteurs (mobile) : titre et lecture en bas, comme la maquette Mobile-Mail. */
-	@container (max-width: 360px) {
+	/* Carte étroite (téléphone : ~370 px) : titre en bas, bouton lecture en bas à droite, sans chevauchement. */
+	@container (max-width: 480px) {
 		.kb-thumb:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__badge {
 			left: 16px;
 			top: 14px;

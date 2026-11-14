@@ -55,7 +55,7 @@ Un fichier YAML par action : `scenarios/<module>/<action>.yml`. Exemple complet 
 3. **Écrire le scénario** :
    - `url`, `titre` et `page` (FR/EN) ; `apercu` (étape dont l'écran ouvre la vidéo) ; `langue_compte` si l'application suit la langue du compte ;
    - `masques` : toute donnée réelle visible, par rôle et nom, par rectangle, ou par sélecteur CSS (`css`) pour un contenu qui apparaît d'un coup (suivi à chaque image) ;
-   - `etapes` : un geste par étape (`cliquer`, `saisir`, `vider`, `cocher`, `touche`, `attendre`, `verifier`), avec `titre` et `voix` en FR et EN. Options : `capture` (`fichier`, `zone`, `marge`, `apres`), `suite: true` (geste rattaché à l'étape précédente, même numéro), `zoom: false` (plan fixe), `diction` (orthographe pour la synthèse vocale), `duree` minimale ; cible délimitée par `dans: { role, name }` ;
+   - `etapes` : un geste par étape (`cliquer`, `saisir`, `vider`, `cocher`, `touche`, `attendre`, `verifier`), avec `titre` et `voix` en FR et EN. Options : `capture` (`fichier`, `zone`, `marge`, `apres`, `englobe` : cadre autour de plusieurs cibles), `suite: true` (geste rattaché à l'étape précédente, même numéro), `zoom: false` (plan fixe), `diction` (orthographe pour la synthèse vocale), `duree` minimale ; cible délimitée par `dans: { role, name }` ;
    - `remise_en_etat` : jouée **toujours**, même après un échec. Elle ramène le compte à son état de départ et le vérifie (`verifier`). `cocher` ne clique que si l'état diffère, pour qu'une remise jouée trop tôt n'active rien. `jmap` permet un appel JMAP avec la session de la page (`$compte` = identifiant du compte).
 4. **Répéter** (`--mode repetition`), puis contrôler l'état du compte avec `npm run explorer`.
 

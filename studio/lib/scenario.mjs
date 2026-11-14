@@ -50,6 +50,11 @@ function etape(e, chemin, erreurs, filmee) {
 		if (e.capture !== undefined) {
 			if (!FICHIER.test(e.capture?.fichier ?? '')) erreurs.push(`${chemin}.capture.fichier : nom « 01-mot-cle.png » attendu`);
 			if (e.capture?.zone !== undefined) rect(e.capture.zone, `${chemin}.capture.zone`, erreurs);
+			// englobe : cadre autour de plusieurs éléments (ex. du champ Sujet au bouton de sauvegarde).
+			if (e.capture?.englobe !== undefined) {
+				if (!Array.isArray(e.capture.englobe) || !e.capture.englobe.length) erreurs.push(`${chemin}.capture.englobe : liste de cibles attendue`);
+				else e.capture.englobe.forEach((c, i) => cible(c, `${chemin}.capture.englobe[${i}]`, erreurs));
+			}
 			if (e.capture?.zone === undefined && !e.cible) erreurs.push(`${chemin}.capture : zone ou cible attendue`);
 		}
 	}

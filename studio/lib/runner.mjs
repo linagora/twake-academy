@@ -163,7 +163,15 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 				await page.evaluate((b) => { window.__kb?.highlight(b); window.__kb?.cursor(false); }, cibleBox);
 				await sleep(300);
 				await masquer(page, s.masques, timeout);
-				const clip = e.capture.zone ? rectToBox(e.capture.zone) : captureClip(cibleBox, { marge: e.capture.marge ?? 24, ecran: SCREEN });
+				let cadre = cibleBox;
+				if (e.capture.englobe) {
+					const boxes = [];
+					for (const c of e.capture.englobe) boxes.push((await trouver(page, c, timeout)).box);
+					const x = Math.min(...boxes.map((b) => b.x));
+					const y = Math.min(...boxes.map((b) => b.y));
+					cadre = { x, y, width: Math.max(...boxes.map((b) => b.x + b.width)) - x, height: Math.max(...boxes.map((b) => b.y + b.height)) - y };
+				}
+				const clip = e.capture.zone ? rectToBox(e.capture.zone) : captureClip(cadre, { marge: e.capture.marge ?? 24, ecran: SCREEN });
 				const png = await page.screenshot({ clip });
 				await sharp(png).png({ compressionLevel: 9 }).toFile(join(captureDir, e.capture.fichier));
 				await page.evaluate(() => { window.__kb?.highlight(null); window.__kb?.cursor(true); });

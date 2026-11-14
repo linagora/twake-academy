@@ -139,3 +139,8 @@ test('garde_reponse_automatique : booléen', () => {
 	assert.deepEqual(erreurs(valide.replace('etapes:\n', 'garde_reponse_automatique: true\netapes:\n')), []);
 	assert.ok(erreurs(valide.replace('etapes:\n', 'garde_reponse_automatique: oui\netapes:\n')).some((e) => e.includes('garde_reponse_automatique')));
 });
+
+test('capture.englobe : liste de cibles', () => {
+	assert.deepEqual(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, englobe: [{ role: button, name: A }, { texte: B }] }')), []);
+	assert.ok(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, englobe: [{ nimporte: 1 }] }')).some((e) => e.includes('englobe')));
+});

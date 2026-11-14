@@ -396,3 +396,24 @@ test('les masques CSS du scénario s’appliquent dès le chargement de chaque p
 		await context.close();
 	}
 });
+
+test('capture.englobe : le cadre contient tous les éléments désignés (rien de coupé)', async () => {
+	const { context, page } = await ouvrir();
+	const captureDir = await mkdtemp(join(tmpdir(), 'kb-captures-'));
+	const s = await scenario();
+	const message = { role: 'textbox', name: 'Message' };
+	const enregistrer = { role: 'button', name: 'Enregistrer' };
+	s.etapes[2].capture = { fichier: '03-message.png', englobe: [{ role: 'button', name: 'Paramètres' }, enregistrer], marge: 10 };
+	// Éléments éloignés : un cadre centré sur le seul champ Message ne pourrait pas contenir les deux boutons.
+	await page.evaluate(() => document.getElementById('panneau').insertAdjacentHTML('afterbegin', '<div style="height:700px"></div>'));
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'captures', captureDir, timeout: 2000, log: silence });
+		const haut = (await page.getByRole('button', { name: 'Paramètres', exact: true }).boundingBox()).y;
+		const bas = await page.getByRole(enregistrer.role, { name: enregistrer.name, exact: true }).boundingBox();
+		const meta = await sharp(join(captureDir, '03-message.png')).metadata();
+		assert.ok(meta.height >= bas.y + bas.height - haut + 20, `hauteur ${meta.height}`);
+		void message;
+	} finally {
+		await context.close();
+	}
+});
