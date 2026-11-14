@@ -24,7 +24,7 @@ On commence par un **pilote complet sur une seule action** : Mail › « Activer
 | Identité à l'écran | Le vrai nom et l'avatar de Michel restent visibles |
 | Vidéo | Enregistrement d'écran réel, habillé avec HyperFrames, sans voix par défaut ; voix de synthèse en option via Gradium (voix de Michel clonée en FR, voix synthétique en EN) |
 | Organisation du site | Une action = un dossier dans le module, avec `index.mdx` et ses captures |
-| Version anglaise | Second tournage du même scénario avec l'interface Twake en anglais |
+| Version anglaise | Second tournage du même scénario avec l'interface Twake en anglais : langue du navigateur d'abord ; sinon réglage du compte, remis en français ensuite |
 | Production | Scénarios écrits et rejoués par script, rangés dans `studio/` |
 | Accès au navigateur | Chromium sur le VPS dans un écran virtuel ; Michel s'y connecte une fois par VNC à travers un tunnel SSH ; la session reste dans un profil dédié |
 | YouTube | Michel téléverse sur la chaîne ; il transmet les identifiants des vidéos |
@@ -58,7 +58,6 @@ src/content/docs/en/modules/mail/message-absence/
 title: Activer un message d'absence
 description: Prévenir automatiquement vos correspondants pendant vos absences.
 audience: public
-module: mail
 sidebar: { order: 5 }
 videos:
   - youtube: A_COMPLETER
@@ -85,6 +84,7 @@ import { Steps } from '@astrojs/starlight/components';
 :::
 ```
 
+- Une page action ne porte **pas** le champ `module` : ce champ désigne la page du module (grille des modules, menu). Le module d'une page action se déduit de son dossier `modules/<module>/`, et la vidéothèque s'en sert pour la couleur et le nom du produit.
 - Les étapes reprennent **mot pour mot** les libellés relevés dans l'interface. Une information introuvable s'écrit `[À COMPLÉTER]` (règle 4 de CLAUDE.md).
 - Chaque capture est recadrée sur la zone utile, avec la cible encadrée en rouge Twake, et porte un `alt` descriptif. Astro les optimise (WebP, plusieurs tailles).
 - **Grille « Que voulez-vous faire ? »** sur la page Mail : générée depuis les pages du dossier du module (titre, description), sans liste à maintenir. Le nouveau composant se branche sur le module courant.
@@ -93,11 +93,12 @@ import { Steps } from '@astrojs/starlight/components';
 
 ## 5. Tournage
 
+**Applications filmées.** Les adresses des applications de Michel sont fixées ; pour Mail, c'est la version TypeScript `https://mail-ng.linagora.com/` (application web à DOM), et non l'ancien client Flutter `mail.linagora.com`, rendu dans un canvas sans DOM à cibler. Les cibles se résolvent par rôle et libellé accessible ; un rectangle fixe sert de repli pour un élément sans libellé.
+
 **Navigateur.** Xvfb (1920×1080) et un serveur VNC lié à `localhost` uniquement, protégé par mot de passe. Chromium est piloté par Playwright (`launchPersistentContext`) en mode application plein écran, sans barre d'adresse.
 
 - `npm run login` (dans `studio/`) démarre l'ensemble et affiche la commande de tunnel `ssh -L 5901:localhost:5901 …` ; Michel ouvre `vnc://localhost:5901` (Partage d'écran macOS), se connecte au SSO, puis referme.
 - Une session expirée se détecte avant de tourner (redirection vers le SSO) : le script s'arrête et demande une nouvelle connexion.
-- L'adresse du webmail est relevée pendant la connexion et notée dans le scénario.
 
 **Scénario.** Fichier YAML, une liste d'étapes. Chaque étape porte :
 
@@ -106,6 +107,8 @@ import { Steps } from '@astrojs/starlight/components';
 - un titre d'étape FR/EN, le texte de voix off FR/EN, une durée minimale ;
 - l'indication `capture: true` et la zone à recadrer ;
 - une section `remise-en-etat` exécutée à la fin, y compris en cas d'échec (bloc `finally`).
+
+**Deux passages.** Les captures et le film sont deux passages distincts du même scénario : l'encadré rouge des captures n'apparaît pas dans la vidéo, et le film n'est pas ralenti par les captures.
 
 **Enregistrement.** ffmpeg filme l'écran virtuel (x11grab, 30 i/s). Un curseur dessiné dans la page se déplace en douceur et affiche une onde au clic, parce que les déplacements de souris de Playwright sont instantanés. Le script note l'horodatage et la position de chaque cible dans un fichier `repères.json`, que le montage utilise pour les zooms et les titres. `--repetition` joue le scénario sans filmer, pour la mise au point.
 
@@ -134,7 +137,7 @@ Ordre par langue : **voix → tournage → montage**.
 
 ## 7. Confidentialité et contrôles
 
-- **Masquage avant de filmer** : une feuille de style injectée floute ou remplace la liste des dossiers, les compteurs de non-lus et tout aperçu de mail hors du dossier « Academy – démo ». Rien de réel n'est filmé, plutôt qu'un floutage après coup.
+- **Masquage avant de filmer** : un calque injecté au-dessus de la page floute (`backdrop-filter`) les zones déclarées dans le scénario, repérées par rôle et libellé ou par un rectangle fixe, et recalculées à chaque étape : liste des dossiers, compteurs de non-lus, aperçus de mails hors du dossier « Academy – démo ». Rien de réel n'est filmé, plutôt qu'un floutage après coup.
 - **Relecture** : chaque capture, et une image toutes les 2 secondes de chaque vidéo, est regardée avant de la proposer ; tout ce qui ressemble à une donnée réelle est signalé.
 - **Validation de Michel** avant tout commit de captures et tout téléversement.
 - **Écrans reconstruits** : HTML aux styles de Twake, données fictives, rendus par HyperFrames ou capturés comme une vraie page ; décidés écran par écran.
@@ -143,8 +146,8 @@ Ordre par langue : **voix → tournage → montage**.
 ## 8. Prérequis et ordre du pilote
 
 1. Installer HyperFrames (plugin Claude Code et CLI), Xvfb et un serveur VNC sur le VPS ; ffmpeg est déjà présent.
-2. Installer et configurer `mcp-twake-ai` (au moins Mail) avec le compte de Michel.
-3. Connexion de Michel via VNC ; relevé de l'adresse du webmail.
+2. `mcp-twake-ai` : reporté après le pilote, qui n'utilise aucune donnée de démo (le message d'absence se règle dans les paramètres).
+3. Connexion de Michel via VNC.
 4. Exploration en lecture seule de l'écran « message d'absence », en FR et en EN ; relevé des libellés ; liste des modifications prévues, validée par Michel.
 5. Scénario, répétition, puis captures ; page FR ; validation.
 6. Vidéo FR sans voix ; validation.
