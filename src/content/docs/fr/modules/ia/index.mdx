@@ -1,0 +1,44 @@
+---
+title: Twake AI
+description: Une IA intégrée à toute la plateforme, sur des modèles ouverts et hébergés en France.
+audience: public
+module: ia
+tagline: Une IA au niveau de la plateforme, sur des modèles ouverts et hébergés en France.
+tags: [Scribe, Assistant, Transcript, n8n, MCP]
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Résumer et rédiger avec l’IA", en: "Summarise and write with AI" }
+  - youtube: A_COMPLETER
+    titre: { fr: "Twake dans vos agents IA (MCP)", en: "Twake in your AI agents (MCP)" }
+sidebar:
+  order: 8
+---
+
+import Videos from '../../../../../components/Videos.astro';
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+<Videos />
+
+## L’essentiel
+
+<Essentiel>
+
+- **Scribe** : booste la rédaction, dans tous les éditeurs de la plateforme (mail, chat, notes, bureautique).
+- **Assistant** : fait levier sur les connaissances contenues dans vos documents, e-mails, agendas et messages. Basé sur OpenRAG.
+- **Transcript** : enregistrement, transcription et compte rendu des visios, personnalisable par prompt.
+- **Intégration n8n** : automatiser et personnaliser tout workflow, avec toute donnée de Twake, pour déclencher toute action dans Twake.
+
+</Essentiel>
+
+## MCP : la plateforme dans vos agents IA
+
+Une installation connecte un agent IA (Claude Code, Claude Desktop, Cursor, VS Code…) à six serveurs MCP open source : Mail (JMAP), Agenda et contacts (CalDAV, CardDAV), Drive, Chat (Matrix), Space et Project.
+
+- Connexion OIDC avec PKCE, jeton dans le trousseau du système : aucun secret dans les agents.
+- Les lectures sont immédiates ; brouillons, messages et modifications sont soumis à l’approbation de l’utilisateur.
+
+```bash
+npx mcp-twake-ai setup
+```
+
+Code source : github.com/linagora/mcp-twake-ai (AGPL-3.0).

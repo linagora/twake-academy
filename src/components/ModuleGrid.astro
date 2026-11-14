@@ -1,0 +1,99 @@
+---
+/** Grille des modules : générée depuis les pages du build (frontmatter `module`, `title`, `description`). */
+import ModuleIcon from './ModuleIcon.astro';
+import { localized } from '../data/modules';
+import { pagesById } from '../lib/pages';
+import { moduleEntries } from '../lib/navigation';
+
+interface Props {
+	/** Nombre de colonnes sur grand écran. */
+	columns?: number;
+}
+
+const { columns = 5 } = Astro.props;
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
+const modules = moduleEntries(await pagesById(), locale);
+---
+
+{
+	modules.length > 0 && (
+		<ul class="kb-modules not-content" style={`--columns:${columns}`}>
+			{modules.map((entry) => (
+				<li>
+					<a class="kb-module-card" href={entry.href}>
+						<ModuleIcon module={entry.module.key} size={48} class="kb-module-card__icon" />
+						<span class="kb-module-card__name">{localized(entry.module.name, locale)}</span>
+						{entry.description && <span class="kb-module-card__desc">{entry.description}</span>}
+					</a>
+				</li>
+			))}
+		</ul>
+	)
+}
+
+<style>
+	.kb-modules {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+		gap: 16px;
+	}
+	.kb-module-card {
+		height: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		padding: 24px;
+		border: 1px solid var(--kb-border);
+		border-radius: 16px;
+		background: #fff;
+		color: var(--kb-ink);
+		text-decoration: none;
+	}
+	.kb-module-card:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-module-card__name {
+		font-family: var(--kb-font-heading);
+		font-size: 18px;
+		font-weight: 600;
+		color: var(--kb-navy);
+	}
+	.kb-module-card__desc {
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--kb-slate);
+	}
+	@media (max-width: 68.74rem) {
+		.kb-modules {
+			grid-template-columns: repeat(min(var(--columns), 3), minmax(0, 1fr));
+		}
+	}
+	/* Mobile (maquette Mobile-Accueil) : deux colonnes, icône et nom. */
+	@media (max-width: 50rem) {
+		.kb-modules {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 10px;
+		}
+		.kb-module-card {
+			flex-direction: row;
+			align-items: center;
+			gap: 12px;
+			padding: 14px;
+			border-radius: 14px;
+		}
+		.kb-module-card :global(.kb-module-card__icon) {
+			--size: 36px !important;
+			--radius: 10px !important;
+		}
+		.kb-module-card__name {
+			font-family: var(--sl-font);
+			font-size: 15px;
+		}
+		.kb-module-card__desc {
+			display: none;
+		}
+	}
+</style>

@@ -57,7 +57,7 @@ const pill = module?.pill ?? module?.tint ?? '#fff';
 			variant !== 'mini' && <span class="kb-thumb__soon">{t('kb.videos.soon')}</span>
 		)
 	}
-	{note && variant === 'hero' && <span class="kb-thumb__note">{note}</span>}
+	{note && variant === 'hero' && available && <span class="kb-thumb__note">{note}</span>}
 </span>
 
 <style>
@@ -234,11 +234,11 @@ const pill = module?.pill ?? module?.tint ?? '#fff';
 		cursor: inherit;
 	}
 
+	/* Vidéo pas encore tournée : pastille en bas à gauche, loin du titre. */
 	.kb-thumb__soon {
 		position: absolute;
-		left: 50%;
-		top: 62%;
-		transform: translate(-50%, -50%);
+		left: 6%;
+		bottom: 8%;
 		font-size: 14px;
 		font-weight: 600;
 		color: var(--kb-navy);
@@ -297,15 +297,11 @@ const pill = module?.pill ?? module?.tint ?? '#fff';
 		}
 		.kb-thumb:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__soon {
 			left: auto;
-			top: auto;
-			right: 16px;
-			bottom: 20px;
-			transform: none;
-			font-size: 12px;
-			padding: 6px 12px;
-		}
-		.kb-thumb--soon:is(.kb-thumb--stage, .kb-thumb--hero) .kb-thumb__title {
-			right: 150px;
+			bottom: auto;
+			top: 12px;
+			right: 14px;
+			font-size: 11px;
+			padding: 4px 10px;
 		}
 		.kb-thumb--hero .kb-thumb__note,
 		.kb-thumb--hero .kb-thumb__ring {

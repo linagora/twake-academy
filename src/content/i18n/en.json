@@ -103,5 +103,6 @@
 	"kb.home.path.cio.eyebrow": "CIOs and decision-makers",
 	"kb.home.path.cio.title": "I’m planning a migration",
 	"kb.home.path.cio.text": "Architecture, cut-over planning, big-bang or phased migration, operations.",
-	"kb.home.path.cio.cta": "Read the migration guide"
+	"kb.home.path.cio.cta": "Read the migration guide",
+	"kb.sidebar.overview": "Overview"
 }

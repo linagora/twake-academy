@@ -7,7 +7,7 @@
 import { Image } from 'astro:assets';
 import spaceScreenshot from '../../assets/space.jpg';
 import Icon from '../Icon.astro';
-import ModuleIcon from '../ModuleIcon.astro';
+import ModuleGrid from '../ModuleGrid.astro';
 import VideoThumb from '../VideoThumb.astro';
 import { HOME_VIDEOS, PATHS, POPULAR_SEARCHES } from '../../config/home';
 import { localized } from '../../data/modules';
@@ -100,17 +100,7 @@ const paths = PATHS.map((item) => ({
 					</div>
 					<p class="kb-section__lead">{t('kb.home.modulesLead')}</p>
 				</div>
-				<ul class="kb-modules">
-					{modules.map((entry) => (
-						<li>
-							<a class="kb-module-card" href={entry.href}>
-								<ModuleIcon module={entry.module.key} size={48} class="kb-module-card__icon" />
-								<span class="kb-module-card__name">{localized(entry.module.name, locale)}</span>
-								{entry.description && <span class="kb-module-card__desc">{entry.description}</span>}
-							</a>
-						</li>
-					))}
-				</ul>
+				<ModuleGrid />
 			</section>
 		)
 	}
@@ -485,42 +475,6 @@ const paths = PATHS.map((item) => ({
 		color: var(--kb-red);
 	}
 
-	/* Grille des modules */
-	.kb-modules {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 16px;
-	}
-	.kb-module-card {
-		height: 100%;
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-		padding: 24px;
-		border: 1px solid var(--kb-border);
-		border-radius: 16px;
-		background: #fff;
-		color: var(--kb-ink);
-		text-decoration: none;
-	}
-	.kb-module-card:hover {
-		border-color: var(--kb-navy);
-	}
-	.kb-module-card__name {
-		font-family: var(--kb-font-heading);
-		font-size: 18px;
-		font-weight: 600;
-		color: var(--kb-navy);
-	}
-	.kb-module-card__desc {
-		font-size: 14px;
-		line-height: 1.5;
-		color: var(--kb-slate);
-	}
-
 	/* Démos vidéo */
 	.kb-featured {
 		display: flex;
@@ -704,9 +658,6 @@ const paths = PATHS.map((item) => ({
 
 	/* Tablette */
 	@media (max-width: 68.74rem) {
-		.kb-modules {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
 		.kb-hero h1 {
 			font-size: 48px;
 		}
@@ -804,28 +755,6 @@ const paths = PATHS.map((item) => ({
 			font-size: 12px;
 		}
 		.kb-section__lead {
-			display: none;
-		}
-		.kb-modules {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 10px;
-		}
-		.kb-module-card {
-			flex-direction: row;
-			align-items: center;
-			gap: 12px;
-			padding: 14px;
-			border-radius: 14px;
-		}
-		.kb-module-card :global(.kb-module-card__icon) {
-			--size: 36px !important;
-			--radius: 10px !important;
-		}
-		.kb-module-card__name {
-			font-family: var(--sl-font);
-			font-size: 15px;
-		}
-		.kb-module-card__desc {
 			display: none;
 		}
 		.kb-section--videos {
