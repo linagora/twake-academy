@@ -20,8 +20,10 @@ export function buildComposition({ timeline, ecran, titre, module, adresse, loca
 	// Une bulle par étape numérotée : elle couvre les gestes « suite » qui la prolongent.
 	const groupes = [];
 	for (const e of t.etapes) {
-		if (groupes.at(-1)?.numero === e.numero) groupes.at(-1).fin = e.fin;
-		else groupes.push({ id: e.id, numero: e.numero, titre: e.titre, debut: e.debut, fin: e.fin });
+		// Cible dans le bas de l'écran (au-delà de 70 % de la hauteur) : la bulle, en bas à gauche, la cacherait.
+		const enBas = Boolean(e.cible && e.cible.y + e.cible.height / 2 > ecran.height * 0.7);
+		if (groupes.at(-1)?.numero === e.numero) Object.assign(groupes.at(-1), { fin: e.fin, enHaut: groupes.at(-1).enHaut || enBas });
+		else groupes.push({ id: e.id, numero: e.numero, titre: e.titre, debut: e.debut, fin: e.fin, enHaut: enBas });
 	}
 	// Ouverture : la marque, puis le service en grand, l'aperçu de l'écran qui monte, enfin la fonctionnalité.
 	const ouverture = [
@@ -61,6 +63,7 @@ export function buildComposition({ timeline, ecran, titre, module, adresse, loca
 	#fin p { margin: 0; font-size: 34px; color: #13306a; }
 	/* En bas à gauche : les notifications des applications s'affichent en bas au centre. */
 	.titre { inset: auto auto 56px 56px; display: flex; }
+	.titre.en-haut { inset: 56px auto auto 56px; }
 	.titre span { padding: 14px 30px; border-radius: 999px; background: rgba(10, 32, 74, .92); color: #fff; font: 600 38px 'Inter Tight'; box-shadow: 0 12px 40px -12px rgba(0,0,0,.5); }
 </style>
 <script src="assets/gsap.min.js"></script>
@@ -76,7 +79,7 @@ ${apercu ? `		<img id="apercu" src="assets/${esc(apercu)}" alt="">
 	<div id="ecran" class="ecran">
 		<div id="zoom"><video id="rush" src="assets/rush.mp4" data-start="${n(t.ecran.debut)}" data-duration="${n(t.ecran.duree)}" data-track-index="1" muted playsinline></video></div>
 	</div>
-${groupes.map((g) => `\t<div id="titre-${g.id}" class="clip titre" data-start="${n(g.debut)}" data-duration="${n(g.fin - g.debut)}" data-track-index="2"><span>${g.numero}. ${esc(g.titre)}</span></div>`).join('\n')}
+${groupes.map((g) => `\t<div id="titre-${g.id}" class="clip titre${g.enHaut ? ' en-haut' : ''}" data-start="${n(g.debut)}" data-duration="${n(g.fin - g.debut)}" data-track-index="2"><span>${g.numero}. ${esc(g.titre)}</span></div>`).join('\n')}
 ${t.etapes.filter((e) => e.voix).map((e) => `\t<audio id="voix-${e.id}" src="assets/${esc(e.voix.fichier)}" data-start="${n(e.voix.debut)}" data-duration="${n(e.voix.duree)}" data-track-index="3"></audio>`).join('\n')}
 	<section id="fin" class="clip carton" data-start="${n(t.fin.debut)}" data-duration="${n(t.fin.duree)}" data-track-index="0">
 		<div class="marque"><img src="assets/twake-logo.png" alt="Twake AI"><span class="academy">Academy</span></div>

@@ -40,7 +40,7 @@ const xvfb = await startXvfb();
 let code = 0;
 const langueCompte = locale !== 'fr' && scenario.langue_compte;
 let langueChangee = false;
-const { context, page } = await openBrowser({ url: scenario.url, mode: 'tournage', locale, initScript: overlayScript(scenario.masques.filter((m) => m.css).map((m) => m.css)) });
+const { context, page } = await openBrowser({ url: scenario.url, mode: 'tournage', locale, initScript: overlayScript(scenario.masques.filter((m) => m.css).map((m) => (m.sauf ? { css: m.css, sauf: m.sauf } : m.css))) });
 try {
 	await ensureSession(page, scenario.url);
 	// Mail suit la langue du compte Twake : on la bascule pour le tournage, puis on la remet en français (finally).

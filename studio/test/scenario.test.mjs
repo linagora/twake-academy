@@ -171,3 +171,13 @@ test('si : geste joué seulement si une cible est visible (cible valide attendue
 	assert.deepEqual(erreurs(avec("  - { action: touche, touche: Escape, si: { role: textbox, name: Consigne } }")), []);
 	assert.ok(erreurs(avec("  - { action: touche, touche: Escape, si: { nimporte: 1 } }")).some((e) => e.includes('.si')));
 });
+
+test('masque CSS : sauf facultatif, sélecteur non vide', () => {
+	assert.deepEqual(erreurs(valide.replace('  - { rect: [0, 0, 100, 100] }', '  - { css: "li", sauf: "[role=dialog]" }')), []);
+	assert.ok(erreurs(valide.replace('  - { rect: [0, 0, 100, 100] }', '  - { css: "li", sauf: "" }')).some((e) => e.includes('sauf')));
+});
+
+test('capture.encadre : cible de l’encadré rouge, distincte de la cible du geste', () => {
+	assert.deepEqual(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, encadre: { texte: Nom } }')), []);
+	assert.ok(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, encadre: { nimporte: 1 } }')).some((e) => e.includes('encadre')));
+});

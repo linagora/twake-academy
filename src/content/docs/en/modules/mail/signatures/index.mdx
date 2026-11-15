@@ -1,0 +1,47 @@
+---
+title: Create multiple signatures
+description: Create an additional identity, with its own sender name and its own signature.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Créer des signatures multiples", en: "Create multiple signatures" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: Settings › Profiles › **Create new identity** · about 1 minute.
+
+In Twake Mail, each signature belongs to an **identity**: a sender name, an address and a signature. Creating several identities gives you several signatures to choose from for each message.
+
+<Steps>
+
+1. In Twake Mail, click **Settings**: the gear icon at the top right of the message list. The **Profiles** page lists your identities.
+
+   ![The message list, with the Settings button highlighted at the top right](./01-parametres.png)
+
+2. Click **Create new identity**.
+
+   ![The Profiles page, with the Create new identity button highlighted](./02-creer.png)
+
+3. Enter the **Name**: your recipients will see it as the sender. Then write the **Signature** for this identity.
+
+   ![The creation form, with the name and the signature filled in, the signature highlighted](./03-signature.png)
+
+4. Click **Create**.
+
+   ![The bottom of the form, with the Create button highlighted next to Cancel](./04-enregistrer.png)
+
+5. The new identity appears in the **Profiles** list, with its signature.
+
+   ![The new identity “Michel-Marie MAUDET – Twake Academy” in the list, with its signature](./05-resultat.png)
+
+</Steps>
+
+:::tip[Good to know]
+To use a signature, choose its identity in the **From** field when you write a message. To have an identity selected by default, tick **Set as default identity** in its form.
+:::

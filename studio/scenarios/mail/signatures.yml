@@ -1,0 +1,130 @@
+# Mail › Créer des signatures multiples : une nouvelle identité, avec sa propre signature.
+# Libellés français et anglais relevés le 2026-11-15 sur mail-ng (compte basculé en anglais pour les seconds).
+# Accord de Michel le 2026-11-15 : identité « Michel-Marie MAUDET – Twake Academy », signature fictive inspirée de
+# la sienne (numéro dans une plage réservée aux œuvres de fiction), supprimée en fin de prise.
+# Le nom distinct protège la vraie identité « Michel-Marie MAUDET » : la remise ne peut supprimer que celle-ci.
+# Le champ E-mail (liste native, toutes les adresses de Michel) n'est jamais ouvert : l'adresse par défaut suffit.
+id: mail/signatures
+url: https://mail-ng.linagora.com/
+titre: { fr: Créer des signatures multiples, en: Create multiple signatures }
+page: { fr: /fr/modules/mail/signatures/, en: /en/modules/mail/signatures/ }
+apercu: resultat
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+masques:
+  # Dossiers et libellés de la boîte (CSS suivi image par image) ; la liste des messages est le dossier de démo.
+  - { css: 'nav[aria-label="Boîtes aux lettres"], nav[aria-label="Mailboxes"], nav[aria-label="Boîtes aux lettres"] ~ nav[aria-labelledby], nav[aria-label="Mailboxes"] ~ nav[aria-labelledby]' }
+  # Identités de Michel (adresses, signatures réelles) : toutes floutées, sauf l'identité de démo.
+  # sauf : le formulaire de création, posé par-dessus la liste, reste net (le flou le recouvrait).
+  - { css: 'li[data-testid="identity-item"]:not(:has([aria-label$="MAUDET – Twake Academy"]))', sauf: '[role="dialog"]' }
+  - { role: navigation, name: { fr: Boîtes aux lettres, en: Mailboxes } }
+  - { role: navigation, name: { fr: Libellés, en: Labels } }
+preparation:
+  # Aucune identité de démo restée d'une prise interrompue (sinon : à supprimer à la main d'abord).
+  # delai : Mail met parfois plus de 10 s à charger.
+  - action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    delai: 30
+  - action: attendre
+    cible: { role: button, name: { fr: Modifier Michel-Marie MAUDET, en: Edit Michel-Marie MAUDET } }
+  - action: verifier
+    cible: { role: button, name: { fr: Modifier Michel-Marie MAUDET – Twake Academy, en: Edit Michel-Marie MAUDET – Twake Academy } }
+    absent: true
+  - action: cliquer
+    cible: { role: link, name: { fr: Retour aux e-mails, en: Back to mail } }
+  - action: cliquer
+    cible: { role: link, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+etapes:
+  - id: parametres
+    titre: { fr: Ouvrez les paramètres, en: Open the settings }
+    voix:
+      fr: Dans Twake Mail, cliquez sur la roue dentée pour ouvrir les paramètres. La page Profils liste vos identités.
+      en: In Twake Mail, click the gear icon to open the settings. The Profiles page lists your identities.
+    action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    capture: { fichier: 01-parametres.png }
+    duree: 4
+  - id: creer
+    titre: { fr: Créez une nouvelle identité, en: Create a new identity }
+    voix:
+      fr: Cliquez sur Créer une nouvelle identité.
+      en: Click Create new identity.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer une nouvelle identité, en: Create new identity } }
+    capture: { fichier: 02-creer.png }
+    duree: 3
+  - id: nom
+    titre: { fr: Donnez-lui un nom, en: Give it a name }
+    voix:
+      fr: Donnez-lui un nom. Vos destinataires le verront comme expéditeur.
+      en: Give it a name. Your recipients will see it as the sender.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Nom, en: Name } }
+    texte: Michel-Marie MAUDET – Twake Academy
+    duree: 3
+  - id: signature
+    titre: { fr: Rédigez sa signature, en: Write its signature }
+    voix:
+      fr: Puis rédigez la signature propre à cette identité.
+      en: Then write the signature for this identity.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: Signature }
+    # Quatre lignes : la page Profils dépasse de l'écran par le bas, une cinquième ligne y était coupée.
+    texte:
+      fr: "Michel-Marie MAUDET\nDirecteur Général – Groupe LINAGORA\nTwake Academy · twake.ai\n+33 (0)1 99 00 12 34"
+      en: "Michel-Marie MAUDET\nChief Executive Officer – LINAGORA Group\nTwake Academy · twake.ai\n+33 (0)1 99 00 12 34"
+    capture: { fichier: 03-signature.png, apres: true, englobe: [{ role: textbox, name: { fr: Nom, en: Name } }, { role: textbox, name: Signature }] }
+    duree: 3
+  - id: enregistrer
+    titre: { fr: Créez l’identité, en: Create the identity }
+    voix:
+      fr: Cliquez sur Créer.
+      en: Click Create.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer, en: Create }, dans: { role: dialog, name: { fr: Créer une nouvelle identité, en: Create new identity } } }
+    capture: { fichier: 04-enregistrer.png }
+    duree: 2
+  - id: resultat
+    titre: { fr: Votre nouvelle signature est prête, en: Your new signature is ready }
+    voix:
+      fr: La nouvelle identité apparaît dans la liste, avec sa signature. Choisissez-la dans le champ De quand vous rédigez un message.
+      en: The new identity appears in the list, with its signature. Choose it in the From field when you write a message.
+    action: attendre
+    # Le zoom du film vise la dernière ligne de la signature (l'identité est en bas de l'écran : visé sur le nom,
+    # le zoom coupait le téléphone) ; la capture encadre le nom.
+    # Dans la liste : la fenêtre de création, qui se referme, contient encore les mêmes lignes.
+    cible: { texte: "+33 (0)1 99 00 12 34", dans: { role: list, name: { fr: Identités, en: Identities } } }
+    capture: { fichier: 05-resultat.png, encadre: { texte: Michel-Marie MAUDET – Twake Academy, dans: { role: list, name: { fr: Identités, en: Identities } } }, englobe: [{ texte: Michel-Marie MAUDET – Twake Academy, dans: { role: list, name: { fr: Identités, en: Identities } } }, { texte: "+33 (0)1 99 00 12 34", dans: { role: list, name: { fr: Identités, en: Identities } } }, { role: button, name: { fr: Supprimer Michel-Marie MAUDET – Twake Academy, en: Delete Michel-Marie MAUDET – Twake Academy } }] }
+    duree: 5
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog, name: { fr: Créer une nouvelle identité, en: Create new identity } } }
+    si: { role: dialog, name: { fr: Créer une nouvelle identité, en: Create new identity } }
+  # Revenir sur la page Profils, liste chargée, avant de chercher l'identité de démo (sinon la vérification serait faussée).
+  - action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    si: { role: button, name: { fr: Paramètres, en: Settings } }
+  - action: cliquer
+    cible: { role: link, name: { fr: Profils, en: Profiles } }
+    si: { role: link, name: { fr: Profils, en: Profiles } }
+  - action: attendre
+    cible: { role: button, name: { fr: Modifier Michel-Marie MAUDET, en: Edit Michel-Marie MAUDET } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer Michel-Marie MAUDET – Twake Academy, en: Delete Michel-Marie MAUDET – Twake Academy } }
+    si: { role: button, name: { fr: Supprimer Michel-Marie MAUDET – Twake Academy, en: Delete Michel-Marie MAUDET – Twake Academy } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog, name: { fr: Supprimer l'identité, en: Delete identity } } }
+    si: { role: dialog, name: { fr: Supprimer l'identité, en: Delete identity } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Modifier Michel-Marie MAUDET – Twake Academy, en: Edit Michel-Marie MAUDET – Twake Academy } }
+    absent: true
+  # La vraie identité est toujours là.
+  - action: attendre
+    cible: { role: button, name: { fr: Modifier Michel-Marie MAUDET, en: Edit Michel-Marie MAUDET } }

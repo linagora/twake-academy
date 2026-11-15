@@ -82,3 +82,17 @@ test('Academy en gras (Inter Tight 700, police locale)', () => {
 	assert.match(html, /@font-face \{ font-family: 'Inter Tight'; src: url\(assets\/inter-tight-700\.woff2\); font-weight: 700; \}/);
 	assert.match(html, /\.academy \{[^}]*font: 700 /);
 });
+
+test('cible dans le bas de l’écran : la bulle de titre passe en haut, pour ne pas la cacher', () => {
+	const t = buildTimeline({
+		reperes: { etapes: [
+			{ id: 'haut', numero: 1, titre: 'Haut', debut: 0, fin: 2, cible: { x: 900, y: 300, width: 100, height: 30 } },
+			{ id: 'bas', numero: 2, titre: 'Bas', debut: 2, fin: 4, cible: { x: 140, y: 990, width: 200, height: 20 } },
+		] },
+		dureeRush: 5,
+	});
+	const h = buildComposition({ timeline: t, ecran: { width: 1920, height: 1080 }, titre: 'T', module: { nom: 'M', couleur: '#000' }, adresse: 'a', locale: 'fr' });
+	assert.match(h, /id="titre-haut" class="clip titre"/);
+	assert.match(h, /id="titre-bas" class="clip titre en-haut"/);
+	assert.match(h, /\.titre\.en-haut \{[^}]*inset: 56px auto auto 56px/);
+});

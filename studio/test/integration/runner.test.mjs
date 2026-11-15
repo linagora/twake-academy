@@ -518,3 +518,43 @@ test('capture.apres : une cible qui disparaît avec son geste (bouton qui ferme 
 		await context.close();
 	}
 });
+
+test('une cible hors de l’écran est amenée dans la vue avant le geste', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.masques = [];
+	s.remise_en_etat = [];
+	s.etapes = [{ id: 'bas', titre: 'Bas', action: 'cliquer', cible: { role: 'button', name: 'Tout en bas' }, duree: 0.2 }];
+	try {
+		await page.evaluate(() => document.querySelector('main').insertAdjacentHTML('beforeend', '<div style="height:3000px"></div><button onclick="document.body.dataset.bas=\'oui\'">Tout en bas</button>'));
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.bas), 'oui');
+	} finally {
+		await context.close();
+	}
+});
+
+test('masque CSS « sauf » : la zone d’une fenêtre posée par-dessus reste nette, le reste est flouté', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.masques = [{ css: '#liste', sauf: '[role="dialog"]' }];
+	s.etapes = [{ id: 'pause', titre: 'Pause', action: 'attendre', secondes: 1.5, duree: 0.2 }];
+	s.remise_en_etat = [];
+	try {
+		await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div id="liste" style="position:fixed;left:300px;top:300px;width:600px;height:400px;background:#eee">adresse@exemple.test</div>'));
+		const fin = runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		await page.waitForTimeout(500);
+		const lire = () => page.evaluate(async () => {
+			await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+			return [...document.querySelectorAll('#kb-layer .kb-mask')].map((m) => m.style.clipPath);
+		});
+		assert.deepEqual(await lire(), [''], 'sans fenêtre : flou entier');
+		await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div role="dialog" style="position:fixed;left:400px;top:350px;width:200px;height:100px;background:#fff">Formulaire</div>'));
+		const [clip] = await lire();
+		assert.match(clip, /evenodd/, 'avec fenêtre : la zone de la fenêtre est découpée du flou');
+		assert.match(clip, /100px 50px/, 'trou placé à la position de la fenêtre, relative au masque');
+		await fin;
+	} finally {
+		await context.close();
+	}
+});

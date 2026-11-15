@@ -30,12 +30,31 @@ export const overlayScript = (selecteursInitiaux = []) => `(() => {
 		let selecteurs = ${JSON.stringify(selecteursInitiaux)};
 		let rendu = '';
 		const dessiner = () => {
-			const suivis = selecteurs.flatMap((s) => [...document.querySelectorAll(s)]).map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => ({ x: r.x, y: r.y, width: r.width, height: r.height }));
+			// Un sélecteur est une chaîne, ou { css, sauf } : la zone des éléments « sauf » posés par-dessus
+			// (une fenêtre de dialogue) est découpée du flou, qui couvre tout le reste.
+			const suivis = selecteurs.flatMap((s) => {
+				const sel = typeof s === 'string' ? s : s.css;
+				const sauf = typeof s === 'string' ? [] : [...document.querySelectorAll(s.sauf)].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+				return [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => {
+					const trous = sauf.filter((t) => t.right > r.left && t.left < r.right && t.bottom > r.top && t.top < r.bottom)
+						.map((t) => ({ x: t.left - r.left, y: t.top - r.top, width: t.width, height: t.height }));
+					return { x: r.x, y: r.y, width: r.width, height: r.height, ...(trous.length ? { trous } : {}) };
+				});
+			});
 			const boxes = [...fixes, ...suivis];
 			const cle = JSON.stringify(boxes);
 			if (cle !== rendu) {
 				rendu = cle;
-				masks.replaceChildren(...boxes.map((b) => { const m = document.createElement('div'); m.className = 'kb-mask'; place(m, b); return m; }));
+				masks.replaceChildren(...boxes.map((b) => {
+					const m = document.createElement('div'); m.className = 'kb-mask'; place(m, b);
+					if (b.trous) {
+						const px = (x, y) => Math.round(x) + 'px ' + Math.round(y) + 'px';
+						const contour = [px(0, 0), px(b.width, 0), px(b.width, b.height), px(0, b.height), px(0, 0)];
+						const trous = b.trous.flatMap((t) => [px(t.x, t.y), px(t.x + t.width, t.y), px(t.x + t.width, t.y + t.height), px(t.x, t.y + t.height), px(t.x, t.y), px(0, 0)]);
+						m.style.clipPath = 'polygon(evenodd, ' + [...contour, ...trous].join(', ') + ')';
+					}
+					return m;
+				}));
 			}
 		};
 		const boucle = () => { if (selecteurs.length) dessiner(); requestAnimationFrame(boucle); };

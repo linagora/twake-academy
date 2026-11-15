@@ -33,6 +33,12 @@ async function trouver(page, cible, timeout) {
 	const visibles = [];
 	for (const l of await loc.all()) if (await l.isVisible()) visibles.push(l);
 	if (visibles.length > 1) throw new Error(`Cible ambiguë : ${visibles.length} éléments ${nom}`);
+	// Cible plus bas dans une longue liste : on la fait défiler au centre de l'écran, pour que ce qui
+	// l'entoure reste visible (sans effet si elle est déjà entièrement à l'écran).
+	await visibles[0].evaluate((el) => {
+		const r = el.getBoundingClientRect();
+		if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' });
+	}).catch(() => {});
 	return { locator: visibles[0], box: await visibles[0].boundingBox() };
 }
 
@@ -55,7 +61,7 @@ export async function masquer(page, masques, timeout) {
 			for (const l of await loc.all()) if (await l.isVisible()) boxes.push(await l.boundingBox({ timeout: 500 }).catch(() => null));
 		}
 	}
-	const css = masques.filter((m) => m.css).map((m) => m.css);
+	const css = masques.filter((m) => m.css).map((m) => (m.sauf ? { css: m.css, sauf: m.sauf } : m.css));
 	await page.evaluate(([b, c]) => { window.__kb?.setMasks(b); window.__kb?.setSelectors(c); }, [boxes.filter(Boolean), css]);
 }
 
@@ -174,7 +180,8 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 			log(`  ${numero}. ${e.titre}`);
 			const capturer = async () => {
 				// Après le geste, la cible a pu disparaître (bouton qui ferme sa fenêtre) : rien à encadrer.
-				const trouvee = e.cible ? await trouver(page, e.cible, e.capture.apres ? 1000 : e.delai ? e.delai * 1000 : timeout).catch((error) => { if (e.capture.apres) return null; throw error; }) : null;
+				const aEncadrer = e.capture.encadre ?? e.cible;
+				const trouvee = aEncadrer ? await trouver(page, aEncadrer, e.capture.apres ? 1000 : e.delai ? e.delai * 1000 : timeout).catch((error) => { if (e.capture.apres) return null; throw error; }) : null;
 				const cibleBox = trouvee?.box ?? null;
 				await page.evaluate((b) => { window.__kb?.highlight(b); window.__kb?.cursor(false); }, cibleBox);
 				await sleep(300);

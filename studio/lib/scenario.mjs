@@ -58,6 +58,8 @@ function etape(e, chemin, erreurs, filmee) {
 				if (!Array.isArray(e.capture.englobe) || !e.capture.englobe.length) erreurs.push(`${chemin}.capture.englobe : liste de cibles attendue`);
 				else e.capture.englobe.forEach((c, i) => cible(c, `${chemin}.capture.englobe[${i}]`, erreurs));
 			}
+			// encadre : élément entouré de rouge sur la capture, quand ce n'est pas la cible du geste (qui guide le zoom du film).
+			if (e.capture?.encadre !== undefined) cible(e.capture.encadre, `${chemin}.capture.encadre`, erreurs);
 			if (e.capture?.zone === undefined && !e.cible) erreurs.push(`${chemin}.capture : zone ou cible attendue`);
 		}
 	}
@@ -106,7 +108,12 @@ export function parseScenario(source) {
 	texte(s.titre, 'titre', erreurs);
 	for (const l of LANGUES) if (typeof s.page?.[l] !== 'string' || !s.page[l].startsWith(`/${l}/`)) erreurs.push(`page.${l} : chemin « /${l}/… » attendu`);
 	// { css } : masque recalculé dans la page à chaque image (contenu qui apparaît d'un coup, comme la liste des identités).
-	(s.masques ?? []).forEach((m, i) => (m && typeof m === 'object' && 'css' in m ? texte(m.css, `masques[${i}].css`, erreurs) : cible(m, `masques[${i}]`, erreurs)));
+	// sauf : la zone des éléments désignés (une fenêtre posée par-dessus) est découpée du flou.
+	(s.masques ?? []).forEach((m, i) => {
+		if (!(m && typeof m === 'object' && 'css' in m)) return cible(m, `masques[${i}]`, erreurs);
+		texte(m.css, `masques[${i}].css`, erreurs);
+		if (m.sauf !== undefined) texte(m.sauf, `masques[${i}].sauf`, erreurs);
+	});
 	const preparation = liste(s.preparation, 'preparation', erreurs, false, false);
 	const etapes = liste(s.etapes, 'etapes', erreurs, true, true);
 	if (Array.isArray(s.etapes) && !s.etapes.length) erreurs.push('etapes : au moins une étape');
