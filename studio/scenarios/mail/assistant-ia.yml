@@ -68,7 +68,8 @@ etapes:
     voix:
       fr: Dans la barre d'outils, cliquez sur l'icône étincelle pour ouvrir l'assistant IA.
       en: In the toolbar, click the sparkle icon to open the AI assistant.
-    diction: { fr: "Dans la barre d'outils, cliquez sur l'icône étincelle pour ouvrir l'assistant I A.", en: "In the toolbar, click the sparkle icon to open the A I assistant." }
+    # FR : « IA » écrit normalement (« I A » faisait buter la voix entre les deux lettres, retour de Michel).
+    diction: { fr: "Dans la barre d'outils, cliquez sur l'icône étincelle pour ouvrir l'assistant IA.", en: "In the toolbar, click the sparkle icon to open the A I assistant." }
     action: cliquer
     cible: { role: button, name: { fr: Assistant IA, en: AI assistant } }
     capture: { fichier: 02-assistant-ia.png, englobe: [{ role: dialog, name: { fr: Démonstration de Twake Mail, en: Twake Mail demo } }] }
