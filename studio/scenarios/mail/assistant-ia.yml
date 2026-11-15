@@ -1,0 +1,159 @@
+# Mail › Rédiger un e-mail avec l'assistant IA.
+# Libellés français relevés le 2026-11-15 sur mail-ng ; libellés anglais À RELEVER au premier tournage anglais.
+# Accord de Michel le 2026-11-15. Aucun envoi : garde_envoi bloque tout EmailSubmission/set avant le serveur,
+# et le brouillon est supprimé à la fin (dans la page, puis sur le serveur par JMAP).
+# Aucun destinataire n'est saisi : les suggestions du champ « À » affichent les vrais contacts, et Entrée
+# pourrait en choisir un à la place de l'adresse tapée.
+# Le texte généré change à chaque prise : la voix décrit les gestes, jamais le contenu.
+id: mail/assistant-ia
+url: https://mail-ng.linagora.com/
+titre: { fr: Rédiger un e-mail avec l’assistant IA, en: Write an e-mail with the AI assistant }
+page: { fr: /fr/modules/mail/assistant-ia/, en: /en/modules/mail/assistant-ia/ }
+apercu: proposition
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+masques:
+  # Liste des dossiers et libellés (CSS suivi image par image). La liste des messages reste visible : c'est le
+  # dossier de démo (mails fictifs), vérifié en préparation avant toute capture ou image filmée.
+  - { css: 'nav[aria-label="Boîtes aux lettres"], nav[aria-label="Mailboxes"], nav[aria-label="Boîtes aux lettres"] ~ nav[aria-labelledby], nav[aria-label="Mailboxes"] ~ nav[aria-labelledby]' }
+  # Suggestions de contacts du champ « À » (vrais contacts), par précaution : le scénario ne s'en sert pas.
+  - { css: '[data-testid="composer-to-suggestions"]' }
+  # Contenu de la signature de Michel (téléphones, mention légale), flouté tant qu'elle est dépliée : l'étape
+  # « rediger » la replie aussitôt (un flou sur toute la signature recouvrait l'assistant et la barre d'outils).
+  - { css: 'div:has(> div > [data-testid="composer-signature-toggle"]) > div:last-child' }
+  - { role: navigation, name: { fr: Boîtes aux lettres, en: Mailboxes } }
+  - { role: navigation, name: { fr: Libellés, en: Labels } }
+preparation:
+  - action: cliquer
+    cible: { role: link, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+  # Le dossier de démo est bien affiché (sinon la liste des messages serait celle de la vraie boîte).
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+  # Une fenêtre de rédaction restée ouverte (tournage interrompu) revient à chaque ouverture : on refuse de tourner.
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    absent: true
+etapes:
+  - id: rediger
+    titre: { fr: Ouvrez un nouveau message, en: Open a new message }
+    voix:
+      fr: Dans Twake Mail, cliquez sur Rédiger pour ouvrir un nouveau message.
+      en: In Twake Mail, click Compose to open a new message.
+    action: cliquer
+    cible: { role: button, name: { fr: Rédiger, en: Compose } }
+    capture: { fichier: 01-rediger.png }
+    duree: 2
+  - id: replier-signature
+    titre: { fr: Ouvrez un nouveau message, en: Open a new message }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Cacher la signature, en: Hide signature } }
+    duree: 1
+  - id: sujet
+    titre: { fr: Saisissez le sujet, en: Enter the subject }
+    voix:
+      fr: Saisissez le sujet de votre message.
+      en: Enter the subject of your message.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Sujet, en: Subject } }
+    texte: { fr: Démonstration de Twake Mail, en: Twake Mail demo }
+    duree: 2
+  - id: assistant
+    titre: { fr: Ouvrez l’assistant IA, en: Open the AI assistant }
+    voix:
+      fr: Dans la barre d'outils, cliquez sur l'icône étincelle pour ouvrir l'assistant IA.
+      en: In the toolbar, click the sparkle icon to open the AI assistant.
+    diction: { fr: "Dans la barre d'outils, cliquez sur l'icône étincelle pour ouvrir l'assistant I A.", en: "In the toolbar, click the sparkle icon to open the A I assistant." }
+    action: cliquer
+    cible: { role: button, name: { fr: Assistant IA, en: AI assistant } }
+    capture: { fichier: 02-assistant-ia.png, englobe: [{ role: dialog, name: { fr: Démonstration de Twake Mail, en: Twake Mail demo } }] }
+    duree: 3
+  - id: consigne
+    titre: { fr: Décrivez le message souhaité, en: Describe the message you want }
+    voix:
+      fr: Décrivez en une phrase le message que vous souhaitez, puis appuyez sur Entrée.
+      en: Describe the message you want in one sentence, then press Enter.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Aidez-moi à écrire, en: Help me write } }
+    texte:
+      fr: Rédige une invitation courte et cordiale à une démonstration de Twake Mail jeudi à 14 h.
+      en: Write a short, friendly invitation to a Twake Mail demo on Thursday at 2 pm.
+    # Tant que l'assistant n'affiche que la consigne, il masque le reste de la page à l'arbre d'accessibilité :
+    # la fenêtre de rédaction n'est plus repérable par son rôle, on cadre sa position (en bas à droite).
+    capture: { fichier: 03-consigne.png, apres: true, zone: [1100, 415, 810, 655] }
+    duree: 3
+  - id: valider-consigne
+    titre: { fr: Décrivez le message souhaité, en: Describe the message you want }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: proposition
+    titre: { fr: L’assistant propose un texte, en: The assistant suggests a text }
+    voix:
+      fr: L'assistant propose un texte. Vous pouvez le réessayer ou l'améliorer.
+      en: The assistant suggests a text. You can try again or improve it.
+    action: attendre
+    cible: { role: button, name: { fr: Insérer, en: Insert } }
+    delai: 90
+    capture: { fichier: 04-proposition.png, apres: true, englobe: [{ role: dialog, name: { fr: Aidez-moi à écrire, en: Help me write } }] }
+    duree: 4
+  - id: inserer
+    titre: { fr: Insérez le texte, en: Insert the text }
+    voix:
+      fr: Cliquez sur Insérer. Le texte arrive dans votre message.
+      en: Click Insert. The text is added to your message.
+    action: cliquer
+    cible: { role: button, name: { fr: Insérer, en: Insert } }
+    capture: { fichier: 05-inserer.png, apres: true, englobe: [{ role: dialog, name: { fr: Démonstration de Twake Mail, en: Twake Mail demo } }] }
+    duree: 3
+  - id: envoyer
+    titre: { fr: "Relisez, puis envoyez", en: "Review, then send" }
+    voix:
+      fr: Relisez-le, ajoutez vos destinataires, puis envoyez.
+      en: Review it, add your recipients, then send.
+    # Désigne le bouton sans cliquer : aucun envoi (et garde_envoi le bloquerait).
+    action: attendre
+    cible: { role: button, name: { fr: Envoyer, en: Send }, dans: { role: dialog, name: { fr: Démonstration de Twake Mail, en: Twake Mail demo } } }
+    duree: 3
+remise_en_etat:
+  # La consigne seule masque le reste de la page (fenêtre de rédaction comprise) : on la referme d'abord.
+  - action: touche
+    touche: Escape
+    si: { role: textbox, name: { fr: Aidez-moi à écrire, en: Help me write } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog, name: { fr: Aidez-moi à écrire, en: Help me write } } }
+    si: { role: dialog, name: { fr: Aidez-moi à écrire, en: Help me write } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    si: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+  - { action: attendre, secondes: 3 }
+  # Brouillon éventuellement enregistré sur le serveur : supprimé, puis l'absence est vérifiée.
+  - action: jmap
+    using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+    appels:
+      - [Email/query, { accountId: $compte, filter: { subject: { fr: Démonstration de Twake Mail, en: Twake Mail demo }, hasKeyword: $draft } }]
+      - [Email/set, { accountId: $compte, "#destroy": { resultOf: "0", name: Email/query, path: /ids } }]
+  - action: jmap
+    using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+    appels:
+      - [Email/query, { accountId: $compte, filter: { subject: { fr: Démonstration de Twake Mail, en: Twake Mail demo }, hasKeyword: $draft } }]
+    controle: { 0.ids.length: 0 }
+  # Rien ne reste ouvert dans la page (sinon la fenêtre reviendrait au prochain lancement du navigateur).
+  # L'assistant d'abord : ouvert, il cacherait le bouton de la fenêtre de rédaction et fausserait la vérification suivante.
+  - action: verifier
+    cible: { role: textbox, name: { fr: Aidez-moi à écrire, en: Help me write } }
+    absent: true
+  - action: verifier
+    cible: { role: dialog, name: { fr: Aidez-moi à écrire, en: Help me write } }
+    absent: true
+  - action: verifier
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    absent: true

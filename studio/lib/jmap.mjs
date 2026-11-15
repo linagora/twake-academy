@@ -75,3 +75,24 @@ export async function garderReponseAutomatique(page, { joursMin = 30 } = {}) {
 		retirer: () => page.unroute(filtre, intercepter).catch(() => {}),
 	};
 }
+
+/** Garde-fou du compte réel : bloque, avant le serveur, tout envoi de mail (EmailSubmission/set). */
+export async function garderEnvoi(page) {
+	let violation;
+	const filtre = (url) => /jmap/i.test(url.pathname);
+	const intercepter = async (route) => {
+		const requete = route.request();
+		if (requete.method() === 'POST' && (requete.postData() ?? '').includes('EmailSubmission/set')) {
+			violation = new Error('Garde : envoi de mail (EmailSubmission/set) bloqué avant le serveur.');
+			return route.abort('blockedbyclient');
+		}
+		return route.fallback();
+	};
+	await page.route(filtre, intercepter);
+	return {
+		verifier() {
+			if (violation) throw violation;
+		},
+		retirer: () => page.unroute(filtre, intercepter).catch(() => {}),
+	};
+}

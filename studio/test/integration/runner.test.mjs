@@ -417,3 +417,104 @@ test('capture.englobe : le cadre contient tous les éléments désignés (rien d
 		await context.close();
 	}
 });
+
+test('garde_envoi : un envoi de mail est bloqué avant le serveur et fait échouer la prise', async () => {
+	const { createServer } = await import('node:http');
+	const recues = [];
+	const appel = (methode) => `fetch('/jmap', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: JSON.stringify({ using: [], methodCalls: [['${methode}', { accountId: 'A1' }, '0']] }) })`;
+	const html = `<!doctype html><meta charset="utf-8"><button onclick="${appel('Email/get')}">Lire</button><button onclick="${appel('EmailSubmission/set')}">Envoyer</button>`;
+	const server = createServer((req, res) => {
+		if (req.method === 'GET') return res.end(html);
+		let corps = '';
+		req.on('data', (c) => (corps += c));
+		req.on('end', () => (recues.push(JSON.parse(corps).methodCalls[0][0]), res.end('{"methodResponses":[]}')));
+	});
+	await new Promise((r) => server.listen(0, '127.0.0.1', r));
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':98', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
+	const s = await scenario();
+	s.garde_envoi = true;
+	s.masques = [];
+	s.remise_en_etat = [];
+	const clic = (name) => ({ id: name.toLowerCase(), titre: name, action: 'cliquer', cible: { role: 'button', name }, duree: 0.2 });
+	const pause = { id: 'pause', titre: 'Pause', action: 'attendre', secondes: 0.5, duree: 0.2 };
+	try {
+		s.etapes = [clic('Lire'), pause];
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.deepEqual(recues, ['Email/get']);
+		s.etapes = [clic('Envoyer'), pause];
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence }), /envoi/i);
+		assert.deepEqual(recues, ['Email/get'], 'l’envoi ne doit pas atteindre le serveur');
+	} finally {
+		await context.close();
+		server.close();
+	}
+});
+
+test('verifier absent : la préparation refuse de démarrer si la cible est visible', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	try {
+		s.preparation = [{ action: 'verifier', cible: { role: 'button', name: 'Inexistant' }, absent: true }];
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		s.preparation = [{ action: 'verifier', cible: { role: 'button', name: 'Paramètres' }, absent: true }];
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence }), /Paramètres/);
+		assert.equal(await page.evaluate(() => document.body.dataset.remise), 'oui', 'la remise en état s’exécute quand même');
+	} finally {
+		await context.close();
+	}
+});
+
+test('delai : une cible qui apparaît après l’attente ordinaire est attendue jusqu’au délai', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.masques = [];
+	s.remise_en_etat = [];
+	const attendre = (extra) => ({ id: 'resultat', titre: 'Résultat', action: 'attendre', cible: { role: 'button', name: 'Tardif' }, duree: 0.2, ...extra });
+	const apparaitre = () => page.evaluate(() => setTimeout(() => document.body.insertAdjacentHTML('beforeend', '<button>Tardif</button>'), 1800));
+	try {
+		s.etapes = [attendre()];
+		await apparaitre();
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence }), /Tardif/);
+		await page.reload();
+		s.etapes = [attendre({ delai: 5 })];
+		await apparaitre();
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+	} finally {
+		await context.close();
+	}
+});
+
+test('si : le geste n’est joué que si sa condition est visible', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.masques = [];
+	s.etapes = [{ id: 'pause', titre: 'Pause', action: 'attendre', secondes: 0.2, duree: 0.2 }];
+	s.remise_en_etat = [
+		{ action: 'cliquer', cible: { role: 'button', name: 'Inexistant' }, si: { role: 'button', name: 'Absent aussi' } },
+		{ action: 'cliquer', cible: { role: 'button', name: 'Paramètres' }, si: { role: 'button', name: 'Paramètres' } },
+	];
+	try {
+		const debut = Date.now();
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 3000, log: silence });
+		assert.ok(Date.now() - debut < 2500, 'une condition absente ne fait pas attendre');
+		await page.getByRole('button', { name: 'Désactiver' }).waitFor({ timeout: 2000 }); // le panneau s'ouvre 300 ms après le clic : le geste conditionné a été joué
+	} finally {
+		await context.close();
+	}
+});
+
+test('capture.apres : une cible qui disparaît avec son geste (bouton qui ferme sa fenêtre) ne fait pas échouer la capture', async () => {
+	const { context, page } = await ouvrir();
+	const captureDir = await mkdtemp(join(tmpdir(), 'kb-captures-'));
+	const s = await scenario();
+	s.masques = [];
+	s.remise_en_etat = [];
+	s.etapes = [{ id: 'inserer', titre: 'Insérer', action: 'cliquer', cible: { role: 'button', name: 'Éphémère' }, capture: { fichier: '01-inserer.png', zone: [240, 0, 700, 200], apres: true }, duree: 0.2 }];
+	try {
+		await page.evaluate(() => document.querySelector('main').insertAdjacentHTML('afterbegin', '<button onclick="this.remove()">Éphémère</button>'));
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'captures', captureDir, timeout: 1000, log: silence });
+		await readFile(join(captureDir, '01-inserer.png'));
+	} finally {
+		await context.close();
+	}
+});

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { SCREEN } from './config.mjs';
 import { captureClip, centre, cursorPath, moveDuration, rectToBox } from './geometry.mjs';
-import { appelerJmap, garderReponseAutomatique, suivreJmap } from './jmap.mjs';
+import { appelerJmap, garderEnvoi, garderReponseAutomatique, suivreJmap } from './jmap.mjs';
 import { localiser } from './scenario.mjs';
 
 export class RemiseEnEtatError extends Error {
@@ -34,6 +34,14 @@ async function trouver(page, cible, timeout) {
 	for (const l of await loc.all()) if (await l.isVisible()) visibles.push(l);
 	if (visibles.length > 1) throw new Error(`Cible ambiguë : ${visibles.length} éléments ${nom}`);
 	return { locator: visibles[0], box: await visibles[0].boundingBox() };
+}
+
+/** La cible est-elle affichée maintenant (sans attendre) ? */
+async function visible(page, cible) {
+	if (cible.rect) return true; // un rectangle est toujours « affiché »
+	const loc = cible.role ? page.getByRole(cible.role, { name: cible.name, exact: cible.exact ?? true }) : page.getByText(cible.texte, { exact: cible.exact ?? true });
+	for (const l of await loc.all()) if (await l.isVisible()) return true;
+	return false;
 }
 
 export async function masquer(page, masques, timeout) {
@@ -70,7 +78,12 @@ async function executer(page, e, { timeout, fluide, position, jmap }) {
 		await appelerJmap(page, jmap, e);
 		return { position };
 	}
-	const trouve = e.cible ? await trouver(page, e.cible, timeout) : undefined;
+	if (e.si && !(await visible(page, e.si))) return { position };
+	if (e.action === 'verifier' && e.absent) {
+		if (await visible(page, e.cible)) throw new Error(`Vérification échouée : ${e.cible.role ? `${e.cible.role} « ${e.cible.name} »` : `texte « ${e.cible.texte} »`} ne devrait pas être affiché`);
+		return { position };
+	}
+	const trouve = e.cible ? await trouver(page, e.cible, e.delai ? e.delai * 1000 : timeout) : undefined;
 	let pos = position;
 	switch (e.action) {
 		case 'cliquer':
@@ -118,12 +131,13 @@ async function executer(page, e, { timeout, fluide, position, jmap }) {
 	return { box: trouve?.box, position: pos };
 }
 
-export async function runScenario({ page, scenario, locale, mode, recorder, durees = {}, captureDir, signal, timeout = 10000, log = console.log }) {
+export async function runScenario({ page, scenario, locale, mode, recorder, durees = {}, captureDir, signal, timeout = 10000, log = console.log, surEchec }) {
 	const s = localiser(scenario, locale);
 	const fluide = mode === 'film';
 	const reperes = { scenario: s.id, locale, ecran: SCREEN, etapes: [] };
 	const jmap = suivreJmap(page);
-	const garde = s.garde_reponse_automatique ? await garderReponseAutomatique(page) : undefined;
+	const gardes = [s.garde_reponse_automatique && (await garderReponseAutomatique(page)), s.garde_envoi && (await garderEnvoi(page))].filter(Boolean);
+	const garde = gardes.length ? { verifier: () => gardes.forEach((g) => g.verifier()), retirer: () => Promise.all(gardes.map((g) => g.retirer())) } : undefined;
 	let position = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 	let premiere;
 	// Les zones floutées suivent la page pendant tout le scénario : un contenu réel qui apparaît
@@ -159,7 +173,9 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 			const debut = secondes() - t0;
 			log(`  ${numero}. ${e.titre}`);
 			const capturer = async () => {
-				const cibleBox = e.cible ? (await trouver(page, e.cible, timeout)).box : null;
+				// Après le geste, la cible a pu disparaître (bouton qui ferme sa fenêtre) : rien à encadrer.
+				const trouvee = e.cible ? await trouver(page, e.cible, e.capture.apres ? 1000 : e.delai ? e.delai * 1000 : timeout).catch((error) => { if (e.capture.apres) return null; throw error; }) : null;
+				const cibleBox = trouvee?.box ?? null;
 				await page.evaluate((b) => { window.__kb?.highlight(b); window.__kb?.cursor(false); }, cibleBox);
 				await sleep(300);
 				await masquer(page, s.masques, timeout);
@@ -171,6 +187,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 					const y = Math.min(...boxes.map((b) => b.y));
 					cadre = { x, y, width: Math.max(...boxes.map((b) => b.x + b.width)) - x, height: Math.max(...boxes.map((b) => b.y + b.height)) - y };
 				}
+				if (!e.capture.zone && !cadre) throw new Error(`Capture ${e.capture.fichier} : la cible a disparu après le geste, donner une zone ou englobe`);
 				const clip = e.capture.zone ? rectToBox(e.capture.zone) : captureClip(cadre, { marge: e.capture.marge ?? 24, ecran: SCREEN });
 				const png = await page.screenshot({ clip });
 				await sharp(png).png({ compressionLevel: 9 }).toFile(join(captureDir, e.capture.fichier));
@@ -198,6 +215,8 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 		garde?.verifier();
 	} catch (error) {
 		premiere = error;
+		// Écran au moment de l'échec, masques actifs, avant que la remise en état ne le change.
+		await surEchec?.(page).catch(() => {});
 	} finally {
 		suivre = false;
 		await suivi;

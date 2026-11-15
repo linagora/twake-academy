@@ -19,6 +19,9 @@ export class ScenarioError extends Error {
 function texte(value, chemin, erreurs) {
 	if (typeof value === 'string' && value.trim()) return;
 	if (value && typeof value === 'object') {
+		// En YAML, { fr: Relisez, puis envoyez, en: … } donne une clé « puis envoyez » : texte coupé à la virgule.
+		const enTrop = Object.keys(value).filter((k) => !LANGUES.includes(k));
+		if (enTrop.length) erreurs.push(`${chemin} : clé inattendue « ${enTrop.join(', ')} » (virgule dans un texte ? le mettre entre guillemets)`);
 		for (const l of LANGUES) if (typeof value[l] !== 'string' || !value[l].trim()) erreurs.push(`${chemin}.${l} : texte manquant`);
 		return;
 	}
@@ -59,6 +62,10 @@ function etape(e, chemin, erreurs, filmee) {
 		}
 	}
 	if (!ACTIONS.includes(e.action)) return erreurs.push(`${chemin}.action : ${ACTIONS.join(', ')} attendu`);
+	// si : geste joué seulement si cette cible est visible (remise en état qui dépend de l'écran où la prise s'est arrêtée).
+	if (e.si !== undefined) cible(e.si, `${chemin}.si`, erreurs);
+	// delai : attente maximale de la cible, en secondes (une génération par l'IA dépasse l'attente ordinaire).
+	if (e.delai !== undefined && !(Number.isFinite(e.delai) && e.delai > 0)) erreurs.push(`${chemin}.delai : nombre de secondes positif attendu`);
 	if (e.action === 'attendre') {
 		if (e.cible) cible(e.cible, `${chemin}.cible`, erreurs);
 		else if (!(Number.isFinite(e.secondes) && e.secondes > 0)) erreurs.push(`${chemin} : secondes ou cible attendue`);
@@ -76,6 +83,8 @@ function etape(e, chemin, erreurs, filmee) {
 	cible(e.cible, `${chemin}.cible`, erreurs);
 	if (e.action === 'saisir') texte(e.texte, `${chemin}.texte`, erreurs);
 	if (e.action === 'verifier' && e.coche !== undefined && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
+	// absent : la cible ne doit pas être visible (ex. aucune fenêtre de rédaction restée ouverte d'un tournage précédent).
+	if (e.action === 'verifier' && e.absent !== undefined && typeof e.absent !== 'boolean') erreurs.push(`${chemin}.absent : true ou false attendu`);
 	if (e.action === 'cocher' && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
 }
 
@@ -108,6 +117,8 @@ export function parseScenario(source) {
 	// apercu : étape à la fin de laquelle l'image de l'écran sert d'aperçu animé dans l'ouverture de la vidéo.
 	// langue_compte : où régler la langue du compte quand l'application ne suit pas celle du navigateur.
 	if (s.garde_reponse_automatique !== undefined && typeof s.garde_reponse_automatique !== 'boolean') erreurs.push('garde_reponse_automatique : true ou false attendu');
+	// garde_envoi : tout envoi de mail (EmailSubmission/set) est bloqué avant le serveur.
+	if (s.garde_envoi !== undefined && typeof s.garde_envoi !== 'boolean') erreurs.push('garde_envoi : true ou false attendu');
 	if (s.langue_compte !== undefined) {
 		if (!/^https:\/\//.test(s.langue_compte?.url ?? '')) erreurs.push('langue_compte.url : adresse https attendue');
 		if (!LANGUES.every((l) => typeof s.langue_compte?.libelles?.[l] === 'string')) erreurs.push(`langue_compte.libelles : libellé attendu pour ${LANGUES.join(' et ')}`);

@@ -52,7 +52,7 @@ try {
 	}
 	console.log(`${id} (${locale}, ${values.mode})`);
 	const recorder = values.mode === 'film' ? createRecorder({ display: DISPLAY, screen: SCREEN, fps: FPS, file: join(sortie, 'rush.mp4') }) : undefined;
-	const reperes = await tournerPrises({ page, url: scenario.url, mode: values.mode, jouer: () => runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal }) });
+	const reperes = await tournerPrises({ page, url: scenario.url, mode: values.mode, jouer: () => runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal, surEchec: (p) => p.screenshot({ path: join(sortie, 'echec.png') }) }) });
 	if (values.mode === 'film') await writeFile(join(sortie, 'reperes.json'), JSON.stringify(reperes, null, '\t'));
 	console.log('Terminé, remise en état faite.');
 } catch (error) {

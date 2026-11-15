@@ -144,3 +144,30 @@ test('capture.englobe : liste de cibles', () => {
 	assert.deepEqual(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, englobe: [{ role: button, name: A }, { texte: B }] }')), []);
 	assert.ok(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, englobe: [{ nimporte: 1 }] }')).some((e) => e.includes('englobe')));
 });
+
+test('delai : secondes d’attente de la cible, nombre positif', () => {
+	assert.deepEqual(erreurs(valide.replace('    capture: { fichier: 01-ouvrir.png }', '    capture: { fichier: 01-ouvrir.png }\n    delai: 60')), []);
+	assert.ok(erreurs(valide.replace('    capture: { fichier: 01-ouvrir.png }', '    capture: { fichier: 01-ouvrir.png }\n    delai: 0')).some((e) => e.includes('delai')));
+});
+
+test('verifier absent : booléen', () => {
+	const avec = (l) => valide.replace('etapes:\n', `preparation:\n  - ${l}\netapes:\n`);
+	assert.deepEqual(erreurs(avec('{ action: verifier, cible: { role: button, name: Supprimer }, absent: true }')), []);
+	assert.ok(erreurs(avec('{ action: verifier, cible: { role: button, name: Supprimer }, absent: oui }')).some((e) => e.includes('absent')));
+});
+
+test('garde_envoi : booléen', () => {
+	assert.deepEqual(erreurs(valide.replace('etapes:\n', 'garde_envoi: true\netapes:\n')), []);
+	assert.ok(erreurs(valide.replace('etapes:\n', 'garde_envoi: oui\netapes:\n')).some((e) => e.includes('garde_envoi')));
+});
+
+test('texte localisé : une virgule non protégée (clé en trop) est signalée', () => {
+	const avec = valide.replace('    titre: { fr: Ouvrir, en: Open }', '    titre: { fr: Relisez, puis envoyez, en: Review, then send }');
+	assert.ok(erreurs(avec).some((e) => e.includes('etapes[0].titre') && e.includes('guillemets')));
+});
+
+test('si : geste joué seulement si une cible est visible (cible valide attendue)', () => {
+	const avec = (l) => valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", l);
+	assert.deepEqual(erreurs(avec("  - { action: touche, touche: Escape, si: { role: textbox, name: Consigne } }")), []);
+	assert.ok(erreurs(avec("  - { action: touche, touche: Escape, si: { nimporte: 1 } }")).some((e) => e.includes('.si')));
+});
