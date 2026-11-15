@@ -30,5 +30,8 @@ export async function ensureSecretsDir() {
 /** Dossier de sortie d'un scénario dans une langue : out/mail/message-absence/fr. */
 export const outDir = (scenarioId, locale) => join(OUT_DIR, ...scenarioId.split('/'), locale);
 
+/** Nom des livrables (vidéo, sous-titres, miniature), reconnaissable hors de son dossier : twake-mail-message-absence-fr. */
+export const nomLivrable = (scenarioId, locale) => `twake-${scenarioId.split('/').join('-')}-${locale}`;
+
 /** Dossier des captures d'une page : /fr/modules/mail/message-absence/ → src/content/docs/fr/modules/mail/message-absence. */
 export const captureDir = (pageUrl) => join(SITE_DOCS, ...pageUrl.split('/').filter(Boolean));

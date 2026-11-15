@@ -34,7 +34,8 @@ Toutes depuis `studio/`.
 | `npm run tournage -- <module/action> --langue fr\|en --mode repetition\|captures\|film [--voix]` | Joue le scénario : répétition, captures (dans le dossier de la page) ou film (`out/<module>/<action>/<langue>/rush.mp4` et `reperes.json`) |
 | `npm run voix -- generer <module/action> --langue fr\|en` | Synthétise les phrases du scénario (`voix/`, `voix.json` avec les durées) |
 | `npm run voix -- essai --langue fr --texte "…"` · `definir --langue en --voix <id>` · `cloner <wav> --langue fr` | Essai d'une voix, choix ou clonage |
-| `npm run montage -- <module/action> --langue fr\|en [--voix] [--brouillon]` | Monte `video.mp4`, `sous-titres.vtt` et `miniature.png` |
+| `npm run montage -- <module/action> --langue fr\|en [--voix] [--brouillon]` | Monte la vidéo, ses sous-titres et sa miniature, nommés `twake-<module>-<action>-<langue>` (`.mp4`, `.vtt`, `.png`) |
+| `npm run donnees -- importer\|retirer <nom> --langue fr\|en` | Données de démo (`donnees/<nom>.yml`) : par exemple `mail-boite-demo`, un dossier de mails fictifs importés par JMAP, sans aucun envoi. Le retrait vérifie que le dossier ne contient que des mails de démo |
 | `npm test` · `npm run test:integration` | Tests unitaires · tests avec écran virtuel et navigateur |
 
 Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a été faite) ; **`2` remise en état échouée, ou langue du compte non remise : vérifier le compte à la main** ; `3` session expirée (relancer `npm run login`).
@@ -68,14 +69,14 @@ npm run tournage -- mail/message-absence --langue fr --mode film --voix
 npm run montage -- mail/message-absence --langue fr --voix
 ```
 
-Puis la même chose avec `--langue en`. Copier `out/<module>/<action>/<langue>/miniature.png` à côté de la page (réencodée sans métadonnées, `npm run check:images` le vérifie) et ajouter `miniature: ./miniature.png` sous l'identifiant YouTube.
+Puis la même chose avec `--langue en`. Copier `out/<module>/<action>/<langue>/twake-<module>-<action>-<langue>.png` à côté de la page sous le nom `miniature.png` (réencodée sans métadonnées, `npm run check:images` le vérifie) et ajouter `miniature: ./miniature.png` sous l'identifiant YouTube.
 
 ## Relecture avant publication
 
 - Ouvrir chaque capture : la cible est encadrée, aucune donnée réelle hors du nom et de l'avatar de Michel.
-- Extraire des images de la vidéo (`ffmpeg -i out/…/video.mp4 -vf fps=1/2 images/%03d.png`) et les relire.
+- Extraire des images de la vidéo (`ffmpeg -i out/…/twake-<module>-<action>-<langue>.mp4 -vf fps=1/2 images/%03d.png`) et les relire.
 - Vérifier le film brut **image par image** sur les zones sensibles (liste des messages, identités) : une donnée en clair ne dure parfois que quelques images. Une mesure de netteté par image (filtre de contours) fait ressortir ces images.
-- Lire `sous-titres.vtt`.
+- Lire les sous-titres (`.vtt`).
 - Michel valide les captures et les vidéos avant tout commit et tout téléversement ; il téléverse lui-même sur YouTube.
 
 ## Environnement d'Athena

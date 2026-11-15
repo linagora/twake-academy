@@ -12,7 +12,8 @@
     "explorer": "node bin/explorer.mjs",
     "tournage": "node bin/tournage.mjs",
     "montage": "node bin/montage.mjs",
-    "voix": "node bin/voix.mjs"
+    "voix": "node bin/voix.mjs",
+    "donnees": "node bin/donnees.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",

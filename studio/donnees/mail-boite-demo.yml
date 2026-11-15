@@ -1,0 +1,167 @@
+# Boîte de démo de Twake Mail : mails fictifs importés par JMAP (Email/import) dans un dossier dédié du compte filmé.
+# Aucun mail n'est envoyé ni reçu. Expéditeurs fictifs sur les domaines réservés example.com/.org/.net (RFC 2606).
+# Accord de Michel le 2026-11-15. Dates relatives au moment de l'import, pour une boîte toujours récente.
+# npm run donnees -- importer mail-boite-demo --langue fr|en · npm run donnees -- retirer mail-boite-demo --langue fr|en
+dossier: { fr: Démo Academy, en: Academy demo }
+messages:
+  - de: { nom: Claire Dubois, email: claire.dubois@example.com }
+    il_y_a: 2h
+    lu: false
+    sujet: { fr: Ordre du jour du comité de pilotage de jeudi, en: Agenda for Thursday's steering committee }
+    corps:
+      fr: |
+        Bonjour Michel-Marie,
+
+        Voici l'ordre du jour du comité de pilotage du projet Horizon, jeudi à 10 h :
+
+        1. Point d'avancement
+        2. Planning du déploiement
+        3. Questions diverses
+
+        Dites-moi si vous souhaitez ajouter un sujet.
+
+        Bonne journée,
+        Claire
+      en: |
+        Hello Michel-Marie,
+
+        Here is the agenda for the Horizon project steering committee, Thursday at 10 am:
+
+        1. Progress update
+        2. Rollout schedule
+        3. Any other business
+
+        Let me know if you would like to add a topic.
+
+        Have a nice day,
+        Claire
+  - de: { nom: Thomas Martin, email: thomas.martin@example.org }
+    il_y_a: 5h
+    lu: true
+    sujet: { fr: Compte rendu de l'atelier utilisateurs, en: Notes from the user workshop }
+    corps:
+      fr: |
+        Bonjour,
+
+        Vous trouverez en pièce jointe le compte rendu de l'atelier utilisateurs de mardi.
+        Les participants ont surtout parlé de la recherche dans les mails et du partage de fichiers.
+
+        Bonne lecture,
+        Thomas
+      en: |
+        Hello,
+
+        Please find attached the notes from Tuesday's user workshop.
+        Participants mostly talked about searching e-mails and sharing files.
+
+        Enjoy the read,
+        Thomas
+    piece_jointe:
+      nom: { fr: compte-rendu-atelier.pdf, en: workshop-notes.pdf }
+      lignes:
+        fr: [Projet Horizon, Compte rendu de l'atelier utilisateurs, '', 1. Recherche dans les mails, 2. Partage de fichiers, 3. Prochaines étapes]
+        en: [Horizon project, Notes from the user workshop, '', 1. Searching e-mails, 2. Sharing files, 3. Next steps]
+  - de: { nom: Sophie Bernard, email: sophie.bernard@example.net }
+    il_y_a: 1j
+    lu: false
+    favori: true
+    sujet: { fr: Planning des formations de décembre, en: December training schedule }
+    corps:
+      fr: |
+        Bonjour Michel-Marie,
+
+        Les sessions de formation de décembre sont fixées :
+
+        - mardi 8 : prise en main de la messagerie
+        - jeudi 10 : partage de documents
+        - mardi 15 : visioconférence
+
+        Les inscriptions sont ouvertes jusqu'au 1er décembre.
+
+        Sophie
+      en: |
+        Hello Michel-Marie,
+
+        The December training sessions are set:
+
+        - Tuesday 8: getting started with e-mail
+        - Thursday 10: sharing documents
+        - Tuesday 15: video meetings
+
+        Registration is open until December 1.
+
+        Sophie
+  - de: { nom: Lucas Petit, email: lucas.petit@example.com }
+    il_y_a: 1j
+    lu: true
+    sujet: { fr: Question sur l'accès au dossier partagé, en: Question about the shared folder }
+    corps:
+      fr: |
+        Bonjour,
+
+        Je n'arrive pas à ouvrir le dossier partagé du projet Horizon. Pouvez-vous vérifier mes droits ?
+
+        Merci d'avance,
+        Lucas
+      en: |
+        Hello,
+
+        I can't open the Horizon project shared folder. Could you check my access rights?
+
+        Thanks in advance,
+        Lucas
+  - de: { nom: Équipe Communication, email: communication@example.org }
+    il_y_a: 2j
+    lu: true
+    sujet: { fr: Lettre interne de novembre, en: November newsletter }
+    corps:
+      fr: |
+        Bonjour à toutes et à tous,
+
+        Au sommaire ce mois-ci : les nouveaux arrivants, le calendrier des événements de fin d'année et un retour sur le séminaire d'automne.
+
+        Bonne lecture,
+        L'équipe Communication
+      en: |
+        Hello everyone,
+
+        In this issue: our new colleagues, the calendar of year-end events and a look back at the autumn seminar.
+
+        Enjoy the read,
+        The Communication team
+  - de: { nom: Camille Laurent, email: camille.laurent@example.com }
+    il_y_a: 3j
+    lu: false
+    sujet: { fr: Déjeuner d'équipe vendredi, en: Team lunch on Friday }
+    corps:
+      fr: |
+        Bonjour,
+
+        Nous organisons un déjeuner d'équipe vendredi à 12 h 30. Pouvez-vous me confirmer votre présence d'ici mercredi ?
+
+        Camille
+      en: |
+        Hello,
+
+        We are organising a team lunch on Friday at 12:30. Could you confirm whether you can come by Wednesday?
+
+        Camille
+  - de: { nom: Julien Moreau, email: julien.moreau@example.net }
+    il_y_a: 4j
+    lu: true
+    sujet: { fr: Validation du budget du projet Horizon, en: Horizon project budget approval }
+    corps:
+      fr: |
+        Bonjour Michel-Marie,
+
+        Le budget du projet Horizon a été validé hier en comité. Je vous envoie le détail dans la semaine.
+
+        Cordialement,
+        Julien Moreau
+      en: |
+        Hello Michel-Marie,
+
+        The Horizon project budget was approved by the committee yesterday. I will send you the details this week.
+
+        Best regards,
+        Julien Moreau
