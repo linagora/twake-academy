@@ -60,12 +60,17 @@ try {
 	code = error instanceof RemiseEnEtatError ? 2 : error instanceof SessionExpiree ? 3 : 1;
 } finally {
 	if (langueChangee) {
-		try {
-			await changerLangue(page, { ...langueCompte, de: locale, vers: 'fr' });
-			console.log('Compte Twake remis en français.');
-		} catch (error) {
-			console.error(`\n!!! LANGUE DU COMPTE : remettez le français à la main (${langueCompte.url}). ${error.message}\n`);
-			code = 2;
+		// La page des paramètres du compte répond parfois lentement : trois essais avant d'alerter.
+		for (let essai = 1; essai <= 3; essai++) {
+			try {
+				await changerLangue(page, { ...langueCompte, de: locale, vers: 'fr', timeout: 30000 });
+				console.log('Compte Twake remis en français.');
+				break;
+			} catch (error) {
+				if (essai < 3) continue;
+				console.error(`\n!!! LANGUE DU COMPTE : remettez le français à la main (${langueCompte.url}). ${error.message}\n`);
+				code = 2;
+			}
 		}
 	}
 	await context.close().catch(() => {});
