@@ -88,7 +88,11 @@ export default defineConfig({
 				{
 					label: 'Interne',
 					translations: { en: 'Internal' },
-					items: [{ autogenerate: { directory: 'avant-vente' } }, { autogenerate: { directory: 'projets' } }],
+					items: [
+						{ autogenerate: { directory: 'avant-vente' } },
+						{ autogenerate: { directory: 'projets' } },
+						{ autogenerate: { directory: 'contribuer' } },
+					],
 				},
 			],
 		}),

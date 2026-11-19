@@ -1,10 +1,12 @@
 # Studio Twake Academy
 
-Chaîne de production des captures et vidéos des pages action (voir `docs/superpowers/specs/2026-11-14-guides-actions-mail-design.md`). Elle rejoue un scénario sur le vrai compte de Michel, dans un Chromium affiché sur un écran virtuel, puis monte la vidéo avec HyperFrames. Hors des builds du site.
+Chaîne de production des captures et vidéos des pages action (voir `docs/superpowers/specs/2026-11-14-guides-actions-mail-design.md`). Elle rejoue un scénario sur un vrai compte Twake, dans un Chromium affiché sur un écran virtuel, puis monte la vidéo avec HyperFrames. Hors des builds du site.
+
+Les scénarios existants ont été tournés avec le compte de Michel. Les contributeurs tournent avec le compte de démo dédié à Twake Academy ([À COMPLÉTER : identifiant du compte, à créer]). Guide complet : page « Contribuer » de la version interne du site (`src/content/docs/fr/contribuer/`).
 
 ## Prérequis
 
-- Node.js ≥ 22, `npm install` dans `studio/` (Playwright, sharp, yaml, GSAP, HyperFrames).
+- Linux (testé sur Ubuntu 24.04) ; Node.js ≥ 22, `npm install` dans `studio/` (Playwright, sharp, yaml, GSAP, HyperFrames), puis `npx playwright install chromium`.
 - Paquets système : `xvfb`, `x11vnc`, `xauth`, `xdotool`, `ffmpeg` (avec `ffprobe`).
 - Quelques Go d'espace disque libre pour les rendus (le CLI HyperFrames refuse sous ~1 Go).
 
@@ -18,10 +20,12 @@ Tout vit hors du dépôt, dans `~/.config/twake-academy-studio/` (dossier `700`,
 | `session-cookies.json` | cookies de session du SSO, que Chromium efface à la fermeture |
 | `vnc.password` | mot de passe VNC, lu par x11vnc (`-passwdfile`), jamais passé en argument |
 | `Xauthority-<n>` | cookie d'accès à l'écran virtuel |
-| `gradium-api-key` | clé de l'API Gradium |
-| `voices.json` | identifiants des voix, par langue (`fr`, `en`) |
+| `gradium-api-key` | clé de l'API Gradium (`npm run secrets`) |
+| `voices.json` | identifiants des voix, par langue (`fr`, `en`) (`npm run secrets`) |
 
 Rien de ce dossier ne s'affiche ni ne se commite. Le jeton JMAP utilisé par la remise en état reste en mémoire.
+
+La clé Gradium et les voix sont partagées dans OpenBao (`https://obao.linagora.com`, namespace `twakeacademy/demos`, secret `twake-academy/studio`). `npm run secrets` les copie dans ce dossier avec le jeton OpenBao de la personne : variable `BAO_TOKEN` (copiée depuis l'interface web d'OpenBao, connexion OIDC), sinon `~/.vault-token` (`bao login -method=oidc`).
 
 ## Commandes
 
@@ -29,6 +33,7 @@ Toutes depuis `studio/`.
 
 | Commande | Rôle |
 |---|---|
+| `npm run secrets` | Copie la clé Gradium et les voix depuis OpenBao (voir Secrets) |
 | `npm run login` | Ouvre le navigateur sur l'écran virtuel, accessible en VNC, pour se connecter au SSO |
 | `npm run explorer -- <url> --langue fr [--clic "role:Nom"]… [--sortie nom]` | Lecture seule : capture et arbre d'accessibilité après chaque clic, dans `out/exploration/` |
 | `npm run tournage -- <module/action> --langue fr\|en --mode repetition\|captures\|film [--voix]` | Joue le scénario : répétition, captures (dans le dossier de la page) ou film (`out/<module>/<action>/<langue>/rush.mp4` et `reperes.json`) |
@@ -42,9 +47,9 @@ Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a �
 
 ### Se connecter (`npm run login`)
 
-1. Sur le Mac : `ssh -N -L 5901:localhost:5901 <user>@athena`, dans un onglet à part.
-2. Mot de passe VNC : `ssh <user>@athena 'cat ~/.config/twake-academy-studio/vnc.password'` (guillemets simples : le `~` est celui d'Athena).
-3. ⌘K, `vnc://localhost:5901`, se connecter au SSO, ouvrir une fois chaque application.
+1. Si le studio tourne sur une autre machine : `ssh -N -L 5901:localhost:5901 <user>@<machine>`, dans un onglet à part.
+2. Mot de passe VNC : `cat ~/.config/twake-academy-studio/vnc.password` sur la machine du studio.
+3. Client VNC sur `localhost:5901` (sur Mac : ⌘K dans le Finder, `vnc://localhost:5901`), se connecter au SSO, ouvrir une fois chaque application.
 4. Entrée dans le terminal du studio (ou `kill -TERM`) : la session est enregistrée. Elle dure ce que le SSO accorde ; le tournage s'arrête sur « Session expirée » quand il faut recommencer.
 
 ## Écrire un scénario
@@ -52,7 +57,7 @@ Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a �
 Un fichier YAML par action : `scenarios/<module>/<action>.yml`. Exemple complet : `scenarios/mail/message-absence.yml`.
 
 1. **Explorer en lecture seule** avec `npm run explorer` : relever le chemin et les libellés exacts (rôle et nom accessibles), sans jamais cliquer sur un bouton qui enregistre.
-2. **Montrer à Michel** la liste exacte des modifications du compte et obtenir son accord avant le premier tournage.
+2. **Montrer au responsable éditorial** (Michel) la liste exacte des modifications du compte et obtenir son accord avant le premier tournage.
 3. **Écrire le scénario** :
    - `url`, `titre` et `page` (FR/EN) ; `apercu` (étape dont l'écran ouvre la vidéo) ; `langue_compte` si l'application suit la langue du compte ;
    - `masques` : toute donnée réelle visible, par rôle et nom, par rectangle, ou par sélecteur CSS (`css`) pour un contenu qui apparaît d'un coup (suivi à chaque image) ;
@@ -76,13 +81,13 @@ Puis la même chose avec `--langue en`. Copier `out/<module>/<action>/<langue>/t
 
 ## Relecture avant publication
 
-- Ouvrir chaque capture : la cible est encadrée, aucune donnée réelle hors du nom et de l'avatar de Michel.
+- Ouvrir chaque capture : la cible est encadrée, aucune donnée réelle visible (avec le compte de Michel, seuls son nom et son avatar).
 - Extraire des images de la vidéo (`ffmpeg -i out/…/twake-<module>-<action>-<langue>.mp4 -vf fps=1/2 images/%03d.png`) et les relire.
 - Vérifier le film brut **image par image** sur les zones sensibles (liste des messages, identités) : une donnée en clair ne dure parfois que quelques images. Une mesure de netteté par image (filtre de contours) fait ressortir ces images.
 - Lire les sous-titres (`.vtt`).
 - Michel valide les captures et les vidéos avant tout commit et tout téléversement ; il téléverse lui-même sur YouTube.
 
-## Environnement d'Athena
+## Environnement d'Athena (machine du studio de Michel)
 
 - Les conteneurs Docker de la machine changent ses adresses IPv6 toutes les 20 à 30 s : Chromium coupe alors ses navigations (`ERR_NETWORK_CHANGED`). Le studio relance la navigation et refait une prise pendant laquelle une requête a été coupée.
 - Sans gestionnaire de fenêtres, Chrome en plein écran perd un pixel : l'écran virtuel fait 1921×1081 pour que la page fasse exactement 1920×1080.

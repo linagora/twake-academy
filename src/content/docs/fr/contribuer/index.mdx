@@ -1,0 +1,197 @@
+---
+title: Contribuer à Twake Academy
+description: Rédiger une page, présenter une fonctionnalité en vidéo et publier sur Twake Academy.
+audience: interne
+sidebar:
+  label: Contribuer
+  order: 0
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import skillPage from '../../../../../.claude/skills/twake-academy-page/SKILL.md?url&no-inline';
+import skillVideo from '../../../../../.claude/skills/twake-academy-video/SKILL.md?url&no-inline';
+import modelePage from '../../../../../docs/modeles/page-action.mdx?url&no-inline';
+import modeleScenario from '../../../../../docs/modeles/scenario.yml?url&no-inline';
+
+Cette page s'adresse aux collaborateurs de LINAGORA qui écrivent des pages ou produisent des vidéos pour Twake Academy. Elle n'est visible que dans la version interne.
+
+Tout le site vient de fichiers Markdown dans un dépôt Git : pas de CMS ni de base de données. Une page se crée en copiant une page existante. Les mêmes sources produisent deux versions : la publique, https://twake-academy.twake.app, et l'interne, https://twake-academy-interne.twake.app, réservée aux comptes LINAGORA.
+
+## Le workflow en bref
+
+<Steps>
+
+1. **Choisir un sujet** : une fonctionnalité à présenter, une page à compléter (les `[À COMPLÉTER]` du site) ou une traduction.
+2. **Créer une branche** dans le dépôt GitLab.
+3. **Produire** : rédiger la page ; pour une fonctionnalité, écrire le scénario du studio, puis tourner les captures et la vidéo.
+4. **Vérifier en local** avec `npm run check`, puis relire la page dans le navigateur.
+5. **Ouvrir une merge request** : l'intégration continue relance les vérifications, dont le test de fuite.
+6. **Relecture et validation** par le responsable éditorial. Il valide les captures et les vidéos, puis téléverse ces dernières sur YouTube.
+7. **Fusion et publication** : un mainteneur fusionne dans `main`, puis publie les deux versions avec `scripts/deploy-k8s.sh`.
+
+</Steps>
+
+| Rôle | Ce qu'il fait |
+|---|---|
+| Rédacteur | Écrit et traduit les pages, ouvre les merge requests |
+| Producteur vidéo | Écrit les scénarios du studio, tourne les captures et les vidéos |
+| Responsable éditorial (Michel-Marie Maudet) | Accepte les modifications d'un compte avant un tournage, valide les contenus, téléverse les vidéos sur YouTube |
+| Mainteneur (aujourd'hui Michel-Marie Maudet) | Fusionne les merge requests et publie le site |
+
+:::caution[Trois règles avant tout]
+- **Le contenu interne ne doit jamais apparaître dans la version publique.** Chaque page déclare son audience, et `npm run check` le vérifie.
+- **Ne rien inventer.** Les chiffres, les clients et les fonctionnalités viennent des sources du dépôt ou d'un relevé dans l'application. Une information manquante s'écrit `[À COMPLÉTER]`.
+- **Aucune donnée réelle dans une capture ou une vidéo.** Les tournages se font sur le compte de démo, avec des masques et des données fictives.
+:::
+
+## Outils et prérequis
+
+### Pour tous
+
+| Outil | Détail |
+|---|---|
+| Compte LINAGORA | Connexion au SSO, accès à la version interne |
+| Accès au projet GitLab | [À COMPLÉTER : adresse du projet] (droit de créer des branches et des merge requests) |
+| Git | Branches, commits en français |
+| Node.js | Version 24 LTS, ou au moins 22.23.4 (minimum d'Astro 7), avec npm |
+| Éditeur de texte | Au choix. Claude Code est recommandé : le dépôt fournit ses consignes (`CLAUDE.md`) et deux skills (voir « À télécharger ») |
+
+Installation :
+
+```bash
+git clone [À COMPLÉTER : adresse du projet GitLab] twake-academy
+cd twake-academy
+npm ci
+npm run dev          # version interne, tout est visible ; npm run dev:public pour la publique
+```
+
+Le site s'ouvre sur http://localhost:4321. Sur un serveur distant, lancez `npm run dev -- --host 0.0.0.0` et ouvrez un tunnel : `ssh -L 4321:localhost:4321 <utilisateur>@<serveur>`.
+
+### Pour produire des vidéos
+
+| Outil | Détail |
+|---|---|
+| Machine Linux | Testé sur Ubuntu 24.04. Le studio affiche Chromium sur un écran virtuel |
+| Paquets système | `xvfb`, `x11vnc`, `xauth`, `xdotool`, `ffmpeg` |
+| Studio | `cd studio && npm install && npx playwright install chromium` |
+| Client VNC | Pour se connecter une fois au SSO dans le navigateur du studio (sur Mac, celui du Finder suffit) |
+| Accès OpenBao | Namespace `twakeacademy/demos` sur https://obao.linagora.com : la clé de l'API de voix (Gradium) et les voix FR/EN y sont rangées. [À COMPLÉTER : à qui demander l'accès] |
+| Compte Twake de démo | Le compte dédié aux tournages, sans données réelles. [À COMPLÉTER : identifiant du compte, à créer] |
+| Espace disque | Quelques Go libres pour les rendus |
+
+### Pour publier (mainteneurs)
+
+Docker, l'accès Kubernetes au namespace `twake-academy` et l'accès en lecture à OpenBao. `scripts/deploy-k8s.sh` construit les deux images du commit courant, les pousse dans le registre Harbor de LINAGORA, puis met à jour le cluster.
+
+## Publier une page
+
+<Steps>
+
+1. **Créez une branche** : `git switch -c page/mail-transfert`, par exemple.
+
+2. **Créez le fichier** en partant d'une page voisine ou du modèle (voir « À télécharger ») :
+
+   | Type de page | Emplacement |
+   |---|---|
+   | Module | `src/content/docs/fr/modules/<module>/index.mdx` |
+   | Action (une fonctionnalité pas à pas) | `src/content/docs/fr/modules/<module>/<action>/index.mdx` |
+   | Guide | `src/content/docs/fr/guides/…` |
+   | Interne | `src/content/docs/fr/avant-vente/`, `projets/` ou `contribuer/` |
+
+3. **Remplissez l'en-tête** (frontmatter) :
+
+   | Champ | Rôle |
+   |---|---|
+   | `title`, `description` | Titre (verbe à l'infinitif pour une action) et phrase de bénéfice |
+   | `audience` | `public` ou `interne`. **Sans ce champ, la page est interne** |
+   | `sidebar.order` | Position dans le menu |
+   | `videos` | `youtube` (identifiant, ou `A_COMPLETER` : « Bientôt disponible »), `miniature`, `titre` en FR et EN |
+
+4. **Rédigez** : vouvoiement, phrases courtes, libellés de l'interface en **gras** et exactement comme à l'écran. Sur une page action, une étape correspond à un geste, suivi de sa capture.
+
+5. **Ajoutez les images** à côté de la page (`./01-parametres.png`), jamais dans `public/`. Chacune a un texte alternatif qui dit ce qu'elle montre et ce qui est encadré. Les images ne doivent porter aucune métadonnée : `npm run check:images` le vérifie.
+
+6. **Passage interne dans une page publique** : entourez-le d'un bloc `<Interne>…</Interne>`, dans un fichier `.mdx`. Il disparaît du build public.
+
+7. **Traduisez** : même chemin sous `src/content/docs/en/`, mêmes noms de fichiers. Sans traduction, la page française s'affiche avec un bandeau.
+
+8. **Vérifiez** : `npm run check` lance les tests, le contrôle des images, `astro check`, le test de fuite, les deux builds et les liens. Relisez ensuite la page avec `npm run dev`.
+
+9. **Ouvrez la merge request**, avec un commit clair en français. Après validation et fusion, le mainteneur publie : la page est en ligne quelques minutes plus tard.
+
+</Steps>
+
+## Présenter une fonctionnalité en vidéo
+
+Le studio (`studio/`) rejoue un scénario sur un vrai compte Twake, dans un Chromium affiché sur un écran virtuel. Il en tire :
+
+- les **captures** de la page, avec la cible encadrée en rouge ;
+- la **voix** française et anglaise, synthétisée par Gradium ;
+- la **vidéo** montée avec HyperFrames : zooms, titres d'étape, sous-titres et miniature.
+
+Le scénario est un fichier YAML qui décrit chaque geste, son titre et sa phrase en français et en anglais. La documentation complète est dans `studio/README.md`.
+
+<Steps>
+
+1. **Récupérez les secrets**, une fois : connectez-vous à OpenBao, puis lancez `npm run secrets` dans `studio/`. La clé Gradium et les voix sont copiées dans `~/.config/twake-academy-studio/`.
+
+2. **Connectez-vous au compte de démo** : `npm run login` ouvre le navigateur du studio, joignable en VNC sur `localhost:5901`. Connectez-vous au SSO et ouvrez une fois chaque application. Recommencez quand le tournage s'arrête sur « Session expirée ».
+
+3. **Explorez en lecture seule** : `npm run explorer -- <url> --langue fr --clic "button:Paramètres"` enregistre une capture et l'arbre d'accessibilité après chaque clic. Relevez le chemin et les libellés exacts, en français puis en anglais. Pendant l'exploration, ne cliquez jamais sur un bouton qui enregistre, envoie ou supprime.
+
+4. **Faites valider le plan** : listez au responsable éditorial les modifications que le scénario fera sur le compte, et la façon de les annuler. Attendez son accord.
+
+5. **Écrivez le scénario** dans `studio/scenarios/<module>/<action>.yml`, à partir du modèle :
+   - `masques` sur toute zone qui pourrait montrer une donnée réelle ;
+   - `preparation` pour mettre l'écran en place ;
+   - une étape par geste, avec `titre`, `voix` et `capture` ;
+   - `remise_en_etat`, qui ramène toujours le compte à son état de départ et le vérifie.
+
+   Pour un mail, utilisez les données de démo (`npm run donnees`) et `garde_envoi: true`.
+
+6. **Répétez** : `npm run tournage -- <module>/<action> --langue fr --mode repetition`, jusqu'à un passage sans erreur.
+
+7. **Produisez**, en français puis en anglais :
+
+   ```bash
+   npm run tournage -- <module>/<action> --langue fr --mode captures
+   npm run voix -- generer <module>/<action> --langue fr
+   npm run tournage -- <module>/<action> --langue fr --mode film --voix
+   npm run montage -- <module>/<action> --langue fr --voix
+   ```
+
+   Les livrables sont dans `studio/out/<module>/<action>/<langue>/`. Ils s'appellent `twake-<module>-<action>-<langue>`, en `.mp4` (vidéo), `.vtt` (sous-titres) et `.png` (miniature).
+
+8. **Relisez**, avant de livrer quoi que ce soit :
+   - chaque capture : la bonne cible est encadrée, et aucune donnée réelle n'est visible ;
+   - la vidéo, une image toutes les 2 secondes, et le film brut image par image sur les zones sensibles ;
+   - les sous-titres ;
+   - la voix : une phrase qui bute se régénère, et le champ `diction` corrige une prononciation sans changer le sous-titre.
+
+9. **Livrez** : les captures et la page partent dans la merge request. Les vidéos, sous-titres et miniatures vont au responsable éditorial : [À COMPLÉTER : dossier de dépôt]. Après le téléversement sur YouTube, il renvoie les identifiants. Ajoutez-les dans `youtube:`, avec la miniature copiée à côté de la page sous le nom `miniature.png`.
+
+</Steps>
+
+:::caution[Sécurité des tournages]
+- Aucun mail n'est envoyé et aucun destinataire n'est saisi à l'écran.
+- Ne commitez jamais `studio/out/` : les fichiers d'échec (`echec.png`) peuvent contenir des données réelles.
+- Ne commitez ni n'affichez jamais `~/.config/twake-academy-studio/`.
+- Si le tournage se termine avec le code 2, la remise en état a échoué : vérifiez le compte à la main avant toute autre action.
+:::
+
+**Écrire la voix** : une phrase dit le geste et son effet (« Cliquez sur Créer. La nouvelle identité apparaît dans la liste »). Évitez les sigles épelés : « I A » crée un silence, « IA » se lit naturellement.
+
+## À télécharger
+
+| Élément | Usage |
+|---|---|
+| <a href={skillPage} download="twake-academy-page-SKILL.md">Skill Claude Code « Rédiger une page »</a> | Règles, emplacements, style et vérifications d'une page |
+| <a href={skillVideo} download="twake-academy-video-SKILL.md">Skill Claude Code « Présenter une fonctionnalité en vidéo »</a> | Règles de sécurité, chaîne du studio, relecture |
+| <a href={modelePage} download="page-action.mdx">Modèle de page action</a> | À copier dans `src/content/docs/fr/modules/<module>/<action>/index.mdx` |
+| <a href={modeleScenario} download="scenario.yml">Modèle de scénario du studio</a> | À copier dans `studio/scenarios/<module>/<action>.yml` |
+
+Les deux skills sont aussi dans le dépôt (`.claude/skills/`) : Claude Code les charge tout seul quand on travaille dans le projet. Le téléchargement sert à les utiliser ailleurs. Placez alors chaque fichier sous le nom `SKILL.md` dans `~/.claude/skills/twake-academy-page/` ou `~/.claude/skills/twake-academy-video/`.
+
+## Besoin d'aide
+
+[À COMPLÉTER : espace ou canal de discussion des contributeurs, et contact du responsable éditorial]

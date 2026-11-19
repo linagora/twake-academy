@@ -1,0 +1,49 @@
+# Modèle de scénario du studio : copier dans studio/scenarios/<module>/<action>.yml.
+# Relever les libellés exacts (rôle et nom accessibles) avec « npm run explorer », en français puis en anglais,
+# et noter ici la date du relevé et la version de l'application.
+# Accord du responsable éditorial sur les modifications du compte : [À COMPLÉTER : date].
+id: module/action
+url: https://exemple.twake.app/
+titre: { fr: Faire une action, en: Do an action }
+page: { fr: /fr/modules/module/action/, en: /en/modules/module/action/ }
+# Étape dont l'écran ouvre la vidéo.
+apercu: resultat
+# Si l'application suit la langue du compte Twake (Mail, par exemple) : le tournage anglais la bascule puis la remet.
+# langue_compte:
+#   url: https://<compte>-settings.twake.linagora.com/#/profile
+#   libelles: { fr: Français, en: English }
+# Tout envoi de mail bloqué avant le serveur (scénarios Mail).
+# garde_envoi: true
+masques:
+  # Toute donnée réelle visible : par rôle et nom, par rectangle, ou par sélecteur CSS (suivi à chaque image).
+  - { role: navigation, name: { fr: Navigation, en: Navigation } }
+preparation:
+  # Gestes joués avant toute capture et avant le film (ouvrir le dossier de démo, vérifier l'écran).
+  - action: attendre
+    cible: { role: heading, name: { fr: Accueil, en: Home } }
+etapes:
+  - id: ouvrir
+    titre: { fr: Ouvrez le menu, en: Open the menu }
+    voix:
+      fr: Cliquez sur Menu.
+      en: Click Menu.
+    action: cliquer
+    cible: { role: button, name: { fr: Menu, en: Menu } }
+    capture: { fichier: 01-ouvrir.png }
+    duree: 3
+  - id: resultat
+    titre: { fr: C’est fait, en: Done }
+    voix:
+      fr: Le menu est ouvert.
+      en: The menu is open.
+    action: attendre
+    cible: { role: menu, name: { fr: Menu, en: Menu } }
+    capture: { fichier: 02-resultat.png }
+    duree: 3
+remise_en_etat:
+  # Jouée toujours, même après un échec : ramène le compte à son état de départ, puis le vérifie.
+  - action: touche
+    touche: Escape
+  - action: verifier
+    cible: { role: menu, name: { fr: Menu, en: Menu } }
+    absent: true
