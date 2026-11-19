@@ -1,0 +1,88 @@
+# Version publique : nginx seul, sans authentification, sur https://twake-academy.twake.app
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: twake-academy-public
+  labels: { app.kubernetes.io/name: twake-academy-public }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app.kubernetes.io/name: twake-academy-public }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: twake-academy-public }
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{ name: twake-academy-registry }]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: twake-academy-public }
+      containers:
+        - name: web
+          # Remplacée par scripts/deploy-k8s.sh (registre Harbor, tag = commit).
+          image: twake-academy-public
+          ports: [{ name: http, containerPort: 8080 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          readinessProbe:
+            httpGet: { path: /fr/, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /fr/, port: http }
+            periodSeconds: 30
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: hsts, mountPath: /etc/nginx/snippets/hsts.conf, subPath: hsts.conf, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: hsts, configMap: { name: twake-academy-nginx-hsts } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: twake-academy-public
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: twake-academy-public }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: twake-academy-public
+spec:
+  selector: { app.kubernetes.io/name: twake-academy-public }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: twake-academy-public
+  annotations:
+    cert-manager.io/issuer: letsencrypt
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [twake-academy.twake.app]
+      secretName: twake-academy-public-tls
+  rules:
+    - host: twake-academy.twake.app
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: twake-academy-public, port: { name: http } }

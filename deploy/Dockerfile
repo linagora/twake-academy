@@ -39,6 +39,7 @@ RUN case "$KB_AUDIENCE" in \
 RUN mkdir -p /out/snippets \
  && node scripts/csp.mjs "dist/$KB_AUDIENCE" --nginx > /out/snippets/csp.conf \
  && echo '# Accès ouvert : le contrôle se fait en amont (oauth2-proxy, reverse proxy).' > /out/snippets/access.conf \
+ && echo '# HSTS posé par le proxy TLS.' > /out/snippets/hsts.conf \
  && if [ "$KB_AUDIENCE" = "public" ]; then \
       echo '# Version publique : indexable.' > /out/snippets/robots.conf; \
     else \

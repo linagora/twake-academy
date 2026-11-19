@@ -1,0 +1,16 @@
+# Twake Academy sur Kubernetes (namespace twake-academy, cluster Scaleway).
+# Publication : scripts/deploy-k8s.sh (construit, pousse les images, puis applique ce dossier).
+# Les secrets (registre, OIDC, cookie) ne sont pas ici : scripts/deploy-k8s.sh secrets.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: twake-academy
+labels:
+  - pairs: { app.kubernetes.io/part-of: twake-academy }
+resources:
+  - issuer.yaml
+  - public.yaml
+  - interne.yaml
+configMapGenerator:
+  # HSTS ajouté par nginx : l'Ingress standard ne permet pas d'en-têtes sans middleware Traefik.
+  - name: twake-academy-nginx-hsts
+    files: [hsts.conf]
