@@ -63,9 +63,9 @@ src/
   lib/                     pages, navigation, vidéos, barre latérale
   scripts/                 scripts navigateur (lecteur vidéo, recherche)
   styles/                  tokens.css (charte), theme.css (habillage)
-scripts/                   check-leaks.mjs, check-links.mjs, check-images.mjs, csp.mjs, deploy-preview.sh
+scripts/                   check-leaks.mjs, check-links.mjs, check-images.mjs, csp.mjs, deploy-k8s.sh
 studio/                    chaîne de production des captures et vidéos des pages action (hors builds, voir studio/README.md)
-deploy/                    Dockerfile, nginx/, docker-compose.{public,interne}.yml
+deploy/                    Dockerfile, nginx/, k8s/ (production), docker-compose.{public,interne}.yml
 docs/                      SPEC, DESIGN, DECISIONS, sources, kit de démarrage
 content-seed/              contenus d'origine du kit (référence, non publiés)
 design/                    maquettes validées (référence, non publiées)
@@ -107,7 +107,7 @@ docker build -f deploy/Dockerfile --build-arg KB_AUDIENCE=public \
 
 - **Image** : construction Node 24, puis `nginxinc/nginx-unprivileged` (utilisateur 101, système de fichiers en lecture seule possible). L'image publique ne se construit pas si `check:leaks` échoue.
 - **CSP** : `scripts/csp.mjs` calcule au build les empreintes des scripts en ligne. Elle contient `script-src 'self'` plus ces empreintes et `'wasm-unsafe-eval'` (Pagefind), et `frame-src https://www.youtube-nocookie.com` seul. Elle garde `style-src 'unsafe-inline'` pour les attributs `style`.
-- **En-têtes** : `deploy/nginx/security-headers.conf`, avec `X-Robots-Tag: noindex` sur l'image interne. HSTS et TLS relèvent du reverse proxy placé devant.
+- **En-têtes** : `deploy/nginx/security-headers.conf`, avec `X-Robots-Tag: noindex` sur l'image interne. HSTS et TLS relèvent du reverse proxy placé devant (sur Kubernetes, nginx pose HSTS : `deploy/k8s/hsts.conf`).
 - **Version publique** : `deploy/docker-compose.public.yml`.
 - **Version interne** : `deploy/docker-compose.interne.yml`, avec oauth2-proxy (OIDC générique, PKCE) devant nginx. Le site tourne sur un réseau Docker interne, joignable uniquement par le proxy. Partez de `deploy/interne.env.example`. Chez Twake IAM, déclarez un client OIDC avec l'URL de retour `<INTERNAL_SITE_URL>/oauth2/callback`.
 
@@ -120,7 +120,7 @@ docker build -f deploy/Dockerfile --build-arg KB_AUDIENCE=public \
 
 **Intégration continue** (`.gitlab-ci.yml`) : `check`, puis `build:public` (échoue si `check:leaks` échoue) et `build:interne`, artefacts séparés. La construction et la publication d'images restent à brancher sur le registre choisi.
 
-**Aperçu de démonstration** : version publique sur https://twake-academy.maudet.cloud (`scripts/deploy-preview.sh`), version interne sur https://twake-academy-interne.maudet.cloud (`scripts/deploy-preview.sh interne`). Les images de production tournent sur Athena, derrière le reverse proxy Hermes. Pour la démo, la version interne est protégée par l'Authelia de Hermes et non par oauth2-proxy ; les vhosts sont copiés dans `deploy/preview/`.
+**Production** : version publique sur https://twake-academy.twake.app, version interne sur https://twake-academy-interne.twake.app (oauth2-proxy, Twake IAM `sso.linagora.com`). Elles tournent sur le cluster Kubernetes Scaleway, namespace `twake-academy` (manifestes `deploy/k8s/`). `scripts/deploy-k8s.sh` construit les deux images du commit courant, les pousse dans Harbor (`harbor.linagora.com/twake-academy-demos`), puis applique les manifestes. Les secrets (robots Harbor, client OIDC, clé du cookie) sont dans OpenBao (`obao.linagora.com`, namespace `twakeacademy/demos`) ; le cluster les lit par External Secrets.
 
 ## Qualité
 
