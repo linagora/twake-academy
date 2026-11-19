@@ -73,7 +73,7 @@ secrets() {
 }
 
 publier() {
-	local token tag tmp audience robot
+	local token tag audience robot
 	if [ -n "$(git status --porcelain)" ]; then
 		echo "Arbre de travail modifié : faire un commit avant de publier (le tag d'image est le commit)." >&2
 		exit 1
@@ -96,17 +96,10 @@ publier() {
 		docker_ push "$REGISTRY/twake-academy-$audience:$tag"
 	done
 
-	# Calque temporaire : deploy/k8s avec les images de ce commit.
-	tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' RETURN
-	cat > "$tmp/kustomization.yaml" <<-EOF
-		apiVersion: kustomize.config.k8s.io/v1beta1
-		kind: Kustomization
-		resources: [$PWD/deploy/k8s]
-		images:
-		  - { name: twake-academy-public, newName: $REGISTRY/twake-academy-public, newTag: "$tag" }
-		  - { name: twake-academy-interne, newName: $REGISTRY/twake-academy-interne, newTag: "$tag" }
-	EOF
-	"$KUBECTL" apply -k "$tmp"
+	# deploy/k8s avec les images de ce commit (kustomize refuse un calque hors du dépôt).
+	"$KUBECTL" kustomize deploy/k8s \
+		| sed -E "s#^( +(- )?image: )twake-academy-(public|interne)\$#\\1$REGISTRY/twake-academy-\\3:$tag#" \
+		| "$KUBECTL" apply -f -
 	k rollout status deployment/twake-academy-public --timeout=300s
 	k rollout status deployment/twake-academy-interne --timeout=300s
 	# oauth2-proxy attend son client OIDC (twake-academy/oauth2 dans OpenBao).
