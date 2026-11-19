@@ -1,4 +1,4 @@
-# Version interne : https://twake-academy-interne.twake.app, derrière oauth2-proxy (Twake IAM : sso.linagora.com, client twake-academy).
+# Version interne : https://twake-academy-interne.twake.app, derrière oauth2-proxy (Twake IAM : sso.linagora.com, client twake-academy-demo).
 # Le serveur web n'est joignable que par oauth2-proxy (NetworkPolicy en fin de fichier).
 # Secret twake-academy-oauth2 (client-id, client-secret, cookie-secret) : scripts/deploy-k8s.sh secrets.
 apiVersion: apps/v1
