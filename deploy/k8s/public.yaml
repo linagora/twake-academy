@@ -72,9 +72,9 @@ kind: Ingress
 metadata:
   name: twake-academy-public
   annotations:
-    cert-manager.io/issuer: letsencrypt
+    cert-manager.io/cluster-issuer: twake-automatic-letsencrypt
 spec:
-  ingressClassName: traefik
+  ingressClassName: twake-automatic
   tls:
     - hosts: [twake-academy.twake.app]
       secretName: twake-academy-public-tls

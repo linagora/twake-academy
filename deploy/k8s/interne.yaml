@@ -1,4 +1,4 @@
-# Version interne : https://twake-academy-interne.twake.app, derrière oauth2-proxy (Twake IAM, OIDC).
+# Version interne : https://twake-academy-interne.twake.app, derrière oauth2-proxy (Twake IAM : sso.linagora.com, client twake-academy).
 # Le serveur web n'est joignable que par oauth2-proxy (NetworkPolicy en fin de fichier).
 # Secret twake-academy-oauth2 (client-id, client-secret, cookie-secret) : scripts/deploy-k8s.sh secrets.
 apiVersion: apps/v1
@@ -157,9 +157,9 @@ kind: Ingress
 metadata:
   name: twake-academy-interne
   annotations:
-    cert-manager.io/issuer: letsencrypt
+    cert-manager.io/cluster-issuer: twake-automatic-letsencrypt
 spec:
-  ingressClassName: traefik
+  ingressClassName: twake-automatic
   tls:
     - hosts: [twake-academy-interne.twake.app]
       secretName: twake-academy-interne-tls

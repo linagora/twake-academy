@@ -7,7 +7,6 @@ namespace: twake-academy
 labels:
   - pairs: { app.kubernetes.io/part-of: twake-academy }
 resources:
-  - issuer.yaml
   - secrets.yaml
   - public.yaml
   - interne.yaml
