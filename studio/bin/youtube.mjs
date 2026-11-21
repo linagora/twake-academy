@@ -7,12 +7,22 @@
 //   npm run youtube -- publier mail/message-absence --langue fr --video <id> [--visibilite public|unlisted|private]
 //        titre, description, langue, sous-titres (.vtt), miniature (.png) et playlist du module, pour une vidéo
 //        déjà téléversée (les envois par l'API d'un projet non audité restent privés : la vidéo est téléversée à la main)
+//   npm run youtube -- playlist mail --langue fr   crée la playlist du module si elle n'existe pas (identifiant affiché)
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { nomLivrable, outDir } from '../lib/config.mjs';
 import { loadScenario, localiser } from '../lib/scenario.mjs';
 import { api, commencerConnexion, envoyer, metadonneesVideo, playlistDe, terminerConnexion } from '../lib/youtube.mjs';
+
+async function playlistDuModule(id, langue) {
+	const voulue = playlistDe(id, langue);
+	const { items: listes = [] } = await api('playlists', { parametres: { part: 'snippet', mine: 'true', maxResults: '50' } });
+	const existante = listes.find((l) => l.snippet.title === voulue.title);
+	if (existante) return { liste: existante, creee: false, voulue };
+	const liste = await api('playlists', { methode: 'POST', parametres: { part: 'snippet,status' }, corps: { snippet: { ...voulue, defaultLanguage: langue }, status: { privacyStatus: 'public' } } });
+	return { liste, creee: true, voulue };
+}
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { retour: { type: 'string' }, langue: { type: 'string' }, video: { type: 'string' }, visibilite: { type: 'string' } } });
 switch (positionals[0]) {
@@ -69,13 +79,8 @@ switch (positionals[0]) {
 		} catch (error) {
 			console.log(`Miniature : non posée (${error.message.slice(0, 160)})`);
 		}
-		const voulue = playlistDe(id, langue);
-		const { items: listes = [] } = await api('playlists', { parametres: { part: 'snippet', mine: 'true', maxResults: '50' } });
-		let liste = listes.find((l) => l.snippet.title === voulue.title);
-		if (!liste) {
-			liste = await api('playlists', { methode: 'POST', parametres: { part: 'snippet,status' }, corps: { snippet: { ...voulue, defaultLanguage: langue }, status: { privacyStatus: 'public' } } });
-			console.log(`Playlist créée : ${voulue.title} (${liste.id})`);
-		}
+		const { liste, creee, voulue } = await playlistDuModule(id, langue);
+		if (creee) console.log(`Playlist créée : ${voulue.title} (${liste.id})`);
 		const { items: dedans = [] } = await api('playlistItems', { parametres: { part: 'snippet', playlistId: liste.id, maxResults: '50' } });
 		if (!dedans.some((i) => i.snippet.resourceId.videoId === videoId)) {
 			await api('playlistItems', { methode: 'POST', parametres: { part: 'snippet' }, corps: { snippet: { playlistId: liste.id, resourceId: { kind: 'youtube#video', videoId } } } });
@@ -84,7 +89,14 @@ switch (positionals[0]) {
 		console.log(`youtube: ${videoId}`);
 		break;
 	}
+	case 'playlist': {
+		const module = positionals[1];
+		if (!module || !['fr', 'en'].includes(values.langue)) throw new Error('playlist <module> --langue fr|en');
+		const { liste, creee, voulue } = await playlistDuModule(`${module}/-`, values.langue);
+		console.log(`${creee ? 'Créée' : 'Existe déjà'} : ${voulue.title} · https://www.youtube.com/playlist?list=${liste.id}`);
+		break;
+	}
 	default:
-		console.error('Commandes : login, chaine, videos, publier');
+		console.error('Commandes : login, chaine, videos, publier, playlist');
 		process.exit(1);
 }
