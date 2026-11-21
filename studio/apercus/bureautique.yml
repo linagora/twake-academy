@@ -1,0 +1,27 @@
+# Aperçu d'OnlyOffice dans le navigateur (Drive) pour la page OnlyOffice : le compte rendu du dossier de démo
+# (donnees/drive-dossier-demo.md), puis le même document avec le résumé de Scribe dans son panneau. Rien n'est modifié.
+id: bureautique
+page: modules/bureautique
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+vues:
+  - fichier: apercu-web.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966
+      en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e
+    gestes:
+      - { action: attendre, cible: { role: button, name: { fr: Panneau Scribe, en: Scribe panel } }, delai: 40 }
+      - { action: cliquer, cible: { texte: OK }, delai: 10, facultatif: true }
+    pause: 6
+  - fichier: apercu-scribe.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966
+      en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e
+    gestes:
+      - { action: attendre, cible: { role: button, name: { fr: Panneau Scribe, en: Scribe panel } }, delai: 40 }
+      - { action: cliquer, cible: { texte: OK }, delai: 10, facultatif: true }
+      - { action: cliquer, cible: { role: button, name: { fr: Panneau Scribe, en: Scribe panel } } }
+      # Scribe résume le document dans son panneau (génération par l'IA, rien n'est écrit dans le document).
+      - { action: cliquer, cible: { texte: { fr: Résumer, en: Summarize } }, delai: 20 }
+    pause: 30
