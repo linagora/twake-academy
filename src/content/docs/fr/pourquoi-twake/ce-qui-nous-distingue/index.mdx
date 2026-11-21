@@ -8,13 +8,16 @@ sidebar:
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Bandeau from '../../../../../components/Bandeau.astro';
-import Chiffres from '../../../../../components/Chiffres.astro';
 import Interne from '../../../../../components/Interne.astro';
 import Photo from '../../../../../components/Photo.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import Logos from '../../../../../components/Logos.astro';
+import twakeMail from '../../../../../assets/v7/fr/22-twake-mail.webp';
+import references from '../../../../../assets/v7/fr/12-references.webp';
 
 Twake.ai permet d’organiser et d’automatiser ses flux de travail, tout en collaborant et en communiquant de manière simple et sécurisée avec ses clients, ses équipes et ses partenaires. Les applications gardent la même expérience sur tous vos appareils, du navigateur au téléphone.
 
-<Photo src="applications-twake" alt="Les applications mobiles de Twake.ai : l’écran d’accueil et ses applications, puis Chat, Drive, Visio et Pass" largeur="75%" />
+<Photo src="applications-twake" alt="Les applications mobiles de Twake.ai : l’écran d’accueil et ses applications, puis Chat, Drive, Visio et Pass" largeur="75%" legende="Les applications mobiles de Twake.ai" />
 
 ## Trois choix fondateurs
 
@@ -47,6 +50,8 @@ Pas de version communautaire bridée, ni de « cœur propriétaire » caché : b
 
 Twake.ai reprend délibérément les codes d’interface des grandes suites, pour réduire au minimum la courbe d’apprentissage. OnlyOffice garantit une compatibilité totale avec les formats Microsoft Office (DOCX, XLSX, PPTX) et une édition familière. On ouvre un fichier du Drive depuis un mail, on retrouve ses contacts partout, on passe d’un outil à l’autre sans rupture.
 
+<Illustration src={twakeMail} alt="Twake Mail sur mobile et sur le web : la boîte de réception de l’application mobile et celle du client web, avec le menu des dossiers, la recherche et le bouton de rédaction" legende="Twake Mail, application mobile et client web : les codes des grandes messageries" />
+
 <Bandeau>
 
 **L’expérience utilisateur n’est pas un livrable parmi d’autres** · c’est le fil conducteur de tous nos choix fonctionnels et technologiques
@@ -67,17 +72,13 @@ Voir [l’assistant IA](/fr/modules/ia/).
 
 ## La passerelle vers La Suite numérique
 
+<Logos noms="lasuite" taille={48} />
+
 Twake.ai intègre nativement Docs, Grist et Visio, les briques phares de [La Suite numérique](/fr/ecosysteme/la-suite/) de l’État : cette intégration est en production. LINAGORA y contribue, comme à l’ensemble des logiciels libres de son offre, et participe à [Open Buro](/fr/ecosysteme/open-buro/). Là où La Suite numérique répond aux besoins des agents de l’État, Twake.ai prolonge cette logique souveraine aux métiers des collectivités et du médico-social : coordination entre acteurs, mobilité des professionnels de terrain, exigences réglementaires propres à chaque secteur.
 
 ## Des références à grande échelle
 
-<Chiffres>
-
-- **55 000** agents du Gouvernement de Maurice
-- **20 000** avocats du Conseil national des barreaux
-- **1,2 M** d’utilisateurs en Estonie, sur Apache James
-
-</Chiffres>
+<Illustration src={references} alt="Les références de Twake.ai : 55 000 utilisateurs au Gouvernement de l’île Maurice, 130 000 à la Gendarmerie nationale, 40 000 au Gouvernement de Mongolie, 20 000 avocats au Conseil national des barreaux, 13 000 utilisateurs à l’Académie de Rennes, 100 000 boîtes MSS au GCS SARA sur Apache James, 500 Go de mails par jour pour Sesam-Vitale ; retenues pour leurs enjeux de sécurité et de confidentialité, leurs exigences de niveau de service, leur volumétrie, dans les secteurs public et privé" legende="Des références représentatives, dans le secteur public comme dans le privé" />
 
 La messagerie de SESAM-Vitale, qui achemine les feuilles de soins électroniques entre les professionnels de santé et l’Assurance maladie, repose sur Apache James. LINAGORA y a implémenté des fonctions spécifiques, dont certaines reversées à la communauté, a défini une architecture résiliente sur trois sites et en assure le support : 950 000 professionnels de santé, 58 millions d’assurés, 3 millions d’e-mails par jour. Pour le Gouvernement de Maurice, plus de 10 To de données ont été migrés.
 
@@ -114,6 +115,6 @@ Par courrier du 11 juin 2026, le général de brigade Fabrice Taupin, chef de la
 
 > « Je tiens dans ce contexte à souligner l’importance stratégique que revêt, pour l’ensemble du secteur public, l’émergence d’une alternative réellement souveraine et libre dans le domaine des outils de collaboration. […] C’est pourquoi je me permets, par la présente, de témoigner de la confiance que l’ANFSI porte à la solution Twake.ai, pour le développement d’un commun numérique ouvert, au bénéfice de l’ensemble des acteurs publics. »
 >
-> — Général Fabrice Taupin, ANFSI, 11 juin 2026
+> Général Fabrice Taupin, ANFSI, 11 juin 2026
 
 </Interne>

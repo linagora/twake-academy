@@ -8,13 +8,16 @@ sidebar:
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Bandeau from '../../../../../components/Bandeau.astro';
-import Chiffres from '../../../../../components/Chiffres.astro';
 import Interne from '../../../../../components/Interne.astro';
 import Photo from '../../../../../components/Photo.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import Logos from '../../../../../components/Logos.astro';
+import twakeMail from '../../../../../assets/v7/en/22-twake-mail.webp';
+import references from '../../../../../assets/v7/en/12-references.webp';
 
 Twake.ai lets you organize and automate your workflows while collaborating and communicating simply and securely with your customers, teams and partners. The apps keep the same experience on all your devices, from the browser to the phone.
 
-<Photo src="applications-twake" alt="The Twake.ai mobile apps: the home screen and its apps, then Chat, Drive, Visio and Pass" largeur="75%" />
+<Photo src="applications-twake" alt="The Twake.ai mobile apps: the home screen and its apps, then Chat, Drive, Visio and Pass" largeur="75%" legende="The Twake.ai mobile apps" />
 
 ## Three founding choices
 
@@ -47,6 +50,8 @@ No crippled community edition, no hidden "proprietary core": many solutions that
 
 Twake.ai deliberately borrows the interface conventions of the big suites, to keep the learning curve to a minimum. OnlyOffice guarantees full compatibility with Microsoft Office formats (DOCX, XLSX, PPTX) and familiar editing. Open a Drive file from an email, find your contacts anywhere, move from one tool to another seamlessly.
 
+<Illustration src={twakeMail} alt="Twake Mail on mobile and on the web: the inbox of the mobile app and of the web client, with the folder menu, search and the compose button" legende="Twake Mail, mobile app and web client: the conventions of the big mail services" />
+
 <Bandeau>
 
 **User experience is not one deliverable among others** · it is the common thread of all our functional and technology choices
@@ -67,17 +72,13 @@ See [the AI assistant](/en/modules/ia/).
 
 ## The bridge to La Suite numérique
 
+<Logos noms="lasuite" taille={48} />
+
 Twake.ai natively integrates Docs, Grist and Visio, the flagship building blocks of the French State's [La Suite numérique](/en/ecosysteme/la-suite/): this integration is in production. LINAGORA contributes to it, as to all the free software in its offer, and takes part in [Open Buro](/en/ecosysteme/open-buro/). Where La Suite numérique meets the needs of State employees, Twake.ai extends this sovereign approach to the work of local authorities and the medico-social sector: coordination between players, mobility of field workers, regulatory requirements specific to each sector.
 
 ## Large-scale references
 
-<Chiffres>
-
-- **55,000** civil servants of the Government of Mauritius
-- **20,000** lawyers of the Conseil national des barreaux
-- **1.2M** users in Estonia, on Apache James
-
-</Chiffres>
+<Illustration src={references} alt="Twake.ai references: 55,000 users at the Government of Mauritius, 130,000 at the French Gendarmerie nationale, 40,000 at the Government of Mongolia, 20,000 lawyers at the Conseil national des barreaux, 13,000 users at the Rennes education authority, 100,000 MSS mailboxes at GCS SARA on Apache James, 500 GB of mail a day for Sesam-Vitale; chosen for their security and confidentiality stakes, service level requirements, volumes, in the public and private sectors" legende="Representative references, in the public and private sectors" />
 
 The SESAM-Vitale mail system, which carries electronic care forms between health professionals and the French national health insurance, runs on Apache James. LINAGORA implemented specific features, some of them contributed back to the community, designed a resilient three-site architecture and provides support: 950,000 health professionals, 58 million insured people, 3 million emails a day. For the Government of Mauritius, more than 10 TB of data were migrated.
 
@@ -114,6 +115,6 @@ In a letter dated 11 June 2026, Brigadier General Fabrice Taupin, head of proxim
 
 > "In this context, I wish to stress the strategic importance, for the whole public sector, of the emergence of a truly sovereign and free alternative for collaboration tools. […] That is why I hereby express the trust ANFSI places in the Twake.ai solution, for the development of an open digital common, for the benefit of all public players."
 >
-> — General Fabrice Taupin, ANFSI, 11 June 2026 (translated from French)
+> General Fabrice Taupin, ANFSI, 11 June 2026 (translated from French)
 
 </Interne>

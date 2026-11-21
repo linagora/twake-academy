@@ -194,6 +194,20 @@ body {
 	border-radius: 16px;
 }
 
+/* Image légendée (« ![description](image.png "Légende") », plugin figure-captions). */
+.sl-markdown-content figure.kb-figure {
+	width: fit-content;
+	max-width: 100%;
+	margin: 20px 0 24px;
+}
+.sl-markdown-content figure.kb-figure figcaption {
+	margin-top: 10px;
+	font-size: 14px;
+	line-height: 1.45;
+	color: var(--kb-muted);
+	text-align: center;
+}
+
 /* Citation (« > » en Markdown) : texte marine sur fond gris clair, sans bordure gauche colorée ;
    le dernier paragraphe (« — Nom, fonction ») sert d'attribution. */
 .sl-markdown-content blockquote:not(:where(.not-content *)) {

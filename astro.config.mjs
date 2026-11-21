@@ -8,6 +8,7 @@ import { listClientIds, loadClient } from './src/config/clients.mjs';
 import { DEFAULT_LOCALE, LOCALES } from './src/config/locales.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { audienceBlocksPlugin } from './src/plugins/audience-blocks.mjs';
+import { figureCaptionsPlugin } from './src/plugins/figure-captions.mjs';
 import { internalLinksPlugin } from './src/plugins/internal-links.mjs';
 import { publishedIds } from './scripts/lib/content.mjs';
 import { videoPlaceholderWarnings } from './src/plugins/video-placeholders.mjs';
@@ -69,6 +70,8 @@ export default defineConfig({
 				// Espace client : liens Markdown préfixés, ou rendus en texte s'ils visent une page absente.
 				// La liste des pages est lue au démarrage : en dev, relancer après l'ajout d'une page.
 				internalLinksPlugin(client ? { base: `/${client.id}`, published: publishedIds(build, client) } : {}),
+				// Image seule avec un titre : figure légendée.
+				figureCaptionsPlugin(),
 			],
 		}),
 	},

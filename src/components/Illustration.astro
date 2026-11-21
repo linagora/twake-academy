@@ -5,6 +5,8 @@
  *   import architecture from '../../../../../assets/v7/fr/52-architecture.webp';
  *   <Illustration src={architecture} alt="Description complète du schéma" legende="Principes d'architecture" />
  * Les images de la présentation V7 sont rangées par langue dans src/assets/v7/<langue>/.
+ * `sizes` annonce la colonne la plus large (pages sans table des matières, environ 1 020 px) : sinon le
+ * navigateur charge une version trop petite et l'agrandit, ce qui rend le texte flou.
  */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
@@ -24,7 +26,13 @@ const { src, alt, legende, largeur, agrandir = true } = Astro.props;
 ---
 
 <figure class:list={['kb-illustration', { 'not-content': !agrandir }]} style={largeur ? `--largeur:${largeur}` : undefined}>
-	<Image src={src} alt={alt} widths={[800, 1280, Math.min(src.width, 2000)]} sizes="(max-width: 50rem) 100vw, 760px" />
+	<Image
+		src={src}
+		alt={alt}
+		widths={[...new Set([800, 1100, 1600, Math.min(src.width, 2200)].filter((w) => w <= src.width))]}
+		sizes="(max-width: 50rem) 100vw, 1100px"
+		quality={92}
+	/>
 	{legende && <figcaption>{legende}</figcaption>}
 </figure>
 

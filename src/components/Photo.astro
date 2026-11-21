@@ -16,8 +16,10 @@ interface Props {
 	format?: string;
 	/** Largeur du visuel entier, non recadré (ex. « 75% »), au lieu d'un bandeau. */
 	largeur?: string;
+	/** Légende affichée sous le visuel. */
+	legende?: string;
 }
-const { src, alt, format = '3 / 1', largeur } = Astro.props;
+const { src, alt, format = '3 / 1', largeur, legende } = Astro.props;
 const image = Object.entries(VISUELS).find(([chemin]) => chemin.split('/').pop()!.replace(/\.\w+$/, '') === src)?.[1].default;
 if (!image) throw new Error(`Photo : visuel inconnu « ${src} » (src/assets/visuels/)`);
 ---
@@ -27,6 +29,7 @@ if (!image) throw new Error(`Photo : visuel inconnu « ${src} » (src/assets/vis
 	style={largeur ? `--largeur:${largeur};--largeur-max:${image.width}px` : `--format:${format}`}
 >
 	<Image src={image} alt={alt} widths={largeur ? [Math.min(640, image.width), image.width] : [640, 1024, 1600]} sizes="(max-width: 50rem) 100vw, 900px" />
+	{legende && <figcaption>{legende}</figcaption>}
 </figure>
 
 <style>
@@ -39,6 +42,12 @@ if (!image) throw new Error(`Photo : visuel inconnu « ${src} » (src/assets/vis
 		aspect-ratio: var(--format);
 		object-fit: cover;
 		border-radius: 20px;
+	}
+	.kb-photo figcaption {
+		margin-top: 10px;
+		font-size: 14px;
+		color: var(--kb-muted);
+		text-align: center;
 	}
 	.kb-photo--entier {
 		width: min(var(--largeur), var(--largeur-max), 100%);
