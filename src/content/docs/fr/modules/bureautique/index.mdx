@@ -1,10 +1,10 @@
 ---
-title: Bureautique et notes collaboratives
-description: Documents, tableurs et présentations compatibles Microsoft Office, coédition en temps réel et notes collaboratives intégrées au Drive.
+title: OnlyOffice
+description: La suite bureautique de Twake Workplace, dans le navigateur et sur l’ordinateur, 100 % compatible avec les formats Microsoft Office.
 audience: public
 module: office
 tagline: Remplace les licences Microsoft, en restant 100 % compatible avec leurs formats.
-tags: [Coédition, Compatible Microsoft Office, Docs de LaSuite, IA]
+tags: [Client web, Application de bureau, Coédition, Compatible Microsoft Office, IA]
 videos:
   - youtube: A_COMPLETER
     titre: { fr: "Coéditer un document à plusieurs", en: "Co-edit a document together" }
@@ -14,6 +14,7 @@ sidebar:
 
 import Videos from '../../../../../components/Videos.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
 
 <Videos />
 
@@ -21,17 +22,57 @@ import Essentiel from '../../../../../components/Essentiel.astro';
 
 <Essentiel>
 
-- **100 % compatible** : documents Microsoft Office ouverts et édités sans perte.
+- **100 % compatible** : documents Microsoft Office ouverts et édités sans perte ; remplace les licences Microsoft.
 - **Temps réel** : plusieurs utilisateurs travaillent en même temps sur un même document.
-- **Notes collaboratives** : se concentrer sur le contenu et la capitalisation des connaissances, pas sur la mise en forme.
+- **Interface familière** : rubans, menus et raccourcis reprennent les codes de Microsoft Office.
 - **Boosté par l’IA** : génération, correction, résumé, traduction, réécriture, formules de tableur, avec n’importe quel LLM, y compris votre propre modèle.
 
 </Essentiel>
 
-## Notes collaboratives : Docs de LaSuite
+## Aperçu
 
-Intégration native à Docs de LaSuite, soutenu par la DINUM : un éditeur collaboratif compatible Markdown, avec des objets riches (tableaux, images, vidéos, formules mathématiques, liens vers d’autres documents du Drive) et la rédaction simultanée à plusieurs.
+La bureautique de Twake Workplace repose sur OnlyOffice : traitement de texte, tableur et présentations, intégrés au [Drive](/fr/modules/drive/). On se concentre sur le contenu et la capitalisation des connaissances, pas sur la mise en forme des documents.
 
-## Intégrée au Drive
+[À COMPLÉTER : captures du client web et de l’application de bureau, sur les fichiers de démo]
 
-Les notes Docs et les bases Grist sont des fichiers du Drive : classement aux côtés des documents du même projet, partage avec les droits de répertoires déjà en place, recherche et organisation unifiées entre notes, documents et pièces jointes.
+## Dans le navigateur et sur l’ordinateur
+
+- **Client web** : les documents du Drive s’ouvrent et se modifient directement dans le navigateur, sans installation.
+- **Application de bureau** : OnlyOffice Desktop Editors s’installe sur l’ordinateur. Le rendu des documents est fait sur le poste : moins de bande passante et de charge serveur, idéal en connectivité limitée.
+
+## Interopérabilité totale avec Microsoft Office
+
+Compatibilité complète DOCX, XLSX et PPTX, sans perte de mise en forme : le modèle de document dans le code d’OnlyOffice est celui d’Office. La migration depuis Microsoft 365 et le fonctionnement hybride, avec des partenaires restés sur Office, en sont facilités. Les macros VBA ne sont pas reprises.
+
+## Coédition en temps réel
+
+Coédition fluide et simultanée sur les documents, les feuilles de calcul et les présentations, avec des droits fins et le suivi des modifications.
+
+## Scribe, l’IA dans vos documents
+
+Scribe, l’assistant de rédaction de [Twake AI](/fr/modules/ia/), est disponible dans tous les éditeurs de la plateforme, dont la bureautique : génération, correction, résumé, traduction et réécriture de texte, formules de tableur. Il fonctionne avec n’importe quel LLM, y compris votre propre modèle.
+
+[À COMPLÉTER : capture de Scribe dans le traitement de texte]
+
+## Liberté de choix
+
+OnlyOffice existe en version communautaire et en version professionnelle. Son couplage avec la workplace est lâche : il s’intègre par des standards (REST/JSON, WebSocket, OOXML, OpenDocument) et reste remplaçable par un autre moteur bureautique.
+
+## Technologies utilisées
+
+OnlyOffice Docs est un logiciel libre, sous licence AGPL-3.0. La version Community est le moteur par défaut de Twake Workplace, compilée et opérée par LINAGORA.
+
+Liens : [site d’OnlyOffice](https://www.onlyoffice.com/) · [code source d’OnlyOffice Docs](https://github.com/ONLYOFFICE/DocumentServer) · [OnlyOffice Desktop Editors](https://github.com/ONLYOFFICE/DesktopEditors)
+
+<Interne>
+
+## Gouvernance d’OnlyOffice : notre réponse
+
+L’éditeur, Ascensio System SIA (Lettonie), appartient à une chaîne d’actionnaires hors UE (Royaume-Uni, Singapour) et son fondateur est lié au marché russe. Ces interrogations sont légitimes : nous y répondons par la maîtrise de ce que nous déployons.
+
+- **Hébergement « air-walled »** : serveur en DMZ interne, sans IP publique ; mises à jour et télémétrie désactivées ; ACL strictes, aucun flux sortant vers onlyoffice.com.
+- **Code compilé par nos soins** : sources AGPL-3.0 issues du dépôt officiel, binaires produits par notre chaîne de build, modifications tracées dans notre GitLab.
+- **Couplage lâche** : intégration par standards (REST/JSON, WebSocket, OOXML, OpenDocument), aucune logique métier propriétaire dans la workplace.
+- **Moteur au choix du client** : OnlyOffice Community par défaut ; Euro-Office, fork européen du code OnlyOffice porté par un consortium (IONOS, Nextcloud…), à la demande ; Collabora Online en option, grâce au standard WOPI.
+
+</Interne>

@@ -1,0 +1,78 @@
+---
+title: OnlyOffice
+description: The Twake Workplace office suite, in the browser and on the desktop, 100% compatible with Microsoft Office formats.
+audience: public
+module: office
+tagline: Replaces Microsoft licenses while staying 100% compatible with their formats.
+tags: [Web client, Desktop app, Co-editing, Microsoft Office compatible, AI]
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Coéditer un document à plusieurs", en: "Co-edit a document together" }
+sidebar:
+  order: 3
+---
+
+import Videos from '../../../../../components/Videos.astro';
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
+
+<Videos />
+
+## Key points
+
+<Essentiel>
+
+- **100% compatible**: Microsoft Office documents opened and edited with no loss; replaces Microsoft licenses.
+- **Real time**: several users work on the same document at the same time.
+- **Familiar interface**: ribbons, menus and shortcuts follow Microsoft Office conventions.
+- **AI-powered**: generation, correction, summary, translation, rewriting, spreadsheet formulas, with any LLM, including your own model.
+
+</Essentiel>
+
+## Overview
+
+The Twake Workplace office suite is built on OnlyOffice: word processing, spreadsheets and presentations, integrated into the [Drive](/en/modules/drive/). You focus on content and knowledge, not on document formatting.
+
+[TO BE COMPLETED: captures of the web client and the desktop app, on the demo files]
+
+## In the browser and on the desktop
+
+- **Web client**: Drive documents open and are edited directly in the browser, with no installation.
+- **Desktop app**: OnlyOffice Desktop Editors installs on the computer. Documents are rendered on the device: less bandwidth and server load, ideal for limited connectivity.
+
+## Full interoperability with Microsoft Office
+
+Full DOCX, XLSX and PPTX compatibility with no loss of formatting: the document model in the OnlyOffice code is the one from Office. Migration from Microsoft 365 and hybrid operation with partners still on Office are made easier. VBA macros are not supported.
+
+## Real-time co-editing
+
+Smooth simultaneous co-editing on documents, spreadsheets and presentations, with granular rights and change tracking.
+
+## Scribe, AI in your documents
+
+Scribe, the [Twake AI](/en/modules/ia/) writing assistant, is available in every editor of the platform, including the office suite: text generation, correction, summary, translation and rewriting, spreadsheet formulas. It works with any LLM, including your own model.
+
+[TO BE COMPLETED: capture of Scribe in the word processor]
+
+## Freedom of choice
+
+OnlyOffice comes in a community edition and a professional edition. Its coupling with the workplace is loose: it integrates through standards (REST/JSON, WebSocket, OOXML, OpenDocument) and stays replaceable by another office engine.
+
+## Technologies used
+
+OnlyOffice Docs is free software, under the AGPL-3.0 license. The Community edition is the default engine of Twake Workplace, built and operated by LINAGORA.
+
+Links: [OnlyOffice website](https://www.onlyoffice.com/) · [OnlyOffice Docs source code](https://github.com/ONLYOFFICE/DocumentServer) · [OnlyOffice Desktop Editors](https://github.com/ONLYOFFICE/DesktopEditors)
+
+<Interne>
+
+## OnlyOffice governance: our answer
+
+The publisher, Ascensio System SIA (Latvia), belongs to a chain of shareholders outside the EU (United Kingdom, Singapore) and its founder is linked to the Russian market. These questions are legitimate: we answer them by controlling what we deploy.
+
+- **"Air-walled" hosting**: server in an internal DMZ, with no public IP; updates and telemetry disabled; strict ACLs, no outgoing traffic to onlyoffice.com.
+- **Code built by us**: AGPL-3.0 sources from the official repository, binaries produced by our build chain, changes tracked in our GitLab.
+- **Loose coupling**: integration through standards (REST/JSON, WebSocket, OOXML, OpenDocument), no proprietary business logic in the workplace.
+- **Engine chosen by the customer**: OnlyOffice Community by default; Euro-Office, a European fork of the OnlyOffice code backed by a consortium (IONOS, Nextcloud…), on request; Collabora Online as an option, thanks to the WOPI standard.
+
+</Interne>

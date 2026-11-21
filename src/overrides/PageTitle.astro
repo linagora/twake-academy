@@ -81,6 +81,7 @@ const hidden = entry.data.fullWidth;
 	{module && <ModuleIcon module={module.key} size={72} class="kb-title__icon" />}
 	<div class="kb-title__text">
 	<h1 id="_top">{entry.data.title}</h1>
+	{module?.bientot && <p class="kb-bientot">{Astro.locals.t('kb.module.bientot')}</p>}
 	{entry.data.tagline && <p class="kb-title__tagline">{entry.data.tagline}</p>}
 	{
 		entry.data.tags && entry.data.tags.length > 0 && (
@@ -247,6 +248,16 @@ const hidden = entry.data.fullWidth;
 		line-height: 1.55;
 		color: var(--kb-slate);
 		max-width: 680px;
+	}
+	.kb-bientot {
+		align-self: flex-start;
+		margin: 0;
+		padding: 5px 12px;
+		border-radius: 999px;
+		background: var(--kb-pink-50);
+		color: var(--kb-red-dark);
+		font-size: 13px;
+		font-weight: 600;
 	}
 	.kb-title__tags {
 		list-style: none;

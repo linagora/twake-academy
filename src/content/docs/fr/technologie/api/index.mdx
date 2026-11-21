@@ -1,0 +1,35 @@
+---
+title: API de Twake.ai
+description: Les interfaces ouvertes de Twake.ai, pour intégrer ses services à vos applications et à vos agents IA.
+audience: public
+sidebar:
+  order: 3
+---
+
+Chaque service de Twake.ai s’appuie sur un protocole ouvert ou une API documentée. Les mêmes interfaces servent aux applications de Twake, aux [serveurs MCP](/fr/modules/mcp/) et à vos propres intégrations.
+
+## Les interfaces par service
+
+| Service | Interface | Référence |
+|---|---|---|
+| Twake Mail | JMAP | [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620), [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621) |
+| Agenda et contacts | CalDAV, CardDAV | [RFC 4791](https://www.rfc-editor.org/rfc/rfc4791), [RFC 6352](https://www.rfc-editor.org/rfc/rfc6352) |
+| Twake Drive | API REST de cozy-stack | [documentation de cozy-stack](https://docs.cozy.io/en/cozy-stack/) |
+| Twake Chat | Matrix | [spécification Matrix](https://spec.matrix.org/) |
+| Twake Space | API Twake Space | [À COMPLÉTER : documentation] |
+| Twake Project | API Twake Project | [À COMPLÉTER : documentation] |
+| Annuaire | REST et SCIM (LDAP-REST) | [LDAP-REST](https://github.com/linagora/ldap-rest) |
+| Identité | OpenID Connect, SAML (Twake IAM) | [Twake IAM](/fr/technologie/twake-iam/) |
+
+## Des standards plutôt que des API propriétaires
+
+- **Mail** : JMAP, standard de l’IETF sur HTTP et JSON, remplace IMAP ; voir [Twake Mail](/fr/modules/mail/).
+- **Agenda et contacts** : CalDAV et CardDAV, compris par les clients natifs (Outlook, Thunderbird, mobiles).
+- **Chat** : Matrix, protocole ouvert et fédéré.
+- **Identité** : une seule fédération d’identité, Twake IAM, pour tous les services.
+
+## Authentification
+
+Les applications et les agents s’authentifient auprès du fournisseur d’identité de Twake.ai en OpenID Connect. MCP Twake.ai, par exemple, utilise OIDC avec PKCE et garde le jeton de rafraîchissement dans le trousseau du système.
+
+[À COMPLÉTER : portail développeur, quotas, conditions d’accès aux API]
