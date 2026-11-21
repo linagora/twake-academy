@@ -51,3 +51,17 @@ test('une rubrique sans page (section interne du build public) disparaît', () =
 	const r = rubriques([groupe('Interne', [groupe('avant-vente', [])]), groupe('Guides', [lien('/fr/guides/', 'Tous les guides')])]);
 	assert.deepEqual(r.map((rubrique) => rubrique.label), ['Guides']);
 });
+
+test('une page hors module se range après le module indiqué par rankAt', () => {
+	const entrees = [
+		groupe('Modules', [
+			lien('/fr/modules/', 'Tous les modules'),
+			groupe('applications-mobiles', [lien('/fr/modules/applications-mobiles/', 'Applications mobiles')]),
+			groupe('mail', [lien('/fr/modules/mail/', 'Twake Mail')]),
+			groupe('space', [lien('/fr/modules/space/', 'Space')]),
+		]),
+	];
+	const rankAt = (href) => (href === '/fr/modules/applications-mobiles/' ? 1.5 : undefined);
+	const [rubrique] = pagesSeules(organizeModules(entrees, moduleAt, 'Présentation', rankAt));
+	assert.deepEqual(rubrique.entries.map((e) => e.label), ['Tous les modules', 'Twake Mail', 'Applications mobiles', 'Space']);
+});

@@ -19,9 +19,14 @@ export const onRequest = defineRouteMiddleware(async (context) => {
 		const module = getModule(findPage(pages, locale, splitPathname(href).path)?.data.module);
 		return module ? { name: localized(module.name, locale), rank: moduleRank(module.key) } : undefined;
 	};
+	// Page hors module rangée après un module (frontmatter `apres`).
+	const rankAt = (href: string) => {
+		const apres = findPage(pages, locale, splitPathname(href).path)?.data.apres;
+		return apres ? moduleRank(apres) + 0.5 : undefined;
+	};
 	// Libellés d'origine (titres des pages) pour « Précédent / Suivant ».
 	const titles = new Map(flattenLinks(route.sidebar).map((link) => [link.href, link.label]));
-	route.sidebar = pagesSeules(organizeModules(route.sidebar, moduleAt, context.locals.t('kb.sidebar.overview')));
+	route.sidebar = pagesSeules(organizeModules(route.sidebar, moduleAt, context.locals.t('kb.sidebar.overview'), rankAt));
 	if (route.hasSidebar) {
 		const links = flattenLinks(route.sidebar).map((link) => ({ ...link, label: titles.get(link.href) ?? link.label }));
 		const current = links.findIndex((link) => link.isCurrent);

@@ -31,16 +31,18 @@ export function rubriques(sidebar: SidebarEntry[]): Rubrique[] {
  * Groupes de module (dossier `modules/<module>/`) : libellé = nom du module, page du module
  * en premier sous le libellé « Présentation ». Un groupe qui ne contient que la page du module
  * devient un simple lien. Les modules sont rangés dans l'ordre de src/data/modules.ts, quel que
- * soit le `sidebar.order` des guides qu'ils contiennent.
+ * soit le `sidebar.order` des guides qu'ils contiennent. Une page hors module se range en tête,
+ * sauf si `rankAt` lui donne un rang (frontmatter `apres: <module>`).
  */
 export function organizeModules(
 	entries: SidebarEntry[],
 	moduleAt: (href: string) => { name: string; rank: number } | undefined,
-	overviewLabel: string
+	overviewLabel: string,
+	rankAt: (href: string) => number | undefined = () => undefined
 ): SidebarEntry[] {
 	const ranked = entries.map((entry, index) => {
-		if (entry.type === 'link') return { entry, rank: moduleAt(entry.href)?.rank ?? -1, index };
-		const organized = organizeModules(entry.entries, moduleAt, overviewLabel);
+		if (entry.type === 'link') return { entry, rank: moduleAt(entry.href)?.rank ?? rankAt(entry.href) ?? -1, index };
+		const organized = organizeModules(entry.entries, moduleAt, overviewLabel, rankAt);
 		// Pages action rangées dans un sous-dossier du module (modules/mail/message-absence/) : le sous-groupe
 		// est remplacé par ses liens, pour que le groupe reste reconnu comme celui du module.
 		const moduleHref = organized.find((child): child is SidebarLink => child.type === 'link' && moduleAt(child.href) !== undefined)?.href;
@@ -57,7 +59,12 @@ export function organizeModules(
 		const isModuleGroup =
 			moduleLink !== undefined &&
 			children.every((child) => child === moduleLink || (child.type === 'link' && child.href.startsWith(moduleLink.href)));
-		if (!moduleLink || !isModuleGroup) return { entry: { ...entry, entries: children } as SidebarEntry, rank: -1, index };
+		if (!moduleLink || !isModuleGroup) {
+			// Dossier d'une page hors module (sa page, puis ses sous-pages) : rang de sa page.
+			const [first, ...others] = flattenLinks(children);
+			const rank = first && others.every((link) => link.href.startsWith(first.href)) ? rankAt(first.href) : undefined;
+			return { entry: { ...entry, entries: children } as SidebarEntry, rank: rank ?? -1, index };
+		}
 		const module = moduleAt(moduleLink.href)!;
 		const grouped: SidebarEntry =
 			children.length === 1

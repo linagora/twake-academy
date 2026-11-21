@@ -31,6 +31,8 @@ export const collections = {
 				// Page qui dessine elle-même toute sa largeur (accueil, vidéothèque) : ni titre ni marges.
 				fullWidth: z.boolean().default(false),
 				module: z.string().optional(),
+				// Page hors module (modules/applications-mobiles/) : rangée dans le menu juste après ce module.
+				apres: z.string().optional(),
 				tagline: z.string().optional(),
 				tags: z.array(z.string()).optional(),
 				playlist: z.string().optional(),
