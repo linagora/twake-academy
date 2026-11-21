@@ -1,0 +1,113 @@
+---
+/**
+ * Agrandissement des captures, sur toutes les pages : chaque image du contenu (Markdown, étapes des pages
+ * action) devient un bouton qui l'affiche en grand dans une fenêtre ; Échap, le bouton ou un clic sur le fond
+ * la ferme. Les composants peuvent aussi marquer un bouton `data-agrandir="<url de la grande image>"`
+ * (voir Captures.astro). Restent tels quels : logos, visuels d'ouverture, images déjà dans un lien.
+ * Placé une fois dans le cadre de page (src/overrides/PageFrame.astro).
+ */
+const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
+const t = en ? { agrandir: 'Enlarge', fermer: 'Close' } : { agrandir: 'Agrandir', fermer: 'Fermer' };
+---
+
+<dialog class="kb-agrandir" data-libelle={t.agrandir}>
+	<button type="button" class="kb-agrandir__fermer" aria-label={t.fermer}>×</button>
+	<img alt="" />
+</dialog>
+
+<script>
+	const fenetre = document.querySelector<HTMLDialogElement>('dialog.kb-agrandir');
+	if (fenetre) {
+		const grande = fenetre.querySelector('img')!;
+		// Images du contenu : chacune devient un vrai bouton.
+		for (const image of document.querySelectorAll<HTMLImageElement>('.sl-markdown-content img')) {
+			if (image.closest('.not-content, a, button') || image.classList.contains('kb-essentiel__logo')) continue;
+			const bouton = document.createElement('button');
+			bouton.type = 'button';
+			bouton.className = 'kb-agrandir__ouvrir';
+			bouton.dataset.agrandir = '';
+			bouton.setAttribute('aria-label', `${fenetre.dataset.libelle} : ${image.alt}`);
+			image.replaceWith(bouton);
+			bouton.append(image);
+		}
+		for (const bouton of document.querySelectorAll<HTMLButtonElement>('[data-agrandir]')) {
+			bouton.addEventListener('click', () => {
+				const image = bouton.querySelector('img');
+				grande.src = bouton.dataset.agrandir || image?.currentSrc || image?.src || '';
+				grande.alt = image?.alt ?? '';
+				fenetre.showModal();
+			});
+		}
+		fenetre.querySelector('.kb-agrandir__fermer')!.addEventListener('click', () => fenetre.close());
+		// Un clic hors de l'image (sur le fond) ferme aussi la fenêtre.
+		fenetre.addEventListener('click', (event) => {
+			if (event.target === fenetre) fenetre.close();
+		});
+	}
+</script>
+
+<style is:global>
+	.kb-agrandir__ouvrir {
+		display: block;
+		max-width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+	}
+	.kb-agrandir__ouvrir:focus-visible {
+		outline: 3px solid var(--kb-red);
+		outline-offset: 3px;
+		border-radius: 16px;
+	}
+	/* Centrée à l'écran : position et marges explicites (la remise à zéro globale des marges annule le centrage natif). */
+	.kb-agrandir {
+		position: fixed;
+		inset: 0;
+		margin: auto;
+		width: fit-content;
+		height: fit-content;
+		max-width: 96vw;
+		max-height: 96vh;
+		padding: 0;
+		border: 0;
+		border-radius: 12px;
+		background: #ffffff;
+		overflow: visible;
+	}
+	.kb-agrandir::backdrop {
+		background: rgb(10 32 74 / 0.8);
+	}
+	.kb-agrandir img {
+		display: block;
+		max-width: 96vw;
+		max-height: 96vh;
+		width: auto;
+		height: auto;
+		border-radius: 12px;
+	}
+	.kb-agrandir__fermer {
+		position: absolute;
+		top: -14px;
+		right: -14px;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		border-radius: 50%;
+		background: var(--kb-navy);
+		color: #ffffff;
+		font-size: 26px;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.kb-agrandir__fermer:focus-visible {
+		outline: 3px solid var(--kb-red);
+		outline-offset: 2px;
+	}
+	@media (max-width: 50rem) {
+		.kb-agrandir__fermer {
+			top: 6px;
+			right: 6px;
+		}
+	}
+</style>

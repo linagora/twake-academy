@@ -74,6 +74,7 @@ Centraliser dans un seul fichier de données (`src/data/modules.ts`) : clé, nom
 | Table des matières | Liens avec filet gauche 2 px, actif en rouge | `Module.html` |
 | Encadré info | Fond `--kb-info-bg`, icône info marine | `Module.html` |
 | Citation | `>` en Markdown : fond `--kb-bg-chip`, rayon 16 px, texte marine 17 px, dernier paragraphe « — Nom, fonction (source) » en 14 px ardoise ; pas de bordure gauche colorée | — |
+| Capture agrandissable | Toute image du contenu est un bouton (curseur loupe) qui l'ouvre en grand dans une fenêtre sur fond marine à 80 %, bouton de fermeture rond marine | — |
 | Cartes de parcours | Deux blanches + une marine (DSI) | `Main.html` |
 | Menu mobile | Plein écran, sélecteur de langue en deux boutons, liens 20 px en Inter Tight, rubriques de la barre latérale en cibles de 48 px (remplacent les puces de modules), défilement jusqu'à la page courante à l'ouverture, bouton marine en bas | `Mobile-Menu.html` (adapté, voir DECISIONS) |
 

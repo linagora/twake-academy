@@ -2,8 +2,9 @@
 /**
  * Cadre de page (remplace celui de Starlight) : en-tête collant, puis une grille
  * centrée « menu | contenu (+ table des matières) » comme dans les maquettes.
- * Pages sans menu (accueil, 404…) : pied de page LINAGORA.
+ * Pages sans menu (accueil, 404…) : pied de page LINAGORA. Captures agrandissables au clic (Agrandir.astro).
  */
+import Agrandir from '../components/Agrandir.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 
 const { hasSidebar, entry } = Astro.locals.starlightRoute;
@@ -25,6 +26,7 @@ const fullWidth = entry.data.fullWidth;
 		<div class="main-frame"><slot /></div>
 	</div>
 	{!hasSidebar && <SiteFooter />}
+	<Agrandir />
 </div>
 
 <style>

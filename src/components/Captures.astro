@@ -1,7 +1,7 @@
 ---
 /**
  * Captures d'un module côte à côte : le client web et l'application mobile (empilées sur téléphone).
- * Un clic (ou Entrée) sur une capture l'affiche en grand dans une fenêtre ; Échap ou le bouton la ferme.
+ * Un clic (ou Entrée) sur une capture l'affiche en grand, dans la fenêtre commune d'Agrandir.astro.
  * Usage :
  *   import web from './apercu-web.png';
  *   import mobile from './apercu-mobile.png';
@@ -20,7 +20,7 @@ interface Props {
 }
 const { web, mobile, legendeWeb, legendeMobile, alt } = Astro.props;
 const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
-const t = en ? { agrandir: 'Enlarge', fermer: 'Close' } : { agrandir: 'Agrandir', fermer: 'Fermer' };
+const t = en ? { agrandir: 'Enlarge' } : { agrandir: 'Agrandir' };
 const captures = [
 	{ classe: 'kb-captures__web', image: web, legende: legendeWeb, widths: [800, 1280, 1920], sizes: '(max-width: 50rem) 100vw, 720px' },
 	{ classe: 'kb-captures__mobile', image: mobile, legende: legendeMobile, widths: [360, 540, 1080], sizes: '(max-width: 50rem) 60vw, 220px' },
@@ -33,7 +33,7 @@ const captures = [
 			const texte = `${alt} : ${legende.toLowerCase()}`;
 			return (
 				<figure class={classe}>
-					<button type="button" class="kb-captures__ouvrir" data-grand={image.src} data-alt={texte} aria-label={`${t.agrandir} : ${texte}`}>
+					<button type="button" class="kb-captures__ouvrir" data-agrandir={image.src} aria-label={`${t.agrandir} : ${texte}`}>
 						<Image src={image} alt={texte} widths={widths} sizes={sizes} />
 					</button>
 					<figcaption>{legende}</figcaption>
@@ -41,30 +41,8 @@ const captures = [
 			);
 		})
 	}
-	<dialog class="kb-captures__fenetre">
-		<button type="button" class="kb-captures__fermer" aria-label={t.fermer}>×</button>
-		<img alt="" />
-	</dialog>
 </div>
 
-<script>
-	for (const bloc of document.querySelectorAll<HTMLElement>('.kb-captures')) {
-		const fenetre = bloc.querySelector('dialog')!;
-		const grande = fenetre.querySelector('img')!;
-		for (const bouton of bloc.querySelectorAll<HTMLButtonElement>('.kb-captures__ouvrir')) {
-			bouton.addEventListener('click', () => {
-				grande.src = bouton.dataset.grand!;
-				grande.alt = bouton.dataset.alt!;
-				fenetre.showModal();
-			});
-		}
-		fenetre.querySelector('.kb-captures__fermer')!.addEventListener('click', () => fenetre.close());
-		// Un clic hors de l'image (sur le fond) ferme aussi la fenêtre.
-		fenetre.addEventListener('click', (e) => {
-			if (e.target === fenetre) fenetre.close();
-		});
-	}
-</script>
 
 <style>
 	.kb-captures {
@@ -106,50 +84,6 @@ const captures = [
 		color: var(--kb-muted);
 		text-align: center;
 	}
-	/* Centrée à l'écran : position et marges explicites (la remise à zéro globale des marges annule le centrage natif). */
-	.kb-captures__fenetre {
-		position: fixed;
-		inset: 0;
-		margin: auto;
-		width: fit-content;
-		height: fit-content;
-		max-width: 96vw;
-		max-height: 96vh;
-		padding: 0;
-		border: 0;
-		border-radius: 12px;
-		background: #ffffff;
-		overflow: visible;
-	}
-	.kb-captures__fenetre::backdrop {
-		background: rgb(10 32 74 / 0.8);
-	}
-	.kb-captures__fenetre img {
-		display: block;
-		max-width: 96vw;
-		max-height: 96vh;
-		width: auto;
-		height: auto;
-		border-radius: 12px;
-	}
-	.kb-captures__fermer {
-		position: absolute;
-		top: -14px;
-		right: -14px;
-		width: 44px;
-		height: 44px;
-		border: 0;
-		border-radius: 50%;
-		background: var(--kb-navy);
-		color: #ffffff;
-		font-size: 26px;
-		line-height: 1;
-		cursor: pointer;
-	}
-	.kb-captures__fermer:focus-visible {
-		outline: 3px solid var(--kb-red);
-		outline-offset: 2px;
-	}
 	@media (max-width: 50rem) {
 		.kb-captures {
 			grid-template-columns: minmax(0, 1fr);
@@ -157,10 +91,6 @@ const captures = [
 		}
 		.kb-captures__mobile {
 			width: 60%;
-		}
-		.kb-captures__fermer {
-			top: 6px;
-			right: 6px;
 		}
 	}
 </style>
