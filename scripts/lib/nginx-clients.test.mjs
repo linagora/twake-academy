@@ -49,15 +49,16 @@ test('accessMaps : aiguillage (collaborateur, espace du compte, refus) dans un o
 test('spaceLocations : pas de location = /, refus interne, un emplacement par client', () => {
 	const loc = spaceLocations(clients);
 	assert.ok(!loc.includes('location = / {'));
+	assert.ok(loc.indexOf('error_page 403 /_refus/index.html;') < loc.indexOf('location'));
 	assert.match(loc, /location = \/_refus\/index\.html \{\n {4}internal;/);
-	assert.match(loc, /location \/_espaces\/ \{\n {4}if \(\$kb_aiguillage = refus\) \{ return 403; \}\n {4}if \(\$kb_aiguillage\) \{ return 302 \$kb_aiguillage; \}/);
-	assert.match(loc, /location \/docaposte\/ \{\n {4}if \(\$kb_client_docaposte = 0\) \{ return 403; \}/);
+	assert.match(loc, /location \^~ \/_espaces\/ \{\n {4}if \(\$kb_aiguillage = refus\) \{ return 403; \}\n {4}if \(\$kb_aiguillage\) \{ return 302 \$kb_aiguillage; \}/);
+	assert.match(loc, /location \^~ \/docaposte\/ \{\n {4}if \(\$kb_client_docaposte = 0\) \{ return 403; \}\n {4}error_page 403 \/_refus\/index\.html;\n {4}error_page 404 \/docaposte\/404\.html;/);
 	assert.match(loc, /error_page 404 \/docaposte\/404\.html;/);
 	assert.equal((loc.match(/Cache-Control "private, no-cache"/g) ?? []).length, 3);
 });
 
 test('interneGuard : collaborateurs seulement, client vers son espace', () => {
-	assert.match(interneGuard(), /if \(\$kb_aiguillage = refus\) \{ return 403; \}\nif \(\$kb_aiguillage\) \{ return 302 \$kb_aiguillage; \}\nerror_page 403 \/_refus\/index\.html;/);
+	assert.match(interneGuard(), /if \(\$kb_aiguillage = refus\) \{ return 403; \}\nif \(\$kb_aiguillage\) \{ return 302 \$kb_aiguillage; \}\n$/);
 });
 
 test('spacesPage FR et EN : version interne puis clients par identifiant ; refus sans nom', () => {

@@ -62,14 +62,14 @@ export function accessMaps(clients, { staffGroup, staffEmailDomain }) {
 export function spaceLocations(clients) {
 	const lines = [
 		HEADER,
+		'error_page 403 /_refus/index.html;',
 		'location = /_refus/index.html {',
 		'    internal;',
 		'    include /etc/nginx/snippets/security-headers.conf;',
 		'}',
-		'location /_espaces/ {',
+		'location ^~ /_espaces/ {',
 		'    if ($kb_aiguillage = refus) { return 403; }',
 		'    if ($kb_aiguillage) { return 302 $kb_aiguillage; }',
-		'    error_page 403 /_refus/index.html;',
 		'    include /etc/nginx/snippets/security-headers.conf;',
 		'    add_header Cache-Control "private, no-cache" always;',
 		'    try_files $uri $uri/index.html =404;',
@@ -77,7 +77,7 @@ export function spaceLocations(clients) {
 	];
 	for (const client of byId(clients)) {
 		lines.push(
-			`location /${client.id}/ {`,
+			`location ^~ /${client.id}/ {`,
 			`    if ($kb_client_${variable(client.id)} = 0) { return 403; }`,
 			'    error_page 403 /_refus/index.html;',
 			`    error_page 404 /${client.id}/404.html;`,
@@ -92,7 +92,7 @@ export function spaceLocations(clients) {
 
 /** À inclure dans chaque emplacement de la version interne : collaborateurs seulement ; un compte client part vers son espace. */
 export function interneGuard() {
-	return `${HEADER}\nif ($kb_aiguillage = refus) { return 403; }\nif ($kb_aiguillage) { return 302 $kb_aiguillage; }\nerror_page 403 /_refus/index.html;\n`;
+	return `${HEADER}\nif ($kb_aiguillage = refus) { return 403; }\nif ($kb_aiguillage) { return 302 $kb_aiguillage; }\n`;
 }
 
 const escape = (text) => String(text).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]);
