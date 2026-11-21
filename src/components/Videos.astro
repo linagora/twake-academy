@@ -6,7 +6,6 @@
  */
 import Icon from './Icon.astro';
 import VideoThumb from './VideoThumb.astro';
-import { LOCALE_ENTRIES } from '../lib/pages';
 import { embedUrl, hasVideoSection, pagePlaylist, pageVideos, playlistUrl, type Video } from '../lib/videos';
 
 const route = Astro.locals.starlightRoute;
@@ -65,16 +64,6 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 					))}
 					<div class="kb-videos__bar">
 						<h2 id="demos-video">{t('kb.videos.title')}</h2>
-						{LOCALE_ENTRIES.length > 1 && (
-							<div class="kb-videos__cc" role="group" aria-labelledby="kb-videos-cc" data-pagefind-ignore>
-								<span id="kb-videos-cc">{t('kb.videos.subtitles')}</span>
-								{LOCALE_ENTRIES.map(([code, data]) => (
-									<button type="button" data-cc={data.lang} aria-pressed={data.lang === lang ? "true" : "false"} lang={data.lang} title={data.label}>
-										{code.toUpperCase()}
-									</button>
-								))}
-							</div>
-						)}
 					</div>
 					<p class="kb-videos__note" data-pagefind-ignore>{t('kb.videos.note')}</p>
 				</div>
@@ -156,37 +145,6 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 		font-size: 20px;
 		letter-spacing: -0.01em;
 		color: #fff;
-	}
-	.kb-videos__cc {
-		display: flex;
-		gap: 8px;
-		align-items: center;
-		font-size: 13px;
-		color: var(--kb-on-navy-2);
-	}
-	.kb-videos__cc button {
-		min-width: 40px;
-		height: 28px;
-		padding: 0 10px;
-		border-radius: 999px;
-		border: 1px solid rgba(255, 255, 255, 0.25);
-		background: transparent;
-		color: #fff;
-		font: inherit;
-		font-size: 13px;
-		cursor: pointer;
-		position: relative;
-	}
-	.kb-videos__cc button::after {
-		content: '';
-		position: absolute;
-		inset: -8px -2px;
-	}
-	.kb-videos__cc button[aria-pressed='true'] {
-		background: #fff;
-		border-color: #fff;
-		color: var(--kb-navy);
-		font-weight: 600;
 	}
 	.kb-videos__note {
 		margin: 0;
