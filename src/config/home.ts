@@ -27,7 +27,7 @@ export const HOME_VIDEOS = {
 
 /** Cartes « Par où commencer ? ». Une carte sans page cible s'affiche sans lien. */
 export const PATHS: { key: 'users' | 'admins' | 'cio'; path: string; dark?: boolean }[] = [
-	{ key: 'users', path: 'guides' },
+	{ key: 'users', path: 'modules' },
 	{ key: 'admins', path: 'administration' },
-	{ key: 'cio', path: 'guides/migration', dark: true },
+	{ key: 'cio', path: 'deployer/migration', dark: true },
 ];

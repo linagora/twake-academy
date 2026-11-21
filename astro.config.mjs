@@ -36,7 +36,18 @@ export default defineConfig({
 	// Cache de contenu séparé par build : aucune entrée d'un autre build ne peut resservir.
 	cacheDir: `./node_modules/.astro-${build.replace(':', '-')}`,
 	// Astro n'ajoute pas le préfixe à la cible d'une redirection : elle est donnée entière.
-	redirects: { '/': client ? `/${client.id}/fr/` : '/fr/' },
+	redirects: {
+		'/': client ? `/${client.id}/fr/` : '/fr/',
+		// Pages déplacées de « Déployer » vers « Pourquoi Twake.ai » (2026-11-21).
+		...Object.fromEntries(
+			['fr', 'en'].flatMap((langue) =>
+				['couverture-m365', 'feuille-de-route'].map((page) => [
+					`/${langue}/deployer/${page}/`,
+					`${client ? `/${client.id}` : ''}/${langue}/pourquoi-twake/${page}/`,
+				])
+			)
+		),
+	},
 	markdown: {
 		// Retire les blocs <Interne> du build public avant toute compilation.
 		processor: satteri({

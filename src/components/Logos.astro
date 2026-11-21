@@ -30,7 +30,7 @@ const logos = noms.split(',').map((n) => n.trim()).filter(Boolean).map((nom) => 
 });
 ---
 
-<span class="kb-logos" style={`--taille:${taille}px`}>
+<span class="kb-logos not-content" style={`--taille:${taille}px`}>
 	{logos.map(({ nom, image }) => <Image src={image} alt={decoratifs ? '' : (NOMS[nom] ?? nom)} height={taille * 2} />)}
 </span>
 
@@ -41,6 +41,11 @@ const logos = noms.split(',').map((n) => n.trim()).filter(Boolean).map((nom) => 
 		align-items: center;
 		gap: 6px;
 		vertical-align: middle;
+	}
+	/* Logo seul sur sa ligne (hors tableau ou paragraphe) : espacé du texte qui suit. */
+	:global(.sl-markdown-content) > .kb-logos {
+		display: flex;
+		margin: 4px 0 20px;
 	}
 	.kb-logos :global(img) {
 		display: block;
