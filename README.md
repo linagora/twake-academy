@@ -157,4 +157,4 @@ Les personnes invitées d'un espace se listent dans `clients/<id>/invites.local.
 En production, les espaces sont servis par l'image interne sous `https://twake-academy-interne.twake.app/<id>/`. « Se connecter » (site public) mène à la page de connexion : collaborateur LINAGORA par le SSO, client par adresse e-mail et mot de passe.
 
 - `scripts/deploy-k8s.sh comptes` crée les comptes des personnes invitées (mots de passe dans `clients/<id>/mots-de-passe.local.txt`, à transmettre, jamais versionné) ; `--reinitialiser <id>` en régénère ; à lancer avant le premier `scripts/deploy-k8s.sh` ;
-- `KB_DOCKER='sudo docker' npm run check:acces-clients` vérifie les accès sur l'image interne (simulateur de SSO) (depuis une copie normale du dépôt : la construction de l'image échoue dans un worktree Git, où `.git` est un fichier).
+- `KB_DOCKER='sudo docker' npm run check:acces-clients` vérifie les accès sur l'image interne, derrière le simulateur de SSO ; à lancer depuis une copie normale du dépôt (la construction de l'image échoue dans un worktree Git, où `.git` est un fichier).
