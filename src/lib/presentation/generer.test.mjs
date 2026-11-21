@@ -14,7 +14,7 @@ const meta = { titre: 'Test', langue: 'fr', date: new Date('2026-11-21T10:00:00Z
 async function diapos() {
 	const icone = await img('presentation/icones/eclair.png');
 	const carte = (n) => ({ icone, titre: `Carte ${n}`, texte: `Texte de la carte ${n}` });
-	const images = [await img('src/content/docs/fr/modules/mail/diapo-mobile.png'), await img('src/content/docs/fr/modules/mail/diapo-web.png')];
+	const images = [await img('src/content/docs/fr/modules/mail/apercu-mobile.png'), await img('src/content/docs/fr/modules/mail/apercu-web.png')];
 	return {
 		couverture: { source: 'test#couverture', gabarit: 'couverture', champs: { surtitre: 'PRÉSENTATION', titre: 'La suite collaborative', accent: 'souveraine', texte: 'R&D <ouverte>', notes: 'Note de couverture' } },
 		intercalaire: { source: 'test#intercalaire', gabarit: 'intercalaire', champs: { numero: '01', titre: 'Twake\nWorkplace', sous_titre: 'La suite', photo: await img('presentation/photos/workplace.png') } },

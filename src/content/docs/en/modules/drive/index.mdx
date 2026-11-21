@@ -1,0 +1,95 @@
+---
+title: Twake Drive
+description: Secure, synced shared folders with centralized administration.
+audience: public
+module: drive
+tagline: Capitalize on your knowledge and documents.
+tags: [Web client, Sync client, Secure sharing]
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Partager par lien sécurisé", en: "Share via a secure link" }
+  - youtube: A_COMPLETER
+    titre: { fr: "Synchroniser ses fichiers sur PC", en: "Sync your files to your PC" }
+diapos:
+  - id: drive
+    gabarit: module
+    titre: Capitalize on your knowledge and documents
+    sous_titre: Secure, synced shared folders with centralized administration
+    points:
+      - Fast, intuitive web interface
+      - Real-time sync on your PC
+      - "Centralized administration of shares and groups: named shares, link sharing, passwords, expiry periods…"
+      - 3 security audits and penetration tests
+    encart:
+      titre: B2C
+      valeur: "60,000+"
+      texte: users
+    images: [./apercu-mobile.png, ./apercu-web.png]
+    legendes: [Mobile app, Web client]
+    cartes:
+      - icone: synchro
+        titre: Backups
+        texte: Files available on your PC and backed up on the web; version history preserved.
+      - icone: eclair
+        titre: Real time
+        texte: Fast propagation of changes to secure collaborative work and avoid conflicts.
+      - icone: equipe
+        titre: Administration
+        texte: Centralized management of shares and dynamic sharing groups.
+      - icone: ecrans
+        titre: Cross-platform
+        texte: All browsers and systems.
+    notes: "Twake Drive: secure sharing, sync, security audits and penetration tests, 60,000+ B2C users."
+sidebar:
+  order: 5
+---
+
+import Videos from '../../../../../components/Videos.astro';
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Captures from '../../../../../components/Captures.astro';
+import web from './apercu-web.png';
+import mobile from './apercu-mobile.png';
+
+<Videos />
+
+## Key points
+
+<Essentiel>
+
+- **Backups**: files available on your PC and backed up on the web; version history preserved.
+- **Real time**: fast propagation of changes to secure collaborative work and avoid conflicts.
+- **Administration**: centralized management of shares and dynamic sharing groups.
+- **Cross-platform**: all browsers and systems.
+
+</Essentiel>
+
+## Overview
+
+Twake Drive brings together the folders and documents of individuals and teams: a fast web interface, real-time sync on the workstation and shares managed centrally. It has undergone three security audits and penetration tests, and has more than 60,000 B2C users.
+
+<Captures web={web} mobile={mobile} legendeWeb="Web client" legendeMobile="Mobile app" alt="Twake Drive on a demo folder" />
+
+## On the web, on the desktop and on mobile
+
+- **Web client**: a fast, intuitive interface, in every browser.
+- **Sync client**: your files stay available on your PC and are backed up on the web, in real time; version history is preserved.
+- **Mobile app**: your folders and documents on your phone.
+
+Changes propagate quickly, which secures collaborative work and avoids version conflicts.
+
+## Share securely
+
+- **Named shares** with designated people, or **link sharing**.
+- **Link protection** with a password and an expiry period.
+- **Dynamic sharing groups**, managed centrally.
+- **Sharing between Twake instances**: a document can be shared directly with someone who has their own Twake.
+
+## Documents, notes and tables in one place
+
+The [office suite](/en/modules/bureautique/) opens directly in the Drive and stays compatible with Microsoft Office formats. Docs notes and [Grist](/en/modules/grist/) databases are Drive files too: they sit next to the documents of the same project, are shared with the folder rights already in place, and are found with the same search.
+
+## Technologies used
+
+Twake Drive is free software developed by LINAGORA, under the AGPL v3 license. It relies on cozy-stack, the server at the heart of Twake.ai, which serves the applications, handles authentication and syncs data with the mobile apps.
+
+Links: [Twake Drive website](https://twake-drive.com/) · [Twake Drive source code](https://github.com/linagora/twake-drive) · [cozy-stack source code](https://github.com/linagora/cozy-stack) · [cozy-stack documentation](https://docs.cozy.io/en/cozy-stack/)

@@ -36,6 +36,7 @@ Toutes depuis `studio/`.
 | `npm run secrets` | Copie la clé Gradium et les voix depuis OpenBao (voir Secrets) |
 | `npm run login` | Ouvre le navigateur sur l'écran virtuel, accessible en VNC, pour se connecter au SSO |
 | `npm run explorer -- <url> --langue fr [--clic "role:Nom"]… [--sortie nom]` | Lecture seule : capture et arbre d'accessibilité après chaque clic, dans `out/exploration/` |
+| `npm run apercu -- <module> --langue fr\|en [--vue fichier.png]` | Aperçus produit de la page module et de sa diapo (`apercus/<module>.yml`) : captures plein écran, sans cadre ni flou, enregistrées à côté de la page. Les données réelles sont retirées de l'affichage (`retirer`, sélecteurs CSS, texte ou `{ fr, en }`) et la vue montre des données de démo. Lecture seule ; langue du compte remise en français à la fin |
 | `npm run tournage -- <module/action> --langue fr\|en --mode repetition\|captures\|film [--voix]` | Joue le scénario : répétition, captures (dans le dossier de la page) ou film (`out/<module>/<action>/<langue>/rush.mp4` et `reperes.json`) |
 | `npm run voix -- generer <module/action> --langue fr\|en` | Synthétise les phrases du scénario (`voix/`, `voix.json` avec les durées) |
 | `npm run voix -- essai --langue fr --texte "…"` · `definir --langue en --voix <id>` · `cloner <wav> --langue fr` | Essai d'une voix, choix ou clonage |

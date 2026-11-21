@@ -1,0 +1,56 @@
+---
+title: MCP Twake.ai
+description: Toute la plateforme Twake.ai dans vos agents IA, avec une installation en un clic.
+audience: public
+module: mcp
+tagline: Une installation connecte tout agent IA à Mail, Agenda, Drive, Chat, Space et Project.
+tags: [Agents IA, Model Context Protocol, Open source]
+sidebar:
+  order: 9
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+## L’essentiel
+
+<Essentiel>
+
+- **Six serveurs MCP, une installation** : Mail (JMAP), Agenda et contacts (CalDAV, CardDAV), Drive, Chat (Matrix), Space, Project.
+- **Tous les grands agents IA** : Claude Code, Hermes, Claude Desktop, Cursor, VS Code, et un export prêt pour tout autre.
+- **Une connexion, aucun secret dans les agents** : OIDC avec PKCE, jeton dans le trousseau du système, jetons frais pour chaque serveur.
+- **L’utilisateur approuve chaque écriture** : les lectures sont immédiates ; brouillons, messages et modifications sont soumis à approbation.
+
+</Essentiel>
+
+## Aperçu
+
+Le [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) est le standard ouvert qui relie un agent IA à des outils et à des données. MCP Twake.ai installe et connecte les six serveurs MCP open source de la plateforme : on demande en langage courant « Résume mes e-mails non lus d’aujourd’hui » ou « Quelles tâches arrivent à échéance cette semaine ? », et l’agent lit ou agit dans Twake.
+
+## Installation en un clic
+
+```bash
+npx mcp-twake-ai setup
+```
+
+L’assistant d’installation pose quelques questions et ne change rien avant votre confirmation : votre adresse Twake.ai, une connexion unique auprès de votre fournisseur d’identité, puis le choix des agents et des services. Chaque agent reçoit une entrée par service (`twake-mail`, `twake-dav`…).
+
+| Serveur MCP | Service Twake.ai | Protocole |
+|---|---|---|
+| mcp-twake-mail | Twake Mail | JMAP |
+| mcp-twake-dav | Agenda et contacts | CalDAV / CardDAV |
+| mcp-twake-drive | Twake Drive | API cozy-stack |
+| mcp-twake-chat | Twake Chat | Matrix |
+| mcp-twake-space | Twake Space | API Twake Space |
+| mcp-twake-project | Twake Project | API Twake Project |
+
+## Sécurité : vous gardez la main
+
+- **Aucun mot de passe ni jeton** n’est écrit dans la configuration d’un agent : le jeton de rafraîchissement reste dans le trousseau du système d’exploitation, et chaque serveur reçoit un jeton d’accès frais quand il en a besoin.
+- **Chaque écriture est approuvée par vous** : l’agent montre l’action exacte (destinataire, objet, dossier…) et n’agit qu’après votre accord.
+- **Approbation par lot** : avant une série d’écritures (plusieurs tâches, plusieurs fichiers, plusieurs brouillons), l’agent propose une seule approbation pour la liste exacte ; tout ce qui n’y figure pas demande à nouveau votre accord.
+
+## Technologies utilisées
+
+MCP Twake.ai et ses six serveurs sont des logiciels libres développés par LINAGORA, sous licence AGPL-3.0, publiés sur npm.
+
+Liens : [code source de mcp-twake-ai](https://github.com/linagora/mcp-twake-ai) · [Model Context Protocol](https://modelcontextprotocol.io/) · [API de Twake.ai](/fr/technologie/api/)

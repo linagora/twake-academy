@@ -16,6 +16,8 @@ export interface Module {
 	pill?: string;
 	/** Tracé SVG au trait (viewBox 24). */
 	icon: string;
+	/** Module annoncé, pas encore disponible : mention « Bientôt disponible » sur sa carte et sa page. */
+	bientot?: boolean;
 }
 
 export const MODULES: Module[] = [
@@ -39,12 +41,21 @@ export const MODULES: Module[] = [
 	},
 	{
 		key: 'office',
-		name: { fr: 'Bureautique', en: 'Office' },
-		product: { fr: 'Bureautique', en: 'Office suite' },
+		name: { fr: 'OnlyOffice', en: 'OnlyOffice' },
+		product: { fr: 'OnlyOffice', en: 'OnlyOffice' },
 		color: '#0E7C70',
 		tint: '#E6F6F4',
 		pill: '#BDEBE4',
 		icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+	},
+	{
+		key: 'docs',
+		name: { fr: 'Docs', en: 'Docs' },
+		product: { fr: 'Docs', en: 'Docs' },
+		color: '#5F3DC4',
+		tint: '#F3F0FF',
+		pill: '#DCD2FB',
+		icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
 	},
 	{
 		key: 'visio',
@@ -63,6 +74,16 @@ export const MODULES: Module[] = [
 		tint: '#FCEEF3',
 		pill: '#F9C9DA',
 		icon: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+	},
+	{
+		key: 'signature',
+		name: { fr: 'Signature', en: 'Signature' },
+		product: { fr: 'Signature électronique', en: 'Electronic signature' },
+		color: '#C2255C',
+		tint: '#FFF0F6',
+		pill: '#FCC2D7',
+		icon: '<path d="M3 17c3-1 5-6 7-6s-1 7 2 7 3-4 5-4 2 2 4 2"/><path d="M3 21h18"/>',
+		bientot: true,
 	},
 	{
 		key: 'agenda',
@@ -92,6 +113,15 @@ export const MODULES: Module[] = [
 		icon: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M21 5h-4"/>',
 	},
 	{
+		key: 'mcp',
+		name: { fr: 'MCP', en: 'MCP' },
+		product: { fr: 'MCP Twake.ai', en: 'Twake.ai MCP' },
+		color: '#D9480F',
+		tint: '#FFF4E6',
+		pill: '#FFD8A8',
+		icon: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0Z"/><path d="M12 18v4"/>',
+	},
+	{
 		key: 'grist',
 		name: { fr: 'Grist', en: 'Grist' },
 		product: { fr: 'Grist', en: 'Grist' },
@@ -101,10 +131,11 @@ export const MODULES: Module[] = [
 	},
 	{
 		key: 'softphone',
-		name: { fr: 'Softphone', en: 'Softphone' },
-		product: { fr: 'Softphone', en: 'Softphone' },
+		name: { fr: 'Softphonie', en: 'Softphone' },
+		product: { fr: 'Softphonie', en: 'Softphone' },
 		color: '#455269',
 		tint: '#F1F3F5',
+		bientot: true,
 		icon: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
 	},
 ];

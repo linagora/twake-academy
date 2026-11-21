@@ -23,6 +23,7 @@ const modules = moduleEntries(await pagesById(), locale);
 					<a class="kb-module-card" href={entry.href}>
 						<ModuleIcon module={entry.module.key} size={48} class="kb-module-card__icon" />
 						<span class="kb-module-card__name">{localized(entry.module.name, locale)}</span>
+						{entry.module.bientot && <span class="kb-module-card__bientot">{Astro.locals.t('kb.module.bientot')}</span>}
 						{entry.description && <span class="kb-module-card__desc">{entry.description}</span>}
 					</a>
 				</li>
@@ -51,6 +52,15 @@ const modules = moduleEntries(await pagesById(), locale);
 		background: #fff;
 		color: var(--kb-ink);
 		text-decoration: none;
+	}
+	.kb-module-card__bientot {
+		align-self: flex-start;
+		padding: 3px 10px;
+		border-radius: 999px;
+		background: var(--kb-pink-50);
+		color: var(--kb-red-dark);
+		font-size: 12px;
+		font-weight: 600;
 	}
 	.kb-module-card:hover {
 		border-color: var(--kb-navy);

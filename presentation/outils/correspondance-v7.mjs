@@ -104,6 +104,8 @@ export const FIXES = [
 	},
 ];
 
+// Icônes, logos et photos de la charte. Les captures des modules ne viennent jamais de la V7 : elles sont faites
+// par le studio (npm run apercu, captures mobiles par ADB), sur des données de démo.
 export const IMAGES = [
 	{ diapo: 22, forme: 'Picture 21', sortie: 'presentation/icones/feuille.png' },
 	{ diapo: 22, forme: 'Picture 16', sortie: 'presentation/icones/eclair.png' },
@@ -115,10 +117,4 @@ export const IMAGES = [
 	{ diapo: 27, forme: 'Logo Twake Drive', sortie: 'presentation/logos/drive.png' },
 	{ diapo: 53, forme: 'Logo Twake Ai', sortie: 'presentation/logos/twake-ai.png' },
 	{ diapo: 16, forme: 'Picture 2', sortie: 'presentation/photos/workplace.png' },
-	{ diapo: 22, forme: 'Picture 10', sortie: 'src/content/docs/fr/modules/mail/diapo-mobile.png' },
-	{ diapo: 22, forme: 'Picture 11', sortie: 'src/content/docs/fr/modules/mail/diapo-web.png' },
-	{ diapo: 22, forme: 'Picture 10', langue: 'en', sortie: 'src/content/docs/en/modules/mail/diapo-mobile.png' },
-	{ diapo: 22, forme: 'Picture 11', langue: 'en', sortie: 'src/content/docs/en/modules/mail/diapo-web.png' },
-	{ diapo: 27, forme: 'Picture 14', sortie: 'src/content/docs/fr/modules/drive/diapo-mobile.png' },
-	{ diapo: 27, forme: 'Picture 15', sortie: 'src/content/docs/fr/modules/drive/diapo-web.png' },
 ];

@@ -57,3 +57,16 @@ export function organizeModules(
 export function flattenLinks(entries: SidebarEntry[]): SidebarLink[] {
 	return entries.flatMap((entry) => (entry.type === 'link' ? [entry] : flattenLinks(entry.entries)));
 }
+
+/**
+ * Pages rangées chacune dans son dossier (technologie/twake-iam/index.mdx) : dans une rubrique, un dossier qui
+ * ne contient qu'une page devient un simple lien, au titre de la page. Les rubriques elles-mêmes restent des groupes.
+ */
+export function pagesSeules(entries: SidebarEntry[]): SidebarEntry[] {
+	const replier = (entry: SidebarEntry): SidebarEntry => {
+		if (entry.type === 'link') return entry;
+		const enfants = entry.entries.map(replier);
+		return enfants.length === 1 && enfants[0].type === 'link' ? enfants[0] : { ...entry, entries: enfants };
+	};
+	return entries.map((entry) => (entry.type === 'group' ? { ...entry, entries: entry.entries.map(replier) } : entry));
+}

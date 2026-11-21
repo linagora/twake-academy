@@ -103,6 +103,7 @@
 	"kb.home.path.cio.title": "Je prépare une migration",
 	"kb.home.path.cio.text": "Architecture, phasage de bascule, migration en bloc ou par vagues, exploitation.",
 	"kb.home.path.cio.cta": "Lire le guide de migration",
+	"kb.module.bientot": "Bientôt disponible",
 	"kb.sidebar.overview": "Présentation",
 	"kb.user.signedIn": "Connecté",
 	"pagefind.clear_search": "Effacer",

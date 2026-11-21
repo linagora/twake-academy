@@ -24,7 +24,7 @@ diapos:
       Twake Mail is built on Apache James, developed within the Apache Foundation.
       It is the collaborative email solution that reduces your environmental footprint.
       It integrates seamlessly with the other Twake.ai components.
-    images: [./diapo-mobile.png, ./diapo-web.png]
+    images: [./apercu-mobile.png, ./apercu-web.png]
     legendes: [Mobile app, Web client]
     cartes:
       - icone: feuille
@@ -44,6 +44,9 @@ sidebar:
 import Videos from '../../../../../components/Videos.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
 import ModuleActions from '../../../../../components/ModuleActions.astro';
+import Captures from '../../../../../components/Captures.astro';
+import web from './apercu-web.png';
+import mobile from './apercu-mobile.png';
 
 <Videos />
 
@@ -57,18 +60,43 @@ import ModuleActions from '../../../../../components/ModuleActions.astro';
 
 </Essentiel>
 
-## What would you like to do?
-
-<ModuleActions module="mail" />
-
 ## Overview
 
 Twake Mail is built on the Apache James server, developed within the Apache Software Foundation. It is a collaborative mail suite that reduces your environmental footprint and integrates seamlessly with the rest of Twake.ai: open a Drive file straight from an email, find your contacts everywhere.
 
-Available as a web client and a mobile app.
+<Captures web={web} mobile={mobile} legendeWeb="Web client" legendeMobile="Mobile app" alt="Twake Mail on a folder of demo e-mails" />
 
-![Inbox of the Twake Mail web client](./mail.jpg)
+## What would you like to do?
+
+<ModuleActions module="mail" />
+
+## Advanced features
+
+Twake Mail covers the needs of a business mail service:
+
+- **Delegation** of your mailbox and **shared mailboxes** (team mailboxes);
+- **Multiple signatures**, **out-of-office messages** and **forwarding**;
+- **Sorting rules** and message filtering;
+- **Multiple quotas** and **double-bottom trash**: a deleted message can be restored;
+- **Labels** and contact autocomplete.
+
+Multi-device use, real-time sending and data exchange.
+
+## JMAP, the successor to IMAP
+
+Twake Mail is the first universal mail suite built on [JMAP](https://jmap.io/), an open IETF standard ([RFC 8620](https://www.rfc-editor.org/rfc/rfc8620) for the protocol, [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621) for e-mail):
+
+- **Lean**: a stateless protocol, reliable on unstable networks, that saves the battery of mobile devices;
+- **Fast**: a single HTTP request is often enough to resync, and new messages arrive by instant push rather than by regular polling of the server;
+- **A web standard**: JSON over HTTP, which goes through the same network equipment as any web application.
 
 :::tip[Good to know]
-JMAP is the successor to IMAP: a faster, leaner protocol, and LINAGORA's teams help write its standards.
+LINAGORA's teams help write the JMAP standards, and contributed the JMAP implementation in Apache James.
 :::
+
+## Technologies used
+
+- **Server**: Twake Mail adapts and extends [Apache James](https://james.apache.org/), the Apache Software Foundation's mail server (Apache 2.0 license), which speaks SMTP, LMTP, POP3, IMAP, ManageSieve and JMAP. LINAGORA's extensions (filtering, team mailboxes, encrypted mailboxes, rate limiting, restoring deleted e-mails…) are published under the AGPL-3.0 license.
+- **Mobile app**: a cross-platform JMAP client, under the AGPL-3.0 license, that works with any JMAP server.
+
+Links: [Twake Mail website](https://twake-mail.com/) · [server source code](https://github.com/linagora/tmail-backend) · [mobile app source code](https://github.com/linagora/tmail-flutter) · [Apache James](https://james.apache.org/) · [JMAP](https://jmap.io/)

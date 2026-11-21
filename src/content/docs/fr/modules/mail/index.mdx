@@ -24,7 +24,7 @@ diapos:
       Twake Mail est construit sur le serveur Apache James, développé au sein de la Fondation Apache.
       C’est la solution de messagerie collaborative qui réduit votre impact environnemental.
       Elle s’intègre de manière transparente aux autres composants de Twake.ai.
-    images: [./diapo-mobile.png, ./diapo-web.png]
+    images: [./apercu-mobile.png, ./apercu-web.png]
     legendes: [Application mobile, Client web]
     cartes:
       - icone: feuille
@@ -45,6 +45,9 @@ import Videos from '../../../../../components/Videos.astro';
 import Interne from '../../../../../components/Interne.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
 import ModuleActions from '../../../../../components/ModuleActions.astro';
+import Captures from '../../../../../components/Captures.astro';
+import web from './apercu-web.png';
+import mobile from './apercu-mobile.png';
 
 <Videos />
 
@@ -58,21 +61,46 @@ import ModuleActions from '../../../../../components/ModuleActions.astro';
 
 </Essentiel>
 
-## Que voulez-vous faire ?
-
-<ModuleActions module="mail" />
-
 ## Aperçu
 
 Twake Mail est construit sur le serveur Apache James, développé au sein de la Fondation Apache. C’est une messagerie collaborative qui réduit votre impact environnemental et s’intègre de manière transparente aux autres composants de Twake.ai : on accède à un fichier du Drive directement depuis ses mails, on retrouve ses contacts partout.
 
-Disponible en client web et en application mobile.
+<Captures web={web} mobile={mobile} legendeWeb="Client web" legendeMobile="Application mobile" alt="Twake Mail sur un dossier de mails de démonstration" />
 
-![Boîte de réception du client web Twake Mail](./mail.jpg)
+## Que voulez-vous faire ?
+
+<ModuleActions module="mail" />
+
+## Les fonctions avancées
+
+Twake Mail couvre les besoins d’une messagerie d’entreprise :
+
+- **Délégation** de sa boîte aux lettres et **boîtes partagées** (boîtes d’équipe) ;
+- **Signatures multiples**, **messages d’absence** et **transfert** ;
+- **Règles de tri** et filtrage des messages ;
+- **Quotas multiples** et **corbeille double fond** : un message supprimé peut être restauré ;
+- **Libellés** et autocomplétion des contacts.
+
+Usage multi-appareils, envoi d’e-mails et échange de données en temps réel.
+
+## JMAP, le successeur d’IMAP
+
+Twake Mail est la première messagerie universelle basée sur [JMAP](https://jmap.io/), un standard ouvert de l’IETF ([RFC 8620](https://www.rfc-editor.org/rfc/rfc8620) pour le protocole, [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621) pour le courrier électronique) :
+
+- **Sobre** : un protocole sans état, fiable sur des réseaux instables, qui économise la batterie des appareils mobiles ;
+- **Rapide** : une seule requête HTTP suffit souvent pour se resynchroniser, et les nouveaux messages arrivent par notification instantanée plutôt que par interrogation régulière du serveur ;
+- **Standard du web** : JSON sur HTTP, qui passe par les mêmes équipements réseau que n’importe quelle application web.
 
 :::tip[Bon à savoir]
-JMAP est le successeur d’IMAP : un protocole plus performant et plus sobre, dont les équipes LINAGORA participent à l’écriture des standards.
+Les équipes LINAGORA participent à l’écriture des standards JMAP, et ont contribué l’implémentation de JMAP dans Apache James.
 :::
+
+## Technologies utilisées
+
+- **Serveur** : Twake Mail adapte et enrichit [Apache James](https://james.apache.org/), le serveur de messagerie de la Fondation Apache (licence Apache 2.0), qui parle SMTP, LMTP, POP3, IMAP, ManageSieve et JMAP. Les extensions de LINAGORA (filtrage, boîtes d’équipe, boîtes chiffrées, limitation de débit, restauration des mails supprimés…) sont publiées sous licence AGPL-3.0.
+- **Application mobile** : un client JMAP multiplateforme, sous licence AGPL-3.0, utilisable avec tout serveur JMAP.
+
+Liens : [site de Twake Mail](https://twake-mail.com/) · [code source du serveur](https://github.com/linagora/tmail-backend) · [code source de l’application mobile](https://github.com/linagora/tmail-flutter) · [Apache James](https://james.apache.org/) · [JMAP](https://jmap.io/)
 
 <Interne>
 

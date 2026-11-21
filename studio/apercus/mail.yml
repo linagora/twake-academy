@@ -1,0 +1,22 @@
+# Aperçu de Twake Mail pour la page module et sa diapo : le dossier de démo (mails fictifs, donnees/mail-boite-demo.yml).
+# Les dossiers personnels, les boîtes d'équipe et les libellés sont retirés de l'affichage, pas du compte ;
+# seul reste le dossier de démo de la langue.
+id: mail
+page: modules/mail
+# Mail suit la langue du compte Twake : l'aperçu anglais la bascule, puis la remet en français.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+vues:
+  - fichier: apercu-web.png
+    url:
+      fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+      en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+    gestes:
+      - { action: attendre, cible: { role: table, name: Messages } }
+    pause: 4

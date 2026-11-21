@@ -1,0 +1,56 @@
+---
+title: Twake.ai MCP
+description: The whole Twake.ai platform inside your AI agents, with a one-click install.
+audience: public
+module: mcp
+tagline: One install connects any AI agent to Mail, Calendar, Drive, Chat, Space and Project.
+tags: [AI agents, Model Context Protocol, Open source]
+sidebar:
+  order: 9
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+## Key points
+
+<Essentiel>
+
+- **Six MCP servers, one install**: Mail (JMAP), Calendar and contacts (CalDAV, CardDAV), Drive, Chat (Matrix), Space, Project.
+- **All the major AI agents**: Claude Code, Hermes, Claude Desktop, Cursor, VS Code, and an export ready for any other.
+- **One connection, no secrets in the agents**: OIDC with PKCE, token in the system keychain, fresh tokens for each server.
+- **The user approves every write**: reads are immediate; drafts, messages and changes require approval.
+
+</Essentiel>
+
+## Overview
+
+The [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) is the open standard that connects an AI agent to tools and data. Twake.ai MCP installs and connects the six open source MCP servers of the platform: you ask in plain words, "Summarize my unread emails from today" or "Which tasks are due this week?", and the agent reads or acts in Twake.
+
+## One-click install
+
+```bash
+npx mcp-twake-ai setup
+```
+
+The guided setup asks a few questions and changes nothing before you confirm: your Twake.ai address, a single sign-in at your identity provider, then the choice of agents and services. Each agent gets one entry per service (`twake-mail`, `twake-dav`…).
+
+| MCP server | Twake.ai service | Protocol |
+|---|---|---|
+| mcp-twake-mail | Twake Mail | JMAP |
+| mcp-twake-dav | Calendar and contacts | CalDAV / CardDAV |
+| mcp-twake-drive | Twake Drive | cozy-stack API |
+| mcp-twake-chat | Twake Chat | Matrix |
+| mcp-twake-space | Twake Space | Twake Space API |
+| mcp-twake-project | Twake Project | Twake Project API |
+
+## Security: you stay in control
+
+- **No password or token** is written into an agent's configuration: the refresh token stays in the operating system's keychain, and each server gets a fresh access token whenever it needs one.
+- **Every write is approved by you**: the agent shows the exact action (recipient, subject, folder…) and acts only after your OK.
+- **Batch approval**: before a series of writes (several tasks, several files, several drafts), the agent proposes one approval for the exact list; anything not in the list asks for your OK again.
+
+## Technologies used
+
+Twake.ai MCP and its six servers are free software developed by LINAGORA, under the AGPL-3.0 license, published on npm.
+
+Links: [mcp-twake-ai source code](https://github.com/linagora/mcp-twake-ai) · [Model Context Protocol](https://modelcontextprotocol.io/) · [Twake.ai APIs](/en/technologie/api/)
