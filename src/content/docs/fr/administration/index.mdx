@@ -14,6 +14,18 @@ import Liaisons from '../../../../components/schema/Liaisons.astro';
 
 Un panneau d’administration unique permet aux administrateurs d’une organisation de piloter ses membres, leurs droits, les espaces de travail, la messagerie et les domaines. Toutes les actions des administrateurs sont tracées et consultables.
 
+## Le tableau de bord d’administration
+
+Les propriétaires et les administrateurs ouvrent le tableau de bord depuis l’icône **Business** de leur workplace ; les autres membres ne la voient pas. Il réunit l’organisation, les utilisateurs, les équipes, la facturation et la configuration du chat et de la messagerie. Les captures ci-dessous montrent l’interface en anglais, sur des données de démonstration.
+
+![Le tableau de bord, rubrique Organization : le bandeau qui invite à configurer le domaine, le nom de l’organisation, et les applications activées pour les membres (Drive, Chat, Mail, Notes, Visio, Calendar)](./01-organisation.png)
+
+Le nom de l’organisation, la vérification de son domaine (un enregistrement TXT à poser chez le bureau d’enregistrement, jusqu’à 48 heures de propagation) et les applications proposées aux membres. Le domaine de messagerie se configure avec les enregistrements MX, SPF, DKIM et DMARC.
+
+Documentation complète du tableau de bord, en anglais : [business.support.twake.app](https://business.support.twake.app/).
+
+## Les utilisateurs et leurs rôles
+
 <Schema legende="Ce que pilotent les administrateurs depuis le panneau d’administration unique">
 <Couche titre="Administrateurs" precision="plusieurs par organisation, actions tracées" ton="rouge">
 
@@ -43,17 +55,14 @@ Un panneau d’administration unique permet aux administrateurs d’une organisa
 </Couche>
 </Schema>
 
-## Le tableau de bord d’administration
+<Essentiel icones="utilisateurs, cadenas, oeil, couches">
 
-Les propriétaires et les administrateurs ouvrent le tableau de bord depuis l’icône **Business** de leur workplace ; les autres membres ne la voient pas. Il réunit l’organisation, les utilisateurs, les équipes, la facturation et la configuration du chat et de la messagerie. Les captures ci-dessous montrent l’interface en anglais, sur des données de démonstration.
+- **Rôles** : plusieurs administrateurs par organisation, avec des rôles d’administrateur ou de modérateur.
+- **Accès** : des droits fins sur les dossiers, les chats, les listes et les mots de passe partagés ; dynamiques par équipe.
+- **Traçabilité** : toutes les actions des administrateurs sont tracées et consultables.
+- **Espaces** : création d’espaces de partage de fichiers, de mots de passe, de chats d’équipe et de listes.
 
-### L’organisation
-
-![Le tableau de bord, rubrique Organization : le bandeau qui invite à configurer le domaine, le nom de l’organisation, et les applications activées pour les membres (Drive, Chat, Mail, Notes, Visio, Calendar)](./01-organisation.png)
-
-Le nom de l’organisation, la vérification de son domaine (un enregistrement TXT à poser chez le bureau d’enregistrement, jusqu’à 48 heures de propagation) et les applications proposées aux membres. Le domaine de messagerie se configure avec les enregistrements MX, SPF, DKIM et DMARC.
-
-### Les utilisateurs et leurs rôles
+</Essentiel>
 
 ![La liste des utilisateurs, avec leur nom, leur adresse et leur rôle ; le menu d’une ligne est ouvert : Edit, Send invitation, Block, Assign an Admin, Transfer ownership, Delete](./02-utilisateurs.png)
 
@@ -63,28 +72,13 @@ Chaque utilisateur a un rôle : membre, administrateur, ou propriétaire, unique
 
 À la création, on saisit le prénom, le nom, l’identifiant Twake (adresse de mail et de chat) et le rôle. Le nouveau membre reçoit une invitation valable sept jours et reste « invité » jusqu’à l’activation de son compte. L’identifiant Twake ne peut plus être modifié ensuite.
 
-### Les équipes
+## Les équipes
 
 ![La liste des équipes (Marketing, Product, Design) avec leurs membres ; le menu d’une équipe est ouvert : Edit, Add members, Delete](./04-equipes.png)
 
 ![La fenêtre Edit team : le nom de l’équipe, sa couleur choisie dans une palette, et le champ pour ajouter des membres](./05-modifier-equipe.png)
 
 Une équipe a un nom, une couleur et des membres choisis parmi les utilisateurs actifs. On l’édite depuis la liste ou depuis sa page, et on peut aussi affecter un utilisateur à une équipe depuis sa fiche.
-
-Documentation complète du tableau de bord, en anglais : [business.support.twake.app](https://business.support.twake.app/).
-
-## Gestion centralisée des droits et des rôles
-
-Depuis le panneau, les administrateurs gèrent les droits et les rôles des utilisateurs, créent des drives d’équipe et configurent la messagerie.
-
-<Essentiel icones="utilisateurs, cadenas, oeil, couches">
-
-- **Rôles** : plusieurs administrateurs par organisation, avec des rôles d’administrateur ou de modérateur.
-- **Accès** : des droits fins sur les dossiers, les chats, les listes et les mots de passe partagés ; dynamiques par équipe.
-- **Traçabilité** : toutes les actions des administrateurs sont tracées et consultables.
-- **Espaces** : création d’espaces de partage de fichiers, de mots de passe, de chats d’équipe et de listes.
-
-</Essentiel>
 
 ## Administration avancée de la messagerie
 

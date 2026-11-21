@@ -152,6 +152,11 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'technologie' } }],
 				},
 				{
+					label: 'Sécurité',
+					translations: { en: 'Security' },
+					items: [{ autogenerate: { directory: 'securite' } }],
+				},
+				{
 					label: 'Écosystème',
 					translations: { en: 'Ecosystem' },
 					items: [{ autogenerate: { directory: 'ecosysteme' } }],

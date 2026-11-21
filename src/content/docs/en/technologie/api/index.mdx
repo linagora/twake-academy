@@ -28,6 +28,11 @@ Each Twake.ai service relies on an open protocol or a documented API. The same i
 
 ## Authentication
 
-Applications and agents authenticate with the Twake.ai identity provider using OpenID Connect. Twake.ai MCP, for example, uses OIDC with PKCE and keeps the refresh token in the system keychain.
+Twake.ai relies on [LemonLDAP::NG](https://www.lemonldap-ng.org/), the free single sign-on and identity federation solution at the heart of [Twake IAM](/en/technologie/twake-iam/): we offer and support it. Twake.ai also integrates with other solutions on the market, such as Keycloak. Depending on the organization's context, Twake.ai plays two roles in the OpenID Connect sense:
+
+- **Service provider only**: Twake.ai connects to the organization's existing SSO and federates identities, on the "bring your own SSO" principle.
+- **Identity provider**: when the organization has no directory or identity repository, or wants to move away from Microsoft Active Directory or Entra ID, Twake.ai becomes its identity provider, with complete identity management tools built on open source components (LemonLDAP::NG, [LDAP-REST](https://github.com/linagora/ldap-rest)).
+
+Apps and agents authenticate with OpenID Connect. MCP Twake.ai, for example, uses OIDC with PKCE and keeps the refresh token in the system keychain.
 
 [TO BE COMPLETED: developer portal, quotas, API access terms]

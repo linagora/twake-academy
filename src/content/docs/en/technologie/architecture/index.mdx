@@ -11,10 +11,28 @@ import architecture from '../../../../../assets/v7/en/52-architecture.webp';
 
 Architecture principles: modularity and deep integration. Services are decoupled and linked by a single IAM (Twake IAM), a shared Redis cache and RabbitMQ bus, a pooled data layer and cross-cutting monitoring.
 
+Twake.ai is deployed in three ways:
+
+- **SaaS**: a ready-to-use offer, operated by LINAGORA, with HDS-certified storage (health data hosting);
+- **Managed services**: a dedicated infrastructure, when SecNumCloud qualification is required;
+- **On premises**: in the organization's data centre. The two strongest prerequisites are a Kubernetes infrastructure and high-performance S3 object storage.
+
 <Illustration src={architecture} alt="Twake.ai architecture diagram: HAProxy and Twake IAM in front of the services, connected to the customer organizations' IAM; platform and applications (Platform metadata, Jobs Scheduler, Platform Apps), shared Redis cache and RabbitMQ message bus; Drive, Mail, Calendar and Chat services, La Suite's Docs, Visio and Grist, OnlyOffice; data layer CouchDB, Swift, OpenSearch, Cassandra, PostgreSQL, MongoDB; monitoring with Vault, Ansible, Grafana, Salt, Graylog, Zabbix and Metabase" legende="Architecture principles: modularity and deep integration" />
 
 ## Cross-cutting monitoring
 
-Monitoring and operations tools, shared by the whole platform: Vault, Ansible, Salt, Grafana, Graylog, Zabbix, Metabase. See [operations and monitoring](/en/deployer/exploitation-monitoring/).
+Monitoring and operations tools are shared by the whole platform:
+
+| Tool | Role |
+|---|---|
+| [Vault](https://www.vaultproject.io/) | Secrets vault: the services' passwords, keys and certificates |
+| [Ansible](https://www.ansible.com/) | Automation of deployments and configuration |
+| [Salt](https://saltproject.io/) | Configuration management and control of the server fleet, at scale |
+| [Grafana](https://grafana.com/) | Dashboards and alerts, single entry point for observability |
+| [Graylog](https://graylog.org/) | Log centralization and search |
+| [Zabbix](https://www.zabbix.com/) | Infrastructure monitoring: availability and resources of servers and network |
+| [Metabase](https://www.metabase.com/) | Data analysis dashboards |
+
+See [operations and monitoring](/en/deployer/exploitation-monitoring/).
 
 See also [Twake IAM](/en/technologie/twake-iam/), the identity federation at the heart of the architecture, and the [Twake.ai APIs](/en/technologie/api/).

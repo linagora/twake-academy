@@ -1,0 +1,50 @@
+---
+title: Security
+description: Strong authentication, protection against attacks, controlled privileged access and incident management, on open source components.
+audience: public
+sidebar:
+  order: 0
+---
+
+import Essentiel from '../../../../components/Essentiel.astro';
+
+Like the rest of the platform, Twake.ai's security relies on auditable open source components: authentication and access control, protection against attacks, control of privileged access and incident management.
+
+<Essentiel icones="cle, bouclier, terminal, alerte" colonnes={2}>
+
+- **Strong authentication**: [LemonLDAP::NG](https://www.lemonldap-ng.org/), at the heart of [Twake IAM](/en/technologie/twake-iam/).
+- **Protection against attacks**: [CrowdSec](https://www.crowdsec.net/), detecting and blocking malicious behaviour.
+- **Privileged access**: [Open Bastion](https://github.com/linagora/open-bastion), administrators' SSH and sudo access driven by the SSO.
+- **Incident management**: a NIS 2-compliant procedure, from detection to notification.
+
+</Essentiel>
+
+## Strong authentication and access control
+
+LemonLDAP::NG is the identity provider all services see. It provides strong authentication (TOTP, WebAuthn, code by email or SMS, passkeys), sessions and global logout, and per-application access rules that can combine groups, attributes, IP address, country or time of day. Actions are logged.
+
+## Protection against attacks: CrowdSec
+
+CrowdSec is an open source security engine, under the MIT licence, that analyses logs and requests to recognize attack behaviour: brute force, scanning, malicious IP addresses. It blocks them and shares a list of addresses to ban with the community. LemonLDAP::NG and LDAP-REST each have a CrowdSec integration, to refuse a malicious address right at sign-in. See [Twake IAM](/en/technologie/twake-iam/).
+
+## Privileged access: Open Bastion
+
+Open Bastion, an open source LINAGORA project under the AGPL-3.0 licence, controls SSH access and sudo rights on Linux servers from the LemonLDAP::NG SSO: no more keys to distribute server by server, no sudoers files to maintain. Rules are defined once in the portal, then enforced on each server by PAM and NSS modules.
+
+Link: [Open Bastion source code](https://github.com/linagora/open-bastion)
+
+## Security incident management
+
+An incident management procedure, compliant with the NIS 2 directive, frames the response. In the [ECS](/en/deployer/ecs/) offer, for example:
+
+| Phase | Time | Actions |
+|---|---|---|
+| Detection | Real time | 24/7 monitoring, SIEM, automatic alerts on abnormal behaviour |
+| Qualification | Under an hour | Assessment of severity and affected scope |
+| Notification | Under 24 hours | Alert to the customer, and notification to ANSSI for a significant incident under NIS 2 |
+
+See also production monitoring in [operations and monitoring](/en/deployer/exploitation-monitoring/).
+
+## Coming next: SOC and SBOM
+
+New solutions are being prepared around the SOC (security operations centre) and the SBOM (software bill of materials). An exhaustive, versioned inventory of components already comes with the offers, for example the ECS one. [TO BE COMPLETED: scope and timeline of the SOC and SBOM solutions]

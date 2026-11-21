@@ -1,0 +1,50 @@
+---
+title: Sécurité
+description: Authentification forte, protection contre les attaques, accès à privilèges maîtrisés et gestion des incidents, sur des briques open source.
+audience: public
+sidebar:
+  order: 0
+---
+
+import Essentiel from '../../../../components/Essentiel.astro';
+
+La sécurité de Twake.ai repose, comme le reste de la plateforme, sur des briques open source auditables : l’authentification et le contrôle d’accès, la protection contre les attaques, la maîtrise des accès à privilèges et la gestion des incidents.
+
+<Essentiel icones="cle, bouclier, terminal, alerte" colonnes={2}>
+
+- **Authentification forte** : [LemonLDAP::NG](https://www.lemonldap-ng.org/), au cœur de [Twake IAM](/fr/technologie/twake-iam/).
+- **Protection contre les attaques** : [CrowdSec](https://www.crowdsec.net/), détection et blocage des comportements malveillants.
+- **Accès à privilèges** : [Open Bastion](https://github.com/linagora/open-bastion), l’accès SSH et sudo des administrateurs piloté par le SSO.
+- **Gestion des incidents** : une procédure conforme à NIS 2, de la détection à la notification.
+
+</Essentiel>
+
+## Authentification forte et contrôle d’accès
+
+LemonLDAP::NG est le fournisseur d’identité que voient tous les services. Il apporte l’authentification forte (TOTP, WebAuthn, code par e-mail ou SMS, clés d’accès), les sessions et la déconnexion globale, et des règles d’accès par application, qui peuvent croiser les groupes, les attributs, l’adresse IP, le pays ou l’horaire. Les actions sont journalisées.
+
+## Protection contre les attaques : CrowdSec
+
+CrowdSec est un moteur de sécurité open source, sous licence MIT, qui analyse les journaux et les requêtes pour reconnaître des comportements d’attaque : force brute, balayage, adresses IP malveillantes. Il les bloque et partage avec la communauté une liste d’adresses à bannir. LemonLDAP::NG et LDAP-REST disposent chacun d’une intégration CrowdSec, pour refuser une adresse malveillante dès la connexion. Voir [Twake IAM](/fr/technologie/twake-iam/).
+
+## Accès à privilèges : Open Bastion
+
+Open Bastion, projet open source de LINAGORA sous licence AGPL-3.0, contrôle l’accès SSH et les droits sudo sur les serveurs Linux depuis le SSO LemonLDAP::NG : plus de clés à distribuer serveur par serveur ni de fichiers sudoers à maintenir. Les règles sont définies une fois dans le portail, puis appliquées sur chaque serveur par des modules PAM et NSS.
+
+Lien : [code source d’Open Bastion](https://github.com/linagora/open-bastion)
+
+## Gestion des incidents de sécurité
+
+Une procédure de gestion des incidents, conforme à la directive NIS 2, encadre la réponse. Dans l’offre [ECS](/fr/deployer/ecs/), par exemple :
+
+| Phase | Délai | Actions |
+|---|---|---|
+| Détection | Temps réel | Supervision 24 h/24, SIEM, alertes automatiques sur les comportements anormaux |
+| Qualification | Moins d’une heure | Évaluation de la sévérité et du périmètre touché |
+| Notification | Moins de 24 heures | Alerte au client, et notification à l’ANSSI pour un incident significatif au sens de NIS 2 |
+
+Voir aussi la supervision de la production dans [exploitation et monitoring](/fr/deployer/exploitation-monitoring/).
+
+## À venir : SOC et SBOM
+
+De nouvelles solutions sont en préparation autour du SOC (centre opérationnel de sécurité) et de la SBOM (nomenclature des composants logiciels). Un inventaire exhaustif et versionné des composants accompagne déjà les offres, par exemple celle de l’ECS. [À COMPLÉTER : périmètre et calendrier des solutions SOC et SBOM]

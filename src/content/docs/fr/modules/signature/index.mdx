@@ -1,6 +1,6 @@
 ---
 title: Signature électronique
-description: Signer les documents dans la workplace, directement depuis le Drive.
+description: Signer et vérifier documents et mails dans Twake.ai, en signature avancée (AES) sans installation ou qualifiée (QES) sur clé, avec le composant officiel de la Commission européenne.
 audience: public
 module: signature
 tagline: Signature électronique depuis le Drive.
@@ -9,6 +9,46 @@ sidebar:
   order: 6
 ---
 
-La signature électronique permettra de signer les documents directement dans Twake.ai, depuis le [Drive](/fr/modules/drive/).
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import signatureDrive from '../../../../../assets/ecs/signature-drive.webp';
+import signatureArchitecture from '../../../../../assets/ecs/signature-architecture.webp';
 
-Elle figure dans la feuille de route de Twake.ai. [À COMPLÉTER : fonctionnalités, niveaux de signature, date de disponibilité publique]
+La signature électronique s’intègre à Twake.ai : on signe et on vérifie un document depuis le [Drive](/fr/modules/drive/), sans quitter son environnement de travail. Elle repose sur EU Digital Signature Service (DSS), la bibliothèque de référence de la Commission européenne pour les signatures conformes au règlement eIDAS. Elle figure dans la [feuille de route](/fr/pourquoi-twake/feuille-de-route/) du premier semestre 2027.
+
+## L’essentiel
+
+<Essentiel icones="signature, cle, document, coche" colonnes={2}>
+
+- **Signature avancée (AES), sans installation** : la signature s’effectue depuis le navigateur, par un microservice déployé côté serveur.
+- **Signature qualifiée (QES), sur clé** : la clé privée reste sur la carte à puce ou le token USB ; un agent local léger fait le lien entre le navigateur et la carte.
+- **Tous les formats** : PDF, DOCX, XLSX, OpenDocument et les mails (S/MIME), là où un lecteur PDF se limite au PDF.
+- **Vérification** : intégrité du document, validité du certificat et conformité eIDAS, avec un rapport de vérification au format ETSI.
+
+</Essentiel>
+
+## Depuis le Drive
+
+Un clic droit sur un document propose « Signer le document (AES) », « Signer avec ma clé (QES) » et « Vérifier les signatures ». Le document signé revient dans le Drive avec un indicateur de signature.
+
+<Illustration src={signatureDrive} alt="Le menu contextuel d’un document dans Twake Drive, avec les actions « Signer le document (AES) » et « Vérifier les signatures » mises en avant ; en bas, la mention « Signature AES conforme eIDAS, côté serveur via EU DSS, aucune installation sur le poste utilisateur »" legende="La signature dans le menu contextuel de Twake Drive (maquette)" />
+
+## Deux modes de signature
+
+- **Signature avancée (AES)** : la signature est appliquée côté serveur par le microservice DSS, sans logiciel sur le poste. Le format dépend du document : PAdES pour le PDF, XAdES pour XML et OpenDocument, CAdES pour les autres fichiers ; un serveur d’horodatage conforme à la RFC 3161 horodate la signature.
+- **Signature qualifiée (QES)** : le règlement eIDAS impose que la clé privée reste sur un dispositif qualifié (carte à puce ou token USB). Un agent local, pour Windows, macOS et Linux, relaie l’opération vers la carte par le middleware PKCS#11 : le code PIN est saisi sur le poste et la clé privée ne quitte jamais le dispositif. L’agent se déploie par les moyens habituels de la DSI (MSI ou PKG, déploiement silencieux, GPO).
+
+Les deux modes couvrent la signature simple, la co-signature, parallèle ou successive, et la contresignature d’un document déjà signé, en lot sur plusieurs documents. Pour les mails, la signature S/MIME est gérée par Apache James, le serveur de [Twake Mail](/fr/modules/mail/) ; un client comme Thunderbird peut aussi signer avec les certificats d’une carte à puce.
+
+## Architecture
+
+Le backend de Twake.ai expose une API de signature (/sign, /validate, /verify) et s’appuie sur le microservice EU DSS. Des services de confiance externes s’y raccordent au besoin : prestataire de signature qualifiée, horodatage, parapheurs électroniques comme iParapheur ou Pastell, et certificats de l’organisation.
+
+<Illustration src={signatureArchitecture} alt="Architecture de la signature : sur le poste, Twake.ai dans le navigateur (signer, vérifier, consulter) et une application mail locale avec extension S/MIME ; dans l’infrastructure, le backend Twake et son API REST de signature (/sign, /validate, /verify) relié au microservice EU DSS (PAdES, XAdES, CAdES, ASiC) ; en services de confiance externes et optionnels, QTSP pour la signature qualifiée, TSA pour l’horodatage RFC 3161, parapheurs (iParapheur, Pastell) et PKI de l’organisation" legende="Architecture d’intégration de la signature électronique dans Twake.ai" />
+
+## Technologies utilisées
+
+- **EU Digital Signature Service (DSS)** : la bibliothèque de la Commission européenne pour créer, augmenter et valider des signatures conformes à eIDAS et aux normes ETSI, sous licence LGPL 2.1.
+- **EU-DSS Sign** : le commun numérique ouvert de LINAGORA bâti sur DSS, avec l’agent local pour la signature sur clé USB, sous licence AGPL-3.0 ; les contributions sont reversées au projet DSS.
+
+Liens : [EU-DSS Sign](https://github.com/mmaudet/eu-dss-module) · [EU Digital Signature Service](https://github.com/esig/dss)

@@ -11,10 +11,28 @@ import architecture from '../../../../../assets/v7/fr/52-architecture.webp';
 
 Principes d’architecture : modularité et intégration profonde. Les services sont découplés et reliés par un IAM unique (Twake IAM), un cache Redis et un bus RabbitMQ partagés, une couche de données mutualisée et une supervision transverse.
 
+Twake.ai se déploie de trois façons :
+
+- **SaaS** : une offre directement consommable, opérée par LINAGORA, avec un stockage certifié HDS (hébergement de données de santé) ;
+- **Services managés** : une infrastructure dédiée, lorsque la qualification SecNumCloud est nécessaire ;
+- **Sur site** : dans le centre de données de l’organisation. Les deux prérequis les plus forts sont une infrastructure Kubernetes et un stockage objet S3 performant.
+
 <Illustration src={architecture} alt="Schéma d’architecture de Twake.ai : HAProxy et Twake IAM devant les services, reliés aux IAM des organisations clientes ; plateforme et applications (Platform metadata, Jobs Scheduler, Platform Apps), cache partagé Redis et bus de messages RabbitMQ ; services Drive, Mail, Calendar, Chat, Docs, Visio et Grist de La Suite, OnlyOffice ; couche de données CouchDB, Swift, OpenSearch, Cassandra, PostgreSQL, MongoDB ; supervision avec Vault, Ansible, Grafana, Salt, Graylog, Zabbix et Metabase" legende="Principes d’architecture : modularité et intégration profonde" />
 
 ## Supervision transverse
 
-Outils de supervision et d’exploitation, communs à toute la plateforme : Vault, Ansible, Salt, Grafana, Graylog, Zabbix, Metabase. Voir [exploitation et monitoring](/fr/deployer/exploitation-monitoring/).
+Les outils de supervision et d’exploitation sont communs à toute la plateforme :
+
+| Outil | Rôle |
+|---|---|
+| [Vault](https://www.vaultproject.io/) | Coffre-fort des secrets : mots de passe, clés et certificats des services |
+| [Ansible](https://www.ansible.com/) | Automatisation des déploiements et de la configuration |
+| [Salt](https://saltproject.io/) | Gestion de configuration et pilotage du parc de serveurs, à grande échelle |
+| [Grafana](https://grafana.com/) | Tableaux de bord et alertes, point d’entrée unique de l’observabilité |
+| [Graylog](https://graylog.org/) | Centralisation et recherche dans les journaux |
+| [Zabbix](https://www.zabbix.com/) | Supervision de l’infrastructure : disponibilité et ressources des serveurs et du réseau |
+| [Metabase](https://www.metabase.com/) | Tableaux de bord d’analyse des données |
+
+Voir [exploitation et monitoring](/fr/deployer/exploitation-monitoring/).
 
 Voir aussi [Twake IAM](/fr/technologie/twake-iam/), la fédération d’identité au cœur de l’architecture, et les [API de Twake.ai](/fr/technologie/api/).
