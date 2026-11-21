@@ -36,7 +36,7 @@ export async function scanImages(dirs) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const dirs = process.argv.slice(2);
-	const found = await scanImages(dirs.length ? dirs : ['src/content/docs', 'src/assets']);
+	const found = await scanImages(dirs.length ? dirs : ['src/content/docs', 'src/assets', 'presentation']);
 	for (const { file, problems } of found) console.error(`  ${file} : ${problems.join(', ')}`);
 	if (found.length) {
 		console.error(`check:images ÉCHEC — ${found.length} image(s) avec métadonnées. Les réenregistrer sans métadonnées (sharp, ou exiftool -all=).`);

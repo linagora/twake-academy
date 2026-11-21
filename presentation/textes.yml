@@ -1,0 +1,15 @@
+# Textes fixes des gabarits (repères {{t.…}}), par langue.
+fr:
+  titre_document: Twake.ai – présentation générale
+  devise: Souveraineté numérique. Logiciels libres. Impacts durables.
+  pilier_1: "Cloud\nsouverain"
+  pilier_2: "Collaboration\nouverte"
+  pilier_3: "Identité\net sécurité"
+  pilier_4: "Open source\net innovation"
+en:
+  titre_document: Twake.ai – general presentation
+  devise: Digital sovereignty. Open source software. Lasting impact.
+  pilier_1: "Sovereign\ncloud"
+  pilier_2: "Open\ncollaboration"
+  pilier_3: "Identity\nand security"
+  pilier_4: "Open source\nand innovation"
