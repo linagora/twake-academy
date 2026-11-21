@@ -18,4 +18,4 @@ Contacts fictifs : adresses sur les domaines réservés (RFC 2606), numéros de 
 | Karim | Haddad | karim.haddad@example.org | 01 99 00 01 04 |
 | Léa | Moreau | lea.moreau@example.net | 01 99 00 01 05 |
 
-Retrait : dans Twake Contacts, menu « ⋮ » de chaque carnet › supprimer le carnet (ses contacts partent avec lui).
+Retrait : dans Twake Contacts, menu « ⋮ » à droite du nom de chaque carnet (option de suppression à vérifier au moment du retrait), ou suppression des contacts un par un.
