@@ -9,3 +9,4 @@ content-seed
 studio
 .superpowers
 clients/*/invites.local.yml
+clients/*/mots-de-passe.local.txt

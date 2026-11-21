@@ -14,3 +14,4 @@ temp/
 
 # Personnes invitées des espaces clients (noms, adresses) : jamais versionnées.
 clients/*/invites.local.yml
+clients/*/mots-de-passe.local.txt
