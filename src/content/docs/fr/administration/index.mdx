@@ -8,10 +8,44 @@ sidebar:
 ---
 
 import Essentiel from '../../../../components/Essentiel.astro';
+import Schema from '../../../../components/schema/Schema.astro';
+import Couche from '../../../../components/schema/Couche.astro';
+import Liaisons from '../../../../components/schema/Liaisons.astro';
+
+Un panneau d’administration unique permet aux administrateurs d’une organisation de piloter ses membres, leurs droits, les espaces de travail, la messagerie et les domaines. Toutes les actions des administrateurs sont tracées et consultables.
+
+<Schema legende="Ce que pilotent les administrateurs depuis le panneau d’administration unique">
+<Couche titre="Administrateurs" precision="plusieurs par organisation, actions tracées" ton="rouge">
+
+- **Rôles** : administrateur ou modérateur
+- **Niveaux** : droits distincts selon les rôles, par exemple en SaaS ou sur site, pour les opérations courantes ou rares
+
+</Couche>
+<Liaisons>
+
+- un panneau d’administration unique
+
+</Liaisons>
+<Couche titre="Organisation" precision="membres, équipes et espaces">
+
+- **Membres et équipes** : rôles et droits fins, dynamiques par équipe
+- **Espaces** : drives d’équipe, chats d’équipe, listes, mots de passe partagés
+- **Partages** : partages nominatifs ou par lien, mots de passe, durée de validité
+
+</Couche>
+<Couche titre="Messagerie, agendas et domaines">
+
+- **Domaines** : quotas, alias, boîtes d’équipe, limitation de débit
+- **Utilisateurs** : restauration de la corbeille, quotas, délégations, messages d’absence
+- **Ressources** : agendas de ressources, avec des administrateurs de ressources optionnels
+- **Monitoring** : indicateurs et métriques, purges, certificats à recharger
+
+</Couche>
+</Schema>
 
 ## Gestion centralisée des droits et des rôles
 
-Un panneau d’administration centralisé permet aux administrateurs d’une organisation de gérer les droits et les rôles des utilisateurs, de créer des drives d’équipe et de configurer la messagerie.
+Depuis le panneau, les administrateurs gèrent les droits et les rôles des utilisateurs, créent des drives d’équipe et configurent la messagerie.
 
 <Essentiel icones="utilisateurs, cadenas, oeil, couches">
 
@@ -35,4 +69,12 @@ Les administrateurs pilotent finement la messagerie, le calendrier et les domain
 
 </Essentiel>
 
-Voir aussi la [fédération d’identité Twake IAM](/fr/technologie/twake-iam/).
+## Dans les modules
+
+<Essentiel icones="dossier, calendrier, cle">
+
+- **[Drive](/fr/modules/drive/)** : administration centralisée des partages et des groupes de partage dynamiques : partages nominatifs, partages par lien, mots de passe, durée de validité.
+- **[Agenda](/fr/modules/agenda/)** : agendas de ressources, avec des administrateurs de ressources optionnels.
+- **[Twake IAM](/fr/technologie/twake-iam/)** : la fédération d’identité de Twake.ai offre une interface d’identité unique et stable pour tous les services.
+
+</Essentiel>

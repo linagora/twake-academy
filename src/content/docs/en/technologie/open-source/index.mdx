@@ -1,0 +1,69 @@
+---
+title: Open source
+description: Twake.ai's code is open and auditable, under the AGPL-3.0 licence for LINAGORA's components; Apache James is developed within the Apache Software Foundation.
+audience: public
+sidebar:
+  order: 0
+---
+
+import Chiffres from '../../../../../components/Chiffres.astro';
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Logos from '../../../../../components/Logos.astro';
+
+Twake.ai is genuine open source: open, secure, encrypted and GDPR-compliant. Its open architecture allows code audits, evolution and reversibility. No vendor lock-in: you stay because you can leave whenever you want.
+
+<Chiffres>
+
+- **25** years of independent open source at LINAGORA
+- **548** public repositories on [github.com/linagora](https://github.com/linagora)
+- **AGPL-3.0** for the components developed by LINAGORA
+
+</Chiffres>
+
+*Repository count taken from GitHub on 21 November 2026.*
+
+## Two licences at the heart of the platform
+
+<Essentiel icones="code, balance">
+
+- **AGPL-3.0 for LINAGORA's components**: the GNU Affero General Public License requires anyone who modifies the software and offers it as an online service to publish their changes. Improvements stay open, including in SaaS.
+- **Apache 2.0 for Apache James**: the mail server Twake Mail is built on is developed within the Apache Software Foundation; LINAGORA contributes to it.
+
+</Essentiel>
+
+The integrated digital commons keep their own free licence: MIT for La Suite numérique's Docs and Visio, Apache 2.0 for Grist and LiveKit, AGPL-3.0 for OnlyOffice, GPL v2 for LemonLDAP::NG.
+
+## Components and source code
+
+| Component | Role | Licence | Source code |
+|---|---|---|---|
+| Twake Mail, server | Extension of Apache James | AGPL-3.0 | [tmail-backend](https://github.com/linagora/tmail-backend) |
+| Apache James | Mail server of the Apache Software Foundation | Apache 2.0 | [james-project](https://github.com/apache/james-project) |
+| Twake Mail, mobile app | Multi-platform JMAP client | AGPL-3.0 | [tmail-flutter](https://github.com/linagora/tmail-flutter) |
+| Twake Chat | Multi-platform Matrix client | AGPL-3.0 | [twake-on-matrix](https://github.com/linagora/twake-on-matrix) |
+| Twake Drive | Drive web app | AGPL-3.0 | [twake-drive](https://github.com/linagora/twake-drive) |
+| cozy-stack | Server at the heart of Twake.ai: apps, authentication, sync | AGPL-3.0 | [cozy-stack](https://github.com/linagora/cozy-stack) |
+| Twake Calendar | Calendar web app | AGPL-3.0 | [twake-calendar-frontend](https://github.com/linagora/twake-calendar-frontend) |
+| esn-sabre | Calendar and contacts server, on SabreDAV (BSD) | AGPL-3.0 | [esn-sabre](https://github.com/linagora/esn-sabre) |
+| Twake Contacts | Contacts web app | AGPL-3.0 | [twake-contacts-frontend](https://github.com/linagora/twake-contacts-frontend) |
+| LDAP-REST | LDAP directory exposed as a REST API | AGPL-3.0 | [ldap-rest](https://github.com/linagora/ldap-rest) |
+| LemonLDAP::NG | Single sign-on and identity federation (OW2) | GPL v2 | [lemonldap-ng](https://gitlab.ow2.org/lemonldap-ng/lemonldap-ng) |
+| MCP Twake.ai | MCP servers for AI agents | AGPL-3.0 | [mcp-twake-ai](https://github.com/linagora/mcp-twake-ai) |
+| OnlyOffice | Office suite | AGPL-3.0 | [DocumentServer](https://github.com/ONLYOFFICE/DocumentServer) |
+| Docs | La Suite numérique's collaborative notes | MIT | [docs](https://github.com/suitenumerique/docs) |
+| Visio | La Suite numérique's video conferencing, on LiveKit | MIT, Apache 2.0 | [meet](https://github.com/suitenumerique/meet) · [livekit](https://github.com/livekit/livekit) |
+| Grist | Spreadsheets and databases | Apache 2.0 | [grist-core](https://github.com/gristlabs/grist-core) |
+
+*Licences taken from each repository on 21 November 2026.*
+
+## Our investment in open source
+
+<Essentiel icones="courrier, poignee, pile">
+
+- **Apache James and JMAP**: LINAGORA adopted JMAP as early as 2016, contributed the JMAP implementation in Apache James, its reference implementation, writes and reviews RFCs (RFC 9007 on read receipts), carries the "Quotas for JMAP" draft and takes part in the IETF. See [JMAP](/en/technologie/jmap/).
+- **Shared digital commons**: Twake.ai integrates and extends DINUM's [La Suite numérique](/en/ecosysteme/la-suite/), and LINAGORA is a founding member of [Open Buro](/en/ecosysteme/open-buro/), the open standard for workplace orchestration.
+- **An open source portfolio**: beyond Twake.ai, LINAGORA develops LinTO (voice), LINAGORA.AI (sovereign AI and OpenRAG), LinID (identities) and LinShare (secure sharing).
+
+</Essentiel>
+
+<Logos noms="james, apache" taille={48} />

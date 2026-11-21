@@ -1,50 +1,141 @@
 ---
 title: Open Buro
-description: An open standard for deep interoperability between workplace services, modelled on the Wi-Fi Alliance.
+description: The European standard for workplace orchestration, so that open source apps work together, far beyond SSO.
 audience: public
 sidebar:
   order: 2
 ---
 
+import Bandeau from '../../../../../components/Bandeau.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
-import Chiffres from '../../../../../components/Chiffres.astro';
+import Frise from '../../../../../components/Frise.astro';
+import Schema from '../../../../../components/schema/Schema.astro';
+import Couche from '../../../../../components/schema/Couche.astro';
+import Liaisons from '../../../../../components/schema/Liaisons.astro';
 
-From technical expertise to an industry tool: a driver of longevity and adoption for the sovereign workplace.
+Open Buro is the European standard for workplace orchestration: it aims to unify open source workplace apps into a true platform alternative to Microsoft 365. Open Buro doesn't replace your apps: it makes them work together.
 
-## The field observation
+**Official website**: [open-buro.eu](https://open-buro.eu/) · specifications on [GitHub](https://github.com/openburo)
 
-Integrating heterogeneous tools to compete with Microsoft 365 is complex: SSO across vertical services is not enough to deliver a unified experience. No single player covers the Microsoft 365 scope on its own with the same level of integration.
+<Schema legende="From isolated apps to a unified workplace, through the Open Buro layer (based on the open-buro.eu website)">
+<Couche titre="Isolated apps" precision="each with its own interface, data and accounts">
 
-## What is Open Buro?
+- Mail
+- Documents
+- Tasks
+- …
 
-A standard that aims to turn digital workplaces into truly integrated platforms: deeply interoperable applications (file sharing, contextual actions, notifications), beyond SSO, without recreating interfaces or compromising security.
+</Couche>
+<Liaisons>
 
-## The Wi-Fi Alliance analogy
+- a common standard
 
-The Wi-Fi Alliance brought competitors together around a common label that the market could read. Open Buro applies the same logic: a coalition of competing players who join forces for a value proposition that benefits all.
+</Liaisons>
+<Couche titre="Open Buro layer" precision="the orchestration standard" ton="rouge">
 
-<Essentiel numeros>
+- **Identity**: unified SSO
+- **Navigation**: shared home, app grid and search
+- **Data**: objects and events shared between apps
 
-- **Technical standard**: a shared, open protocol, governed collectively to increase the value offered (file picker, navigation bar, shares, drag and drop, end-to-end encrypted vault…).
-- **Common label**: a brand that tells buyers "these products talk to each other": "Open Buro compatible".
-- **Market readability**: a multi-player ecosystem multiplies readability and media reach. Public buyers know they are buying a platform, not a stack of software.
+</Couche>
+<Liaisons>
+
+- one experience
+
+</Liaisons>
+<Couche titre="Unified workplace" precision="a seamless experience for the user" ton="vert">
+
+- Apps discover and call each other
+
+</Couche>
+</Schema>
+
+## The problem
+
+Integrating heterogeneous tools to compete with Microsoft 365 is complex. Europe has open source tools for every need, but SSO across vertical services is just a portal, not a platform: what's missing isn't better apps, it's the orchestration layer between them. No single player covers the scope of Microsoft 365 with the same level of integration on its own.
+
+## What the standard covers
+
+<Essentiel icones="puzzle, recherche, reseau, partage, ia, cadenas">
+
+- **App integration**: unified SSO with OpenID Connect, a standard app packaging format, a central registry for discovery, a common settings API.
+- **Cross-service navigation**: shared home screen, app grid, search and command palette.
+- **Shared data**: business objects (contacts, documents, tasks), event streams between apps, search and RAG API.
+- **Platform collaboration**: cross-app workspaces, comments, notification centre, presence.
+- **Inter-app and AI**: apps expose their functions to the platform; shared file picker, unified video.
+- **Security and encryption**: end-to-end encrypted vault, fine-grained permissions, audit logs.
 
 </Essentiel>
 
-Rather than keeping this know-how proprietary, LINAGORA makes it an open standard: making it easier to deeply integrate new services into Twake, and creating the conditions for a market that scales.
+## First standard: the file picker
 
-## A momentum driven by LINAGORA
+The File Picker is Open Buro's first standard. Any app (mail, documents, chat, calendar) can ask any drive to display its own file picker and get the result back in a standard format. The requesting app has no interface to build, and the user keeps their drive's search, favourites and recent files.
 
-The Universal File Picker is the first topic handled by Open Buro, implemented on a V0 of the standard. Eleven major players are on board: eXo Platform, Jalios, Jamespot, Interstis, Open-Xchange, La Suite (DINUM), LaSuite.coop, mosa.cloud, Twake (LINAGORA), Univention and XWiki.
+<Schema legende="The Open Buro file picker: an app asks for a file, the chosen drive answers with its own interface (based on the File Picker specification)">
+<Couche titre="Requesting app" precision="for example the mail client">
 
-<Chiffres>
+- **Intent**: pick a file, or save one
 
-- **11** major players on board
-- **19** interconnections implemented
-- **V1** of the Universal File Picker
+</Couche>
+<Liaisons>
 
-</Chiffres>
+- intent
 
-After DINUM, the Caisse des Dépôts is getting involved and launching "EuroCommons": Open Buro meets its goals, with a first wave of TechSprints to bring coalitions of players together. Technical expertise, field experience and an active coalition with DINUM: LINAGORA is the natural catalyst of Open Buro.
+</Liaisons>
+<Couche titre="Open Buro registry" precision="what each app of the workplace can do" ton="rouge">
 
-Links: [openburo.github.io](https://openburo.github.io/)
+- Each app declares its capabilities in a standard manifest
+- When several drives qualify, the user chooses
+
+</Couche>
+<Liaisons>
+
+- drive's picker
+- chosen file
+
+</Liaisons>
+<Couche titre="Answering drive" precision="for example Twake Drive, LaSuite Drive, Nextcloud" ton="vert">
+
+- Displays its own picker, then returns the file, by temporary link or by content
+
+</Couche>
+</Schema>
+
+The protocol was validated in practice at the April 2026 TechSprint: four providers interoperated, Jalios, a WebDAV picker, LaSuite Drive and Twake Drive. The specification is published as version 0.1 (June 2026), under the CC BY-SA 4.0 licence.
+
+## An alliance, modelled on the Wi-Fi Alliance
+
+The Wi-Fi Alliance brought competitors together around a common label the market could read. Open Buro applies the same logic, with two pillars: a standard and an alliance.
+
+<Essentiel numeros>
+
+- **Technical standard**: a shared, open protocol, governed collectively to increase the value on offer.
+- **Common label**: a brand that tells buyers "these products talk to each other": "Open Buro compatible".
+- **Market readability**: public buyers know they are buying a platform, not a stack of software.
+
+</Essentiel>
+
+Founding members: LINAGORA (Twake.ai), LaSuite.coop, mosa.cloud, eXo Platform, Jalios and Open-Xchange; DINUM takes part for La Suite numérique. Governance is inspired by the Linux Foundation, the CNCF and the W3C: a steering committee, an open technical committee working through public RFCs, a community forum, and no single organization can hold a majority or a veto.
+
+## Momentum driven by LINAGORA
+
+<Frise marques="02/25, 06/25, 04/26, 06/26">
+
+1. **FOSDEM, Brussels**
+   - Open Buro presented by Benjamin André (LINAGORA) and Samuel Paccoud (DINUM)
+1. **DINUM hackathon**
+   - The foundations of the standard take shape
+1. **TechSprint #1**
+   - File picker validated across four providers
+1. **TechSprint #2**
+   - File picker specification, version 0.1
+
+</Frise>
+
+Rather than keeping this know-how proprietary, LINAGORA turns it into an open standard: making it easier to deeply integrate new services into Twake.ai, and creating the conditions for a market that scales. After DINUM, the Caisse des Dépôts is getting involved and launching "EuroCommons": Open Buro meets its goals, with a first wave of TechSprints to bring coalitions of players together.
+
+<Bandeau>
+
+**Join the alliance** · [open-buro.eu](https://open-buro.eu/)
+
+</Bandeau>

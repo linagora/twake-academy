@@ -8,10 +8,44 @@ sidebar:
 ---
 
 import Essentiel from '../../../../components/Essentiel.astro';
+import Schema from '../../../../components/schema/Schema.astro';
+import Couche from '../../../../components/schema/Couche.astro';
+import Liaisons from '../../../../components/schema/Liaisons.astro';
+
+A single admin panel lets an organization's administrators manage its members, their rights, workspaces, mail and domains. Every administrator action is logged and can be reviewed.
+
+<Schema legende="What administrators manage from the single admin panel">
+<Couche titre="Administrators" precision="several per organization, actions logged" ton="rouge">
+
+- **Roles**: administrator or moderator
+- **Levels**: distinct rights by role, for example in SaaS or on premises, for routine or rare operations
+
+</Couche>
+<Liaisons>
+
+- a single admin panel
+
+</Liaisons>
+<Couche titre="Organization" precision="members, teams and spaces">
+
+- **Members and teams**: roles and fine-grained rights, dynamic per team
+- **Spaces**: team drives, team chats, lists, shared passwords
+- **Sharing**: named or link shares, passwords, expiry dates
+
+</Couche>
+<Couche titre="Mail, calendars and domains">
+
+- **Domains**: quotas, aliases, team mailboxes, rate limiting
+- **Users**: trash restore, quotas, delegations, out-of-office messages
+- **Resources**: resource calendars, with optional resource administrators
+- **Monitoring**: indicators and metrics, purges, certificates to reload
+
+</Couche>
+</Schema>
 
 ## Centralized rights and role management
 
-A centralized admin panel lets an organization's administrators manage user rights and roles, create team drives and configure mail.
+From the panel, administrators manage user rights and roles, create team drives and configure mail.
 
 <Essentiel icones="utilisateurs, cadenas, oeil, couches">
 
@@ -35,4 +69,12 @@ Administrators have fine-grained control over mail, calendar and domains: global
 
 </Essentiel>
 
-See also [Twake IAM identity federation](/en/technologie/twake-iam/).
+## In the modules
+
+<Essentiel icones="dossier, calendrier, cle">
+
+- **[Drive](/en/modules/drive/)**: centralized management of shares and dynamic sharing groups: named shares, link shares, passwords, expiry dates.
+- **[Calendar](/en/modules/agenda/)**: resource calendars, with optional resource administrators.
+- **[Twake IAM](/en/technologie/twake-iam/)**: Twake.ai's identity federation offers a single, stable identity interface for all services.
+
+</Essentiel>

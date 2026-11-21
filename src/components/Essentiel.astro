@@ -7,6 +7,8 @@
  *   </Essentiel>
  * Le titre en gras devient le titre de la carte ; le « : » qui le suit est retiré.
  * `icones` : un pictogramme par carte, dans l'ordre (noms de src/data/pictos.ts) ; `numeros` : cartes numérotées.
+ * Une sous-liste dans une carte reste une liste à puces ; `colonnes` fixe le nombre de colonnes (ex. 2 pour des cartes longues).
+ * Quatre cartes : 2 × 2 dans une colonne étroite, 4 de front quand la place le permet (jamais 3 + 1).
  */
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
@@ -20,8 +22,10 @@ interface Props {
 	/** Un logo par carte, dans l'ordre (fichiers de src/assets/logos/), à la place du pictogramme. */
 	logos?: string;
 	numeros?: boolean;
+	/** Nombre de colonnes sur grand écran (par défaut, autant que la largeur le permet). */
+	colonnes?: number;
 }
-const { icones, logos, numeros = false } = Astro.props;
+const { icones, logos, numeros = false, colonnes } = Astro.props;
 const logosNoms = (logos ?? '').split(',').map((n) => n.trim()).filter(Boolean);
 // getImage : l'image est produite par le build (une simple référence à .src ne la copie pas toujours).
 const logosSrc = await Promise.all(
@@ -35,25 +39,35 @@ const noms = (icones ?? '').split(',').map((n) => n.trim()).filter(Boolean);
 for (const nom of noms) if (!PICTOS[nom]) throw new Error(`Essentiel : pictogramme inconnu « ${nom} » (voir src/data/pictos.ts)`);
 const icone = (nom: string) =>
 	`<span class="kb-essentiel__picto" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PICTOS[nom]}</svg></span>`;
-const { html } = decorerPremierNiveau(
+const { html, nombre } = decorerPremierNiveau(
 	(await Astro.slots.render('default')).replace(/(<\/strong>)\s*:\s*(\p{Ll})?/gu, (_, fin, lettre = '') => fin + lettre.toUpperCase()),
 	(i) => (logosNoms[i] ? `<img class="kb-essentiel__logo" src="${logosSrc[i]}" alt="" />` : noms[i] ? icone(noms[i]) : numeros ? `<span class="kb-essentiel__num" aria-hidden="true">${i + 1}</span>` : '')
 );
 ---
 
-<div class:list={['kb-essentiel', { 'kb-essentiel--deco': noms.length > 0 || logosNoms.length > 0 || numeros }]} set:html={html} />
+<div
+	class:list={[
+		'kb-essentiel',
+		{ 'kb-essentiel--deco': noms.length > 0 || logosNoms.length > 0 || numeros, 'kb-essentiel--quatre': nombre === 4 && !colonnes },
+	]}
+	style={colonnes ? `--colonnes:${colonnes}` : undefined}
+	set:html={html}
+/>
 
 <style>
-	.kb-essentiel :global(ul) {
+	.kb-essentiel {
+		container-type: inline-size;
+	}
+	.kb-essentiel > :global(ul) {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		max-width: none;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		grid-template-columns: repeat(var(--colonnes, auto-fit), minmax(210px, 1fr));
 		gap: 16px;
 	}
-	.kb-essentiel :global(li) {
+	.kb-essentiel > :global(ul > li) {
 		margin: 0;
 		padding: 24px;
 		border: 1px solid var(--kb-border);
@@ -90,7 +104,30 @@ const { html } = decorerPremierNiveau(
 		font-size: 20px;
 		font-weight: 700;
 	}
-	.kb-essentiel :global(li > strong:first-of-type) {
+	.kb-essentiel--quatre > :global(ul) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	@container (min-width: 60rem) {
+		.kb-essentiel--quatre > :global(ul) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	.kb-essentiel :global(li ul) {
+		margin: 8px 0 0;
+		padding-left: 1.2em;
+		list-style: disc;
+	}
+	.kb-essentiel :global(li li) {
+		margin: 4px 0 0;
+	}
+	.kb-essentiel > :global(ul > li > p) {
+		margin: 0;
+	}
+	.kb-essentiel > :global(ul > li > :is(ul, p) + p) {
+		margin-top: 12px;
+	}
+	.kb-essentiel > :global(ul > li > strong:first-of-type),
+	.kb-essentiel > :global(ul > li > p:first-of-type > strong:first-child) {
 		display: block;
 		margin-bottom: 8px;
 		font-size: 17px;
@@ -99,11 +136,11 @@ const { html } = decorerPremierNiveau(
 		color: var(--kb-navy);
 	}
 	@media (max-width: 50rem) {
-		.kb-essentiel :global(ul) {
+		.kb-essentiel > :global(ul) {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 12px;
 		}
-		.kb-essentiel :global(li) {
+		.kb-essentiel > :global(ul > li) {
 			padding: 16px 18px;
 		}
 	}
