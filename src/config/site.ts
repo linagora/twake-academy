@@ -34,8 +34,10 @@ export const SITE_URLS: Record<'public' | 'interne', string> = __KB_SITE_URLS__;
  * Liens externes. Une valeur `undefined` masque le lien partout.
  * [À COMPLÉTER] : demande de démo, code source, dépôt GitLab, contact de l'équipe Twake.
  */
-export const LINKS: Record<'twake' | 'demo' | 'source' | 'contribute' | 'issues' | 'contact', string | undefined> = {
+export const LINKS: Record<'twake' | 'youtube' | 'demo' | 'source' | 'contribute' | 'issues' | 'contact', string | undefined> = {
 	twake: 'https://twake.ai',
+	/** Chaîne YouTube « Twake AI » : toutes les vidéos (simple lien, aucune requête vers Google avant le clic). */
+	youtube: 'https://www.youtube.com/@twakeai',
 	demo: undefined,
 	source: undefined,
 	contribute: undefined,
