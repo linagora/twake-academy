@@ -1,0 +1,110 @@
+# Contacts › Premiers pas avec Twake Contacts : visite guidée, dans le carnet de démo (donnees/contacts-carnet-demo.md).
+# Aucune modification du compte : la fiche et le formulaire sont ouverts puis quittés sans rien enregistrer
+# (accord de Michel le 2026-11-21). Les autres carnets personnels sont retirés de l'affichage, pas du compte ;
+# l'annuaire du domaine (« Carnet d'adresses du domaine ») n'est jamais ouvert.
+# Libellés relevés le 2026-11-21 sur https://contacts.linagora.com/.
+id: contacts/premiers-pas
+url: https://contacts.linagora.com/
+titre: { fr: Premiers pas avec Twake Contacts, en: Getting started with Twake Contacts }
+page: { fr: /fr/modules/contacts/, en: /en/modules/contacts/ }
+apercu: liste
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - 'li:has(> div[role="button"] > [aria-label="OBM bis"])'
+  - fr: 'li:has(> div[role="button"] > [aria-label="Academy demo"])'
+    en: 'li:has(> div[role="button"] > [aria-label="Démo Academy"])'
+masques: []
+# Le carnet de démo est ouvert avant le film : « Mes contacts » (vrais contacts) n'est jamais filmé.
+preparation:
+  # Contacts affiche parfois une page d'erreur au premier chargement (« Réessayer », en français même en anglais).
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: button, name: Réessayer }
+    si: { role: button, name: Réessayer }
+  - action: cliquer
+    cible: { role: button, name: Retry }
+    si: { role: button, name: Retry }
+  - action: cliquer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 30
+  - action: attendre
+    cible: { role: button, name: CM Camille Martin }
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: liste
+    titre: { fr: Vos contacts, en: Your contacts }
+    voix:
+      fr: "Bienvenue dans Twake Contacts. Vos contacts s'affichent ici : nom, adresse e-mail et téléphone."
+      en: "Welcome to Twake Contacts. Your contacts are listed here: name, email address and phone number."
+    action: montrer
+    cible: { rect: [250, 200, 1640, 340] }
+    duree: 4
+  - id: carnets
+    titre: { fr: Vos carnets d'adresses, en: Your address books }
+    voix:
+      fr: À gauche, vos carnets d'adresses, ceux que vous créez, et l'annuaire de votre organisation.
+      en: On the left are your address books, the ones you create, and your organisation's directory.
+    action: montrer
+    cible: { role: button, name: { fr: Mes contacts, en: My contacts } }
+    duree: 4
+  - id: recherche
+    titre: { fr: Retrouvez un contact, en: Find a contact }
+    voix:
+      fr: La recherche retrouve un contact en quelques lettres.
+      en: Search finds a contact in just a few letters.
+    action: montrer
+    cible: { role: combobox, name: { fr: Rechercher des contacts..., en: Search contacts... } }
+    duree: 3
+  - id: fiche
+    titre: { fr: Ouvrez une fiche, en: Open a contact }
+    voix:
+      fr: Cliquez sur un contact pour ouvrir sa fiche.
+      en: Click a contact to open their details.
+    action: cliquer
+    cible: { role: button, name: CM Camille Martin }
+    duree: 3
+  - id: actions
+    titre: { fr: Écrivez ou invitez, en: Email or invite }
+    voix:
+      fr: Depuis la fiche, envoyez-lui un e-mail ou créez un événement en un clic.
+      en: From the contact, send an email or create an event in one click.
+    action: montrer
+    cible: { role: button, name: { fr: Créer un événement, en: Create event } }
+    duree: 4
+  - id: retour
+    titre: { fr: Écrivez ou invitez, en: Email or invite }
+    suite: true
+    action: cliquer
+    cible: { role: link, name: { fr: Retour, en: Back } }
+    duree: 1
+  - id: creer
+    titre: { fr: Ajoutez un contact, en: Add a contact }
+    voix:
+      fr: Le bouton Créer ouvre une nouvelle fiche, à ranger dans le carnet de votre choix.
+      en: The Create button opens a new contact form, to file in the address book of your choice.
+    action: cliquer
+    cible: { role: link, name: { fr: Créer, en: Create } }
+    duree: 4
+  - id: quitter
+    titre: { fr: Ajoutez un contact, en: Add a contact }
+    suite: true
+    action: cliquer
+    cible: { role: link, name: { fr: Retour, en: Back } }
+    duree: 1
+  - id: importer
+    titre: { fr: Importez et partagez, en: Import and share }
+    voix:
+      fr: Enfin, importez vos contacts depuis un fichier vCard, ou partagez un carnet avec vos collègues. Bonne découverte !
+      en: Finally, import your contacts from a vCard file, or share an address book with your colleagues. Enjoy!
+    diction:
+      fr: Enfin, importez vos contacts depuis un fichier vé-carde, ou partagez un carnet avec vos collègues. Bonne découverte !
+      en: Finally, import your contacts from a vee-card file, or share an address book with your colleagues. Enjoy!
+    action: montrer
+    cible: { role: button, name: { fr: Importer, en: Import } }
+    duree: 5
+remise_en_etat:
+  - action: cliquer
+    cible: { role: link, name: { fr: Retour, en: Back } }
+    si: { role: button, name: { fr: Enregistrer, en: Save } }

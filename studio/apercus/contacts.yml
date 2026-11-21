@@ -1,0 +1,22 @@
+# Aperçu de Twake Contacts pour la page module : le carnet de démo (donnees/contacts-carnet-demo.md).
+# Les autres carnets personnels sont retirés de l'affichage, pas du compte ; « Mes contacts » n'est jamais affiché.
+id: contacts
+page: modules/contacts
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - 'li:has(> div[role="button"] > [aria-label="OBM bis"])'
+  - fr: 'li:has(> div[role="button"] > [aria-label="Academy demo"])'
+    en: 'li:has(> div[role="button"] > [aria-label="Démo Academy"])'
+vues:
+  - fichier: apercu-web.png
+    url: https://contacts.linagora.com/
+    gestes:
+      # Page d'erreur parfois affichée au premier chargement.
+      - { action: cliquer, cible: { role: button, name: Réessayer }, delai: 4, facultatif: true }
+      - { action: cliquer, cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }, delai: 30 }
+      - { action: attendre, cible: { role: button, name: CM Camille Martin } }
+      # Clic neutre sur le titre : le curseur quitte le menu, dont l'infobulle recouvrait le titre.
+      - { action: cliquer, cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } } }
+    pause: 3

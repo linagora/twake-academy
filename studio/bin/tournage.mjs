@@ -49,7 +49,7 @@ try {
 	// Mail suit la langue du compte Twake : on la bascule pour le tournage, puis on la remet en français (finally).
 	if (langueCompte) {
 		langueChangee = true;
-		await changerLangue(page, { ...langueCompte, de: 'fr', vers: locale });
+		await changerLangue(page, { ...langueCompte, de: 'fr', vers: locale, timeout: 60000 });
 		await naviguer(page, adresse);
 		await ensureSession(page, adresse);
 	}
