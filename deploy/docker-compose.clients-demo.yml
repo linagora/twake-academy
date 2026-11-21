@@ -1,24 +1,21 @@
-# PROTOTYPE — démonstration locale des espaces clients : simulateur de SSO devant le nginx de production.
+# Démonstration locale du site connecté : le simulateur de SSO (à la place d'oauth2-proxy) devant l'image
+# interne de production (version interne + espaces clients, mêmes règles nginx).
 #
-#   npm run build:clients
-#   docker compose -f deploy/docker-compose.clients-demo.yml up -d     (sur le VPS : sudo docker compose …)
-#   → http://127.0.0.1:4330/   (VPS : ssh -L 4330:localhost:4330 <user>@<vps>)
-#   docker compose -f deploy/docker-compose.clients-demo.yml down
-#
-# nginx n'est que sur le réseau interne : seul le simulateur est joignable, comme oauth2-proxy en production.
+#   npm run build:clients                    (personnes et table des comptes de la démonstration)
+#   KB_DOCKER='sudo docker' npm run check:acces-clients   (construit l'image twake-academy-interne:demo, teste, arrête)
+#   ou, pour naviguer : sudo docker compose -f deploy/docker-compose.clients-demo.yml up -d
+#   → http://127.0.0.1:4330/   (VPS : ssh -L 4330:localhost:4330 <user>@<vps>) ; … down pour arrêter.
 
 name: twake-academy-clients-demo
 
 services:
   web:
-    image: nginxinc/nginx-unprivileged:1.30.6-alpine
+    image: twake-academy-interne:demo
     read_only: true
     tmpfs:
       - /tmp
     volumes:
-      - ../dist/clients-config/conf.d:/etc/nginx/conf.d:ro
-      - ../dist/clients-config/snippets:/etc/nginx/snippets:ro
-      - ../dist/clients:/usr/share/nginx/html:ro
+      - ../dist/clients-config/comptes:/etc/nginx/comptes:ro
     networks: [interne]
 
   sso:

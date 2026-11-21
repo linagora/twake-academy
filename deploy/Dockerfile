@@ -30,13 +30,22 @@ ENV KB_AUDIENCE=${KB_AUDIENCE} \
 # Construit la version demandée. La version publique ne sort pas si le test de fuite échoue.
 RUN case "$KB_AUDIENCE" in \
       public) npm run build:public && node scripts/check-leaks.mjs dist/public public ;; \
-      interne) npm run build:interne && node scripts/check-leaks.mjs dist/interne interne ;; \
+      interne) npm run build:interne && node scripts/check-leaks.mjs dist/interne interne \
+        && CLIENTS_SITE_URL="$INTERNAL_SITE_URL" npm run build:clients \
+        && node scripts/check-leaks.mjs --clients && node scripts/check-links.mjs --clients ;; \
       *) echo "KB_AUDIENCE inconnu : $KB_AUDIENCE" >&2; exit 1 ;; \
     esac \
  && node scripts/check-links.mjs "dist/$KB_AUDIENCE"
 
-# Configuration nginx propre à cette version : CSP (empreintes des scripts) et indexation.
-RUN mkdir -p /out/snippets \
+# Configuration nginx propre à cette version : espaces clients (interne), CSP (empreintes des scripts), indexation.
+RUN mkdir -p /out/snippets /out/conf.d \
+ && if [ "$KB_AUDIENCE" = "interne" ]; then \
+      for d in dist/clients/*/; do n="$(basename "$d")"; \
+        if [ -e "dist/interne/$n" ]; then echo "Collision entre la version interne et l'espace $n" >&2; exit 1; fi; \
+        cp -r "$d" "dist/interne/$n"; done \
+      && cp dist/clients-config/conf.d/acces-maps.conf /out/conf.d/ \
+      && cp dist/clients-config/snippets/espaces-interne.conf dist/clients-config/snippets/garde-interne.conf /out/snippets/; \
+    fi \
  && node scripts/csp.mjs "dist/$KB_AUDIENCE" --nginx > /out/snippets/csp.conf \
  && echo '# Accès ouvert : le contrôle se fait en amont (oauth2-proxy, reverse proxy).' > /out/snippets/access.conf \
  && echo '# HSTS posé par le proxy TLS.' > /out/snippets/hsts.conf \
@@ -50,6 +59,7 @@ RUN mkdir -p /out/snippets \
 # --- Serveur ------------------------------------------------------------------
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine
 COPY deploy/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /out/conf.d/ /etc/nginx/conf.d/
 COPY deploy/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /out/snippets/ /etc/nginx/snippets/
 COPY --from=build /out/site/ /usr/share/nginx/html/
