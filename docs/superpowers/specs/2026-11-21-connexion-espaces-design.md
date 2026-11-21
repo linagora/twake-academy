@@ -56,14 +56,14 @@ Configuration générée par `npm run build:clients` (à côté de la configurat
   - crée un mot de passe aléatoire pour chaque nouvelle personne (et pour celles qu'on demande de réinitialiser), l'écrit en clair dans `clients/<id>/mots-de-passe.local.txt` (ignoré par Git et Docker) pour que Michel le transmette, jamais dans le terminal ni dans un commit ;
   - chiffre les mots de passe en bcrypt (`htpasswd -B`, outil lancé dans le conteneur officiel `httpd`) ;
   - écrit dans OpenBao `twake-academy/comptes-clients` : `htpasswd` (pour oauth2-proxy) et `nginx-comptes` (lignes `"identifiant" id-client;` pour nginx) ; retire les personnes qui ne figurent plus dans les fichiers.
-- Cluster : une `ExternalSecret` `twake-academy-comptes` (même `SecretStore` OpenBao que les autres secrets) produit le secret Kubernetes ; oauth2-proxy monte `htpasswd`, nginx monte `nginx-comptes` dans `/etc/nginx/comptes/`. oauth2-proxy recharge le fichier htpasswd à chaud ; nginx le relit à son redémarrage (le déploiement le redémarre).
+- Cluster : une `ExternalSecret` `twake-academy-comptes` (même `SecretStore` OpenBao que les autres secrets) produit le secret Kubernetes ; oauth2-proxy monte `htpasswd`, nginx monte `nginx-comptes` dans `/etc/nginx/comptes/`. Les deux fichiers sont montés en `subPath` : oauth2-proxy et nginx relisent les comptes à leur redémarrage, que `scripts/deploy-k8s.sh comptes` déclenche après la resynchronisation effective du secret.
 - Données personnelles : adresses et empreintes seulement dans OpenBao et le secret Kubernetes ; ni dans Git, ni dans les images.
 
 ## oauth2-proxy (manifeste interne)
 
 - `OAUTH2_PROXY_SKIP_PROVIDER_BUTTON` passe à `false` (la page de connexion s'affiche au lieu d'aller directement au SSO).
 - `OAUTH2_PROXY_HTPASSWD_FILE=/etc/oauth2-proxy/htpasswd`, `OAUTH2_PROXY_DISPLAY_HTPASSWD_FORM=true`.
-- `OAUTH2_PROXY_CUSTOM_TEMPLATES_DIR=/etc/oauth2-proxy/templates` : `sign_in.html` (page à deux voies, FR et EN, charte Twake Academy, styles en ligne, sans ressource externe) depuis un ConfigMap généré à partir de `deploy/oauth2-proxy/sign_in.html`.
+- `OAUTH2_PROXY_CUSTOM_TEMPLATES_DIR=/etc/oauth2-proxy/templates` : `sign_in.html` (page à deux voies, FR et EN, charte Twake Academy, styles en ligne, sans ressource externe) depuis un ConfigMap généré à partir de `deploy/k8s/oauth2-proxy/sign_in.html`.
 - `OAUTH2_PROXY_PROVIDER_DISPLAY_NAME` : « Twake IAM » (inchangé, utilisé par la page).
 - Domaine d'adresse, client OIDC, cookie, redirection : inchangés.
 
@@ -73,6 +73,7 @@ Configuration générée par `npm run build:clients` (à côté de la configurat
 - `pagefind` rejoint les identifiants de client réservés (avec les langues et `oauth2`) ; les autres chemins de la version interne contiennent un point ou commencent par `_`, interdits dans un identifiant.
 - `scripts/deploy-k8s.sh` : nouvelle sous-commande `comptes` (lance `scripts/comptes-clients.mjs`) ; le déploiement applique en plus l'`ExternalSecret` et le ConfigMap de la page de connexion.
 - `check-links` : `/_espaces/` est servi par nginx hors des builds, comme `/oauth2/` ; il est exempté.
+- Sondes (`HEALTHCHECK` de l'image, `readinessProbe` et `livenessProbe` de nginx) sur `/_sante` : 204, sans contenu, hors garde (la garde refuserait les sondes, qui n'ont pas d'identité).
 
 ## Démonstration locale
 
@@ -82,7 +83,7 @@ La démonstration reproduit la production : un seul nginx sert la version intern
 
 - Générateur nginx : collaborateur par adresse (motif ancré, domaine échappé, insensible à la casse) ou par groupe ; table des comptes incluse ; accès par client (collaborateur, compte, groupe) ; garde interne ; aiguillage de `/_espaces/` ; page de choix FR et EN ; page de refus sans nom de client.
 - Comptes : validation des identifiants (forme d'adresse, pas le domaine collaborateurs, pas de doublon entre clients), lignes `nginx-comptes` échappées, conservation des comptes existants, retrait des comptes supprimés, mots de passe jamais affichés.
-- Contrôle d'accès de la démonstration (`npm run check:acces-clients`), sur la topologie de production : collaborateur → 200 sur `/fr/`, les deux espaces et `/_espaces/` ; compte Docaposte → 302 de `/` et de `/_espaces/` vers `/docaposte/fr/`, 200 sur `/docaposte/fr/`, 403 sur `/mauritius-telecom/fr/` et `/fr/` ; inconnu → 403 partout ; en-têtes forgés ignorés.
+- Contrôle d'accès de la démonstration (`npm run check:acces-clients`), sur la topologie de production : collaborateur → 200 sur `/fr/`, les deux espaces et `/_espaces/` ; compte Docaposte → 302 de `/` et de `/_espaces/` vers `/docaposte/fr/`, 200 sur `/docaposte/fr/`, 403 sur `/mauritius-telecom/fr/`, 302 de `/fr/` vers son espace ; inconnu → 403 partout ; en-têtes forgés ignorés.
 - Image interne construite localement avant le déploiement : `nginx -t` dans le conteneur.
 - Après déploiement : page de connexion à deux voies servie ; connexion d'un compte client avec son mot de passe (curl) → son espace, refus de l'autre espace et de la racine.
 - `npm run check` : inchangé dans son principe.
