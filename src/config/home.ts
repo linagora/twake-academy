@@ -1,17 +1,17 @@
 // Réglages de la page d'accueil. Les textes fixes sont dans src/content/i18n/<langue>.json (kb.home.*).
 
-/** Recherches fréquentes sous le champ de recherche : libellé affiché, requête lancée. */
-export const POPULAR_SEARCHES: Record<string, { label: string; query: string }[]> = {
+/** Recherches fréquentes : libellé, requête, module concerné (masquée si sa page n'est pas dans le build). */
+export const POPULAR_SEARCHES: Record<string, { label: string; query: string; module?: string }[]> = {
 	fr: [
-		{ label: 'Déléguer sa boîte mail', query: 'délégation' },
-		{ label: 'Synchroniser l’agenda avec Outlook', query: 'Outlook' },
-		{ label: 'Compte rendu IA d’une visio', query: 'compte rendu' },
+		{ label: 'Déléguer sa boîte mail', query: 'délégation', module: 'mail' },
+		{ label: 'Synchroniser l’agenda avec Outlook', query: 'Outlook', module: 'agenda' },
+		{ label: 'Compte rendu IA d’une visio', query: 'compte rendu', module: 'visio' },
 		{ label: 'Migrer depuis Exchange', query: 'Exchange' },
 	],
 	en: [
-		{ label: 'Delegate a mailbox', query: 'delegate' },
-		{ label: 'Sync your calendar with Outlook', query: 'Outlook' },
-		{ label: 'AI meeting minutes', query: 'minutes' },
+		{ label: 'Delegate a mailbox', query: 'delegate', module: 'mail' },
+		{ label: 'Sync your calendar with Outlook', query: 'Outlook', module: 'agenda' },
+		{ label: 'AI meeting minutes', query: 'minutes', module: 'visio' },
 		{ label: 'Migrate from Exchange', query: 'Exchange' },
 	],
 };

@@ -1,0 +1,8 @@
+# Espace Docaposte (prototype des espaces clients : docs/superpowers/specs/2026-11-21-espaces-clients-design.md).
+# Personnes invitées : invites.local.yml, ignoré par Git. Logo officiel et adresses d'instance : [À COMPLÉTER].
+nom: { fr: Docaposte, en: Docaposte }
+groupe: docaposte # [À COMPLÉTER] groupe définitif dans Twake IAM
+modules: tous
+accueil:
+  fr: Bienvenue dans l'espace Docaposte.
+  en: Welcome to the Docaposte space.

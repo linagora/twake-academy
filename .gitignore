@@ -11,3 +11,6 @@ studio/node_modules/
 studio/out/
 # Fichiers de travail de Michel (présentations .pptx avec coordonnées) : jamais versionnés.
 temp/
+
+# Personnes invitées des espaces clients (noms, adresses) : jamais versionnées.
+clients/*/invites.local.yml

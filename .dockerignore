@@ -8,3 +8,4 @@ content-seed
 .env.*
 studio
 .superpowers
+clients/*/invites.local.yml

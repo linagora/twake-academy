@@ -1,6 +1,7 @@
 // Accès aux pages du build courant (les pages filtrées par audience n'existent pas ici).
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { DEFAULT_LOCALE, LOCALES as LOCALE_CONFIG } from '../config/locales.mjs';
+import { urlHelpers } from './urls.mjs';
 
 export type Page = CollectionEntry<'docs'>;
 
@@ -9,16 +10,16 @@ export const LOCALES = Object.keys(LOCALE_CONFIG);
 /** Langues avec leur libellé et leur code BCP 47. */
 export const LOCALE_ENTRIES = Object.entries(LOCALE_CONFIG) as [string, { label: string; lang: string }][];
 
-/** URL d'une page : `/<langue>/<chemin>/`. */
+const urls = urlHelpers(import.meta.env.BASE_URL, LOCALES, DEFAULT_LOCALE);
+
+/** URL d'une page : `<préfixe>/<langue>/<chemin>/` (préfixe : option `base`, `/docaposte` pour un espace client). */
 export function pageUrl(locale: string, path = ''): string {
-	return path ? `/${locale}/${path}/` : `/${locale}/`;
+	return urls.pageUrl(locale, path);
 }
 
-/** Sépare `/<langue>/<chemin>/` en langue et chemin. */
+/** Sépare `<préfixe>/<langue>/<chemin>/` en langue et chemin. */
 export function splitPathname(pathname: string): { locale: string; path: string } {
-	const [first = '', ...rest] = pathname.split('/').filter(Boolean);
-	if (LOCALES.includes(first)) return { locale: first, path: rest.join('/') };
-	return { locale: DEFAULT_LOCALE, path: [first, ...rest].filter(Boolean).join('/') };
+	return urls.splitPathname(pathname);
 }
 
 /** La même page dans une autre langue. */

@@ -5,5 +5,6 @@ declare namespace StarlightApp {
 }
 
 // Constantes injectées par astro.config.mjs (vite.define).
-declare const __KB_BUILD__: 'public' | 'interne';
+declare const __KB_BUILD__: string;
+declare const __KB_CLIENT__: import('./config/site').ClientConfig | null;
 declare const __KB_SITE_URLS__: { public: string; interne: string };

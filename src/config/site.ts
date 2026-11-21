@@ -1,5 +1,6 @@
 // Réglages du site : navigation, liens externes, URL des deux versions.
 // Les libellés sont traduits dans src/content/i18n/<langue>.json (clés kb.*).
+import { buildKind } from './audiences.mjs';
 
 type Strings = keyof typeof import('../content/i18n/fr.json');
 /** Suffixes des clés de traduction commençant par `P` (ex. « features » pour kb.nav.features). */
@@ -7,13 +8,27 @@ type KeysUnder<P extends string> = { [K in Strings]: K extends `${P}${infer S}` 
 export type NavKey = Exclude<KeysUnder<'kb.nav.'>, 'label'>;
 export type FooterKey = KeysUnder<'kb.footer.'>;
 
-export type Build = 'public' | 'interne';
+/** Build courant : `public`, `interne` ou `client:<id>` (KB_AUDIENCE, KB_CLIENT), fixé par astro.config.mjs. */
+export type Build = string;
+export type BuildKind = 'public' | 'interne' | 'client';
 
-/** Build courant (KB_AUDIENCE), fixé par astro.config.mjs. */
 export const BUILD: Build = __KB_BUILD__;
+export const BUILD_KIND = buildKind(BUILD) as BuildKind;
+
+/** Configuration publiable du client de l'espace courant (clients/<id>/client.yml, sans le groupe). */
+export interface ClientConfig {
+	id: string;
+	nom: { fr: string } & Record<string, string>;
+	modules: string[];
+	instance: Record<string, string>;
+	accueil: ({ fr: string } & Record<string, string>) | null;
+}
+
+/** Client de l'espace courant, `null` dans les builds public et interne. */
+export const CLIENT: ClientConfig | null = __KB_CLIENT__;
 
 /** URL de base des deux versions (PUBLIC_SITE_URL, INTERNAL_SITE_URL). */
-export const SITE_URLS: Record<Build, string> = __KB_SITE_URLS__;
+export const SITE_URLS: Record<'public' | 'interne', string> = __KB_SITE_URLS__;
 
 /**
  * Liens externes. Une valeur `undefined` masque le lien partout.
@@ -42,7 +57,7 @@ export interface NavItem {
  * existe dans le build courant : une section interne disparaît donc d'elle-même
  * du site public.
  */
-export const NAV: Record<Build, NavItem[]> = {
+export const NAV: Record<BuildKind, NavItem[]> = {
 	public: [
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
@@ -55,6 +70,13 @@ export const NAV: Record<Build, NavItem[]> = {
 		{ key: 'videos', path: 'videos' },
 		{ key: 'presales', path: 'avant-vente' },
 		{ key: 'projects', path: 'projets' },
+	],
+	client: [
+		{ key: 'mySpace', path: 'mon-espace' },
+		{ key: 'features', path: 'modules' },
+		{ key: 'videos', path: 'videos' },
+		{ key: 'guides', path: 'guides' },
+		{ key: 'admin', path: 'administration', homeOnly: true },
 	],
 };
 

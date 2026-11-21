@@ -1,0 +1,117 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { MODULES } from '../data/modules.ts';
+import { clientPageId, inClientModules, isClientPageId, listClientIds, loadClient, loadClients } from './clients.mjs';
+
+const VALIDE = 'nom: { fr: Exemple, en: Example }\ngroupe: exemple\nmodules: [mail, drive]\n';
+
+/** Dossier clients/ temporaire : { id: contenu de client.yml | { nom de fichier: contenu } }. */
+function dossier(clients) {
+	const dir = mkdtempSync(join(tmpdir(), 'kb-clients-'));
+	for (const [id, files] of Object.entries(clients)) {
+		mkdirSync(join(dir, id), { recursive: true });
+		for (const [name, text] of Object.entries(typeof files === 'string' ? { 'client.yml': files } : files)) {
+			writeFileSync(join(dir, id, name), text);
+		}
+	}
+	return dir;
+}
+
+test('listClientIds : sous-dossiers triés, ceux en _ ou . ignorés', () => {
+	const dir = dossier({ zeta: VALIDE.replace('exemple', 'zeta'), alpha: VALIDE, _modele: VALIDE });
+	assert.deepEqual(listClientIds(dir), ['alpha', 'zeta']);
+	assert.deepEqual(listClientIds(join(dir, 'absent')), []);
+});
+
+test('loadClient lit une configuration complète', () => {
+	const dir = dossier({
+		exemple: {
+			'client.yml': VALIDE + 'logo: logo.svg\ninstance:\n  mail: https://mail.exemple.example\naccueil:\n  fr: Bienvenue.\n',
+			'logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
+		},
+	});
+	assert.deepEqual(loadClient('exemple', dir), {
+		id: 'exemple',
+		nom: { fr: 'Exemple', en: 'Example' },
+		groupe: 'exemple',
+		modules: ['mail', 'drive'],
+		logo: 'logo.svg',
+		instance: { mail: 'https://mail.exemple.example' },
+		accueil: { fr: 'Bienvenue.' },
+	});
+});
+
+test('loadClient : « modules: tous » donne tous les modules', () => {
+	const dir = dossier({ exemple: VALIDE.replace('[mail, drive]', 'tous') });
+	assert.deepEqual(loadClient('exemple', dir).modules, MODULES.map((module) => module.key));
+});
+
+function refuse(yml, message, files = {}) {
+	const dir = dossier({ exemple: { 'client.yml': yml, ...files } });
+	assert.throws(
+		() => loadClient('exemple', dir),
+		(error) => error.message.includes('exemple/client.yml') && error.message.includes(message),
+		message
+	);
+}
+
+test('loadClient refuse une configuration invalide en nommant le champ', () => {
+	refuse(VALIDE + 'couleur: rouge\n', 'champ inconnu « couleur »');
+	refuse(VALIDE.replace('[mail, drive]', '[mail, tableur]'), 'module inconnu « tableur »');
+	refuse(VALIDE.replace('[mail, drive]', '[]'), '« modules »');
+	refuse(VALIDE.replace('groupe: exemple\n', ''), '« groupe » manquant');
+	refuse(VALIDE.replace('groupe: exemple', 'groupe: un groupe'), '« groupe »');
+	refuse(VALIDE.replace('groupe: exemple', "groupe: 'a\"b'"), '« groupe »');
+	refuse(VALIDE.replace('groupe: exemple', 'groupe: a;b'), '« groupe »');
+	refuse(VALIDE + 'logo: logo.svg\n', 'fichier logo.svg absent');
+	refuse(VALIDE + 'logo: marque.svg\n', '« logo »');
+	refuse(VALIDE + 'instance:\n  agenda: https://agenda.exemple.example\n', '« instance.agenda » : module non souscrit');
+	refuse(VALIDE + 'instance:\n  mail: http://mail.exemple.example\n', '« instance.mail » : adresse https');
+	refuse(VALIDE.replace('nom: { fr: Exemple, en: Example }', 'nom: { en: Example }'), '« nom »');
+	refuse(VALIDE + 'accueil:\n  de: Willkommen.\n', '« accueil.de » : langue inconnue');
+});
+
+test('loadClient : YAML mal formé, erreur qui nomme le fichier', () => {
+	const dir = dossier({ casse: 'nom: [fr\ngroupe: : :\n' });
+	assert.throws(() => loadClient('casse', dir), (error) => error.message.includes('casse') && error.message.includes('client.yml') && error.message.includes('syntaxe YAML'));
+});
+
+test('loadClient refuse un identifiant invalide ou réservé', () => {
+	for (const id of ['fr', 'en', 'oauth2', 'Exemple', 'ex_emple']) {
+		const dir = dossier({ [id]: VALIDE });
+		assert.throws(() => loadClient(id, dir), /identifiant de client/, id);
+	}
+});
+
+test('loadClients refuse deux clients sur le même groupe', () => {
+	const dir = dossier({ alpha: VALIDE, zeta: VALIDE });
+	assert.throws(() => loadClients(dir), /zeta\/client\.yml.*déjà le groupe de alpha/);
+});
+
+test('les espaces du dépôt sont valides', () => {
+	assert.deepEqual(loadClients().map((client) => client.id), ['docaposte', 'mauritius-telecom']);
+});
+
+test('clientPageId range les pages réservées sous <langue>/mon-espace/', () => {
+	assert.equal(clientPageId('fr/index.mdx'), 'fr/mon-espace');
+	assert.equal(clientPageId('en/support.md'), 'en/mon-espace/support');
+	assert.equal(clientPageId('fr/Procédures/index.mdx'), 'fr/mon-espace/procédures');
+	assert.throws(() => clientPageId('support.mdx'), /sous une langue/);
+});
+
+test('isClientPageId reconnaît les pages réservées', () => {
+	assert.equal(isClientPageId('fr/mon-espace'), true);
+	assert.equal(isClientPageId('en/mon-espace/support'), true);
+	assert.equal(isClientPageId('fr/modules/mail'), false);
+	assert.equal(isClientPageId('fr/mon-espace-x'), false);
+});
+
+test('inClientModules : pages sans module gardées, modules non souscrits écartés', () => {
+	const client = { modules: ['mail', 'chat'] };
+	assert.equal(inClientModules(undefined, client), true);
+	assert.equal(inClientModules('mail', client), true);
+	assert.equal(inClientModules('drive', client), false);
+});

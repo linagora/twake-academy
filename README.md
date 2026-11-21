@@ -139,3 +139,17 @@ docker build -f deploy/Dockerfile --build-arg KB_AUDIENCE=public \
 - **Arbitrages LINAGORA** : voir `docs/DECISIONS.md`, phase 4 (noms des fonctions IA, statut de MCP, nom Softphone ou Twake Phone).
 
 Les choix d'architecture et leurs raisons sont consignés dans [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Espaces clients (prototype)
+
+Un espace par dossier `clients/<id>/` (voir `docs/superpowers/specs/2026-11-21-espaces-clients-design.md`) :
+
+- `npm run build:clients` construit chaque espace dans `dist/clients/<id>/` et la configuration nginx dans `dist/clients-config/` ;
+- `KB_CLIENT=<id> npm run dev` prévisualise un espace ;
+- après `npm run build:clients`, `docker compose -f deploy/docker-compose.clients-demo.yml up -d` lance la démonstration (simulateur de SSO sur `http://127.0.0.1:4330/`), `docker compose -f deploy/docker-compose.clients-demo.yml down` l'arrête ; sur le VPS, tunnel SSH `ssh -L 4330:localhost:4330 <user>@<vps>` ;
+- `npm run check:acces-clients` vérifie les accès (Docker ; `KB_DOCKER="sudo docker"` si Docker demande sudo) ;
+- le simulateur écoute sur 127.0.0.1 (variable KB_HOST, 0.0.0.0 dans le conteneur) ; jamais en production.
+
+En production, les groupes sont émis par Twake IAM à partir de sa propre correspondance, une ligne d'en-tête `X-Forwarded-Groups` par groupe (nginx les joint).
+
+Les personnes invitées d'un espace se listent dans `clients/<id>/invites.local.yml`, jamais versionné.

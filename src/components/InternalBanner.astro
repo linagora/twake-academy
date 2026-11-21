@@ -1,14 +1,24 @@
 ---
-/** Bandeau permanent du build interne. */
+/** Bandeau permanent des builds interne et client. */
 import Icon from './Icon.astro';
+import { CLIENT } from '../config/site';
 const t = Astro.locals.t;
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
 ---
 
 <div class="kb-banner">
 	<div class="kb-banner__inner">
 		<Icon name="shield" size={15} class="kb-banner__icon" />
 		<p>
-			{t('kb.banner.before')} <strong>{t('kb.banner.strong')}</strong>{' '}{t('kb.banner.after')}
+			{
+				CLIENT ? (
+					t('kb.banner.client', { nom: CLIENT.nom[locale] ?? CLIENT.nom.fr })
+				) : (
+					<Fragment>
+						{t('kb.banner.before')} <strong>{t('kb.banner.strong')}</strong>{' '}{t('kb.banner.after')}
+					</Fragment>
+				)
+			}
 		</p>
 	</div>
 </div>

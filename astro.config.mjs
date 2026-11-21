@@ -2,13 +2,22 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
-import { currentBuild } from './src/config/audiences.mjs';
+import { fileURLToPath } from 'node:url';
+import { clientIdOf, currentBuild } from './src/config/audiences.mjs';
+import { listClientIds, loadClient } from './src/config/clients.mjs';
 import { DEFAULT_LOCALE, LOCALES } from './src/config/locales.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { audienceBlocksPlugin } from './src/plugins/audience-blocks.mjs';
+import { internalLinksPlugin } from './src/plugins/internal-links.mjs';
+import { publishedIds } from './scripts/lib/content.mjs';
 import { videoPlaceholderWarnings } from './src/plugins/video-placeholders.mjs';
 
 const build = currentBuild();
+
+// Espace client (KB_CLIENT) : seule la configuration de ce client est lue.
+const clientId = clientIdOf(build);
+const client = clientId ? loadClient(clientId) : undefined;
+const CLIENTS_SITE_URL = process.env.CLIENTS_SITE_URL || 'https://academy-clients.twake.example';
 
 // URLs des deux sites, à fournir au build (voir docs/DECISIONS.md).
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://academy.twake.example';
@@ -20,14 +29,24 @@ const EDIT_LINK_BASE_URL = process.env.EDIT_LINK_BASE_URL;
 const isTestPage = (/** @type {string} */ url) => /\/_tests\//.test(url);
 
 export default defineConfig({
-	site: build === 'public' ? PUBLIC_SITE_URL : INTERNAL_SITE_URL,
-	outDir: `./dist/${build}`,
-	// Cache de contenu séparé par build : aucune entrée interne ne peut resservir au build public.
-	cacheDir: `./node_modules/.astro-${build}`,
-	redirects: { '/': '/fr/' },
+	site: client ? CLIENTS_SITE_URL : build === 'public' ? PUBLIC_SITE_URL : INTERNAL_SITE_URL,
+	// Espace client servi sous /<id>/ (deploy/nginx/clients.conf).
+	...(client ? { base: `/${client.id}` } : {}),
+	outDir: client ? `./dist/clients/${client.id}` : `./dist/${build}`,
+	// Cache de contenu séparé par build : aucune entrée d'un autre build ne peut resservir.
+	cacheDir: `./node_modules/.astro-${build.replace(':', '-')}`,
+	// Astro n'ajoute pas le préfixe à la cible d'une redirection : elle est donnée entière.
+	redirects: { '/': client ? `/${client.id}/fr/` : '/fr/' },
 	markdown: {
 		// Retire les blocs <Interne> du build public avant toute compilation.
-		processor: satteri({ mdastPlugins: [audienceBlocksPlugin(build)] }),
+		processor: satteri({
+			mdastPlugins: [
+				audienceBlocksPlugin(build, listClientIds()),
+				// Espace client : liens Markdown préfixés, ou rendus en texte s'ils visent une page absente.
+				// La liste des pages est lue au démarrage : en dev, relancer après l'ajout d'une page.
+				internalLinksPlugin(client ? { base: `/${client.id}`, published: publishedIds(build, client) } : {}),
+			],
+		}),
 	},
 	vite: {
 		// Constantes de build dédiées : Astro remplace import.meta.env.* par les variables
@@ -35,6 +54,18 @@ export default defineConfig({
 		define: {
 			__KB_BUILD__: JSON.stringify(build),
 			__KB_SITE_URLS__: JSON.stringify({ public: PUBLIC_SITE_URL, interne: INTERNAL_SITE_URL }),
+			// Client de l'espace courant (sans son groupe), `null` hors espace client.
+			__KB_CLIENT__: JSON.stringify(
+				client
+					? { id: client.id, nom: client.nom, modules: client.modules, instance: client.instance, accueil: client.accueil ?? null }
+					: null
+			),
+		},
+		resolve: {
+			// Logo du client : seul son dossier est atteignable. Hors espace client, src/assets/ (sans logo.*).
+			alias: {
+				'@client': fileURLToPath(new URL(client ? `./clients/${client.id}/` : './src/assets/', import.meta.url)),
+			},
 		},
 	},
 	integrations: [

@@ -12,7 +12,7 @@ import LanguageSwitch from '../components/LanguageSwitch.astro';
 import MobileMenu from '../components/MobileMenu.astro';
 import SearchTrigger from '../components/SearchTrigger.astro';
 import UserAvatar from '../components/UserAvatar.astro';
-import { BUILD } from '../config/site';
+import { BUILD, BUILD_KIND } from '../config/site';
 import { pagesById } from '../lib/pages';
 import { navLinks, otherVersionUrl } from '../lib/navigation';
 
@@ -20,11 +20,11 @@ const route = Astro.locals.starlightRoute;
 const locale = route.locale ?? 'fr';
 const t = Astro.locals.t;
 const isHome = route.id === locale;
-const showSearchField = !isHome || BUILD === 'interne';
+const showSearchField = !isHome || BUILD_KIND !== 'public';
 const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((link) => isHome || !link.homeOnly);
 ---
 
-{BUILD === 'interne' && <InternalBanner />}
+{BUILD_KIND !== 'public' && <InternalBanner />}
 <div class="kb-header">
 	<div class:list={['kb-header__inner', { 'kb-header__inner--home': !showSearchField }]}>
 		<Brand />
@@ -44,7 +44,7 @@ const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((li
 		)}
 		<div class="kb-desktop-only kb-header__end">
 			<LanguageSwitch />
-			{BUILD === 'interne' && <UserAvatar />}
+			{BUILD_KIND !== 'public' && <UserAvatar />}
 			{BUILD === 'public' && isHome && (
 				<a class="kb-button-navy" href={otherVersionUrl(Astro.url.pathname, 'interne')}>
 					<Icon name="lock" size={16} />

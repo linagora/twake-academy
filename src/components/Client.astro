@@ -1,0 +1,18 @@
+---
+/**
+ * Passage réservé à un client : <Client id="docaposte">…</Client>, dans une page .mdx commune.
+ *
+ * Hors de l'espace de ce client, le plugin audience-blocks a déjà retiré le bloc
+ * de l'arbre MDX ; la vérification ci-dessous n'est qu'une seconde barrière.
+ * Dans l'espace du client, le passage s'affiche sans habillage : c'est son contenu.
+ */
+import { isVisible } from '../config/audiences.mjs';
+
+interface Props {
+	id: string;
+}
+
+const visible = isVisible(`client:${Astro.props.id}`, __KB_BUILD__);
+---
+
+{visible && <slot />}

@@ -1,4 +1,4 @@
-import { BUILD, NAV, SITE_URLS, type NavKey } from '../config/site';
+import { BUILD_KIND, NAV, SITE_URLS, type NavKey } from '../config/site';
 import { getModule, moduleRank, type Module } from '../data/modules';
 import { DEFAULT_LOCALE, findPage, pageUrl, splitPathname, type Page } from './pages';
 
@@ -12,7 +12,7 @@ export interface NavLink {
 /** Liens de navigation principale dont la page existe dans ce build. */
 export function navLinks(pages: Map<string, Page>, locale: string, pathname: string): NavLink[] {
 	const { path: currentPath } = splitPathname(pathname);
-	return NAV[BUILD].filter((item) => findPage(pages, locale, item.path)).map((item) => ({
+	return NAV[BUILD_KIND].filter((item) => findPage(pages, locale, item.path)).map((item) => ({
 		key: item.key,
 		href: pageUrl(locale, item.path),
 		current: currentPath === item.path || currentPath.startsWith(`${item.path}/`),
@@ -51,6 +51,7 @@ export function otherVersionUrl(pathname: string, target: 'public' | 'interne'):
  * langue du site public. En démo, Hermes traduit cette adresse en déconnexion Authelia.
  */
 export function signOutUrl(locale: string): string {
-	const back = new URL(pageUrl(locale), SITE_URLS.public).href;
+	// Le site public n'a pas de préfixe : `/<langue>/`, même depuis un espace client.
+	const back = new URL(`/${locale}/`, SITE_URLS.public).href;
 	return `/oauth2/sign_out?rd=${encodeURIComponent(back)}`;
 }

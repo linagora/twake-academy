@@ -10,6 +10,7 @@ import Icon from '../Icon.astro';
 import ModuleGrid from '../ModuleGrid.astro';
 import VideoThumb from '../VideoThumb.astro';
 import { HOME_VIDEOS, PATHS, POPULAR_SEARCHES } from '../../config/home';
+import { BUILD_KIND, CLIENT } from '../../config/site';
 import { localized } from '../../data/modules';
 import { findPage, pageUrl, pagesById } from '../../lib/pages';
 import { moduleEntries } from '../../lib/navigation';
@@ -22,7 +23,12 @@ const t = Astro.locals.t;
 const pages = await pagesById();
 
 const modules = moduleEntries(pages, locale);
-const searches = POPULAR_SEARCHES[locale] ?? POPULAR_SEARCHES.fr ?? [];
+const moduleKeys = new Set(modules.map((entry) => entry.module.key));
+const searches = (POPULAR_SEARCHES[locale] ?? POPULAR_SEARCHES.fr ?? []).filter(
+	(search) => !search.module || moduleKeys.has(search.module)
+);
+// Message d'accueil de l'espace client (clients/<id>/client.yml).
+const welcome = CLIENT?.accueil ? (CLIENT.accueil[locale] ?? CLIENT.accueil.fr) : undefined;
 
 // Vidéos mises en avant : première vidéo de chaque module choisi, puis les autres.
 const videos = await allVideos(locale);
@@ -48,6 +54,7 @@ const paths = PATHS.map((item) => ({
 		<div class="kb-container kb-hero__inner">
 			<h1 id="_top">{t('kb.home.heading')}</h1>
 			<p class="kb-hero__lead">{t('kb.home.lead')}</p>
+			{welcome && <p class="kb-hero__welcome">{welcome}</p>}
 			<button type="button" class="kb-hero__search" data-kb-search>
 				<Icon name="search" size={22} class="kb-hero__search-icon" />
 				<span class="kb-hero__placeholder">
@@ -79,15 +86,19 @@ const paths = PATHS.map((item) => ({
 		</div>
 	</section>
 
-	<div class="kb-container kb-shot">
-		<figure>
-			<div class="kb-shot__bar" aria-hidden="true">
-				<span></span><span></span><span></span>
-				<span class="kb-shot__caption">{t('kb.home.screenshotCaption')}</span>
-			</div>
-			<Image src={spaceScreenshot} alt={t('kb.home.screenshotAlt')} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1280px) 1216px, calc(100vw - 40px)" loading="eager" fetchpriority="high" />
-		</figure>
-	</div>
+	{
+		moduleKeys.has('space') && (
+		<div class="kb-container kb-shot">
+			<figure>
+				<div class="kb-shot__bar" aria-hidden="true">
+					<span></span><span></span><span></span>
+					<span class="kb-shot__caption">{t('kb.home.screenshotCaption')}</span>
+				</div>
+				<Image src={spaceScreenshot} alt={t('kb.home.screenshotAlt')} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1280px) 1216px, calc(100vw - 40px)" loading="eager" fetchpriority="high" />
+			</figure>
+		</div>
+		)
+	}
 
 	{
 		modules.length > 0 && (
@@ -95,7 +106,7 @@ const paths = PATHS.map((item) => ({
 				<div class="kb-section__head">
 					<div class="kb-section__titles">
 						<p class="kb-eyebrow-red">{t('kb.home.modulesEyebrow')}</p>
-						<h2 id="kb-home-modules">{t('kb.home.modulesHeading')}</h2>
+						<h2 id="kb-home-modules">{t(BUILD_KIND === 'client' ? 'kb.home.modulesHeadingClient' : 'kb.home.modulesHeading')}</h2>
 					</div>
 					<p class="kb-section__lead">{t('kb.home.modulesLead')}</p>
 				</div>
@@ -281,6 +292,13 @@ const paths = PATHS.map((item) => ({
 		font-size: 19px;
 		line-height: 1.6;
 		color: var(--kb-on-navy-2);
+		max-width: 640px;
+	}
+	.kb-hero__welcome {
+		margin: 0;
+		font-size: 17px;
+		font-weight: 600;
+		color: #fff;
 		max-width: 640px;
 	}
 	.kb-hero__search {

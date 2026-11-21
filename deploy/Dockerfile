@@ -29,8 +29,8 @@ ENV KB_AUDIENCE=${KB_AUDIENCE} \
 
 # Construit la version demandée. La version publique ne sort pas si le test de fuite échoue.
 RUN case "$KB_AUDIENCE" in \
-      public) npm run check:leaks ;; \
-      interne) npm run build:interne ;; \
+      public) npm run build:public && node scripts/check-leaks.mjs dist/public public ;; \
+      interne) npm run build:interne && node scripts/check-leaks.mjs dist/interne interne ;; \
       *) echo "KB_AUDIENCE inconnu : $KB_AUDIENCE" >&2; exit 1 ;; \
     esac \
  && node scripts/check-links.mjs "dist/$KB_AUDIENCE"

@@ -2,7 +2,7 @@
 /** Logo Twake AI + « Academy » (+ pastille « Collaborateurs » dans le build interne). */
 import { Image } from 'astro:assets';
 import logo from '../assets/twake-logo.png';
-import { BUILD } from '../config/site';
+import { BUILD, CLIENT } from '../config/site';
 import { pageUrl } from '../lib/pages';
 
 interface Props {
@@ -12,12 +12,18 @@ const { size = 'desktop' } = Astro.props;
 const { locale = 'fr' } = Astro.locals.starlightRoute;
 const t = Astro.locals.t;
 const height = size === 'mobile' ? 20 : 26;
+// Logo du client : seul son dossier est atteignable (alias @client, astro.config.mjs).
+const logos = import.meta.glob<{ default: ImageMetadata }>('@client/logo.{svg,png}', { eager: true });
+const clientLogo = CLIENT ? Object.values(logos)[0]?.default : undefined;
+const clientName = CLIENT ? (CLIENT.nom[locale] ?? CLIENT.nom.fr) : undefined;
 ---
 
 <a class:list={['kb-brand', `kb-brand--${size}`]} href={pageUrl(locale)}>
 	<Image src={logo} alt="Twake AI" height={height} densities={[1, 2]} loading="eager" />
 	<span class="kb-brand__academy">{t('kb.academy')}</span>
 	{BUILD === 'interne' && <span class="kb-brand__pill">{t('kb.staffPill')}</span>}
+	{CLIENT && clientLogo && <Image src={clientLogo} alt={clientName ?? ''} height={height} class="kb-brand__client" loading="eager" />}
+	{CLIENT && !clientLogo && <span class="kb-brand__pill">{clientName}</span>}
 </a>
 
 <style>
@@ -72,6 +78,10 @@ const height = size === 'mobile' ? 20 : 26;
 	.kb-brand--mobile .kb-brand__academy {
 		font-size: 16px;
 		padding-left: 8px;
+	}
+	.kb-brand__client {
+		margin-left: 4px;
+		width: auto;
 	}
 	.kb-brand__pill {
 		font-size: 12px;

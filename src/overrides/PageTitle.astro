@@ -5,8 +5,8 @@
  */
 import Icon from '../components/Icon.astro';
 import ModuleIcon from '../components/ModuleIcon.astro';
-import { getModule } from '../data/modules';
-import { BUILD } from '../config/site';
+import { getModule, localized } from '../data/modules';
+import { BUILD, CLIENT } from '../config/site';
 import { LOCALE_ENTRIES, findPage, localizedPathname, pageUrl, pagesById, splitPathname } from '../lib/pages';
 import { otherVersionUrl } from '../lib/navigation';
 
@@ -29,6 +29,8 @@ const otherLang = other?.lang;
 const isPublicPage = entry.data.audience === 'public';
 const tocItems = toc?.items.filter((item) => item.slug !== '_top') ?? [];
 const module = getModule(entry.data.module);
+// Espace client : adresse de l'instance du client pour ce module (clients/<id>/client.yml).
+const instanceUrl = module ? CLIENT?.instance[module.key] : undefined;
 // Les pages pleine largeur (accueil, vidéothèque) affichent leur propre titre.
 const hidden = entry.data.fullWidth;
 ---
@@ -82,6 +84,12 @@ const hidden = entry.data.fullWidth;
 	<div class="kb-title__text">
 	<h1 id="_top">{entry.data.title}</h1>
 	{module?.bientot && <p class="kb-bientot">{Astro.locals.t('kb.module.bientot')}</p>}
+	{instanceUrl && module && (
+		<a class="kb-button-navy kb-title__instance" href={instanceUrl}>
+			{t('kb.instance.open', { produit: localized(module.product, locale) })}
+			<Icon name="arrow-right" size={16} />
+		</a>
+	)}
 	{entry.data.tagline && <p class="kb-title__tagline">{entry.data.tagline}</p>}
 	{
 		entry.data.tags && entry.data.tags.length > 0 && (
@@ -258,6 +266,10 @@ const hidden = entry.data.fullWidth;
 		color: var(--kb-red-dark);
 		font-size: 13px;
 		font-weight: 600;
+	}
+	.kb-title__instance {
+		align-self: flex-start;
+		margin-top: 8px;
 	}
 	.kb-title__tags {
 		list-style: none;

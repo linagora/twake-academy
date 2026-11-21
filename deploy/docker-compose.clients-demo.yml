@@ -1,0 +1,43 @@
+# PROTOTYPE — démonstration locale des espaces clients : simulateur de SSO devant le nginx de production.
+#
+#   npm run build:clients
+#   docker compose -f deploy/docker-compose.clients-demo.yml up -d     (sur le VPS : sudo docker compose …)
+#   → http://127.0.0.1:4330/   (VPS : ssh -L 4330:localhost:4330 <user>@<vps>)
+#   docker compose -f deploy/docker-compose.clients-demo.yml down
+#
+# nginx n'est que sur le réseau interne : seul le simulateur est joignable, comme oauth2-proxy en production.
+
+name: twake-academy-clients-demo
+
+services:
+  web:
+    image: nginxinc/nginx-unprivileged:1.30.6-alpine
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ../dist/clients-config/conf.d:/etc/nginx/conf.d:ro
+      - ../dist/clients-config/snippets:/etc/nginx/snippets:ro
+      - ../dist/clients:/usr/share/nginx/html:ro
+    networks: [interne]
+
+  sso:
+    image: node:24.22.1-alpine
+    command: ["node", "/app/simulateur-sso.mjs"]
+    environment:
+      KB_UPSTREAM: http://web:8080
+      KB_PORT: "4330"
+      KB_HOST: "0.0.0.0"
+      KB_PERSONAS: /app/personas.json
+    volumes:
+      - ../scripts/simulateur-sso.mjs:/app/simulateur-sso.mjs:ro
+      - ../dist/clients-config/personas.json:/app/personas.json:ro
+    ports:
+      - "127.0.0.1:4330:4330"
+    networks: [interne, sortie]
+    depends_on: [web]
+
+networks:
+  interne:
+    internal: true
+  sortie: {}

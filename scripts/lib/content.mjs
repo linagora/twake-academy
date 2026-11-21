@@ -1,10 +1,12 @@
 // Lecture des pages sources (src/content/docs) hors d'Astro : scripts de vérification
 // et intégrations de build.
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { slug as githubSlug } from 'github-slugger';
 import { parse as parseYaml } from 'yaml';
-import { DEFAULT_PAGE_AUDIENCE } from '../../src/config/audiences.mjs';
+import { DEFAULT_PAGE_AUDIENCE, isVisible } from '../../src/config/audiences.mjs';
+import { CLIENTS_DIR, clientPageId, inClientModules } from '../../src/config/clients.mjs';
+import { pageModuleKey } from '../../src/lib/module-pages.mjs';
 
 export const DOCS_DIR = 'src/content/docs';
 
@@ -39,4 +41,37 @@ export function listPages(docsDir = DOCS_DIR) {
 				body: match ? match[2] : source,
 			};
 		});
+}
+
+/** Même règle que src/plugins/audience-loader.mjs : audience publiée, et module souscrit dans un espace client. */
+export function isShown(page, build, client) {
+	return isVisible(page.audience, build) && (!client || inClientModules(pageModuleKey({ id: page.id, data: page.data }), client));
+}
+
+/** Pages réservées d'un client (clients/<id>/docs/) : identifiant `<langue>/mon-espace/…`, audience `client:<id>`. */
+export function listClientPages(id, clientsDir = CLIENTS_DIR) {
+	const docsDir = join(clientsDir, id, 'docs');
+	if (!existsSync(docsDir)) return [];
+	return listPages(docsDir).map((page) => ({
+		...page,
+		id: clientPageId(relative(docsDir, page.path)),
+		audience: `client:${id}`,
+	}));
+}
+
+/** Identifiants des pages publiées par un build (pages réservées du client comprises). */
+export function publishedIds(build, client) {
+	const pages = [...listPages(), ...(client ? listClientPages(client.id) : [])];
+	return new Set(pages.filter((page) => isShown(page, build, client)).map((page) => page.id));
+}
+
+/** Personnes invitées d'un client (clients/<id>/invites.local.yml, ignoré par Git) ; [] sans fichier. */
+export function readInvites(id, clientsDir = CLIENTS_DIR) {
+	const file = join(clientsDir, id, 'invites.local.yml');
+	if (!existsSync(file)) return [];
+	const list = parseYaml(readFileSync(file, 'utf8')) ?? [];
+	if (!Array.isArray(list) || list.some((person) => typeof person?.nom !== 'string' || typeof person?.email !== 'string')) {
+		throw new Error(`${file} : liste de { nom, email } attendue.`);
+	}
+	return list.map(({ nom, email }) => ({ nom, email }));
 }
