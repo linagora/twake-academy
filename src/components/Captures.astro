@@ -1,6 +1,7 @@
 ---
 /**
  * Captures d'un module côte à côte : le client web et l'application mobile (empilées sur téléphone).
+ * Un clic (ou Entrée) sur une capture l'affiche en grand dans une fenêtre ; Échap ou le bouton la ferme.
  * Usage :
  *   import web from './apercu-web.png';
  *   import mobile from './apercu-mobile.png';
@@ -18,18 +19,52 @@ interface Props {
 	alt: string;
 }
 const { web, mobile, legendeWeb, legendeMobile, alt } = Astro.props;
+const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
+const t = en ? { agrandir: 'Enlarge', fermer: 'Close' } : { agrandir: 'Agrandir', fermer: 'Fermer' };
+const captures = [
+	{ classe: 'kb-captures__web', image: web, legende: legendeWeb, widths: [800, 1280, 1920], sizes: '(max-width: 50rem) 100vw, 720px' },
+	{ classe: 'kb-captures__mobile', image: mobile, legende: legendeMobile, widths: [360, 540, 1080], sizes: '(max-width: 50rem) 60vw, 220px' },
+];
 ---
 
 <div class="kb-captures">
-	<figure class="kb-captures__web">
-		<Image src={web} alt={`${alt} : ${legendeWeb.toLowerCase()}`} widths={[800, 1280, 1920]} sizes="(max-width: 50rem) 100vw, 720px" />
-		<figcaption>{legendeWeb}</figcaption>
-	</figure>
-	<figure class="kb-captures__mobile">
-		<Image src={mobile} alt={`${alt} : ${legendeMobile.toLowerCase()}`} widths={[360, 540, 1080]} sizes="(max-width: 50rem) 60vw, 220px" />
-		<figcaption>{legendeMobile}</figcaption>
-	</figure>
+	{
+		captures.map(({ classe, image, legende, widths, sizes }) => {
+			const texte = `${alt} : ${legende.toLowerCase()}`;
+			return (
+				<figure class={classe}>
+					<button type="button" class="kb-captures__ouvrir" data-grand={image.src} data-alt={texte} aria-label={`${t.agrandir} : ${texte}`}>
+						<Image src={image} alt={texte} widths={widths} sizes={sizes} />
+					</button>
+					<figcaption>{legende}</figcaption>
+				</figure>
+			);
+		})
+	}
+	<dialog class="kb-captures__fenetre">
+		<button type="button" class="kb-captures__fermer" aria-label={t.fermer}>×</button>
+		<img alt="" />
+	</dialog>
 </div>
+
+<script>
+	for (const bloc of document.querySelectorAll<HTMLElement>('.kb-captures')) {
+		const fenetre = bloc.querySelector('dialog')!;
+		const grande = fenetre.querySelector('img')!;
+		for (const bouton of bloc.querySelectorAll<HTMLButtonElement>('.kb-captures__ouvrir')) {
+			bouton.addEventListener('click', () => {
+				grande.src = bouton.dataset.grand!;
+				grande.alt = bouton.dataset.alt!;
+				fenetre.showModal();
+			});
+		}
+		fenetre.querySelector('.kb-captures__fermer')!.addEventListener('click', () => fenetre.close());
+		// Un clic hors de l'image (sur le fond) ferme aussi la fenêtre.
+		fenetre.addEventListener('click', (e) => {
+			if (e.target === fenetre) fenetre.close();
+		});
+	}
+</script>
 
 <style>
 	.kb-captures {
@@ -42,7 +77,20 @@ const { web, mobile, legendeWeb, legendeMobile, alt } = Astro.props;
 	.kb-captures figure {
 		margin: 0;
 	}
-	.kb-captures :global(img) {
+	.kb-captures__ouvrir {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: zoom-in;
+	}
+	.kb-captures__ouvrir:focus-visible {
+		outline: 3px solid var(--kb-red);
+		outline-offset: 3px;
+		border-radius: 12px;
+	}
+	.kb-captures__ouvrir :global(img) {
 		display: block;
 		width: 100%;
 		height: auto;
@@ -58,6 +106,44 @@ const { web, mobile, legendeWeb, legendeMobile, alt } = Astro.props;
 		color: var(--kb-muted);
 		text-align: center;
 	}
+	.kb-captures__fenetre {
+		max-width: 96vw;
+		max-height: 96vh;
+		padding: 0;
+		border: 0;
+		border-radius: 12px;
+		background: #ffffff;
+		overflow: visible;
+	}
+	.kb-captures__fenetre::backdrop {
+		background: rgb(10 32 74 / 0.8);
+	}
+	.kb-captures__fenetre img {
+		display: block;
+		max-width: 96vw;
+		max-height: 96vh;
+		width: auto;
+		height: auto;
+		border-radius: 12px;
+	}
+	.kb-captures__fermer {
+		position: absolute;
+		top: -14px;
+		right: -14px;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		border-radius: 50%;
+		background: var(--kb-navy);
+		color: #ffffff;
+		font-size: 26px;
+		line-height: 1;
+		cursor: pointer;
+	}
+	.kb-captures__fermer:focus-visible {
+		outline: 3px solid var(--kb-red);
+		outline-offset: 2px;
+	}
 	@media (max-width: 50rem) {
 		.kb-captures {
 			grid-template-columns: minmax(0, 1fr);
@@ -65,6 +151,10 @@ const { web, mobile, legendeWeb, legendeMobile, alt } = Astro.props;
 		}
 		.kb-captures__mobile {
 			width: 60%;
+		}
+		.kb-captures__fermer {
+			top: 6px;
+			right: 6px;
 		}
 	}
 </style>

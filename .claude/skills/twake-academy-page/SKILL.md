@@ -22,6 +22,17 @@ Lis d'abord `CLAUDE.md`, puis `docs/SPEC.md` et `docs/DESIGN.md` si la tâche to
 - Guide : `src/content/docs/<langue>/guides/`. Interne : `avant-vente/`, `projets/`, `contribuer/`.
 - Traduction anglaise : même chemin sous `en/`, mêmes noms de fichiers. Sans traduction, la page française s'affiche avec un bandeau.
 
+## Plan d'une page module
+
+L'exemple de référence est `src/content/docs/fr/modules/mail/`. Dans l'ordre :
+
+1. `<Videos />`, puis « L'essentiel » (`<Essentiel>`, une carte par point fort) ;
+2. « Aperçu » : un paragraphe, puis `<Captures web={…} mobile={…} />` (captures du studio sur des données de démo : `npm run apercu` pour le web, ADB pour le mobile ; agrandissables au clic) ;
+3. « Que voulez-vous faire ? » (`<ModuleActions />`), si le module a des pages action ;
+4. des sections thématiques, chacune avec les faits de la source ;
+5. « Technologies utilisées » (« Technologies used ») : composants, licences, liens officiels ;
+6. éventuellement un bloc `<Interne>` (références, argumentaire).
+
 ## Style d'une page action
 
 - Titre : verbe à l'infinitif + objet (« Activer un message d'absence »). Description : une phrase, le bénéfice.

@@ -61,15 +61,15 @@ import mobile from './apercu-mobile.png';
 
 </Essentiel>
 
-## Que voulez-vous faire ?
-
-<ModuleActions module="mail" />
-
 ## Aperçu
 
 Twake Mail est construit sur le serveur Apache James, développé au sein de la Fondation Apache. C’est une messagerie collaborative qui réduit votre impact environnemental et s’intègre de manière transparente aux autres composants de Twake Workplace : on accède à un fichier du Drive directement depuis ses mails, on retrouve ses contacts partout.
 
 <Captures web={web} mobile={mobile} legendeWeb="Client web" legendeMobile="Application mobile" alt="Twake Mail sur un dossier de mails de démonstration" />
+
+## Que voulez-vous faire ?
+
+<ModuleActions module="mail" />
 
 ## Les fonctions avancées
 
@@ -95,7 +95,7 @@ Twake Mail est la première messagerie universelle basée sur [JMAP](https://jma
 Les équipes LINAGORA participent à l’écriture des standards JMAP, et ont contribué l’implémentation de JMAP dans Apache James.
 :::
 
-## Technologie
+## Technologies utilisées
 
 - **Serveur** : Twake Mail adapte et enrichit [Apache James](https://james.apache.org/), le serveur de messagerie de la Fondation Apache (licence Apache 2.0), qui parle SMTP, LMTP, POP3, IMAP, ManageSieve et JMAP. Les extensions de LINAGORA (filtrage, boîtes d’équipe, boîtes chiffrées, limitation de débit, restauration des mails supprimés…) sont publiées sous licence AGPL-3.0.
 - **Application mobile** : un client JMAP multiplateforme, sous licence AGPL-3.0, utilisable avec tout serveur JMAP.
