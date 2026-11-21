@@ -85,6 +85,7 @@ try {
 	await expect('linagora', `/_astro/${interneAsset}`, 200);
 	await expect('linagora', '/_espaces/', 200);
 	await expect('linagora', '/_espaces/en/', 200);
+	await expect('linagora', '/pagefind/pagefind.js', 200);
 	await expect('linagora', `/${D}/fr/`, 200);
 	await expect('linagora', `/${M}/fr/`, 200);
 	// Collaborateur par groupe.
@@ -95,6 +96,7 @@ try {
 	await expect(M, '/fr/', 302, { location: `/${M}/fr/` });
 	await expect(M, `/_astro/${interneAsset}`, 302, { location: `/${M}/fr/` });
 	await expect(M, '/_espaces/', 302, { location: `/${M}/fr/` });
+	await expect(M, '/pagefind/pagefind.js', 302, { location: `/${M}/fr/` });
 	await expect(M, `/${M}/fr/`, 200);
 	await expect(M, `/${M}/fr/mon-espace/`, 200);
 	await expect(M, `/${D}/fr/`, 403);
@@ -106,6 +108,10 @@ try {
 	await expect(D, `/${M}/fr/`, 403);
 	// Personne sans compte ni adresse collaborateur.
 	await expect('inconnu', '/fr/', 403);
+	await expect('inconnu', '/', 403);
+	await expect('inconnu', `/_astro/${interneAsset}`, 403);
+	await expect('inconnu', '/pagefind/pagefind.js', 403);
+	await expect('inconnu', '/_sante', 204);
 	await expect('inconnu', '/_espaces/', 403);
 	await expect('inconnu', `/${D}/fr/`, 403);
 	await expect('inconnu', '/inexistant/fr/', 403);

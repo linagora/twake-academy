@@ -9,7 +9,6 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, posix } from 'node:path';
 
-// Adresses servies par le proxy d'authentification (oauth2-proxy), pas par le site statique.
 // Adresses servies par oauth2-proxy, ou par nginx hors des builds (page de choix des espaces).
 const PROXY_PREFIXES = ['/oauth2/', '/_espaces/'];
 

@@ -42,7 +42,7 @@ RUN mkdir -p /out/snippets /out/conf.d \
  && if [ "$KB_AUDIENCE" = "interne" ]; then \
       for d in dist/clients/*/; do n="$(basename "$d")"; \
         if [ -e "dist/interne/$n" ]; then echo "Collision entre la version interne et l'espace $n" >&2; exit 1; fi; \
-        cp -r "$d" "dist/interne/$n"; done \
+        cp -r "$d" "dist/interne/$n" || exit 1; done \
       && cp dist/clients-config/conf.d/acces-maps.conf /out/conf.d/ \
       && cp dist/clients-config/snippets/espaces-interne.conf dist/clients-config/snippets/garde-interne.conf /out/snippets/; \
     fi \
@@ -64,4 +64,4 @@ COPY deploy/nginx/security-headers.conf /etc/nginx/snippets/security-headers.con
 COPY --from=build /out/snippets/ /etc/nginx/snippets/
 COPY --from=build /out/site/ /usr/share/nginx/html/
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:8080/fr/ || exit 1
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -q -O /dev/null http://127.0.0.1:8080/_sante || exit 1
