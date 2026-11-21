@@ -1,0 +1,98 @@
+# Space › Premiers pas avec Twake Space : visite guidée de l'espace de démo (donnees/space-demo.md : Michel seul membre,
+# une annonce épinglée, un sondage). Aucune modification du compte : rien n'est publié, aucun vote, aucune invitation
+# (accord de Michel le 2026-11-21). Les autres espaces du menu (noms de clients) sont retirés de l'affichage.
+# Libellés relevés le 2026-11-21 sur https://space.linagora.com/.
+id: space/premiers-pas
+url:
+  fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+  en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+titre: { fr: Premiers pas avec Twake Space, en: Getting started with Twake Space }
+page: { fr: /fr/modules/space/, en: /en/modules/space/ }
+apercu: fil
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'a[href*="/spaces/"]:not([href*="479efd41-1a0f-4328-b7e6-fefcb3ad00ab"])'
+    en: 'a[href*="/spaces/"]:not([href*="dcdc3ad5-882e-4f2a-833e-3326a9fbe52c"])'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: fil
+    titre: { fr: Le fil de l'espace, en: The space feed }
+    voix:
+      fr: Bienvenue dans Twake Space. Chaque espace réunit une équipe ou un projet, et son fil rassemble annonces, messages et sondages.
+      en: Welcome to Twake Space. Each space brings a team or a project together, and its feed gathers announcements, messages and polls.
+    action: montrer
+    cible: { rect: [272, 190, 645, 610] }
+    duree: 5
+  - id: annonce
+    titre: { fr: Les annonces, en: Announcements }
+    voix:
+      fr: Les annonces importantes restent épinglées en haut du fil.
+      en: Important announcements stay pinned at the top of the feed.
+    action: montrer
+    cible: { role: region, name: { fr: Annonces épinglées, en: Pinned announcements } }
+    duree: 3
+  - id: sondage
+    titre: { fr: Les sondages, en: Polls }
+    voix:
+      fr: Lancez un sondage pour décider ensemble.
+      en: Start a poll to decide together.
+    action: montrer
+    cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+    duree: 3
+  - id: message
+    titre: { fr: Écrivez à l'équipe, en: Write to the team }
+    voix:
+      fr: Écrivez à toute l'équipe depuis le fil.
+      en: Write to the whole team from the feed.
+    action: montrer
+    cible: { role: textbox, name: { fr: Message, en: Text message } }
+    duree: 3
+  - id: chat
+    titre: { fr: Les outils de l'espace, en: The space's tools }
+    voix:
+      fr: Les onglets ouvrent les outils de l'espace, comme la discussion de l'équipe, avec Scribe pour vous aider à rédiger.
+      en: The tabs open the space's tools, such as the team chat, with Scribe to help you write.
+    action: cliquer
+    cible: { role: tab, name: Chat }
+    duree: 5
+  - id: retour-fil
+    titre: { fr: Les outils de l'espace, en: The space's tools }
+    suite: true
+    action: cliquer
+    cible: { role: tab, name: { fr: Fil, en: Feed } }
+    duree: 1
+  - id: inviter
+    titre: { fr: Invitez, en: Invite }
+    voix:
+      fr: Invitez vos collègues, et vos partenaires externes, dans l'espace.
+      en: Invite your colleagues, and your external partners, to the space.
+    action: montrer
+    cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+    duree: 4
+  - id: reunion
+    titre: { fr: Réunissez-vous, en: Meet }
+    voix:
+      fr: Lancez une réunion vidéo avec l'espace en un clic.
+      en: Start a video meeting with the space in one click.
+    action: montrer
+    cible: { role: button, name: { fr: Réunion vidéo, en: Video meeting } }
+    duree: 3
+  - id: espaces
+    titre: { fr: Tous vos espaces, en: All your spaces }
+    voix:
+      fr: Et retrouvez tous vos espaces dans le menu de gauche. Bonne découverte !
+      en: And find all your spaces in the left menu. Enjoy!
+    action: montrer
+    cible: { role: link, name: { fr: Tous les espaces, en: All shared spaces } }
+    duree: 4
+remise_en_etat:
+  - action: cliquer
+    cible: { role: tab, name: { fr: Fil, en: Feed } }
+    si: { role: tab, name: { fr: Fil, en: Feed } }

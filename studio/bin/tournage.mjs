@@ -13,7 +13,7 @@ import { createRecorder } from '../lib/recorder.mjs';
 import { RemiseEnEtatError, runScenario } from '../lib/runner.mjs';
 import { loadScenario, localiser } from '../lib/scenario.mjs';
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' }, mode: { type: 'string', default: 'repetition' }, voix: { type: 'boolean', default: false } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' }, mode: { type: 'string', default: 'repetition' }, voix: { type: 'boolean', default: false }, 'tolerer-coupures': { type: 'boolean', default: false } } });
 const [id] = positionals;
 if (!id || !['fr', 'en'].includes(values.langue) || !['repetition', 'captures', 'film'].includes(values.mode)) {
 	console.error('Usage : npm run tournage -- <module/action> --langue fr|en --mode repetition|captures|film [--voix]');
@@ -55,7 +55,7 @@ try {
 	}
 	console.log(`${id} (${locale}, ${values.mode})`);
 	const recorder = values.mode === 'film' ? createRecorder({ display: DISPLAY, screen: SCREEN, fps: FPS, file: join(sortie, 'rush.mp4') }) : undefined;
-	const reperes = await tournerPrises({ page, url: adresse, mode: values.mode, jouer: () => runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal, surEchec: (p) => p.screenshot({ path: join(sortie, 'echec.png') }) }) });
+	const reperes = await tournerPrises({ page, url: adresse, mode: values.mode, tolerer: values['tolerer-coupures'], jouer: () => runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal, surEchec: (p) => p.screenshot({ path: join(sortie, 'echec.png') }) }) });
 	if (values.mode === 'film') await writeFile(join(sortie, 'reperes.json'), JSON.stringify(reperes, null, '\t'));
 	console.log('Terminé, remise en état faite.');
 } catch (error) {

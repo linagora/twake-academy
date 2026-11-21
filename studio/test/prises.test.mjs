@@ -36,3 +36,15 @@ test('trois prises coupées : abandon', async () => {
 	const page = fausse();
 	await assert.rejects(tournerPrises({ page, url: 'https://app.test/', mode: 'captures', log: () => {}, jouer: async () => page.emit('requestfailed', coupure) }), /3 prises/);
 });
+
+test('tolerer : une prise coupée par le réseau est gardée, sans nouvelle prise', async () => {
+	const page = fausse();
+	let n = 0;
+	const r = await tournerPrises({ page, url: 'https://app.test/', mode: 'film', tolerer: true, log: () => {}, jouer: async () => {
+		n++;
+		page.emit('requestfailed', coupure);
+		return `prise ${n}`;
+	} });
+	assert.equal(r, 'prise 1');
+	assert.deepEqual(page.visites, []);
+});
