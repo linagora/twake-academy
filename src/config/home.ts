@@ -29,5 +29,5 @@ export const HOME_VIDEOS = {
 export const PATHS: { key: 'users' | 'admins' | 'cio'; path: string; dark?: boolean }[] = [
 	{ key: 'users', path: 'modules' },
 	{ key: 'admins', path: 'administration' },
-	{ key: 'cio', path: 'deployer/migration', dark: true },
+	{ key: 'cio', path: 'deployer/phasage', dark: true },
 ];

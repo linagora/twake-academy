@@ -3,11 +3,10 @@ title: Prérequis et dépendances à Microsoft
 description: Ce qu’il faut, ce qui peut rester Microsoft, et ce qu’il faut prévoir.
 audience: public
 sidebar:
-  order: 5
+  order: 4
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
-import Bandeau from '../../../../../components/Bandeau.astro';
 
 <Essentiel icones="nuage, coche, migration, alerte">
 
@@ -20,8 +19,4 @@ import Bandeau from '../../../../../components/Bandeau.astro';
 
 Les dépendances résiduelles sont un choix : Entra ID ou AD peut rester le fournisseur d’identité, les postes Windows et Outlook client lourd continuent de fonctionner, et les formats de fichiers ne changent pas.
 
-<Bandeau>
-
-**Sur site** : Kubernetes, stockage objet, PostgreSQL, Cassandra, OpenSearch · **En SaaS** : rien à exploiter
-
-</Bandeau>
+Une installation sur site s’appuie sur Kubernetes, un stockage objet, PostgreSQL, Cassandra et OpenSearch ; en SaaS, il n’y a rien à exploiter.

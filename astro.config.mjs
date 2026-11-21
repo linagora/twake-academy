@@ -47,6 +47,10 @@ export default defineConfig({
 				])
 			)
 		),
+		// Page « Planning type » supprimée : renvoi vers la méthodologie de migration (2026-11-21).
+		...Object.fromEntries(
+			['fr', 'en'].map((langue) => [`/${langue}/deployer/planning-type/`, `${client ? `/${client.id}` : ''}/${langue}/deployer/phasage/`])
+		),
 	},
 	markdown: {
 		// Retire les blocs <Interne> du build public avant toute compilation.

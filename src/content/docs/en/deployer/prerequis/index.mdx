@@ -3,11 +3,10 @@ title: Prerequisites and Microsoft dependencies
 description: What you need, what can stay Microsoft, and what to plan for.
 audience: public
 sidebar:
-  order: 5
+  order: 4
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
-import Bandeau from '../../../../../components/Bandeau.astro';
 
 <Essentiel icones="nuage, coche, migration, alerte">
 
@@ -20,8 +19,4 @@ import Bandeau from '../../../../../components/Bandeau.astro';
 
 Residual dependencies are a choice: Entra ID or AD can remain the identity provider, Windows workstations and Outlook desktop keep working, and file formats do not change.
 
-<Bandeau>
-
-**On-premises**: Kubernetes, object storage, PostgreSQL, Cassandra, OpenSearch · **In SaaS**: nothing to operate
-
-</Bandeau>
+An on-premises installation relies on Kubernetes, object storage, PostgreSQL, Cassandra and OpenSearch; in SaaS, there is nothing to operate.

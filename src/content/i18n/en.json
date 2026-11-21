@@ -106,7 +106,7 @@
 	"kb.home.path.admins.cta": "See admin guides",
 	"kb.home.path.cio.eyebrow": "CIOs and decision-makers",
 	"kb.home.path.cio.title": "I’m planning a migration",
-	"kb.home.path.cio.text": "Architecture, cut-over planning, big-bang or phased migration, operations.",
+	"kb.home.path.cio.text": "Architecture, migration methodology and tooling, big-bang or phased switchover, operations.",
 	"kb.home.path.cio.cta": "Read the migration guide",
 	"kb.module.bientot": "Coming soon",
 	"kb.module.bientotCourt": "Soon",
