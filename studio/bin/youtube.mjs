@@ -81,6 +81,8 @@ switch (positionals[0]) {
 		}
 		const { liste, creee, voulue } = await playlistDuModule(id, langue);
 		if (creee) console.log(`Playlist créée : ${voulue.title} (${liste.id})`);
+		// Playlist toute juste créée : YouTube ne la trouve pas encore (404) pendant quelques secondes.
+		if (creee) await new Promise((r) => setTimeout(r, 15000));
 		const { items: dedans = [] } = await api('playlistItems', { parametres: { part: 'snippet', playlistId: liste.id, maxResults: '50' } });
 		if (!dedans.some((i) => i.snippet.resourceId.videoId === videoId)) {
 			await api('playlistItems', { methode: 'POST', parametres: { part: 'snippet' }, corps: { snippet: { playlistId: liste.id, resourceId: { kind: 'youtube#video', videoId } } } });
