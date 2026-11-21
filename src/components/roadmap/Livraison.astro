@@ -1,0 +1,91 @@
+---
+/** Une livraison de la feuille de route : titre (lien facultatif), description, thème, écart Microsoft 365 visé. */
+import { THEMES, type Theme } from './themes';
+import { findPage, pageUrl, pagesById } from '../../lib/pages';
+
+interface Props {
+	titre: string;
+	theme: Theme;
+	/** Produit Microsoft 365 dont la livraison comble l'écart, par exemple « SharePoint ». */
+	ecart?: string;
+	/** Page de la base de connaissance sur ce sujet, sans la langue (ex. « modules/signature ») : lien seulement si elle existe dans ce build. */
+	page?: string;
+	/** Date plus précise que la période, mise en avant (ex. « T1 »). */
+	jalon?: string;
+}
+const { titre, theme, ecart, page, jalon } = Astro.props;
+if (!THEMES[theme]) throw new Error(`Livraison « ${titre} » : thème inconnu « ${theme} » (${Object.keys(THEMES).join(', ')})`);
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
+const en = locale === 'en';
+const lien = page && findPage(await pagesById(), locale, page) ? pageUrl(locale, page) : undefined;
+---
+
+<li class:list={['kb-livraison', { 'kb-livraison--jalon': jalon }]}>
+	{jalon && <span class="kb-livraison__jalon">{jalon}</span>}
+	<p class="kb-livraison__titre">{lien ? <a href={lien}>{titre}</a> : titre}</p>
+	<p class="kb-livraison__texte"><slot /></p>
+	<p class="kb-livraison__etiquettes">
+		<span class={`kb-roadmap__theme kb-roadmap__theme--${theme}`}>{en ? THEMES[theme].en : THEMES[theme].fr}</span>
+		{
+			ecart && (
+				<span class="kb-livraison__ecart">
+					<span class="sr-only">{en ? 'Microsoft 365 gap addressed:' : 'Écart Microsoft 365 visé :'}</span>
+					<span aria-hidden="true">→ </span>
+					{ecart}
+				</span>
+			)
+		}
+	</p>
+</li>
+
+<style>
+	.kb-livraison {
+		position: relative;
+		padding: 14px 16px;
+		border: 1px solid var(--kb-border);
+		border-radius: 14px;
+		background: #fff;
+	}
+	.kb-livraison--jalon {
+		border-color: var(--kb-red);
+		background: var(--kb-pink-50);
+	}
+	.kb-livraison__jalon {
+		display: inline-block;
+		margin-bottom: 6px;
+		padding: 2px 8px;
+		border-radius: 6px;
+		background: var(--kb-red);
+		color: #fff;
+		font-size: 12px;
+		font-weight: 700;
+	}
+	.kb-livraison__titre {
+		margin: 0;
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 1.35;
+		color: var(--kb-navy);
+	}
+	.kb-livraison__titre a {
+		color: inherit;
+	}
+	.kb-livraison__texte {
+		margin: 4px 0 10px;
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--kb-slate);
+	}
+	.kb-livraison__etiquettes {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 10px;
+		margin: 0;
+	}
+	.kb-livraison__ecart {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--kb-navy);
+	}
+</style>

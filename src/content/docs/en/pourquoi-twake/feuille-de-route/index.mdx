@@ -6,32 +6,33 @@ sidebar:
   order: 5
 ---
 
-import Essentiel from '../../../../../components/Essentiel.astro';
+import Bandeau from '../../../../../components/Bandeau.astro';
+import FeuilleDeRoute from '../../../../../components/roadmap/FeuilleDeRoute.astro';
+import Periode from '../../../../../components/roadmap/Periode.astro';
+import Livraison from '../../../../../components/roadmap/Livraison.astro';
 
-Our reading of the gap: at parity today on the core of the workplace; 2027 covers SharePoint, Power Platform, Purview and Intune. Full telephony arrives in Q1 2027.
+Each 2027 delivery targets a gap in the [coverage against Microsoft 365](/en/pourquoi-twake/couverture-m365/), with AI at the core. Full telephony arrives as early as the first quarter.
 
-## First half of 2027
+<FeuilleDeRoute>
+<Periode titre="H1 2027" dates="January – June">
+<Livraison jalon="Q1 2027" titre="Full telephony" theme="collaboration" ecart="Teams Phone" page="modules/softphone">Telephony on computer and mobile, built into Twake.ai.</Livraison>
+<Livraison titre="Electronic signature" theme="securite" ecart="DocuSign" page="modules/signature">Sign documents in the workplace.</Livraison>
+<Livraison titre="AI agent harness and MCP" theme="ia" page="modules/mcp">Agents and connectors (Model Context Protocol).</Livraison>
+<Livraison titre="Low-code and no-code automation" theme="collaboration" ecart="Power Automate">Workflows built by business teams.</Livraison>
+<Livraison titre="Twake Pages" theme="collaboration" ecart="SharePoint">Intranet sites, taken over from SharePoint.</Livraison>
+<Livraison titre="GraphRAG" theme="ia" page="modules/ia">Knowledge graph search for the assistant.</Livraison>
+</Periode>
+<Periode titre="H2 2027" dates="July – December">
+<Livraison titre="Microsoft Teams bridge" theme="collaboration" ecart="Teams">Twake Chat talks with partners still on Teams.</Livraison>
+<Livraison titre="Data-centric security, Zero Trust" theme="securite" ecart="Purview">DCS and Zero Trust protection of documents and mails.</Livraison>
+<Livraison titre="Data loss prevention" theme="securite" ecart="Purview">DLP policies on mail, files and chat.</Livraison>
+<Livraison titre="Edge AI, dynamic routing" theme="ia">Each AI request routed to the right model.</Livraison>
+<Livraison titre="Mobile device management" theme="terminaux" ecart="Intune">Enroll and manage phones and laptops.</Livraison>
+</Periode>
+</FeuilleDeRoute>
 
-<Essentiel icones="signature, robot, workflow, document, reseau">
+<Bandeau>
 
-- **[Electronic signature](/en/modules/signature/)**: sign documents in the workplace.
-- **AI agent harness and MCP**: agents and connectors (Model Context Protocol).
-- **Low-code and no-code automation**: workflows built by business teams.
-- **Twake Pages**: intranet sites, taken over from SharePoint.
-- **GraphRAG**: knowledge graph search for the assistant.
+**At parity today on the core of the workplace** · 2027 covers SharePoint, Power Platform, Purview and Intune
 
-</Essentiel>
-
-## Second half of 2027
-
-<Essentiel icones="message, bouclier, filtre, ia, mobile">
-
-- **Microsoft Teams bridge**: Twake Chat talks with partners still on Teams.
-- **Data-centric security, Zero Trust**: DCS / Zero Trust protection of documents and mails.
-- **Data loss prevention**: DLP policies on mail, files and chat.
-- **Edge AI, dynamic routing**: each AI request routed to the right model.
-- **Mobile device management**: enroll and manage phones and laptops.
-
-</Essentiel>
-
-See the [functional coverage against Microsoft 365](/en/pourquoi-twake/couverture-m365/).
+</Bandeau>

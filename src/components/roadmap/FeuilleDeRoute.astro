@@ -1,0 +1,83 @@
+---
+/**
+ * Feuille de route produit en ligne de temps : une période par colonne (frise horizontale sur grand écran,
+ * verticale sur mobile), des livraisons en cartes avec leur thème et l'écart Microsoft 365 visé.
+ * Usage :
+ *   <FeuilleDeRoute>
+ *   <Periode titre="S1 2027" dates="janvier – juin">
+ *   <Livraison titre="Twake Pages" theme="collaboration" ecart="SharePoint" page="modules/space">Des sites intranet.</Livraison>
+ *   </Periode>
+ *   </FeuilleDeRoute>
+ * Thèmes : ia, collaboration, securite, terminaux. `jalon` (ex. « T1 ») met une livraison datée en avant.
+ */
+import { THEMES } from './themes';
+
+const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
+---
+
+<div class="kb-roadmap not-content">
+	<p class="kb-roadmap__legende">
+		{
+			Object.entries(THEMES).map(([cle, theme]) => (
+				<span class={`kb-roadmap__theme kb-roadmap__theme--${cle}`}>{en ? theme.en : theme.fr}</span>
+			))
+		}
+		<span class="kb-roadmap__ecart-legende">{en ? '→ Microsoft 365 gap addressed' : '→ écart Microsoft 365 visé'}</span>
+	</p>
+	<div class="kb-roadmap__periodes"><slot /></div>
+</div>
+
+<style>
+	.kb-roadmap {
+		margin: 28px 0 36px;
+	}
+	.kb-roadmap__legende {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 10px;
+		margin: 0 0 22px;
+		font-size: 13px;
+		color: var(--kb-slate);
+	}
+	.kb-roadmap__ecart-legende {
+		margin-left: 6px;
+	}
+	.kb-roadmap__periodes {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
+		gap: 20px;
+	}
+	@media (max-width: 50rem) {
+		.kb-roadmap__periodes {
+			grid-auto-flow: row;
+			gap: 28px;
+		}
+	}
+	.kb-roadmap :global(.kb-roadmap__theme) {
+		display: inline-flex;
+		align-items: center;
+		padding: 3px 10px;
+		border-radius: 999px;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	.kb-roadmap :global(.kb-roadmap__theme--ia) {
+		background: var(--kb-pink-50);
+		color: var(--kb-red-dark);
+	}
+	.kb-roadmap :global(.kb-roadmap__theme--collaboration) {
+		background: var(--kb-info-bg);
+		color: var(--kb-navy);
+	}
+	.kb-roadmap :global(.kb-roadmap__theme--securite) {
+		background: #e7f3eb;
+		color: #1d6b3c;
+	}
+	.kb-roadmap :global(.kb-roadmap__theme--terminaux) {
+		background: #fff1e6;
+		color: #9a3d07;
+	}
+</style>

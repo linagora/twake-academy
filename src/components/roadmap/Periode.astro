@@ -1,0 +1,93 @@
+---
+/** Une période de la feuille de route : un segment de la ligne de temps, puis ses livraisons. */
+interface Props {
+	/** Libellé court affiché sur la frise, par exemple « S1 2027 ». */
+	titre: string;
+	/** Mois couverts, par exemple « janvier – juin ». */
+	dates: string;
+}
+const { titre, dates } = Astro.props;
+---
+
+<section class="kb-periode" aria-label={`${titre}, ${dates}`}>
+	<div class="kb-periode__frise" aria-hidden="true"></div>
+	<p class="kb-periode__titre">{titre}</p>
+	<p class="kb-periode__dates">{dates}</p>
+	<ul class="kb-periode__livraisons"><slot /></ul>
+</section>
+
+<style>
+	.kb-periode {
+		position: relative;
+		min-width: 0;
+	}
+	/* Segment de frise : trait marine continu d'une période à l'autre, pastille rouge au début. */
+	.kb-periode__frise {
+		position: relative;
+		height: 14px;
+		margin-bottom: 12px;
+	}
+	.kb-periode__frise::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: -20px;
+		top: 5px;
+		height: 4px;
+		border-radius: 2px;
+		background: var(--kb-navy);
+	}
+	.kb-periode:last-child .kb-periode__frise::before {
+		right: 0;
+	}
+	.kb-periode__frise::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: var(--kb-red);
+		box-shadow: 0 0 0 3px #fff;
+	}
+	.kb-periode:last-child::after {
+		content: '';
+		position: absolute;
+		right: 0;
+		top: 0;
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		background: var(--kb-navy);
+		box-shadow: 0 0 0 3px #fff;
+	}
+	.kb-periode__titre {
+		margin: 0;
+		font-family: var(--kb-font-heading);
+		font-size: 22px;
+		font-weight: 700;
+		color: var(--kb-navy);
+	}
+	.kb-periode__dates {
+		margin: 2px 0 14px;
+		font-size: 14px;
+		color: var(--kb-muted);
+	}
+	.kb-periode__livraisons {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	@media (max-width: 50rem) {
+		.kb-periode__frise::before {
+			right: 0;
+		}
+		.kb-periode:last-child::after {
+			display: none;
+		}
+	}
+</style>
