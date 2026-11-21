@@ -5,19 +5,21 @@
 //
 // Mots de passe en clair : clients/<id>/mots-de-passe.local.txt (ignoré par Git et Docker), jamais affichés.
 //
-// Usage : node scripts/comptes-clients.mjs [--reinitialiser <id-client>…]
+// Usage : node scripts/comptes-clients.mjs [--reinitialiser <id-client>…] [--retirer]
 //           (KB_BAO_TOKEN, KB_BAO_ADDR, KB_BAO_NAMESPACE fournis par scripts/deploy-k8s.sh comptes)
+//           --retirer confirme le retrait des personnes absentes des fichiers d'invités (refusé sinon).
 //         node scripts/comptes-clients.mjs --essai   (sans OpenBao : dist/clients-config/comptes-essai/)
 //         KB_DOCKER='sudo docker' pour le chiffrement bcrypt si Docker demande sudo.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadClients } from '../src/config/clients.mjs';
 import { readInvites } from './lib/content.mjs';
-import { comptesDepuisInvites, htpasswd, lireHtpasswd, nouveauMotDePasse, planifier, tableNginx } from './lib/comptes.mjs';
+import { comptesDepuisInvites, controlerFichiersInvites, controlerRetraits, htpasswd, lireHtpasswd, lireTableNginx, nouveauMotDePasse, planifier, tableNginx } from './lib/comptes.mjs';
 
 const args = process.argv.slice(2);
 const essai = args.includes('--essai');
+const retirer = args.includes('--retirer');
 const reinitialiser = args.flatMap((arg, i) => (args[i - 1] === '--reinitialiser' ? [arg] : []));
 const staffEmailDomain = process.env.STAFF_EMAIL_DOMAIN || 'linagora.com';
 const DOCKER = (process.env.KB_DOCKER ?? 'docker').split(' ');
@@ -26,8 +28,17 @@ const ESSAI = 'dist/clients-config/comptes-essai';
 
 const clients = loadClients();
 const comptes = comptesDepuisInvites(clients, readInvites, staffEmailDomain);
-const existants = essai ? new Map() : lireHtpasswd((await lireBao())?.htpasswd ?? '');
+const enregistre = essai ? undefined : await lireBao();
+const existants = lireHtpasswd(enregistre?.htpasswd ?? '');
 const plan = planifier(comptes, existants, reinitialiser);
+// Deux contrôles avant la moindre écriture (mots de passe, OpenBao) : fichiers d'invités présents, retraits confirmés.
+try {
+	controlerFichiersInvites(clients, lireTableNginx(enregistre?.['nginx-comptes'] ?? ''), (id) => existsSync(join('clients', id, 'invites.local.yml')));
+	controlerRetraits(plan, retirer);
+} catch (error) {
+	console.error(`comptes-clients : ${error.message}`);
+	process.exit(1);
+}
 
 const empreintes = new Map(plan.aGarder.map((compte) => [compte.identifiant, existants.get(compte.identifiant)]));
 if (essai) mkdirSync(ESSAI, { recursive: true });

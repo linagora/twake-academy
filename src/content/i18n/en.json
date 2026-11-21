@@ -28,7 +28,7 @@
 	"kb.banner.before": "LINAGORA employee space · signed in with Twake IAM.",
 	"kb.banner.strong": "Internal",
 	"kb.banner.after": "blocks are never published on the public site.",
-	"kb.banner.client": "{{nom}} space · signed in with Twake IAM.",
+	"kb.banner.client": "{{nom}} space · restricted access.",
 	"kb.version.label": "Preview",
 	"kb.version.public": "Public version",
 	"kb.version.interne": "Internal version",

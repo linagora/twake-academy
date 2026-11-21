@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { comptesDepuisInvites, htpasswd, lireHtpasswd, nouveauMotDePasse, planifier, tableNginx } from './comptes.mjs';
+import { comptesDepuisInvites, controlerFichiersInvites, controlerRetraits, htpasswd, lireHtpasswd, lireTableNginx, nouveauMotDePasse, planifier, tableNginx } from './comptes.mjs';
 
 const clients = [{ id: 'alpha' }, { id: 'beta' }];
 const invites = {
@@ -18,20 +18,56 @@ test('comptesDepuisInvites : identifiant = adresse en minuscules', () => {
 
 test('comptesDepuisInvites refuse une adresse invalide, collaborateur ou en double', () => {
 	const essai = (liste) => () => comptesDepuisInvites([{ id: 'alpha' }], () => liste, 'linagora.com');
-	assert.throws(essai([{ nom: 'A', email: 'pas une adresse' }]), /adresse invalide pour A/);
+	assert.throws(essai([{ nom: 'A', email: 'pas une adresse' }]), /clients\/alpha\/invites\.local\.yml, personne n° 1 : adresse invalide/);
 	assert.throws(essai([{ nom: 'B', email: 'b@LINAGORA.com' }]), /domaine collaborateurs/);
 	assert.throws(
 		() => comptesDepuisInvites(clients, (id) => [{ nom: `P${id}`, email: 'meme@x.example' }], 'linagora.com'),
-		/figure déjà chez alpha/
+		/personne n° 1 : adresse déjà utilisée chez alpha/
 	);
 });
 
-test('les messages ne contiennent jamais d’adresse', () => {
-	try {
-		comptesDepuisInvites([{ id: 'alpha' }], () => [{ nom: 'B', email: 'b@linagora.com' }], 'linagora.com');
-	} catch (error) {
-		assert.ok(!error.message.includes('b@linagora.com'));
+test('les messages ne contiennent jamais ni adresse ni nom', () => {
+	const cas = [
+		[{ nom: 'Prénom Secret', email: 'b@linagora.com' }],
+		[{ nom: 'Prénom Secret', email: 'pas une adresse' }],
+		[{ nom: 'Prénom Secret', email: `${'a'.repeat(210)}@x.example` }],
+	];
+	for (const liste of cas) {
+		assert.throws(
+			() => comptesDepuisInvites([{ id: 'alpha' }], () => liste, 'linagora.com'),
+			(error) => /personne n° 1/.test(error.message) && !/Secret|@/.test(error.message)
+		);
 	}
+});
+
+test('comptesDepuisInvites refuse un identifiant de plus de 200 caractères, accepte 200', () => {
+	const email = (n) => `${'a'.repeat(n - '@x.example'.length)}@x.example`;
+	const essai = (n) => () => comptesDepuisInvites([{ id: 'alpha' }], () => [{ nom: 'A', email: email(n) }], 'linagora.com');
+	assert.throws(essai(201), /plus de 200 caractères/);
+	assert.doesNotThrow(essai(200));
+});
+
+test('lireTableNginx : lignes « "identifiant" client; », autres lignes ignorées', () => {
+	const table = lireTableNginx('# note\n"un@alpha.example" alpha;\n"deux@beta.example" beta;\n');
+	assert.deepEqual([...table.entries()], [['un@alpha.example', 'alpha'], ['deux@beta.example', 'beta']]);
+	assert.equal(lireTableNginx(undefined).size, 0);
+});
+
+test('controlerFichiersInvites refuse un client qui a des comptes sans fichier d’invités', () => {
+	const table = lireTableNginx('"un@alpha.example" alpha;\n"deux@alpha.example" alpha;\n"x@beta.example" beta;\n');
+	assert.throws(
+		() => controlerFichiersInvites(clients, table, (id) => id === 'beta'),
+		/clients\/alpha\/invites\.local\.yml absent alors que 2 compte\(s\) de alpha existent dans OpenBao : lancez depuis la copie/
+	);
+	assert.doesNotThrow(() => controlerFichiersInvites(clients, table, () => true));
+	assert.doesNotThrow(() => controlerFichiersInvites(clients, new Map(), () => false));
+});
+
+test('controlerRetraits exige --retirer quand des comptes sont retirés', () => {
+	const plan = { retires: ['a@x.example', 'b@x.example'] };
+	assert.throws(() => controlerRetraits(plan, false), /^Error: 2 compte\(s\) à retirer .* relancez avec --retirer pour confirmer\.$/);
+	assert.doesNotThrow(() => controlerRetraits(plan, true));
+	assert.doesNotThrow(() => controlerRetraits({ retires: [] }, false));
 });
 
 test('lireHtpasswd ignore commentaires et lignes vides', () => {

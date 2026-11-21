@@ -46,6 +46,36 @@ test('accessMaps : aiguillage (collaborateur, espace du compte, refus) dans un o
 	assert.ok(espaces.indexOf('docaposte;') < espaces.indexOf('mauritius-telecom;'));
 });
 
+test('accessMaps : map_hash_bucket_size avant tout map (identifiants longs)', () => {
+	const i = conf.indexOf('map_hash_bucket_size 256;');
+	assert.ok(i > 0 && i < conf.indexOf('map '));
+	assert.equal((conf.match(/map_hash_bucket_size/g) ?? []).length, 1);
+});
+
+test('accessMaps : l’aiguillage ne connaît que les clients de l’image, dans la langue de la page', () => {
+	assert.match(conf, /"~\^0\\\|\(\?<e>docaposte\|mauritius-telecom\)\$" \/\$e\/\$kb_langue\/;/);
+	assert.ok(!conf.includes('[a-z0-9-]+)$" /$e'));
+	assert.match(conf, /map \$uri \$kb_langue \{\n {4}default fr;\n {4}"~\^\/\(_espaces\/\)\?en\(\/\|\$\)" en;\n\}/);
+	const langue = asRegExp('"~^/(_espaces/)?en(/|$)"');
+	assert.ok(langue.test('/en/') && langue.test('/en') && langue.test('/_espaces/en/') && langue.test('/en/modules/'));
+	assert.ok(!langue.test('/fr/') && !langue.test('/enquete/') && !langue.test('/_espaces/'));
+});
+
+test('accessMaps : map_hash_bucket_size avant tout map (identifiants longs)', () => {
+	const i = conf.indexOf('map_hash_bucket_size 256;');
+	assert.ok(i > 0 && i < conf.indexOf('map '));
+	assert.equal((conf.match(/map_hash_bucket_size/g) ?? []).length, 1);
+});
+
+test('accessMaps : l’aiguillage ne connaît que les clients de l’image, dans la langue de la page', () => {
+	assert.match(conf, /"~\^0\\\|\(\?<e>docaposte\|mauritius-telecom\)\$" \/\$e\/\$kb_langue\/;/);
+	assert.ok(!conf.includes('[a-z0-9-]+)$" /$e'));
+	assert.match(conf, /map \$uri \$kb_langue \{\n {4}default fr;\n {4}"~\^\/\(_espaces\/\)\?en\(\/\|\$\)" en;\n\}/);
+	const langue = asRegExp('"~^/(_espaces/)?en(/|$)"');
+	assert.ok(langue.test('/en/') && langue.test('/en') && langue.test('/_espaces/en/') && langue.test('/en/modules/'));
+	assert.ok(!langue.test('/fr/') && !langue.test('/enquete/') && !langue.test('/_espaces/'));
+});
+
 test('spaceLocations : pas de location = /, refus interne, un emplacement par client', () => {
 	const loc = spaceLocations(clients);
 	assert.ok(!loc.includes('location = / {'));

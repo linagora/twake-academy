@@ -29,6 +29,8 @@ export function staffEmailPattern(domain) {
 export function accessMaps(clients, { staffGroup, staffEmailDomain }) {
 	const lines = [
 		HEADER,
+		// Une clé de map dépasse 32 octets dès 47 caractères d'identifiant : sans cela nginx refuse de démarrer.
+		'map_hash_bucket_size 256;',
 		'map $http_x_forwarded_email $kb_staff_adresse {', '    default 0;', `    ${staffEmailPattern(staffEmailDomain)} 1;`, '}',
 		'map $http_x_forwarded_groups $kb_staff_groupe {', '    default 0;', `    ${groupPattern(staffGroup)} 1;`, '}',
 		'map "$kb_staff_adresse$kb_staff_groupe" $kb_staff {', '    default 1;', '    00 0;', '}',
@@ -53,8 +55,12 @@ export function accessMaps(clients, { staffGroup, staffEmailDomain }) {
 	for (const client of byId(clients)) lines.push(`    ${groupPattern(client.groupe)} ${client.id};`);
 	lines.push('}');
 	lines.push('map "$kb_compte|$kb_espace_groupe" $kb_espace {', '    default "";', '    "~^(?<c>[a-z0-9-]+)\\|" $c;', '    "~^\\|(?<g>[a-z0-9-]+)$" $g;', '}');
-	// Hors des espaces : "" = collaborateur (accès), /<id>/fr/ = espace du client, refus = 403.
-	lines.push('map "$kb_staff|$kb_espace" $kb_aiguillage {', '    default refus;', '    "~^1\\|" "";', '    "~^0\\|(?<e>[a-z0-9-]+)$" /$e/fr/;', '}');
+	// Langue de l'aiguillage : celle de la page d'où vient la personne (chemin anglais), sinon le français.
+	lines.push('map $uri $kb_langue {', '    default fr;', '    "~^/(_espaces/)?en(/|$)" en;', '}');
+	// Hors des espaces : "" = collaborateur (accès), /<id>/<langue>/ = espace du client, refus = 403 (y compris
+	// pour un compte dont le client n'est pas dans l'image : sinon redirection sans fin vers un espace inexistant).
+	const connus = byId(clients).map((client) => client.id).join('|');
+	lines.push('map "$kb_staff|$kb_espace" $kb_aiguillage {', '    default refus;', '    "~^1\\|" "";', `    "~^0\\|(?<e>${connus})$" /$e/$kb_langue/;`, '}');
 	return `${lines.join('\n')}\n`;
 }
 

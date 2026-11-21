@@ -18,7 +18,7 @@ Date : 2026-11-21. Complète `docs/superpowers/specs/2026-11-21-espaces-clients-
 2. oauth2-proxy affiche sa page de connexion personnalisée, en français et en anglais : bouton « Collaborateur LINAGORA — se connecter avec Twake IAM » et formulaire « Accès client » (adresse e-mail, mot de passe). Erreurs 400 et 401 traduites.
 3. Après connexion, oauth2-proxy renvoie vers la page demandée (`/_espaces/`) ; nginx aiguille :
    - collaborateur → page de choix : carte « Version interne LINAGORA » (lien `/fr/` ou `/en/`) puis une carte par client (nom, nombre de modules, lien `/<id>/fr/` ou `/<id>/en/`) ;
-   - client → redirection vers `/<id>/fr/` (son espace) ;
+   - client → redirection vers son espace `/<id>/fr/`, ou `/<id>/en/` s'il vient d'une page anglaise (chemin `/en/…` ou `/_espaces/en/`) ;
    - autre → refus (403).
 4. Version interne : le menu de l'avatar et le menu mobile gagnent « Changer d'espace » (lien vers `/_espaces/` selon la langue).
 5. Espace client : même entrée, affichée seulement si `/oauth2/userinfo` renvoie une adresse qui se termine par `@` + domaine collaborateurs ; les comptes clients n'ont pas d'adresse de session, ils ne la voient jamais. L'accès à `/_espaces/` reste décidé par nginx.
@@ -38,7 +38,8 @@ La page de choix est une page statique générée par `npm run build:clients`, h
 - `$kb_staff = 1` : `X-Forwarded-Email` se termine par `@<STAFF_EMAIL_DOMAIN>` (défaut `linagora.com`, insensible à la casse), ou groupe collaborateurs dans `X-Forwarded-Groups` (`CLIENTS_STAFF_GROUP`, règle existante, pour plus tard).
 - `$kb_compte` : identifiant du client du compte, d'après `X-Forwarded-User`, via une table chargée d'un fichier secret (`map … { include /etc/nginx/comptes/*.conf; }`) ; vide sans fichier.
 - `/<id>/…` : collaborateur, ou compte de ce client, ou groupe de ce client (règle existante) ; sinon 403 et page de refus.
-- `/_espaces/…` : collaborateur → page ; compte client → 302 vers son espace ; sinon 403.
+- `/_espaces/…` : collaborateur → page ; compte client → 302 vers son espace, en anglais s'il vient d'une page anglaise ; sinon 403. Un compte dont le client n'est pas dans l'image reçoit 403 (pas de redirection vers un espace inexistant).
+- `map_hash_bucket_size 256;` figure dans `acces-maps.conf` : sans cela nginx refuse de démarrer avec un identifiant de 47 caractères ou plus.
 - Racine (version interne, tous ses chemins : `/`, `/fr/…`, `/en/…`, `/_astro/`, `/pagefind/`…) : collaborateurs seulement ; un compte client est redirigé vers son espace, toute autre personne reçoit 403. oauth2-proxy laissant désormais entrer des clients, cette garde est obligatoire.
 - La page de refus (`/_refus/`) ne nomme aucun client.
 
@@ -55,7 +56,8 @@ Configuration générée par `npm run build:clients` (à côté de la configurat
   - lit les comptes déjà enregistrés dans OpenBao (`twake-academy/comptes-clients`) ;
   - crée un mot de passe aléatoire pour chaque nouvelle personne (et pour celles qu'on demande de réinitialiser), l'écrit en clair dans `clients/<id>/mots-de-passe.local.txt` (ignoré par Git et Docker) pour que Michel le transmette, jamais dans le terminal ni dans un commit ;
   - chiffre les mots de passe en bcrypt (`htpasswd -B`, outil lancé dans le conteneur officiel `httpd`) ;
-  - écrit dans OpenBao `twake-academy/comptes-clients` : `htpasswd` (pour oauth2-proxy) et `nginx-comptes` (lignes `"identifiant" id-client;` pour nginx) ; retire les personnes qui ne figurent plus dans les fichiers.
+  - écrit dans OpenBao `twake-academy/comptes-clients` : `htpasswd` (pour oauth2-proxy) et `nginx-comptes` (lignes `"identifiant" id-client;` pour nginx) ; retire les personnes qui ne figurent plus dans les fichiers, seulement avec `--retirer` (sans l'option, le script s'arrête avant toute écriture) ;
+  - refuse de s'exécuter si `clients/<id>/invites.local.yml` manque alors que des comptes de ce client existent déjà dans OpenBao (copie du dépôt sans les fichiers d'invités) ; un identifiant fait au plus 200 caractères ; les messages citent le client et la position de la personne, jamais son nom ni son adresse.
 - Cluster : une `ExternalSecret` `twake-academy-comptes` (même `SecretStore` OpenBao que les autres secrets) produit le secret Kubernetes ; oauth2-proxy monte `htpasswd`, nginx monte `nginx-comptes` dans `/etc/nginx/comptes/`. Les deux fichiers sont montés en `subPath` : oauth2-proxy et nginx relisent les comptes à leur redémarrage, que `scripts/deploy-k8s.sh comptes` déclenche après la resynchronisation effective du secret.
 - Données personnelles : adresses et empreintes seulement dans OpenBao et le secret Kubernetes ; ni dans Git, ni dans les images.
 

@@ -28,7 +28,7 @@
 	"kb.banner.before": "Espace collaborateurs LINAGORA · connecté via Twake IAM. Les blocs",
 	"kb.banner.strong": "Interne",
 	"kb.banner.after": "ne sont jamais publiés sur le site public.",
-	"kb.banner.client": "Espace {{nom}} · connecté via Twake IAM.",
+	"kb.banner.client": "Espace {{nom}} · accès réservé.",
 	"kb.version.label": "Aperçu",
 	"kb.version.public": "Version publique",
 	"kb.version.interne": "Version interne",

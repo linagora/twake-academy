@@ -96,6 +96,9 @@ try {
 	await expect(M, '/fr/', 302, { location: `/${M}/fr/` });
 	await expect(M, `/_astro/${interneAsset}`, 302, { location: `/${M}/fr/` });
 	await expect(M, '/_espaces/', 302, { location: `/${M}/fr/` });
+	// Langue de l'aiguillage : celle de la page d'où l'on vient.
+	await expect(M, '/_espaces/en/', 302, { location: `/${M}/en/` });
+	await expect(M, '/en/', 302, { location: `/${M}/en/` });
 	await expect(M, '/pagefind/pagefind.js', 302, { location: `/${M}/fr/` });
 	await expect(M, `/${M}/fr/`, 200);
 	await expect(M, `/${M}/fr/mon-espace/`, 200);
@@ -106,6 +109,8 @@ try {
 	// Compte client Docaposte.
 	await expect(D, `/${D}/fr/`, 200);
 	await expect(D, `/${M}/fr/`, 403);
+	// Identifiant de plus de 60 caractères : nginx démarre (map_hash_bucket_size) et aiguille.
+	await expect('docaposte-long', '/_espaces/', 302, { location: `/${D}/fr/` });
 	// Personne sans compte ni adresse collaborateur.
 	await expect('inconnu', '/fr/', 403);
 	await expect('inconnu', '/', 403);

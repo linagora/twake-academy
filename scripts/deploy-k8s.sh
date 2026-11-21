@@ -13,10 +13,12 @@
 #   harbor/twake-academy-demos/robots/robot-pull   tirer les images (cluster, via External Secrets)
 #   twake-academy/oauth2                           issuer-url, client-id, client-secret, email-domains,
 #                                                  cookie-secret (cluster, via External Secrets)
+#   twake-academy/comptes-clients                  htpasswd, nginx-comptes (cluster, via External Secrets ;
+#                                                  écrit par « comptes »)
 #
 # Accès à OpenBao par AppRole : variables BAO_ROLE_ID / BAO_SECRET_ID (CI), sinon fichiers
 # ~/.config/twake-academy-deploy/openbao-{ro,rw}-{role-id,secret-id} (dossier 700, fichiers 600).
-# Le cluster reçoit l'AppRole en lecture seule ; l'écriture ne sert qu'à « secrets ».
+# Le cluster reçoit l'AppRole en lecture seule ; l'écriture ne sert qu'à « secrets » et « comptes ».
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -109,7 +111,7 @@ comptes() {
 }
 
 publier() {
-	local token tag audience robot
+	local token tag audience robot lecture manifestes
 	if [ -n "$(git status --porcelain)" ]; then
 		echo "Arbre de travail modifié : faire un commit avant de publier (le tag d'image est le commit)." >&2
 		exit 1
@@ -118,10 +120,21 @@ publier() {
 	docker_() { sudo docker --config "$CONF/docker" "$@"; }
 	token="$(bao_login ro)"
 	# oauth2-proxy ne démarre pas sans fichier htpasswd : les comptes doivent exister dans OpenBao.
-	if ! bao "$token" GET data/twake-academy/comptes-clients 2>/dev/null | jq -e '(.data.data.htpasswd | length > 0) and (.data.data["nginx-comptes"] | length > 0)' >/dev/null; then
+	# 404 = absent ; toute autre erreur de lecture (droits de l'AppRole…) est signalée à part, sans afficher le secret.
+	if ! lecture="$(bao "$token" GET data/twake-academy/comptes-clients 2>/dev/null)"; then
+		if curl -sS -o /dev/null -w '%{http_code}' -H "X-Vault-Token: $token" -H "X-Vault-Namespace: $BAO_NAMESPACE" \
+			"$BAO_ADDR/v1/secret/data/twake-academy/comptes-clients" | grep -q '^404$'; then
+			echo "Comptes clients absents d'OpenBao : lancez d'abord scripts/deploy-k8s.sh comptes." >&2
+		else
+			echo "Lecture de twake-academy/comptes-clients impossible (droits de l'AppRole en lecture ?)." >&2
+		fi
+		exit 1
+	fi
+	if ! jq -e '(.data.data.htpasswd | length > 0) and (.data.data["nginx-comptes"] | length > 0)' <<<"$lecture" >/dev/null; then
 		echo "Comptes clients absents d'OpenBao : lancez d'abord scripts/deploy-k8s.sh comptes." >&2
 		exit 1
 	fi
+	unset lecture
 	robot="$(bao "$token" GET data/harbor/twake-academy-demos/robots/robot-push)"
 	jq -r .data.data.TOKEN <<<"$robot" \
 		| docker_ login "${REGISTRY%%/*}" --username "$(jq -r .data.data.ROBOT_NAME <<<"$robot")" --password-stdin >/dev/null
@@ -137,12 +150,16 @@ publier() {
 		docker_ push "$REGISTRY/twake-academy-$audience:$tag"
 	done
 
-	# deploy/k8s avec les images de ce commit (kustomize refuse un calque hors du dépôt).
-	"$KUBECTL" kustomize deploy/k8s \
-		| sed -E "s#^( +(- )?image: )twake-academy-(public|interne)\$#\\1$REGISTRY/twake-academy-\\3:$tag#" \
-		| "$KUBECTL" apply -f -
+	# deploy/k8s avec les images de ce commit (kustomize refuse un calque hors du dépôt), rendu une fois.
+	manifestes="$("$KUBECTL" kustomize deploy/k8s \
+		| sed -E "s#^( +(- )?image: )twake-academy-(public|interne)\$#\\1$REGISTRY/twake-academy-\\3:$tag#")"
+	# Phase 1, sans oauth2-proxy : la garde nginx de l'image interne doit être en place avant que la nouvelle
+	# page de connexion laisse entrer des clients.
+	"$KUBECTL" apply -l 'app.kubernetes.io/name!=twake-academy-oauth2-proxy' -f - <<<"$manifestes"
 	k rollout status deployment/twake-academy-public --timeout=300s
 	k rollout status deployment/twake-academy-interne --timeout=300s
+	# Phase 2 : l'ensemble, oauth2-proxy compris.
+	"$KUBECTL" apply -f - <<<"$manifestes"
 	# oauth2-proxy attend son client OIDC (twake-academy/oauth2 dans OpenBao).
 	if k get secret twake-academy-oauth2 -o jsonpath='{.data.client-id}' 2>/dev/null | grep -q .; then
 		k rollout restart deployment/twake-academy-oauth2-proxy

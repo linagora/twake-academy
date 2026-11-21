@@ -1,9 +1,10 @@
 // Comptes clients : accès par identifiant et mot de passe (fichier htpasswd d'oauth2-proxy)
 // — docs/superpowers/specs/2026-11-21-connexion-espaces-design.md § Comptes clients.
-// Les messages nomment la personne, jamais son adresse.
+// Les messages citent le client et la position de la personne, jamais son nom ni son adresse.
 import { randomBytes } from 'node:crypto';
 
 const IDENTIFIANT = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
+const LONGUEUR_MAX = 200;
 
 /** Comptes des personnes invitées : l'identifiant est l'adresse e-mail en minuscules. */
 export function comptesDepuisInvites(clients, invitesOf, staffEmailDomain) {
@@ -11,14 +12,15 @@ export function comptesDepuisInvites(clients, invitesOf, staffEmailDomain) {
 	const vus = new Map();
 	const domaine = `@${staffEmailDomain.toLowerCase()}`;
 	for (const client of clients) {
-		for (const personne of invitesOf(client.id)) {
+		for (const [index, personne] of invitesOf(client.id).entries()) {
 			const identifiant = String(personne.email ?? '').trim().toLowerCase();
-			const ou = `clients/${client.id}/invites.local.yml`;
-			if (!IDENTIFIANT.test(identifiant)) throw new Error(`${ou} : adresse invalide pour ${personne.nom}.`);
+			const ou = `clients/${client.id}/invites.local.yml, personne n° ${index + 1}`;
+			if (!IDENTIFIANT.test(identifiant)) throw new Error(`${ou} : adresse invalide.`);
+			if (identifiant.length > LONGUEUR_MAX) throw new Error(`${ou} : adresse de plus de ${LONGUEUR_MAX} caractères.`);
 			if (identifiant.endsWith(domaine)) {
-				throw new Error(`${ou} : ${personne.nom} a une adresse du domaine collaborateurs ; un collaborateur se connecte par le SSO.`);
+				throw new Error(`${ou} : adresse du domaine collaborateurs ; un collaborateur se connecte par le SSO.`);
 			}
-			if (vus.has(identifiant)) throw new Error(`${ou} : ${personne.nom} figure déjà chez ${vus.get(identifiant)} ; un compte n'ouvre qu'un espace.`);
+			if (vus.has(identifiant)) throw new Error(`${ou} : adresse déjà utilisée chez ${vus.get(identifiant)} ; un compte n'ouvre qu'un espace.`);
 			vus.set(identifiant, client.id);
 			comptes.push({ client: client.id, identifiant, nom: personne.nom });
 		}
@@ -64,4 +66,33 @@ export function tableNginx(comptes) {
 /** Mot de passe aléatoire de 20 caractères (base64url). */
 export function nouveauMotDePasse() {
 	return randomBytes(15).toString('base64url');
+}
+
+/** Table nginx (lignes `"identifiant" id-client;`) → identifiant → client. */
+export function lireTableNginx(texte = '') {
+	const map = new Map();
+	for (const ligne of texte.split('\n')) {
+		const trouve = /^"([^"]+)"\s+([a-z0-9-]+);\s*$/.exec(ligne.trim());
+		if (trouve) map.set(trouve[1], trouve[2]);
+	}
+	return map;
+}
+
+/** Refuse de lancer sans le fichier d'invités d'un client qui a déjà des comptes (sinon tous seraient retirés). */
+export function controlerFichiersInvites(clients, table, fichierExiste) {
+	for (const client of clients) {
+		const n = [...table.values()].filter((id) => id === client.id).length;
+		if (n > 0 && !fichierExiste(client.id)) {
+			throw new Error(
+				`clients/${client.id}/invites.local.yml absent alors que ${n} compte(s) de ${client.id} existent dans OpenBao : lancez depuis la copie qui contient les fichiers d'invités.`
+			);
+		}
+	}
+}
+
+/** Refuse de retirer des comptes sans confirmation explicite (--retirer). */
+export function controlerRetraits(plan, retirer) {
+	if (plan.retires.length > 0 && !retirer) {
+		throw new Error(`${plan.retires.length} compte(s) à retirer (personnes absentes des fichiers d'invités) : relancez avec --retirer pour confirmer.`);
+	}
 }

@@ -25,7 +25,7 @@ const get = (path, persona, headers = {}) =>
 	fetch(base + path, { redirect: 'manual', headers: { ...(persona ? { Cookie: `kb_persona=${persona}` } : {}), ...headers } });
 
 test('personas : générique par client, invités, LINAGORA, inconnu', () => {
-	assert.deepEqual(people.map((person) => person.cle), ['docaposte', 'docaposte-1', 'linagora', 'linagora-equipe', 'inconnu']);
+	assert.deepEqual(people.map((person) => person.cle), ['docaposte', 'docaposte-1', 'docaposte-long', 'linagora', 'linagora-equipe', 'inconnu']);
 	assert.equal(people[1].client, 'docaposte');
 	assert.deepEqual(people[1].groupes, []);
 	assert.deepEqual(people.at(-1).groupes, []);

@@ -15,6 +15,10 @@ export function personas(clients, { staffGroup, staffEmailDomain }, invitesOf = 
 				groupes: [],
 				client: client.id,
 			})),
+			// Identifiant de plus de 60 caractères (démonstration générique) : vérifie que nginx démarre et aiguille.
+			...(client.id === 'docaposte'
+				? [{ cle: 'docaposte-long', nom: 'Personne de démonstration (identifiant long)', organisation: client.nom.fr, utilisateur: 'compte.de.demonstration.avec.un.identifiant.long@docaposte.example', email: '', groupes: [], client: client.id }]
+				: []),
 		]),
 		{ cle: 'linagora', nom: 'Collaborateur LINAGORA', organisation: 'LINAGORA', utilisateur: 'collaborateur', email: `collaborateur@${staffEmailDomain}`, groupes: [] },
 		{ cle: 'linagora-equipe', nom: 'Collaborateur LINAGORA (par groupe)', organisation: 'LINAGORA', utilisateur: 'equipe', email: '', groupes: ['equipe', staffGroup] },

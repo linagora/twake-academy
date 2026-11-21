@@ -44,9 +44,9 @@ const t = Astro.locals.t;
 				const initials = (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase();
 				if (!initials) return;
 				button.textContent = initials;
-				button.setAttribute('aria-label', `${button.dataset.label} : ${user.email ?? name}`);
+				button.setAttribute('aria-label', `${button.dataset.label} : ${user.email || name}`);
 				root.querySelector('[data-kb-user-name]')!.textContent = name;
-				root.querySelector('[data-kb-user-email]')!.textContent = user.email ?? '';
+				root.querySelector('[data-kb-user-email]')!.textContent = user.email || '';
 				root.hidden = false;
 				// « Changer d'espace » : collaborateurs seulement (adresse du domaine collaborateurs) ; nginx décide de l'accès.
 				const domaine = root.dataset.staffDomain ?? '';
