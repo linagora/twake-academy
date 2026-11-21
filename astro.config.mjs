@@ -47,9 +47,18 @@ export default defineConfig({
 				])
 			)
 		),
-		// Page « Planning type » supprimée : renvoi vers la méthodologie de migration (2026-11-21).
+		// Pages de « Déployer » renommées ou supprimées (2026-11-21).
 		...Object.fromEntries(
-			['fr', 'en'].map((langue) => [`/${langue}/deployer/planning-type/`, `${client ? `/${client.id}` : ''}/${langue}/deployer/phasage/`])
+			['fr', 'en'].flatMap((langue) =>
+				[
+					['planning-type', 'methodologie-migration'],
+					['phasage', 'methodologie-migration'],
+					['migration', 'outillage-migration'],
+				].map(([ancienne, nouvelle]) => [
+					`/${langue}/deployer/${ancienne}/`,
+					`${client ? `/${client.id}` : ''}/${langue}/deployer/${nouvelle}/`,
+				])
+			)
 		),
 	},
 	markdown: {
