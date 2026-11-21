@@ -10,6 +10,7 @@
     "test:integration": "node --test --test-concurrency=1 test/integration/*.test.mjs",
     "login": "node bin/login.mjs",
     "explorer": "node bin/explorer.mjs",
+    "apercu": "node bin/apercu.mjs",
     "tournage": "node bin/tournage.mjs",
     "montage": "node bin/montage.mjs",
     "voix": "node bin/voix.mjs",

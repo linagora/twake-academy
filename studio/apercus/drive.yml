@@ -1,0 +1,21 @@
+# Aperçu de Twake Drive pour la page module et sa diapo : le dossier de démo (données fictives, accord de Michel
+# le 2026-11-21, voir donnees/drive-dossier-demo.yml). Les favoris et les drives d'équipe du menu (noms de clients)
+# sont retirés de l'affichage, pas du compte.
+id: drive
+page: modules/drive
+# Drive suit la langue du compte Twake : l'aperçu anglais la bascule, puis la remet en français.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+vues:
+  - fichier: apercu-web.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+      en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+    gestes:
+      - { action: attendre, cible: { texte: { fr: Démo Academy, en: Academy demo } } }
+    pause: 6
