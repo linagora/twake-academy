@@ -36,7 +36,7 @@ La page de choix est une page statique générée par `npm run build:clients`, h
 ## Contrôle d'accès (nginx)
 
 - `$kb_staff = 1` : `X-Forwarded-Email` se termine par `@<STAFF_EMAIL_DOMAIN>` (défaut `linagora.com`, insensible à la casse), ou groupe collaborateurs dans `X-Forwarded-Groups` (`CLIENTS_STAFF_GROUP`, règle existante, pour plus tard).
-- `$kb_compte` : identifiant du client du compte, d'après `X-Forwarded-User`, via une table chargée d'un fichier secret (`map … { include /etc/nginx/comptes/*.conf; }`) ; vide sans fichier.
+- `$kb_compte` : identifiant du client du compte, d'après `X-Forwarded-User`, via une table chargée d'un fichier secret (`map … { include /etc/nginx/comptes/*.conf; }`) ; vide sans fichier. Seules les sessions sans adresse (formulaire htpasswd) sont lues ainsi : une session SSO n'est jamais prise pour un compte client, même si son identifiant coïncide avec un identifiant de la table.
 - `/<id>/…` : collaborateur, ou compte de ce client, ou groupe de ce client (règle existante) ; sinon 403 et page de refus.
 - `/_espaces/…` : collaborateur → page ; compte client → 302 vers son espace, en anglais s'il vient d'une page anglaise ; sinon 403. Un compte dont le client n'est pas dans l'image reçoit 403 (pas de redirection vers un espace inexistant).
 - `map_hash_bucket_size 256;` figure dans `acces-maps.conf` : sans cela nginx refuse de démarrer avec un identifiant de 47 caractères ou plus.

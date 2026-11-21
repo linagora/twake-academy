@@ -35,7 +35,10 @@ export function accessMaps(clients, { staffGroup, staffEmailDomain }) {
 		'map $http_x_forwarded_groups $kb_staff_groupe {', '    default 0;', `    ${groupPattern(staffGroup)} 1;`, '}',
 		'map "$kb_staff_adresse$kb_staff_groupe" $kb_staff {', '    default 1;', '    00 0;', '}',
 		"# Comptes clients (fichier htpasswd d'oauth2-proxy) : table secrète, absente hors production.",
-		'map $http_x_forwarded_user $kb_compte {', '    default "";', `    include ${COMPTES_DIR}/*.conf;`, '}',
+		"# Seules les sessions sans adresse (formulaire htpasswd) sont lues comme comptes : une session SSO ne l'est jamais,",
+		'# même si son identifiant coïncide avec celui d\'un compte client.',
+		'map $http_x_forwarded_email $kb_compte_utilisateur {', '    default "";', '    "" $http_x_forwarded_user;', '}',
+		'map $kb_compte_utilisateur $kb_compte {', '    default "";', `    include ${COMPTES_DIR}/*.conf;`, '}',
 	];
 	for (const client of byId(clients)) {
 		const v = variable(client.id);

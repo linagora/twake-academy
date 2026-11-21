@@ -120,6 +120,10 @@ try {
 	await expect('inconnu', '/_espaces/', 403);
 	await expect('inconnu', `/${D}/fr/`, 403);
 	await expect('inconnu', '/inexistant/fr/', 403);
+	// Session SSO (adresse hors domaine collaborateurs) dont l'identifiant est celui d'un compte Docaposte : jamais lue comme compte.
+	await expect('sso-homonyme', `/${D}/fr/`, 403);
+	await expect('sso-homonyme', '/_espaces/', 403);
+	await expect('sso-homonyme', '/fr/', 403);
 } finally {
 	docker('down');
 }

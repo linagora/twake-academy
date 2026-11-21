@@ -23,6 +23,10 @@ export function personas(clients, { staffGroup, staffEmailDomain }, invitesOf = 
 		{ cle: 'linagora', nom: 'Collaborateur LINAGORA', organisation: 'LINAGORA', utilisateur: 'collaborateur', email: `collaborateur@${staffEmailDomain}`, groupes: [] },
 		{ cle: 'linagora-equipe', nom: 'Collaborateur LINAGORA (par groupe)', organisation: 'LINAGORA', utilisateur: 'equipe', email: '', groupes: ['equipe', staffGroup] },
 		{ cle: 'inconnu', nom: 'Personne inconnue', organisation: 'aucun espace', utilisateur: 'inconnu', email: 'inconnu@example.org', groupes: [] },
+		// Session SSO (avec adresse, hors domaine collaborateurs) dont l'identifiant coïncide avec un compte client : refusée partout.
+		...(clients.length
+			? [{ cle: 'sso-homonyme', nom: 'Session SSO homonyme d’un compte client', organisation: 'aucun espace', utilisateur: `demo@${clients[0].id}.example`, email: 'homonyme@example.org', groupes: [] }]
+			: []),
 	];
 }
 

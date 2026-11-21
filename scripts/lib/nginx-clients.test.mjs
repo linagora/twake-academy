@@ -29,7 +29,10 @@ test('staffEmailPattern : adresse du domaine, sans tenir compte de la casse, anc
 test('accessMaps : collaborateur par adresse ou par groupe, compte par table secrète', () => {
 	assert.match(conf, /map \$http_x_forwarded_email \$kb_staff_adresse \{/);
 	assert.match(conf, /map "\$kb_staff_adresse\$kb_staff_groupe" \$kb_staff \{\n {4}default 1;\n {4}00 0;/);
-	assert.match(conf, /map \$http_x_forwarded_user \$kb_compte \{\n {4}default "";\n {4}include \/etc\/nginx\/comptes\/\*\.conf;/);
+	// Seule une session sans adresse (formulaire htpasswd) est lue comme compte client : une session SSO ne l'est jamais.
+	assert.match(conf, /map \$http_x_forwarded_email \$kb_compte_utilisateur \{\n {4}default "";\n {4}"" \$http_x_forwarded_user;\n\}/);
+	assert.match(conf, /map \$kb_compte_utilisateur \$kb_compte \{\n {4}default "";\n {4}include \/etc\/nginx\/comptes\/\*\.conf;/);
+	assert.ok(!conf.includes('map $http_x_forwarded_user $kb_compte {'));
 });
 
 test('accessMaps : accès à un espace = collaborateur, compte du client ou groupe du client', () => {

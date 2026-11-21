@@ -25,7 +25,7 @@ const get = (path, persona, headers = {}) =>
 	fetch(base + path, { redirect: 'manual', headers: { ...(persona ? { Cookie: `kb_persona=${persona}` } : {}), ...headers } });
 
 test('personas : générique par client, invités, LINAGORA, inconnu', () => {
-	assert.deepEqual(people.map((person) => person.cle), ['docaposte', 'docaposte-1', 'docaposte-long', 'linagora', 'linagora-equipe', 'inconnu']);
+	assert.deepEqual(people.map((person) => person.cle), ['docaposte', 'docaposte-1', 'docaposte-long', 'linagora', 'linagora-equipe', 'inconnu', 'sso-homonyme']);
 	assert.equal(people[1].client, 'docaposte');
 	assert.deepEqual(people[1].groupes, []);
 	assert.deepEqual(people.at(-1).groupes, []);
@@ -54,6 +54,12 @@ test('en-têtes forgés par le navigateur remplacés par ceux de la personne', a
 test('collaborateur : adresse du domaine collaborateurs', async () => {
 	await get('/fr/', 'linagora', { 'X-Forwarded-Email': 'pirate@linagora.com' });
 	assert.equal(received['x-forwarded-email'], 'collaborateur@linagora.com');
+});
+
+test('session SSO homonyme : adresse transmise avec l’identifiant d’un compte client', async () => {
+	await get('/docaposte/fr/', 'sso-homonyme');
+	assert.equal(received['x-forwarded-user'], 'demo@docaposte.example');
+	assert.equal(received['x-forwarded-email'], 'homonyme@example.org');
 });
 
 test('personne inconnue : aucun groupe transmis', async () => {
