@@ -21,6 +21,7 @@ if (!id || !['fr', 'en'].includes(values.langue) || !['repetition', 'captures', 
 }
 const scenario = await loadScenario(id);
 const locale = values.langue;
+const adresse = localiser(scenario.url, locale);
 const sortie = outDir(id, locale);
 await mkdir(sortie, { recursive: true });
 const durees = values.voix ? Object.fromEntries(Object.entries(JSON.parse(await readFile(join(sortie, 'voix.json'), 'utf8'))).map(([k, v]) => [k, v.duree])) : {};
@@ -42,19 +43,19 @@ const langueCompte = locale !== 'fr' && scenario.langue_compte;
 let langueChangee = false;
 const calque = overlayScript(scenario.masques.filter((m) => m.css).map((m) => (m.sauf ? { css: m.css, sauf: m.sauf } : m.css)));
 const initScript = `${calque};\n${retraitScript(localiser(scenario.retirer, locale))}`;
-const { context, page } = await openBrowser({ url: scenario.url, mode: 'tournage', locale, initScript }).catch(fermerEcranSiEchec(xvfb));
+const { context, page } = await openBrowser({ url: adresse, mode: 'tournage', locale, initScript }).catch(fermerEcranSiEchec(xvfb));
 try {
-	await ensureSession(page, scenario.url);
+	await ensureSession(page, adresse);
 	// Mail suit la langue du compte Twake : on la bascule pour le tournage, puis on la remet en français (finally).
 	if (langueCompte) {
 		langueChangee = true;
 		await changerLangue(page, { ...langueCompte, de: 'fr', vers: locale });
-		await naviguer(page, scenario.url);
-		await ensureSession(page, scenario.url);
+		await naviguer(page, adresse);
+		await ensureSession(page, adresse);
 	}
 	console.log(`${id} (${locale}, ${values.mode})`);
 	const recorder = values.mode === 'film' ? createRecorder({ display: DISPLAY, screen: SCREEN, fps: FPS, file: join(sortie, 'rush.mp4') }) : undefined;
-	const reperes = await tournerPrises({ page, url: scenario.url, mode: values.mode, jouer: () => runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal, surEchec: (p) => p.screenshot({ path: join(sortie, 'echec.png') }) }) });
+	const reperes = await tournerPrises({ page, url: adresse, mode: values.mode, jouer: () => runScenario({ page, scenario, locale, mode: values.mode, recorder, durees, captureDir: captureDir(localiser(scenario.page, locale)), signal: controller.signal, surEchec: (p) => p.screenshot({ path: join(sortie, 'echec.png') }) }) });
 	if (values.mode === 'film') await writeFile(join(sortie, 'reperes.json'), JSON.stringify(reperes, null, '\t'));
 	console.log('Terminé, remise en état faite.');
 } catch (error) {
@@ -65,7 +66,7 @@ try {
 		// La page des paramètres du compte répond parfois lentement : trois essais avant d'alerter.
 		for (let essai = 1; essai <= 3; essai++) {
 			try {
-				await changerLangue(page, { ...langueCompte, de: locale, vers: 'fr', timeout: 30000 });
+				await changerLangue(page, { ...langueCompte, de: locale, vers: 'fr', timeout: 60000 });
 				console.log('Compte Twake remis en français.');
 				break;
 			} catch (error) {

@@ -93,6 +93,13 @@ test('retirer : liste de sélecteurs, chacun texte ou { fr, en }', () => {
 	assert.ok(erreurs(valide.replace('masques:', 'retirer: "#a"\nmasques:')).some((e) => e.includes('retirer')));
 });
 
+test('url : une adresse ou une par langue', () => {
+	const base = valide.replace('url: https://exemple.test/', 'url: { fr: https://exemple.test/fr, en: https://exemple.test/en }');
+	assert.deepEqual(erreurs(base), []);
+	assert.equal(localiser(parseScenario(base), 'en').url, 'https://exemple.test/en');
+	assert.ok(erreurs(base.replace('en: https://exemple.test/en', 'en: exemple')).some((e) => e.startsWith('url')));
+});
+
 test('montrer demande une cible', () => {
 	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: montrer, cible: { role: navigation, name: Dossiers } }");
 	assert.deepEqual(erreurs(base), []);

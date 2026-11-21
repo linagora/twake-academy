@@ -105,7 +105,9 @@ export function parseScenario(source) {
 	const s = parse(source) ?? {};
 	const erreurs = [];
 	if (typeof s.id !== 'string' || !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(s.id)) erreurs.push('id : « module/action » attendu');
-	if (typeof s.url !== 'string' || !/^(https|file):\/\//.test(s.url)) erreurs.push('url : adresse https attendue');
+	// url : une adresse, ou une par langue ({ fr, en }) quand les données de démo diffèrent (dossier « Démo Academy » / « Academy demo »).
+	const adresses = s.url && typeof s.url === 'object' ? LANGUES.map((l) => s.url[l]) : [s.url];
+	if (!adresses.every((u) => typeof u === 'string' && /^(https|file):\/\//.test(u))) erreurs.push('url : adresse https attendue (ou { fr, en })');
 	texte(s.titre, 'titre', erreurs);
 	for (const l of LANGUES) if (typeof s.page?.[l] !== 'string' || !s.page[l].startsWith(`/${l}/`)) erreurs.push(`page.${l} : chemin « /${l}/… » attendu`);
 	// { css } : masque recalculé dans la page à chaque image (contenu qui apparaît d'un coup, comme la liste des identités).

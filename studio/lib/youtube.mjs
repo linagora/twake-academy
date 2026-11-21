@@ -130,7 +130,7 @@ export async function envoyer(chemin, { parametres = {}, metadonnees, contenu, t
 }
 
 const SITE = 'https://twake-academy.twake.app';
-const PRODUITS = { mail: 'Twake Mail', drive: 'Twake Drive', agenda: 'Twake Calendar', chat: 'Twake Chat', visio: 'Twake Visio', space: 'Twake Space', bureautique: 'OnlyOffice', ia: 'Twake AI' };
+const PRODUITS = { mail: 'Twake Mail', contacts: 'Twake Contacts', drive: 'Twake Drive', agenda: 'Twake Calendar', chat: 'Twake Chat', visio: 'Twake Visio', space: 'Twake Space', bureautique: 'OnlyOffice', ia: 'Twake AI', docs: 'Docs', grist: 'Grist', mcp: 'MCP Twake.ai' };
 const produitDe = (id) => PRODUITS[id.split('/')[0]] ?? 'Twake.ai';
 
 /** Playlist d'une vidéo : une par module et par langue. */
@@ -146,11 +146,17 @@ export function metadonneesVideo(scenario, langue) {
 	const produit = produitDe(scenario.id);
 	const etapes = scenario.etapes.filter((e) => !e.suite).map((e, i) => `${i + 1}. ${e.titre}`).join('\n');
 	const fr = langue === 'fr';
+	// Vidéo « Premiers pas » d'un module : son titre nomme déjà le produit, et elle renvoie à la page du module.
+	const premiersPas = scenario.id.endsWith('/premiers-pas');
 	return {
-		title: `${scenario.titre} · ${produit}`,
+		title: premiersPas ? scenario.titre : `${scenario.titre} · ${produit}`,
 		description: [
-			fr ? `${scenario.titre} dans ${produit}, pas à pas.` : `${scenario.titre} in ${produit}, step by step.`,
-			fr ? `Le guide complet, avec les captures : ${SITE}${scenario.page}` : `The full guide, with screenshots: ${SITE}${scenario.page}`,
+			premiersPas
+				? fr ? `Découvrez ${produit} en une minute : les principaux écrans et les gestes essentiels.` : `Discover ${produit} in one minute: the main screens and the essential actions.`
+				: fr ? `${scenario.titre} dans ${produit}, pas à pas.` : `${scenario.titre} in ${produit}, step by step.`,
+			premiersPas
+				? fr ? `Démos vidéo, guides et fiches pratiques de ${produit} : ${SITE}${scenario.page}` : `Video demos, guides and how-tos for ${produit}: ${SITE}${scenario.page}`
+				: fr ? `Le guide complet, avec les captures : ${SITE}${scenario.page}` : `The full guide, with screenshots: ${SITE}${scenario.page}`,
 			(fr ? 'Les étapes :\n' : 'Steps:\n') + etapes,
 			fr ? `Twake.ai, la suite collaborative souveraine et open source de LINAGORA : ${SITE}/fr/` : `Twake.ai, LINAGORA's sovereign, open source collaborative suite: ${SITE}/en/`,
 		].join('\n\n'),

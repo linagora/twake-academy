@@ -1,0 +1,83 @@
+# Drive › Premiers pas avec Twake Drive : visite guidée, dans le dossier de démo (donnees/drive-dossier-demo.md).
+# Aucune modification du compte : le menu Créer est ouvert puis refermé sans rien créer (accord de Michel le 2026-11-21).
+# Les favoris et les drives d'équipe du menu (noms de clients) sont retirés de l'affichage, pas du compte.
+# Libellés relevés le 2026-11-21.
+id: drive/premiers-pas
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Premiers pas avec Twake Drive, en: Getting started with Twake Drive }
+page: { fr: /fr/modules/drive/, en: /en/modules/drive/ }
+apercu: fichiers
+# Drive suit la langue du compte Twake : le tournage anglais la bascule, puis la remet en français.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: link, name: { fr: Ressources, en: Human }, exact: false }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: fichiers
+    titre: { fr: Vos fichiers, en: Your files }
+    voix:
+      fr: Bienvenue dans Twake Drive. Vos dossiers et vos fichiers s'affichent ici, avec leur date et leur taille.
+      en: Welcome to Twake Drive. Your folders and files are listed here, with their date and size.
+    action: montrer
+    cible: { rect: [250, 190, 1650, 400] }
+    duree: 4
+  - id: menu
+    titre: { fr: Naviguez, en: Find your way }
+    voix:
+      fr: "À gauche : votre Drive, les fichiers récents, ceux que l'on partage avec vous, et la corbeille."
+      en: "On the left: your Drive, recent files, files shared with you, and the trash."
+    action: montrer
+    cible: { role: link, name: { fr: Récents, en: Recent } }
+    duree: 4
+  - id: creer
+    titre: { fr: Créez, en: Create }
+    voix:
+      fr: Le bouton Créer ajoute un dossier, une note, un document texte, une feuille de calcul ou une présentation.
+      en: The Create button adds a folder, a note, a text document, a spreadsheet or a presentation.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer, en: Create } }
+    duree: 5
+  - id: fermer-creer
+    titre: { fr: Créez, en: Create }
+    suite: true
+    action: touche
+    touche: Escape
+    duree: 1
+  - id: importer
+    titre: { fr: Importez, en: Upload }
+    voix:
+      fr: Importer envoie dans le Drive les fichiers de votre ordinateur.
+      en: Upload sends files from your computer to the Drive.
+    action: montrer
+    cible: { role: button, name: { fr: Importer, en: Upload } }
+    duree: 3
+  - id: partager
+    titre: { fr: Partagez, en: Share }
+    voix:
+      fr: Partagez un dossier ou un fichier avec vos collègues, ou par lien, en gardant la main sur les droits.
+      en: Share a folder or a file with your colleagues, or by link, while keeping control of the rights.
+    action: montrer
+    cible: { role: button, name: { fr: Partager, en: Share } }
+    duree: 4
+  - id: recherche
+    titre: { fr: Retrouvez un fichier, en: Find a file }
+    voix:
+      fr: Et la barre de recherche retrouve n'importe quel fichier par son nom. Bonne découverte !
+      en: And the search bar finds any file by its name. Enjoy!
+    action: montrer
+    cible: { role: textbox, name: { fr: Rechercher, en: Search } }
+    duree: 4
+remise_en_etat:
+  - action: touche
+    touche: Escape

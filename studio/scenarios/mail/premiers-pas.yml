@@ -1,0 +1,125 @@
+# Mail › Premiers pas avec Twake Mail : visite guidée de l'écran, sur le dossier de démo (donnees/mail-boite-demo.yml).
+# Aucune modification du compte : le mail ouvert est déjà lu, la fenêtre de rédaction est refermée sans rien saisir
+# (accord de Michel le 2026-11-21). Les autres dossiers, les boîtes d'équipe et les libellés sont retirés de l'affichage.
+# Libellés relevés le 2026-11-21 sur mail-ng 0.15.0.
+id: mail/premiers-pas
+url: https://mail-ng.linagora.com/
+titre: { fr: Premiers pas avec Twake Mail, en: Getting started with Twake Mail }
+page: { fr: /fr/modules/mail/, en: /en/modules/mail/ }
+apercu: liste
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+masques:
+  # Suggestions de contacts du champ « À » (vrais contacts), par précaution : le scénario ne saisit aucun destinataire.
+  - { css: '[data-testid="composer-to-suggestions"]' }
+  # Contenu de la signature de Michel (téléphones, mention légale), flouté tant qu'elle est dépliée ; l'étape
+  # « replier-signature » la replie aussitôt la fenêtre ouverte (comme dans scenarios/mail/assistant-ia.yml).
+  - { css: 'div:has(> div > [data-testid="composer-signature-toggle"]) > div:last-child' }
+# Le dossier de démo est ouvert avant le film : la boîte de réception réelle n'est jamais filmée.
+preparation:
+  # Mail-ng affiche parfois une page d'erreur au premier chargement (« Se reconnecter ») : un clic relance la connexion SSO.
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  - action: cliquer
+    cible: { role: link, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+    delai: 30
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    absent: true
+etapes:
+  - id: liste
+    titre: { fr: Vos messages, en: Your messages }
+    voix:
+      fr: Bienvenue dans Twake Mail. Au centre, la liste de vos messages, les plus récents en haut.
+      en: Welcome to Twake Mail. In the middle is your message list, with the most recent at the top.
+    action: montrer
+    cible: { role: table, name: Messages }
+    duree: 4
+  - id: dossiers
+    titre: { fr: Vos dossiers, en: Your folders }
+    voix:
+      fr: "À gauche, vos dossiers : boîte de réception, favoris, envoyés, brouillons, et ceux que vous créez."
+      en: "On the left are your folders: inbox, starred, sent, drafts, and the ones you create."
+    action: montrer
+    cible: { role: navigation, name: { fr: Boîtes aux lettres, en: Mailboxes } }
+    duree: 4
+  - id: rediger
+    titre: { fr: Rédigez un message, en: Write a message }
+    voix:
+      fr: Pour écrire un nouveau message, cliquez sur Rédiger.
+      en: To write a new message, click Compose.
+    action: cliquer
+    cible: { role: button, name: { fr: Rédiger, en: Compose } }
+    duree: 3
+  - id: replier-signature
+    titre: { fr: Rédigez un message, en: Write a message }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Cacher la signature, en: Hide signature } }
+    duree: 1
+  - id: fenetre
+    titre: { fr: "Destinataires, objet et texte", en: "Recipients, subject and text" }
+    voix:
+      fr: Indiquez les destinataires, l'objet et votre texte. L'assistant IA peut vous aider à rédiger.
+      en: Add the recipients, the subject and your text. The AI assistant can help you write.
+    action: montrer
+    cible: { role: button, name: { fr: Assistant IA, en: AI assistant } }
+    duree: 4
+  - id: fermer
+    titre: { fr: "Destinataires, objet et texte", en: "Recipients, subject and text" }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    duree: 2
+  - id: ouvrir
+    titre: { fr: Lisez un message, en: Read a message }
+    voix:
+      fr: Cliquez sur un message pour le lire.
+      en: Click a message to read it.
+    action: cliquer
+    cible: { texte: { fr: Compte rendu de l'atelier utilisateurs, en: Notes from the user workshop } }
+    duree: 3
+  - id: repondre
+    titre: { fr: Répondez ou transférez, en: Reply or forward }
+    voix:
+      fr: Depuis le message, vous répondez ou le transférez en un clic.
+      en: From the message, you can reply or forward it in one click.
+    action: montrer
+    cible: { role: button, name: { fr: Transférer, en: Forward } }
+    duree: 3
+  - id: recherche
+    titre: { fr: Retrouvez un message, en: Find a message }
+    voix:
+      fr: La barre de recherche retrouve un message par mot-clé, avec des filtres avancés.
+      en: The search bar finds a message by keyword, with advanced filters.
+    action: montrer
+    cible: { role: combobox, name: { fr: Rechercher des messages, en: Search emails } }
+    duree: 4
+  - id: parametres
+    titre: { fr: Réglez votre messagerie, en: Set up your mailbox }
+    voix:
+      fr: "Enfin, la roue dentée ouvre les paramètres : signatures, réponse automatique, règles de tri. Bonne découverte !"
+      en: "Finally, the gear icon opens the settings: signatures, vacation reply, sorting rules. Enjoy!"
+    action: montrer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    duree: 5
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    si: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    absent: true

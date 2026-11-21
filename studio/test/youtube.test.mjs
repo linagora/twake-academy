@@ -37,3 +37,12 @@ test('métadonnées : titre « page · produit », description avec étapes et l
 	assert.equal(playlistDe('mail/signatures', 'en').title, 'Twake Mail — Tutorials');
 	assert.equal(playlistDe('mail/signatures', 'fr').title, 'Twake Mail — Tutoriels');
 });
+
+test('métadonnées « Premiers pas » : titre seul, renvoi à la page du module', async () => {
+	const { metadonneesVideo } = await import('../lib/youtube.mjs');
+	const scenario = { id: 'contacts/premiers-pas', titre: 'Getting started with Twake Contacts', page: '/en/modules/contacts/', etapes: [{ titre: 'Your contacts' }] };
+	const m = metadonneesVideo(scenario, 'en');
+	assert.equal(m.title, 'Getting started with Twake Contacts');
+	assert.match(m.description, /^Discover Twake Contacts in one minute/);
+	assert.match(m.description, /https:\/\/twake-academy\.twake\.app\/en\/modules\/contacts\//);
+});
