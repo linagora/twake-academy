@@ -24,8 +24,8 @@ diapos:
       titre: B2C
       valeur: "60 000+"
       texte: utilisateurs
-    images: [./diapo-mobile.png, ./apercu-web.png]
-    legendes: [Client de synchronisation, Client web]
+    images: [./apercu-mobile.png, ./apercu-web.png]
+    legendes: [Application mobile, Client web]
     cartes:
       - icone: synchro
         titre: Sauvegardes
@@ -46,6 +46,9 @@ sidebar:
 
 import Videos from '../../../../../components/Videos.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
+import Captures from '../../../../../components/Captures.astro';
+import web from './apercu-web.png';
+import mobile from './apercu-mobile.png';
 
 <Videos />
 
@@ -62,6 +65,31 @@ import Essentiel from '../../../../../components/Essentiel.astro';
 
 ## Aperçu
 
-Interface web rapide, synchronisation en temps réel sur votre PC, partages nominatifs, partages par lien, mots de passe, durée de validité. Twake Drive a fait l’objet de trois audits de sécurité et tests d’intrusion, et compte plus de 60 000 utilisateurs B2C.
+Twake Drive réunit les dossiers et documents de chacun et des équipes : une interface web rapide, une synchronisation en temps réel sur le poste de travail et des partages administrés de façon centralisée. Il a fait l’objet de trois audits de sécurité et tests d’intrusion, et compte plus de 60 000 utilisateurs B2C.
 
-![Le client web Twake Drive, sur un dossier de démonstration](./apercu-web.png)
+<Captures web={web} mobile={mobile} legendeWeb="Client web" legendeMobile="Application mobile" alt="Twake Drive sur un dossier de démonstration" />
+
+## Sur le web, sur ordinateur et sur mobile
+
+- **Client web** : une interface rapide et intuitive, dans tous les navigateurs.
+- **Client de synchronisation** : vos fichiers restent accessibles sur votre PC et sont sauvegardés sur le web, en temps réel ; l’historique des versions est conservé.
+- **Application mobile** : vos dossiers et documents sur votre téléphone.
+
+Les modifications se diffusent rapidement, ce qui sécurise le travail à plusieurs et évite les conflits de versions.
+
+## Partager en toute sécurité
+
+- **Partages nominatifs** avec des personnes désignées, ou **partages par lien**.
+- **Protection des liens** par mot de passe et par une durée de validité.
+- **Groupes de partage dynamiques**, administrés de façon centralisée.
+- **Partage entre instances Twake** : un document se partage directement avec une personne qui dispose de son propre Twake.
+
+## Documents, notes et tableaux au même endroit
+
+La [suite bureautique](/fr/modules/bureautique/) s’ouvre directement dans le Drive et reste compatible avec les formats Microsoft Office. Les notes Docs et les bases [Grist](/fr/modules/grist/) sont elles aussi des fichiers du Drive : elles se classent à côté des documents du même projet, se partagent avec les droits des dossiers déjà en place, et se retrouvent par la même recherche.
+
+## Technologie
+
+Twake Drive est un logiciel libre développé par LINAGORA, sous licence AGPL v3. Il s’appuie sur cozy-stack, le serveur au cœur de Twake Workplace, qui sert les applications, gère l’authentification et synchronise les données avec les applications mobiles.
+
+Liens : [site de Twake Drive](https://twake-drive.com/) · [code source de Twake Drive](https://github.com/linagora/twake-drive) · [code source de cozy-stack](https://github.com/linagora/cozy-stack) · [documentation de cozy-stack](https://docs.cozy.io/en/cozy-stack/)

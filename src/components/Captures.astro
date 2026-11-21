@@ -1,0 +1,70 @@
+---
+/**
+ * Captures d'un module côte à côte : le client web et l'application mobile (empilées sur téléphone).
+ * Usage :
+ *   import web from './apercu-web.png';
+ *   import mobile from './apercu-mobile.png';
+ *   <Captures web={web} mobile={mobile} legendeWeb="Client web" legendeMobile="Application mobile" alt="…" />
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+	web: ImageMetadata;
+	mobile: ImageMetadata;
+	legendeWeb: string;
+	legendeMobile: string;
+	/** Description commune, complétée par chaque légende pour le texte alternatif. */
+	alt: string;
+}
+const { web, mobile, legendeWeb, legendeMobile, alt } = Astro.props;
+---
+
+<div class="kb-captures">
+	<figure class="kb-captures__web">
+		<Image src={web} alt={`${alt} : ${legendeWeb.toLowerCase()}`} widths={[800, 1280, 1920]} sizes="(max-width: 50rem) 100vw, 720px" />
+		<figcaption>{legendeWeb}</figcaption>
+	</figure>
+	<figure class="kb-captures__mobile">
+		<Image src={mobile} alt={`${alt} : ${legendeMobile.toLowerCase()}`} widths={[360, 540, 1080]} sizes="(max-width: 50rem) 60vw, 220px" />
+		<figcaption>{legendeMobile}</figcaption>
+	</figure>
+</div>
+
+<style>
+	.kb-captures {
+		display: grid;
+		grid-template-columns: minmax(0, 3.2fr) minmax(0, 1fr);
+		align-items: end;
+		gap: 24px;
+		margin: 24px 0;
+	}
+	.kb-captures figure {
+		margin: 0;
+	}
+	.kb-captures :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 1px solid var(--kb-border);
+		border-radius: 12px;
+	}
+	.kb-captures__mobile :global(img) {
+		border-radius: 20px;
+	}
+	.kb-captures figcaption {
+		margin-top: 8px;
+		font-size: 14px;
+		color: var(--kb-muted);
+		text-align: center;
+	}
+	@media (max-width: 50rem) {
+		.kb-captures {
+			grid-template-columns: minmax(0, 1fr);
+			justify-items: center;
+		}
+		.kb-captures__mobile {
+			width: 60%;
+		}
+	}
+</style>

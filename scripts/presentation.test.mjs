@@ -15,11 +15,12 @@ test('présentation complète en français : valide, sans repli', async () => {
 	assert.match(v.diapos[5].texte, /Twake IAM/);
 });
 
-test('présentation complète en anglais : Drive repris en français et signalé', async () => {
+test('présentation complète en anglais : valide, sans repli (le repli est couvert par manifeste.test.mjs)', async () => {
 	const { octets, replis } = await construirePresentation({ langue: 'en' });
 	const v = await verifierPptx(octets);
 	assert.deepEqual(v.problemes, []);
-	assert.deepEqual(replis, ['modules/drive']);
+	assert.deepEqual(replis, []);
+	assert.match(v.diapos[3].texte, /60,000\+/);
 	assert.match(v.diapos[0].texte, /The sovereign\ncollaborative suite/);
 	assert.match(v.diapos[5].notes, /proxy\/broker/);
 });
@@ -32,7 +33,9 @@ test('sélection d’une partie : intercalaire numéroté 01', async () => {
 
 test('les pages avec des diapos sont lues et validées', async () => {
 	const pages = await lirePages();
-	assert.deepEqual([...pages.keys()].sort(), ['en/index', 'en/modules/mail', 'en/technologie/twake-iam', 'fr/index', 'fr/modules/drive', 'fr/modules/mail', 'fr/technologie/twake-iam']);
+	// La liste grandit à chaque page qui reçoit ses diapos : on vérifie celles du plan, pas la liste exacte.
+	for (const page of ['fr/index', 'en/index', 'fr/modules/mail', 'en/modules/mail', 'fr/modules/drive', 'en/modules/drive', 'fr/technologie/twake-iam', 'en/technologie/twake-iam']) assert.ok(pages.has(page), page);
+	assert.ok([...pages.keys()].every((k) => /^(fr|en)\//.test(k)));
 });
 
 test('une page aux fins de ligne Windows (CRLF) garde ses diapos', async () => {
