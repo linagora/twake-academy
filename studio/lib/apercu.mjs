@@ -49,7 +49,7 @@ export function parseApercu(source) {
 }
 
 /** Feuille de style qui retire les éléments désignés de l'affichage. */
-export const cssRetrait = (selecteurs) => (selecteurs.length ? `${selecteurs.join(', ')} { display: none !important; }` : '');
+export { cssRetrait } from './overlay.mjs';
 
 export async function loadApercu(id) {
 	return parseApercu(await readFile(join(STUDIO_DIR, 'apercus', `${id}.yml`), 'utf8'));

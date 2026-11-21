@@ -71,3 +71,13 @@ export const overlayScript = (selecteursInitiaux = []) => `(() => {
 })();`;
 
 export const OVERLAY_SCRIPT = overlayScript();
+
+export const cssRetrait = (selecteurs) => (selecteurs.length ? `${selecteurs.join(', ')} { display: none !important; }` : '');
+
+/** Feuille de style posée dès le chargement de chaque page : éléments réels retirés de l'affichage (pas du compte). */
+export const retraitScript = (selecteurs = []) => `(() => {
+	const style = document.createElement('style');
+	style.textContent = ${JSON.stringify(cssRetrait(selecteurs))};
+	const poser = () => (document.head ?? document.documentElement).appendChild(style);
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else poser();
+})()`;

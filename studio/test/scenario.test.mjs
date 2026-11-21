@@ -85,6 +85,14 @@ test('vider demande une cible et pas de texte', () => {
 	assert.ok(e.some((x) => x.includes('remise_en_etat[1]') && x.includes('cible')));
 });
 
+test('retirer : liste de sélecteurs, chacun texte ou { fr, en }', () => {
+	const base = valide.replace('masques:', "retirer: ['#a', { fr: '.fr', en: '.en' }]\nmasques:");
+	assert.deepEqual(erreurs(base), []);
+	assert.deepEqual(localiser(parseScenario(base), 'en').retirer, ['#a', '.en']);
+	assert.deepEqual(parseScenario(valide).retirer, []);
+	assert.ok(erreurs(valide.replace('masques:', 'retirer: "#a"\nmasques:')).some((e) => e.includes('retirer')));
+});
+
 test('montrer demande une cible', () => {
 	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: montrer, cible: { role: navigation, name: Dossiers } }");
 	assert.deepEqual(erreurs(base), []);

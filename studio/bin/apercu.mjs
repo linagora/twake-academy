@@ -6,7 +6,8 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
-import { cssRetrait, loadApercu } from '../lib/apercu.mjs';
+import { loadApercu } from '../lib/apercu.mjs';
+import { retraitScript } from '../lib/overlay.mjs';
 import { ensureSession, naviguer, openBrowser, SessionExpiree } from '../lib/browser.mjs';
 import { SITE_DOCS } from '../lib/config.mjs';
 import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
@@ -23,13 +24,7 @@ if (!vues.length) throw new Error(`Vue inconnue : ${values.vue}`);
 const dir = join(SITE_DOCS, locale, ...apercu.page.split('/'));
 await mkdir(dir, { recursive: true });
 
-const css = cssRetrait(apercu.retirer);
-const initScript = `(() => {
-	const style = document.createElement('style');
-	style.textContent = ${JSON.stringify(css)};
-	const poser = () => (document.head ?? document.documentElement).appendChild(style);
-	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else poser();
-})()`;
+const initScript = retraitScript(apercu.retirer);
 
 const dansCadre = (cadre, { role, name, texte, exact = true }) => (role ? cadre.getByRole(role, { name, exact }) : cadre.getByText(texte, { exact })).first();
 

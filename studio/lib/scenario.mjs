@@ -115,6 +115,8 @@ export function parseScenario(source) {
 		texte(m.css, `masques[${i}].css`, erreurs);
 		if (m.sauf !== undefined) texte(m.sauf, `masques[${i}].sauf`, erreurs);
 	});
+	// retirer : sélecteurs CSS des éléments réels retirés de l'affichage pendant tout le tournage (autres dossiers, salons…).
+	if (s.retirer !== undefined && !(Array.isArray(s.retirer) && s.retirer.every((r, i) => (texte(r, `retirer[${i}]`, erreurs), true)))) erreurs.push('retirer : liste de sélecteurs CSS attendue (chacun texte ou { fr, en })');
 	const preparation = liste(s.preparation, 'preparation', erreurs, false, false);
 	const etapes = liste(s.etapes, 'etapes', erreurs, true, true);
 	if (Array.isArray(s.etapes) && !s.etapes.length) erreurs.push('etapes : au moins une étape');
@@ -142,6 +144,7 @@ export function parseScenario(source) {
 	return {
 		...s,
 		masques: s.masques ?? [],
+		retirer: s.retirer ?? [],
 		preparation,
 		etapes: etapes.map((e) => ({ duree: 2, ...e })),
 		remise_en_etat: remise,
