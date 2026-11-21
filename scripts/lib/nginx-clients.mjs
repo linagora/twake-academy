@@ -60,7 +60,9 @@ export function accessMaps(clients, { staffGroup, staffEmailDomain }) {
 	// Hors des espaces : "" = collaborateur (accès), /<id>/<langue>/ = espace du client, refus = 403 (y compris
 	// pour un compte dont le client n'est pas dans l'image : sinon redirection sans fin vers un espace inexistant).
 	const connus = byId(clients).map((client) => client.id).join('|');
-	lines.push('map "$kb_staff|$kb_espace" $kb_aiguillage {', '    default refus;', '    "~^1\\|" "";', `    "~^0\\|(?<e>${connus})$" /$e/$kb_langue/;`, '}');
+	lines.push('map "$kb_staff|$kb_espace" $kb_aiguillage {', '    default refus;', '    "~^1\\|" "";');
+	if (connus) lines.push(`    "~^0\\|(?<e>${connus})$" /$e/$kb_langue/;`);
+	lines.push('}');
 	return `${lines.join('\n')}\n`;
 }
 
