@@ -1,6 +1,6 @@
 # Twake Academy
 
-Base de connaissance de **Twake Workplace** (LINAGORA) : un site statique Astro + Starlight, alimenté uniquement par des fichiers Markdown/MDX, en français et en anglais, publié en deux versions à partir des mêmes sources.
+Base de connaissance de **Twake.ai** (LINAGORA) : un site statique Astro + Starlight, alimenté uniquement par des fichiers Markdown/MDX, en français et en anglais, publié en deux versions à partir des mêmes sources.
 
 | Version | Contenu | Accès |
 |---|---|---|

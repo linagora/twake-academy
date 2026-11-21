@@ -2,7 +2,7 @@
 
 ## 1. Objectifs
 
-- Permettre aux **collaborateurs LINAGORA** et aux **personnes externes** (prospects, clients, utilisateurs, administrateurs, DSI) de découvrir et comprendre Twake Workplace.
+- Permettre aux **collaborateurs LINAGORA** et aux **personnes externes** (prospects, clients, utilisateurs, administrateurs, DSI) de découvrir et comprendre Twake.ai.
 - Simplifier les démos : chaque grande fonction a ses vidéos, intégrées dans sa page.
 - Rester simple à alimenter : des fichiers Markdown dans Git, relus par merge request.
 

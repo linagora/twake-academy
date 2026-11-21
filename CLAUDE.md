@@ -4,7 +4,7 @@ Ce fichier est la mémoire du projet. Lis-le en entier avant toute action, puis 
 
 ## Le projet en une phrase
 
-Un site de base de connaissance pour **Twake Workplace** (suite collaborative souveraine éditée par LINAGORA), alimenté uniquement par des fichiers Markdown/MDX dans Git, disponible en **français et anglais**, publié en **deux versions** à partir des mêmes sources :
+Un site de base de connaissance pour **Twake.ai** (suite collaborative souveraine éditée par LINAGORA ; les sources disent encore parfois « Twake Workplace », le site écrit toujours Twake.ai), alimenté uniquement par des fichiers Markdown/MDX dans Git, disponible en **français et anglais**, publié en **deux versions** à partir des mêmes sources :
 
 - **publique** : seulement le contenu marqué public, sans authentification ;
 - **interne** : tout le contenu, servie derrière le SSO de LINAGORA (Twake IAM, OIDC).
