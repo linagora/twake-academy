@@ -2,7 +2,7 @@
 
 Ce guide s'adresse aux rédactrices et rédacteurs, sans connaissances techniques. Toutes les pages du site sont de simples fichiers texte au format Markdown, rangés dans le dossier `src/content/docs/`. On les modifie dans GitLab, puis une autre personne relit la modification avant publication.
 
-Une règle avant tout : **n'inventez rien.** Chiffres, clients et fonctionnalités doivent venir de la présentation officielle (`docs/sources/presentation-twake.md`). Quand une information manque, écrivez `[À COMPLÉTER]`.
+Une règle avant tout : **n'inventez rien.** Chiffres, clients et fonctionnalités doivent venir de la présentation officielle (`docs/sources/presentation-twake-v7.fr.md` et `.en.md`) ou du site officiel d'un composant, cité en lien. Quand une information manque, écrivez `[À COMPLÉTER]`.
 
 ## Sommaire
 

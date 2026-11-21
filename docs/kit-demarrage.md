@@ -13,7 +13,7 @@ Ce dossier contient tout ce qu'il faut pour que **Claude Code** développe le si
 | `design/screenshots/` | Rendus des maquettes validées |
 | `design/reference/` | HTML des maquettes (valeurs exactes) |
 | `design/assets/` | Logos et captures produit |
-| `docs/sources/presentation-twake.md` | Texte de la présentation Twake.AI (slides 1 à 60, sans le projet client) |
+| `docs/sources/presentation-twake-v7.{fr,en}.md` | Texte de la présentation Twake.ai V7, FR et EN, notes comprises (sans les coordonnées de la diapo 2) |
 | `content-seed/` | Premières pages Markdown : 10 modules en FR, Twake Mail en EN |
 
 ## 1. Préparer le VPS

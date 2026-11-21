@@ -10,7 +10,7 @@ Lis d'abord `CLAUDE.md`, puis `docs/SPEC.md` et `docs/DESIGN.md` si la tâche to
 ## Règles non négociables
 
 1. **Audience** : chaque page déclare `audience: public` ou `audience: interne`. Sans ce champ, la page est interne. Un passage interne dans une page publique va dans un bloc `<Interne>…</Interne>` (fichier `.mdx` seulement). Le contenu interne ne doit jamais atteindre le build public : `npm run check:leaks` le vérifie.
-2. **Ne rien inventer** : chiffres, clients, fonctionnalités et libellés viennent de `docs/sources/presentation-twake.md`, de `content-seed/` ou d'un relevé dans l'application. Une information manquante s'écrit `[À COMPLÉTER]`.
+2. **Ne rien inventer** : chiffres, clients, fonctionnalités et libellés viennent de `docs/sources/presentation-twake-v7.{fr,en}.md`, de `content-seed/`, d'un relevé dans l'application ou du site officiel d'un composant (cité en lien). Une information manquante s'écrit `[À COMPLÉTER]`.
 3. **Médias** : jamais dans `public/`. Les images vivent à côté de leur page (`./01-etape.png`), sans métadonnées (`npm run check:images`). Chaque image a un texte alternatif qui décrit ce qu'elle montre et ce qui est encadré.
 4. **Vidéos** : frontmatter `videos` (`youtube`, `miniature`, `titre {fr, en}`). `youtube: A_COMPLETER` affiche « Bientôt disponible ». Jamais d'iframe ni de miniature YouTube : le composant `<Videos />` s'en charge.
 5. **Accessibilité** : vrais titres, libellés exacts en gras, liens explicites.

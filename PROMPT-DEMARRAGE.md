@@ -26,7 +26,7 @@ Phase 3 — Composants
 
 Phase 4 — Contenu
 - Intègre content-seed/ (ajoute les imports MDX nécessaires), crée les pages EN manquantes seulement pour Mail (les autres utilisent le repli avec bandeau).
-- Vérifie que chaque fait vient de docs/sources/presentation-twake.md.
+- Vérifie que chaque fait vient de docs/sources/presentation-twake-v7.fr.md.
 
 Phase 5 — Déploiement
 - Dockerfile, nginx (CSP stricte), docker-compose avec oauth2-proxy pour l'interne, .gitlab-ci.yml.

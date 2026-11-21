@@ -27,7 +27,7 @@ Chaque fonctionnalité du produit a une page avec une ou plusieurs **démos vid�
 1. **Le contenu interne ne doit jamais apparaître dans le build public** : ni dans le HTML, ni dans l'index Pagefind, ni dans le JS, ni dans les assets copiés. C'est le critère d'acceptation n°1, couvert par un test automatique (voir SPEC § Tests de fuite).
 2. **Le Markdown est la source unique.** Pas de CMS, pas de base de données. Un rédacteur doit pouvoir créer une page en copiant un fichier existant.
 3. **Ne pas mettre de médias dans `public/`** (copié tel quel dans les deux builds). Les images vivent à côté de leur page ou dans `src/assets/`.
-4. **Ne rien inventer** dans le contenu : chiffres, clients, fonctionnalités viennent de `docs/sources/presentation-twake.md` ou des fichiers de `content-seed/`. Quand une information manque, écrire `[À COMPLÉTER]`.
+4. **Ne rien inventer** dans le contenu : chiffres, clients, fonctionnalités viennent de la présentation de référence extraite dans `docs/sources/presentation-twake-v7.{fr,en}.md`, des fichiers de `content-seed/`, d'un relevé dans l'application, ou du site officiel d'un composant (cité en lien). Quand une information manque, écrire `[À COMPLÉTER]`.
 5. **Accessibilité** : contrastes AA, cibles tactiles ≥ 44 px, vrais `<button>`/`<a>`, `alt` sur les images, navigation clavier.
 6. Respecter le design validé (`docs/DESIGN.md`, `design/screenshots/`, `design/reference/`). Le thème par défaut de Starlight doit disparaître visuellement.
 
@@ -72,5 +72,5 @@ La variable `KB_AUDIENCE` (`public` | `interne`, défaut `interne` en dev) pilot
 - `design/screenshots/*.png` : rendus des maquettes validées (regarde-les).
 - `design/reference/*.html` : HTML des maquettes (styles en ligne, à lire pour les valeurs exactes ; `Videos.html` et `Mobile-Menu.html` contiennent la logique de filtre et de bascule de langue en JS).
 - `design/assets/` : logos Twake.ai et LINAGORA, captures produit.
-- `docs/sources/presentation-twake.md` : texte de la présentation de référence (source des contenus).
+- `docs/sources/presentation-twake-v7.{fr,en}.md` : texte de la présentation de référence V7, FR et EN, notes comprises (source des contenus), extrait par `presentation/outils/extraire-v7.mjs`.
 - `content-seed/` : premières pages Markdown à intégrer.

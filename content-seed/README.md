@@ -1,6 +1,6 @@
 # Contenus de départ
 
-Pages rédigées à partir de la présentation de référence (`docs/sources/presentation-twake.md`).
+Pages rédigées à partir de la présentation de référence (`docs/sources/presentation-twake-v7.fr.md`).
 
 - `fr/modules/` : les 10 modules en français.
 - `en/modules/mail.mdx` : Twake Mail en anglais (les autres modules utiliseront le repli sur le français avec bandeau).
