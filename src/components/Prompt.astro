@@ -1,0 +1,63 @@
+---
+/**
+ * La demande tapée à un agent IA, isolée du reste du texte : une invite de terminal (❯) et le texte exact.
+ * Usage : <Prompt>Trouve-moi le mail de…</Prompt>
+ *         <Prompt traduction="Find me the e-mail…">Trouve-moi le mail de…</Prompt>  (demande d'origine en français)
+ */
+interface Props {
+	/** Libellé au-dessus de la demande ; par défaut « Ce que vous tapez à l'agent ». */
+	libelle?: string;
+	/** Traduction affichée sous la demande, quand celle-ci est citée dans sa langue d'origine. */
+	traduction?: string;
+}
+const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
+const { libelle = en ? 'What you type to the agent' : 'Ce que vous tapez à l’agent', traduction } = Astro.props;
+---
+
+<figure class="kb-prompt not-content">
+	<figcaption class="kb-prompt__libelle">{libelle}</figcaption>
+	<div class="kb-prompt__terminal">
+		<span class="kb-prompt__invite" aria-hidden="true">❯</span>
+		<div class="kb-prompt__texte"><slot /></div>
+	</div>
+	{traduction && <p class="kb-prompt__traduction">{traduction}</p>}
+</figure>
+
+<style>
+	.kb-prompt {
+		margin: 20px 0 24px;
+	}
+	.kb-prompt__libelle {
+		margin: 0 0 8px;
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--kb-red);
+	}
+	.kb-prompt__terminal {
+		display: flex;
+		gap: 12px;
+		padding: 18px 22px;
+		border-radius: 16px;
+		background: var(--kb-navy);
+		color: #ffffff;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 15px;
+		line-height: 1.6;
+	}
+	.kb-prompt__invite {
+		flex: 0 0 auto;
+		color: var(--kb-pink-on-navy);
+		font-weight: 700;
+	}
+	.kb-prompt__texte :global(p) {
+		margin: 0;
+	}
+	.kb-prompt__traduction {
+		margin: 8px 0 0;
+		font-size: 14px;
+		font-style: italic;
+		color: var(--kb-slate);
+	}
+</style>

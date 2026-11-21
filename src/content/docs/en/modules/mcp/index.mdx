@@ -12,6 +12,10 @@ sidebar:
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Illustration from '../../../../../components/Illustration.astro';
 import mcp from '../../../../../assets/v7/en/34-mcp.webp';
+import Frise from '../../../../../components/Frise.astro';
+import Prompt from '../../../../../components/Prompt.astro';
+import exemplePlan from '../../../../../assets/mcp/exemple-mail-plan.webp';
+import exempleLot from '../../../../../assets/mcp/exemple-taches-lot.webp';
 
 ## Key points
 
@@ -55,14 +59,28 @@ The guided setup asks a few questions and changes nothing before you confirm: yo
 
 ## Example: from e-mail to draft reply, in a single request
 
-You ask the agent to find the e-mail that contains a project's scoping note, detach the attachment, file it in your personal Drive folder, then prepare a reply offering three one-hour slots the following week.
+A single request, in plain language (the Atlas project is fictitious; the request was typed in French):
 
-The agent chains the tools of three servers:
+<Prompt libelle="What the user typed to the agent" traduction="Find me the e-mail from Michel-Marie in which he sent me the Atlas project scoping note, detach the attachment and file it in my personal Drive folder, then prepare a draft reply offering him three one-hour slots next week so we can talk about it.">Trouve-moi le mail de Michel-Marie dans lequel il m’a transmis la note de cadrage du projet Atlas, détache la pièce jointe et range-la dans mon dossier perso du Drive, puis prépare-moi un brouillon de réponse qui lui propose trois créneaux d’une heure la semaine prochaine pour qu’on en parle.</Prompt>
 
-1. **Mail**: it finds the message, lists its attachments and saves the note on the computer;
-2. **Drive**: it finds the personal folder, without being given its exact name, and uploads the document there;
-3. **Calendar**: it looks for free slots the following week;
-4. **Mail**: it prepares the draft reply.
+The agent breaks the request down into tasks by itself, then, for each one, calls the tools of the right Twake.ai MCP server:
+
+<Frise marques="Mail, Drive, Calendar, Mail">
+
+1. **Find the e-mail and its attachment**
+   - `search_emails`, `get_attachments`
+   - `download_attachment`: the note is saved on the computer, after your OK
+1. **File the note in the Drive**
+   - `list_folder`: it finds the "Personnel" folder without being given its exact name
+   - `upload_file`: after your OK
+1. **Find three free slots**
+   - `get_events_in_range`, `check_availability`
+1. **Prepare the draft**
+   - `create_draft`: after your OK; the draft is not sent
+
+</Frise>
+
+<Illustration src={exemplePlan} alt="In a terminal, the request typed to the Hermes agent, then its reasoning: search the mail with search_emails, find the personal folder in the Drive, look for free slots in the calendar, read the details of the ten tools needed and check today's date" legende="The request in the Hermes agent, then the plan it sets itself before calling the tools" />
 
 Each write waits for your OK: saving the attachment, uploading the file, creating the draft (not sent), and even a fix to the draft. The draft stays in Twake Mail: you reread and send it yourself. Files never go through the model: the Mail server saves them to `~/Downloads/Twake`, where the Drive server picks them up, and the model only handles their name.
 
@@ -70,7 +88,27 @@ With a model hosted in France, the whole run took 23 tool calls, a little under 
 
 ## Example: twelve tasks, one approval
 
-After a meeting, you ask the agent to create in Twake Project the twelve tasks of the agreed checklist, each in the right section, with its due date. Instead of twelve questions, the agent shows the numbered list and proposes a single approval (`approve_batch`).
+After a meeting, one sentence is enough (typed in French):
+
+<Prompt libelle="What the user typed to the agent" traduction="Create in Twake Project the 12 tasks of the Atlas launch checklist, board “Lancement Atlas”, with the due dates from yesterday's meeting note.">Crée dans Twake Project les 12 tâches de la checklist de lancement Atlas, tableau « Lancement Atlas », avec les échéances de la note de réunion d’hier.</Prompt>
+
+The agent breaks the request down and relies on two MCP servers, Drive and Project:
+
+<Frise marques="Drive, Agent, Project, Project">
+
+1. **Read the meeting note**
+   - "Atlas · point de lancement", in the Drive
+1. **Propose the list**
+   - the 12 numbered tasks, with their due dates
+   - a single question instead of twelve
+1. **Prepare the batch**
+   - `approve_batch`: the server prepares the 12 creations as a dry run and shows the exact text of each
+1. **Create the tasks**
+   - 12 creations, with no new question
+
+</Frise>
+
+<Illustration src={exempleLot} alt="In a terminal, the request typed to the agent, then its answer: the meeting note read in the Drive, the numbered list of the twelve tasks of the Lancement Atlas board with their due dates, the question asking to approve the 12 actions at once, the answer yes at once, and the approve_batch call pending (screen in French)" legende="The request, the list proposed by the agent and the single approval (in French)" />
 
 The text submitted for your OK is not a summary written by the agent: the server prepares each action up to the point where it would ask for approval, without writing anything, and shows that text, action by action. Then:
 

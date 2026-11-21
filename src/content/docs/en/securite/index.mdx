@@ -7,6 +7,8 @@ sidebar:
 ---
 
 import Essentiel from '../../../../components/Essentiel.astro';
+import Illustration from '../../../../components/Illustration.astro';
+import crowdsecConsole from '../../../../assets/crowdsec-console.webp';
 
 Like the rest of the platform, Twake.ai's security relies on auditable open source components: authentication and access control, protection against attacks, control of privileged access and incident management.
 
@@ -26,6 +28,8 @@ LemonLDAP::NG is the identity provider all services see. It provides strong auth
 ## Protection against attacks: CrowdSec
 
 CrowdSec is an open source security engine, under the MIT licence, that analyses logs and requests to recognize attack behaviour: brute force, scanning, malicious IP addresses. It blocks them and shares a list of addresses to ban with the community. LemonLDAP::NG and LDAP-REST each have a CrowdSec integration, to refuse a malicious address right at sign-in. See [Twake IAM](/en/technologie/twake-iam/).
+
+<Illustration src={crowdsecConsole} alt="The CrowdSec console, Alerts Explorer view: the most active source IP addresses, their reputation (malicious, known, suspicious), the most targeted URLs and web application firewall rules, then the list of alerts grouped by IP address, with the country, the detected scenario (SSH brute force, web vulnerability) and the number of blocking decisions" legende="The CrowdSec console: the alerts explorer (screenshot from the CrowdSec documentation)" />
 
 ## Privileged access: Open Bastion
 
@@ -47,4 +51,4 @@ See also production monitoring in [operations and monitoring](/en/deployer/explo
 
 ## Coming next: SOC and SBOM
 
-New solutions are being prepared around the SOC (security operations centre) and the SBOM (software bill of materials). An exhaustive, versioned inventory of components already comes with the offers, for example the ECS one. [TO BE COMPLETED: scope and timeline of the SOC and SBOM solutions]
+New solutions are being prepared around the SOC (security operations centre) and the SBOM (software bill of materials). An exhaustive, versioned inventory of components already comes with the offers, for example the ECS one.

@@ -7,6 +7,8 @@ sidebar:
 ---
 
 import Essentiel from '../../../../components/Essentiel.astro';
+import Illustration from '../../../../components/Illustration.astro';
+import crowdsecConsole from '../../../../assets/crowdsec-console.webp';
 
 La sécurité de Twake.ai repose, comme le reste de la plateforme, sur des briques open source auditables : l’authentification et le contrôle d’accès, la protection contre les attaques, la maîtrise des accès à privilèges et la gestion des incidents.
 
@@ -26,6 +28,8 @@ LemonLDAP::NG est le fournisseur d’identité que voient tous les services. Il 
 ## Protection contre les attaques : CrowdSec
 
 CrowdSec est un moteur de sécurité open source, sous licence MIT, qui analyse les journaux et les requêtes pour reconnaître des comportements d’attaque : force brute, balayage, adresses IP malveillantes. Il les bloque et partage avec la communauté une liste d’adresses à bannir. LemonLDAP::NG et LDAP-REST disposent chacun d’une intégration CrowdSec, pour refuser une adresse malveillante dès la connexion. Voir [Twake IAM](/fr/technologie/twake-iam/).
+
+<Illustration src={crowdsecConsole} alt="La console CrowdSec, vue Alerts Explorer : les adresses IP sources les plus actives, leur réputation (malveillante, connue, suspecte), les URL et règles du pare-feu applicatif les plus visées, puis la liste des alertes groupées par adresse IP, avec le pays, le scénario détecté (force brute SSH, faille web) et le nombre de décisions de blocage" legende="La console CrowdSec : l’explorateur d’alertes (capture de la documentation de CrowdSec)" />
 
 ## Accès à privilèges : Open Bastion
 
@@ -47,4 +51,4 @@ Voir aussi la supervision de la production dans [exploitation et monitoring](/fr
 
 ## À venir : SOC et SBOM
 
-De nouvelles solutions sont en préparation autour du SOC (centre opérationnel de sécurité) et de la SBOM (nomenclature des composants logiciels). Un inventaire exhaustif et versionné des composants accompagne déjà les offres, par exemple celle de l’ECS. [À COMPLÉTER : périmètre et calendrier des solutions SOC et SBOM]
+De nouvelles solutions sont en préparation autour du SOC (centre opérationnel de sécurité) et de la SBOM (nomenclature des composants logiciels). Un inventaire exhaustif et versionné des composants accompagne déjà les offres, par exemple celle de l’ECS.

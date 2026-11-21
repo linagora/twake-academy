@@ -12,6 +12,10 @@ sidebar:
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Illustration from '../../../../../components/Illustration.astro';
 import mcp from '../../../../../assets/v7/fr/34-mcp.webp';
+import Frise from '../../../../../components/Frise.astro';
+import Prompt from '../../../../../components/Prompt.astro';
+import exemplePlan from '../../../../../assets/mcp/exemple-mail-plan.webp';
+import exempleLot from '../../../../../assets/mcp/exemple-taches-lot.webp';
 
 ## L’essentiel
 
@@ -55,14 +59,28 @@ L’assistant d’installation pose quelques questions et ne change rien avant v
 
 ## Exemple : de l’e-mail au brouillon de réponse, en une seule demande
 
-On demande à l’agent de retrouver le mail qui contient la note de cadrage d’un projet, d’en détacher la pièce jointe, de la ranger dans son dossier personnel du Drive, puis de préparer une réponse qui propose trois créneaux d’une heure la semaine suivante.
+Une seule demande, en langage courant (le projet Atlas est fictif) :
 
-L’agent enchaîne les outils de trois serveurs :
+<Prompt>Trouve-moi le mail de Michel-Marie dans lequel il m’a transmis la note de cadrage du projet Atlas, détache la pièce jointe et range-la dans mon dossier perso du Drive, puis prépare-moi un brouillon de réponse qui lui propose trois créneaux d’une heure la semaine prochaine pour qu’on en parle.</Prompt>
 
-1. **Mail** : il retrouve le message, liste ses pièces jointes et enregistre la note sur l’ordinateur ;
-2. **Drive** : il retrouve le dossier personnel, sans qu’on lui ait donné son nom exact, et y dépose le document ;
-3. **Agenda** : il cherche les créneaux libres de la semaine suivante ;
-4. **Mail** : il prépare le brouillon de réponse.
+L’agent découpe lui-même la demande en tâches, puis, pour chacune, appelle les outils du bon serveur MCP Twake.ai :
+
+<Frise marques="Mail, Drive, Agenda, Mail">
+
+1. **Retrouver le mail et sa pièce jointe**
+   - `search_emails`, `get_attachments`
+   - `download_attachment` : la note est enregistrée sur l’ordinateur, après accord
+1. **Ranger la note dans le Drive**
+   - `list_folder` : il trouve le dossier « Personnel » sans qu’on lui ait donné son nom exact
+   - `upload_file` : après accord
+1. **Trouver trois créneaux libres**
+   - `get_events_in_range`, `check_availability`
+1. **Préparer le brouillon**
+   - `create_draft` : après accord ; le brouillon n’est pas envoyé
+
+</Frise>
+
+<Illustration src={exemplePlan} alt="Dans un terminal, la demande tapée à l’agent Hermes, puis son raisonnement : chercher le mail avec search_emails, trouver le dossier perso dans le Drive, chercher les créneaux libres dans l’agenda, lire le détail des dix outils nécessaires et vérifier la date du jour" legende="La demande dans l’agent Hermes, puis le plan qu’il se donne avant d’appeler les outils" />
 
 Chaque écriture attend votre accord : enregistrer la pièce jointe, déposer le fichier, créer le brouillon (non envoyé), et même une retouche du brouillon. Le brouillon reste dans Twake Mail : c’est vous qui le relisez et l’envoyez. Les fichiers ne passent pas par le modèle : le serveur Mail les enregistre dans `~/Downloads/Twake`, où le serveur Drive les reprend, et le modèle ne manipule que leur nom.
 
@@ -70,7 +88,27 @@ Avec un modèle hébergé en France, l’ensemble a demandé 23 appels d’outil
 
 ## Exemple : douze tâches, une seule approbation
 
-Après une réunion, on demande à l’agent de créer dans Twake Project les douze tâches de la check-list décidée, chacune dans la bonne section, avec son échéance. Plutôt que douze questions, l’agent présente la liste numérotée et propose une approbation unique (`approve_batch`).
+Après une réunion, une seule phrase suffit :
+
+<Prompt>Crée dans Twake Project les 12 tâches de la checklist de lancement Atlas, tableau « Lancement Atlas », avec les échéances de la note de réunion d’hier.</Prompt>
+
+L’agent découpe la demande et s’appuie sur deux serveurs MCP, Drive et Project :
+
+<Frise marques="Drive, Agent, Project, Project">
+
+1. **Relire la note de réunion**
+   - « Atlas · point de lancement », dans le Drive
+1. **Proposer la liste**
+   - les 12 tâches numérotées, avec leur échéance
+   - une seule question au lieu de douze
+1. **Préparer le lot**
+   - `approve_batch` : le serveur prépare les 12 créations à blanc et affiche le texte exact de chacune
+1. **Créer les tâches**
+   - 12 créations, sans nouvelle question
+
+</Frise>
+
+<Illustration src={exempleLot} alt="Dans un terminal, la demande tapée à l’agent, puis sa réponse : la note de réunion relue dans le Drive, la liste numérotée des douze tâches du tableau « Lancement Atlas » avec leur échéance, la question « Voulez-vous approuver ces 12 actions en une seule fois ? », la réponse « oui, en une fois » et l’appel approve_batch en attente" legende="La demande, la liste proposée par l’agent et l’approbation unique" />
 
 Le texte soumis à votre accord n’est pas un résumé rédigé par l’agent : le serveur prépare chaque action jusqu’au moment où il demanderait l’approbation, sans rien écrire, et affiche ce texte, action par action. Ensuite :
 
