@@ -1,48 +1,113 @@
 ---
 /**
- * Barre latérale (remplace celle de Starlight) : groupes en surtitre gris,
- * élément courant rose/rouge, sous-pages repliables avec filet gauche,
- * cadenas sur les pages internes. Les groupes vides (ex. section interne
- * dans le build public) ne sont pas affichés.
+ * Barre latérale (remplace celle de Starlight) : rubriques repliables sur fond gris, seule celle
+ * de la page courante est ouverte (fond rose, texte rouge) ; une rubrique d'une seule page est un
+ * lien direct. Sous-pages repliables avec filet gauche, cadenas sur les pages internes.
+ * D'une page à l'autre, le menu garde sa position si la page courante y reste visible,
+ * sinon il la place au milieu.
  */
-import type { SidebarEntry } from '../lib/sidebar';
+import Icon from '../components/Icon.astro';
+import { rubriques } from '../lib/sidebar';
 import { pagesById, splitPathname } from '../lib/pages';
 import SidebarList from '../components/SidebarList.astro';
 
 // Modules déjà renommés et rangés par le middleware de route (src/route-data.ts).
 const { sidebar } = Astro.locals.starlightRoute;
+const t = Astro.locals.t;
 const pages = await pagesById();
 const internalPaths = new Set(
 	[...pages.values()].filter((page) => page.data.audience !== 'public').map((page) => splitPathname(`/${page.id}/`).path)
 );
-const hasLinks = (entry: SidebarEntry): boolean => (entry.type === 'link' ? true : entry.entries.some(hasLinks));
-const groups = sidebar.filter(hasLinks);
+const isInternal = (href: string) => internalPaths.has(splitPathname(href).path);
 ---
 
 <div class="kb-sidebar">
 	{
-		groups.map((entry) =>
-			entry.type === 'group' ? (
-				<section class="kb-sidebar__group">
-					<h2 class="kb-eyebrow-grey kb-sidebar__title">{entry.label}</h2>
-					<SidebarList entries={entry.entries.filter(hasLinks)} internalPaths={internalPaths} />
-				</section>
+		rubriques(sidebar).map((rubrique) =>
+			rubrique.type === 'lien' ? (
+				<a
+					href={rubrique.link.href}
+					aria-current={rubrique.link.isCurrent ? 'page' : undefined}
+					class:list={['kb-rubrique__titre', rubrique.link.attrs.class]}
+				>
+					<span>{rubrique.label}</span>
+					{isInternal(rubrique.link.href) && <Icon name="lock" size={14} label={t('kb.sidebar.interne')} class="kb-rubrique__lock" />}
+				</a>
 			) : (
-				<SidebarList entries={[entry]} internalPaths={internalPaths} />
+				<details class="kb-rubrique" open={rubrique.ouverte}>
+					<summary class:list={['kb-rubrique__titre', { 'kb-rubrique__titre--courante': rubrique.ouverte }]}>
+						<span>{rubrique.label}</span>
+						<Icon name="chevron-down" size={16} class="kb-rubrique__chevron" />
+					</summary>
+					<SidebarList entries={rubrique.entries} internalPaths={internalPaths} />
+				</details>
 			)
 		)
 	}
 </div>
 
+<script is:inline aria-hidden="true">
+	(() => {
+		try {
+			const scroller = document.getElementById('starlight__sidebar');
+			const current = scroller && scroller.querySelector('[aria-current="page"]');
+			if (!current || !scroller.clientHeight) return;
+			const key = 'kb-sidebar-scroll';
+			const top = current.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+			const saved = Number(sessionStorage.getItem(key));
+			const visible = saved <= top && top + current.offsetHeight <= saved + scroller.clientHeight;
+			scroller.scrollTop = visible ? saved : top - (scroller.clientHeight - current.offsetHeight) / 2;
+			addEventListener('pagehide', () => sessionStorage.setItem(key, String(scroller.scrollTop)));
+		} catch {}
+	})();
+</script>
+
 <style>
 	.kb-sidebar {
 		display: flex;
 		flex-direction: column;
-		gap: 22px;
+		gap: 6px;
 		font-size: 14px;
 	}
-	.kb-sidebar__title {
-		margin: 0;
-		padding: 0 12px 10px;
+	.kb-rubrique__titre {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 44px;
+		padding: 10px 12px;
+		border-radius: 10px;
+		background: var(--kb-bg-chip);
+		color: var(--kb-navy);
+		font-weight: 600;
+		line-height: 1.35;
+		text-decoration: none;
+		cursor: pointer;
+		list-style: none;
+	}
+	.kb-rubrique__titre::-webkit-details-marker {
+		display: none;
+	}
+	.kb-rubrique__titre:hover {
+		color: var(--kb-red);
+	}
+	.kb-rubrique__titre--courante,
+	.kb-rubrique__titre[aria-current='page'] {
+		background: var(--kb-pink-50);
+		color: var(--kb-red);
+	}
+	.kb-rubrique__titre :global(.kb-rubrique__chevron) {
+		flex-shrink: 0;
+		transform: rotate(-90deg);
+	}
+	.kb-rubrique[open] > .kb-rubrique__titre :global(.kb-rubrique__chevron) {
+		transform: none;
+	}
+	.kb-rubrique__titre :global(.kb-rubrique__lock) {
+		flex-shrink: 0;
+		color: var(--kb-red-dark);
+	}
+	.kb-rubrique > :global(.kb-side-list) {
+		padding: 6px 0 10px;
 	}
 </style>

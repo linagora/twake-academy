@@ -138,11 +138,6 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'deployer' } }],
 				},
 				{
-					label: 'LINAGORA',
-					translations: { en: 'LINAGORA' },
-					items: [{ autogenerate: { directory: 'linagora' } }],
-				},
-				{
 					label: 'Interne',
 					translations: { en: 'Internal' },
 					items: [

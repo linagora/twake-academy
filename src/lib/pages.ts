@@ -34,7 +34,8 @@ export function languageSwitchHref(entryId: string, pathname: string, locale: st
 
 /** Index des pages par identifiant (`fr/modules/mail`). */
 export async function pagesById(): Promise<Map<string, Page>> {
-	const entries = await getCollection('docs');
+	// Comme Starlight : les brouillons (`draft: true`) n'existent pas dans les builds de production.
+	const entries = await getCollection('docs', ({ data }) => import.meta.env.MODE !== 'production' || !data.draft);
 	return new Map(entries.map((entry) => [entry.id, entry]));
 }
 

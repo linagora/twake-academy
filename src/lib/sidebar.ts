@@ -7,6 +7,26 @@ export type SidebarGroup = Extract<SidebarEntry, { type: 'group' }>;
 export const groupHasCurrent = (group: SidebarGroup): boolean =>
 	group.entries.some((entry) => (entry.type === 'link' ? entry.isCurrent : groupHasCurrent(entry)));
 
+const hasLinks = (entry: SidebarEntry): boolean => entry.type === 'link' || entry.entries.some(hasLinks);
+
+export type Rubrique =
+	| { type: 'lien'; label: string; link: SidebarLink }
+	| { type: 'groupe'; label: string; entries: SidebarEntry[]; ouverte: boolean };
+
+/**
+ * Rubriques de premier niveau de la barre latérale. Une rubrique d'une seule page devient un lien
+ * direct au nom de la rubrique ; les autres se replient, seule celle de la page courante est ouverte.
+ * Les rubriques sans page (section interne du build public) disparaissent.
+ */
+export function rubriques(sidebar: SidebarEntry[]): Rubrique[] {
+	return sidebar.filter(hasLinks).map((entry): Rubrique => {
+		if (entry.type === 'link') return { type: 'lien', label: entry.label, link: entry };
+		const links = flattenLinks(entry.entries);
+		if (links.length === 1) return { type: 'lien', label: entry.label, link: links[0] };
+		return { type: 'groupe', label: entry.label, entries: entry.entries.filter(hasLinks), ouverte: groupHasCurrent(entry) };
+	});
+}
+
 /**
  * Groupes de module (dossier `modules/<module>/`) : libellé = nom du module, page du module
  * en premier sous le libellé « Présentation ». Un groupe qui ne contient que la page du module

@@ -24,7 +24,7 @@ const isInternal = (href: string) => internalPaths.has(splitPathname(href).path)
 						{isInternal(entry.href) && <Icon name="lock" size={14} label={t('kb.sidebar.interne')} class="kb-side-lock" />}
 					</a>
 				) : (
-					<details open={groupHasCurrent(entry) || !entry.collapsed} class:list={{ 'kb-side-group--current': groupHasCurrent(entry) }}>
+					<details open={groupHasCurrent(entry)} class:list={{ 'kb-side-group--current': groupHasCurrent(entry) }}>
 						<summary class="kb-side-link">
 							<span>{entry.label}</span>
 							<Icon name="chevron-down" size={16} class="kb-side-chevron" />
@@ -73,13 +73,8 @@ const isInternal = (href: string) => internalPaths.has(splitPathname(href).path)
 		padding: 7px 10px;
 	}
 	.kb-side-link[aria-current='page'] {
-		background: var(--kb-pink-50);
 		color: var(--kb-red);
 		font-weight: 600;
-	}
-	.kb-side-list--nested .kb-side-link[aria-current='page'] {
-		background: none;
-		color: var(--kb-navy);
 	}
 	summary.kb-side-link {
 		list-style: none;
@@ -88,8 +83,7 @@ const isInternal = (href: string) => internalPaths.has(splitPathname(href).path)
 		display: none;
 	}
 	.kb-side-group--current > summary {
-		background: var(--kb-pink-50);
-		color: var(--kb-red);
+		color: var(--kb-navy);
 		font-weight: 600;
 	}
 	.kb-side-link :global(.kb-side-chevron) {

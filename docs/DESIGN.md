@@ -12,7 +12,7 @@ Couleurs de marque relevées dans la présentation officielle :
 | `--kb-navy-2` | `#13306A` | Fond du lecteur vidéo sur fond marine |
 | `--kb-red` | `#CD143B` | Accent LINAGORA : surtitres, bouton Rechercher, liens actifs, bouton lecture |
 | `--kb-red-dark` | `#A3112F` | Texte rouge sur fond rose (contraste) |
-| `--kb-pink-50` | `#FCF3F6` | Fond des blocs internes, élément actif de la barre latérale |
+| `--kb-pink-50` | `#FCF3F6` | Fond des blocs internes, rubrique courante de la barre latérale |
 | `--kb-pink-200` | `#F3C6D2` | Bordure des blocs internes |
 | `--kb-ink` | `#2B2C30` | Texte courant |
 | `--kb-slate` | `#455269` | Texte secondaire |
@@ -70,7 +70,7 @@ Centraliser dans un seul fichier de données (`src/data/modules.ts`) : clé, nom
 | Bloc vidéo de module | Section marine arrondie : lecteur + playlist numérotée, élément courant surligné, choix des sous-titres FR/EN, lien vers YouTube | `Module.html` |
 | Bloc interne | Fond `--kb-pink-50`, bordure `--kb-pink-200`, rayon 20 px, pastille « Interne · non publié » avec cadenas en `--kb-red-dark` | `Interne.html` |
 | Bandeau interne | Barre marine fine en haut de page, icône bouclier rose | `Interne.html` |
-| Barre latérale | Groupe en surtitre gris, élément actif fond rose + texte rouge, sous-pages indentées avec filet gauche | `Module.html` |
+| Barre latérale | Rubriques repliables sur fond gris (`--kb-bg-chip`, marine gras, chevron, 44 px), seule la rubrique courante est ouverte (fond rose, texte rouge) ; rubrique d'une seule page = lien direct ; page courante en rouge gras ; sous-pages indentées avec filet gauche, repliées hors du module courant ; le menu garde sa position d'une page à l'autre ou centre la page courante | `Module.html` (adapté, voir DECISIONS) |
 | Table des matières | Liens avec filet gauche 2 px, actif en rouge | `Module.html` |
 | Encadré info | Fond `--kb-info-bg`, icône info marine | `Module.html` |
 | Cartes de parcours | Deux blanches + une marine (DSI) | `Main.html` |
