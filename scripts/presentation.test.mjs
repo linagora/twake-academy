@@ -34,3 +34,15 @@ test('les pages avec des diapos sont lues et validées', async () => {
 	const pages = await lirePages();
 	assert.deepEqual([...pages.keys()].sort(), ['en/index', 'en/modules/mail', 'en/technologie/twake-iam', 'fr/index', 'fr/modules/drive', 'fr/modules/mail', 'fr/technologie/twake-iam']);
 });
+
+test('une page aux fins de ligne Windows (CRLF) garde ses diapos', async () => {
+	const { mkdtemp, mkdir, writeFile } = await import('node:fs/promises');
+	const { join } = await import('node:path');
+	const { tmpdir } = await import('node:os');
+	const racine = await mkdtemp(join(tmpdir(), 'academy-crlf-'));
+	await mkdir(join(racine, 'src/content/docs/fr/essai'), { recursive: true });
+	const page = ['---', 'title: Essai', 'diapos:', '  - id: schema', '    gabarit: fixe', '    fichier: ./schema.pptx', '---', '', 'Texte.'].join('\r\n');
+	await writeFile(join(racine, 'src/content/docs/fr/essai/index.mdx'), page);
+	const pages = await lirePages(racine);
+	assert.deepEqual(pages.get('fr/essai')?.diapos.map((d) => d.id), ['schema']);
+});

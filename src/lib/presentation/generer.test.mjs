@@ -85,3 +85,25 @@ test('propriétés : titre, commit, nombre de diapos', async () => {
 	assert.match(await zip.file('docProps/core.xml').async('string'), /abc123/);
 	assert.match(await zip.file('docProps/app.xml').async('string'), /<Slides>2<\/Slides>/);
 });
+
+test('vérificateur : relation inconnue et identifiant de diapo en double signalés', async () => {
+	const d = await diapos();
+	const zip = await ouvrir(await generer([d.m3, d.m4]));
+	const xml = await zip.file('ppt/slides/diapo1.xml').async('string');
+	zip.file('ppt/slides/diapo1.xml', xml.replace(/r:embed="rId\d+"/, 'r:embed="rId999"'));
+	const pres = await zip.file('ppt/presentation.xml').async('string');
+	zip.file('ppt/presentation.xml', pres.replace('id="257"', 'id="256"'));
+	const v = await verifierPptx(await zip.generateAsync({ type: 'uint8array' }));
+	assert.ok(v.problemes.some((p) => /relation inconnue rId999 dans ppt\/slides\/diapo1\.xml/.test(p)), v.problemes.join('\n'));
+	assert.ok(v.problemes.some((p) => /identifiant de diapo en double : 256/.test(p)), v.problemes.join('\n'));
+});
+
+test('un repère coupé en deux runs (gabarit retouché) lève une erreur, pas un texte {{…}} dans la diapo', async () => {
+	const d = await diapos();
+	const zip = await ouvrir(await lire('presentation/gabarits.pptx'));
+	const chemin = Object.keys(zip.files).find((c) => /^ppt\/slides\/[^/]+\.xml$/.test(c) && c.includes('slide22'));
+	const xml = await zip.file(chemin).async('string');
+	zip.file(chemin, xml.replace('<a:t>{{sous_titre}}</a:t>', '<a:t>Voir {{sous_</a:t></a:r><a:r><a:t>titre}}</a:t>'));
+	const gabarits = await zip.generateAsync({ type: 'uint8array' });
+	await assert.rejects(genererPresentation({ gabarits, diapos: [d.m3], textes, meta }), /test#m3 : repère non rempli/);
+});

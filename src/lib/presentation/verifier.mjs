@@ -24,10 +24,23 @@ export async function verifierPptx(octets) {
 			if (!r.externe && !zip.file(r.cible)) problemes.push(`relation cassée : ${partie || '(racine)'} → ${r.cible}`);
 		}
 	}
+	// Chaque r:embed, r:id ou r:link d'une partie XML renvoie à une relation de cette partie (sinon PowerPoint répare).
+	for (const c of fichiers.filter((f) => f.endsWith('.xml'))) {
+		const xml = await zip.file(c).async('string');
+		const ids = new Set((await lireRels(zip, c)).map((r) => r.id));
+		for (const [, id] of xml.matchAll(/\br:(?:embed|id|link|pict)="([^"]+)"/g)) {
+			if (!ids.has(id)) problemes.push(`relation inconnue ${id} dans ${c}`);
+		}
+	}
 	const pres = await lireXml(zip, 'ppt/presentation.xml');
 	const presRels = await lireRels(zip, 'ppt/presentation.xml');
 	const diapos = [];
+	const vus = new Set();
 	for (const s of [...pres.getElementsByTagNameNS(NS.p, 'sldId')]) {
+		const id = Number(s.getAttribute('id'));
+		if (vus.has(id)) problemes.push(`identifiant de diapo en double : ${id}`);
+		if (!(id >= 256)) problemes.push(`identifiant de diapo invalide (256 au moins) : ${s.getAttribute('id')}`);
+		vus.add(id);
 		const partie = presRels.find((r) => r.id === s.getAttributeNS(NS.r, 'id'))?.cible;
 		if (!partie || !zip.file(partie)) {
 			problemes.push(`diapo introuvable : ${s.getAttribute('id')}`);

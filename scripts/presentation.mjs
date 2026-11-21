@@ -22,7 +22,7 @@ export async function lirePages(racine = RACINE) {
 	const base = join(racine, 'src/content/docs');
 	for (const fichier of (await readdir(base, { recursive: true })).map((f) => f.replaceAll('\\', '/')).sort()) {
 		if (!/\.mdx?$/.test(fichier)) continue;
-		const entete = /^---\n([\s\S]*?)\n---/.exec(await readFile(join(base, fichier), 'utf8'));
+		const entete = /^---\r?\n([\s\S]*?)\r?\n---/.exec(await readFile(join(base, fichier), 'utf8'));
 		const data = entete ? (lireYaml(entete[1]) ?? {}) : {};
 		if (!data.diapos) continue;
 		const r = diaposSchema.safeParse(data.diapos);

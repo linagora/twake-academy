@@ -70,7 +70,7 @@ async function copierModele(ctx, modeles, diapo, n, champs) {
 	const rels = (await lireRels(ctx.zip, source)).filter((r) => r.type !== TYPES_REL.notesSlide);
 	const images = remplirReperes(doc, champs, diapo.source);
 	for (const [k, { forme, image }] of images.entries()) await poserImage(ctx, rels, forme, image, `${n}-${k + 1}`);
-	return finaliser(ctx, doc, rels, n, champs.notes);
+	return finaliser(ctx, doc, rels, n, champs.notes, diapo.source);
 }
 
 async function importerFixe(ctx, diapo, n, champs) {
@@ -95,14 +95,17 @@ async function importerFixe(ctx, diapo, n, champs) {
 		} else throw new Error(`${diapo.source} : relation « ${r.type.split('/').pop()} » non prise en charge dans une diapo fixe`);
 	}
 	remplirReperes(doc, champs, diapo.source);
-	return finaliser(ctx, doc, rels, n, champs.notes ?? notes);
+	return finaliser(ctx, doc, rels, n, champs.notes ?? notes, diapo.source);
 }
 
-async function finaliser(ctx, doc, rels, n, notes) {
+async function finaliser(ctx, doc, rels, n, notes, source) {
 	const partie = `ppt/slides/diapo${n}.xml`;
+	const xml = serialiser(doc);
+	// Repère que le remplissage n'a pas reconnu (coupé entre deux runs par une retouche du gabarit, par exemple).
+	const reste = /\{\{[^}]*\}?\}?/.exec(xml);
+	if (reste) throw new Error(`${source} : repère non rempli dans la diapo (« ${reste[0]} ») ; vérifier le gabarit`);
 	await ajouterNotes(ctx, partie, rels, notes, n);
 	ecrireXml(ctx.zip, partie, doc);
-	const xml = serialiser(doc);
 	// Relations d'image devenues inutiles (images remplacées, formes retirées).
 	ecrireRels(ctx.zip, partie, rels.filter((r) => r.type !== TYPES_REL.image || xml.includes(`"${r.id}"`)));
 	await declarerType(ctx.zip, { partie, type: TYPES_CONTENU.slide });
