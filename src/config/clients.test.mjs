@@ -80,7 +80,7 @@ test('loadClient : YAML mal formé, erreur qui nomme le fichier', () => {
 });
 
 test('loadClient refuse un identifiant invalide ou réservé', () => {
-	for (const id of ['fr', 'en', 'oauth2', 'Exemple', 'ex_emple']) {
+	for (const id of ['fr', 'en', 'oauth2', 'pagefind', 'Exemple', 'ex_emple']) {
 		const dir = dossier({ [id]: VALIDE });
 		assert.throws(() => loadClient(id, dir), /identifiant de client/, id);
 	}

@@ -33,7 +33,7 @@ export function createSimulator({ upstream, personas }) {
 		}
 		if (url.pathname === '/oauth2/userinfo') {
 			if (!persona) return send(res, 401, '{}', 'application/json');
-			const user = { email: persona.email, user: persona.email, preferredUsername: persona.nom, groups: persona.groupes };
+			const user = { email: persona.email, user: persona.utilisateur, preferredUsername: persona.nom, groups: persona.groupes };
 			return send(res, 200, JSON.stringify(user), 'application/json');
 		}
 		if (!persona) {
@@ -46,8 +46,8 @@ export function createSimulator({ upstream, personas }) {
 			Object.entries(req.headers).filter(([name]) => !name.startsWith('x-forwarded-') && !name.startsWith('x-auth-request-'))
 		);
 		headers.host = target.host;
-		headers['x-forwarded-email'] = persona.email;
-		headers['x-forwarded-user'] = persona.email;
+		headers['x-forwarded-user'] = persona.utilisateur;
+		if (persona.email) headers['x-forwarded-email'] = persona.email;
 		headers['x-forwarded-preferred-username'] = encodeURIComponent(persona.nom);
 		// Une ligne d'en-tête par groupe, comme oauth2-proxy (nginx les joint avec « , »).
 		if (persona.groupes.length > 0) headers['x-forwarded-groups'] = persona.groupes;

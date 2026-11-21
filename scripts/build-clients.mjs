@@ -4,11 +4,11 @@
 //
 // Usage : node scripts/build-clients.mjs [id…]   (sans argument : tous les clients)
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadClients } from '../src/config/clients.mjs';
-import { accessLocations, accessMaps, refusalPage, spacesPage } from './lib/nginx-clients.mjs';
-import { personas } from './lib/personas.mjs';
+import { accessMaps, interneGuard, refusalPage, spaceLocations, spacesPage } from './lib/nginx-clients.mjs';
+import { comptesDemo, personas } from './lib/personas.mjs';
 
 const clients = loadClients(); // valide toutes les configurations, groupes uniques compris
 const asked = process.argv.slice(2);
@@ -26,32 +26,30 @@ for (const id of asked.length > 0 ? asked : clients.map((client) => client.id)) 
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-// Configuration nginx et pages communes (toujours pour tous les clients).
+// Configuration nginx du site connecté et pages communes (toujours pour tous les clients).
 const CONFIG = 'dist/clients-config';
 const staffGroup = process.env.CLIENTS_STAFF_GROUP || 'linagora';
+const staffEmailDomain = process.env.STAFF_EMAIL_DOMAIN || 'linagora.com';
 if (!/^[A-Za-z0-9][A-Za-z0-9._:@-]*$/.test(staffGroup)) {
 	console.error('CLIENTS_STAFF_GROUP invalide : lettres, chiffres et . _ : @ - seulement (ni espace, ni virgule, ni guillemet).');
 	process.exit(1);
 }
-const publicSiteUrl = process.env.PUBLIC_SITE_URL || 'https://academy.twake.example';
-mkdirSync(join(CONFIG, 'conf.d'), { recursive: true });
-mkdirSync(join(CONFIG, 'snippets'), { recursive: true });
-copyFileSync('deploy/nginx/clients.conf', join(CONFIG, 'conf.d', 'default.conf'));
-writeFileSync(join(CONFIG, 'conf.d', 'acces-maps.conf'), accessMaps(clients, staffGroup));
-writeFileSync(join(CONFIG, 'snippets', 'espaces.conf'), accessLocations(clients));
-copyFileSync('deploy/nginx/security-headers.conf', join(CONFIG, 'snippets', 'security-headers.conf'));
-writeFileSync(join(CONFIG, 'snippets', 'robots.conf'), 'add_header X-Robots-Tag "noindex, nofollow" always;\n');
-writeFileSync(join(CONFIG, 'snippets', 'hsts.conf'), '# HSTS posé par le proxy TLS.\n');
-mkdirSync('dist/clients/_espaces', { recursive: true });
-writeFileSync('dist/clients/_espaces/index.html', spacesPage(clients));
-mkdirSync('dist/clients/_refus', { recursive: true });
-writeFileSync('dist/clients/_refus/index.html', refusalPage(publicSiteUrl));
-const csp = spawnSync('node', ['scripts/csp.mjs', 'dist/clients', '--nginx'], { encoding: 'utf8' });
-if (csp.status !== 0) {
-	console.error(csp.stderr);
+if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(staffEmailDomain)) {
+	console.error('STAFF_EMAIL_DOMAIN invalide : un nom de domaine (lettres, chiffres, points, tirets).');
 	process.exit(1);
 }
-writeFileSync(join(CONFIG, 'snippets', 'csp.conf'), csp.stdout);
-// Personnes du simulateur de SSO (démonstration) ; contient les adresses des invités : dist/ n'est pas versionné.
-writeFileSync(join(CONFIG, 'personas.json'), `${JSON.stringify(personas(clients, staffGroup), null, 2)}\n`);
-console.log(`\nConfiguration nginx des espaces : ${CONFIG}/`);
+const publicSiteUrl = process.env.PUBLIC_SITE_URL || 'https://academy.twake.example';
+for (const dir of ['conf.d', 'snippets', 'comptes']) mkdirSync(join(CONFIG, dir), { recursive: true });
+writeFileSync(join(CONFIG, 'conf.d', 'acces-maps.conf'), accessMaps(clients, { staffGroup, staffEmailDomain }));
+writeFileSync(join(CONFIG, 'snippets', 'espaces-interne.conf'), spaceLocations(clients));
+writeFileSync(join(CONFIG, 'snippets', 'garde-interne.conf'), interneGuard());
+mkdirSync('dist/clients/_espaces/en', { recursive: true });
+writeFileSync('dist/clients/_espaces/index.html', spacesPage(clients, 'fr'));
+writeFileSync('dist/clients/_espaces/en/index.html', spacesPage(clients, 'en'));
+mkdirSync('dist/clients/_refus', { recursive: true });
+writeFileSync('dist/clients/_refus/index.html', refusalPage(publicSiteUrl));
+// Démonstration (simulateur) : personnes et table des comptes ; contiennent les adresses des invités : dist/ n'est pas versionné.
+const liste = personas(clients, { staffGroup, staffEmailDomain });
+writeFileSync(join(CONFIG, 'personas.json'), `${JSON.stringify(liste, null, 2)}\n`);
+writeFileSync(join(CONFIG, 'comptes', 'comptes.conf'), comptesDemo(liste));
+console.log(`\nConfiguration nginx du site connecté : ${CONFIG}/`);

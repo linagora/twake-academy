@@ -15,7 +15,7 @@ export const CLIENT_PAGES_DIR = 'mon-espace';
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 /** Préfixes d'URL déjà pris à la racine du domaine des espaces clients. */
-const RESERVED_IDS = new Set([...Object.keys(LOCALES), 'oauth2']);
+const RESERVED_IDS = new Set([...Object.keys(LOCALES), 'oauth2', 'pagefind']);
 const FIELDS = new Set(['nom', 'groupe', 'modules', 'logo', 'instance', 'accueil']);
 const MODULE_KEYS = MODULES.map((module) => module.key);
 
@@ -34,7 +34,7 @@ export function loadClient(id, dir = CLIENTS_DIR) {
 		throw new Error(`${file} : ${message}`);
 	};
 	if (!ID_PATTERN.test(id) || RESERVED_IDS.has(id)) {
-		fail(`identifiant de client « ${id} » invalide (minuscules, chiffres et tirets ; ni une langue ni « oauth2 »).`);
+		fail(`identifiant de client « ${id} » invalide (minuscules, chiffres et tirets ; ni une langue, ni « oauth2 », ni « pagefind »).`);
 	}
 	if (!existsSync(file)) fail('fichier introuvable.');
 	let data;

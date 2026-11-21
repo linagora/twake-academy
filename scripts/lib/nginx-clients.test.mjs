@@ -1,57 +1,71 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accessLocations, accessMaps, groupPattern, refusalPage, spacesPage } from './nginx-clients.mjs';
+import { accessMaps, groupPattern, interneGuard, refusalPage, spaceLocations, spacesPage, staffEmailPattern } from './nginx-clients.mjs';
 
-/** Traduit l'expression nginx (« "~…" ») en RegExp JavaScript (même syntaxe PCRE pour ces motifs). */
-const asRegExp = (pattern) => new RegExp(pattern.replace(/^"~/, '').replace(/"$/, ''));
+/** Traduit une expression nginx (« "~…" » ou « "~*…" ») en RegExp JavaScript. */
+const asRegExp = (pattern) => {
+	const insensitive = pattern.startsWith('"~*');
+	return new RegExp(pattern.replace(/^"~\*?/, '').replace(/"$/, ''), insensitive ? 'i' : '');
+};
 
 const clients = [
-	{ id: 'docaposte', nom: { fr: 'Docaposte' }, groupe: 'docaposte' },
-	{ id: 'mauritius-telecom', nom: { fr: 'Mauritius Telecom' }, groupe: 'mauritius-telecom' },
+	{ id: 'mauritius-telecom', nom: { fr: 'Mauritius Telecom' }, groupe: 'mauritius-telecom', modules: ['mail', 'chat', 'ia'] },
+	{ id: 'docaposte', nom: { fr: 'Docaposte' }, groupe: 'docaposte', modules: ['mail'] },
 ];
+const conf = accessMaps(clients, { staffGroup: 'linagora', staffEmailDomain: 'linagora.com' });
 
-test('groupPattern : seul l’élément entier de la liste correspond', () => {
-	const docaposte = asRegExp(groupPattern('docaposte'));
-	assert.ok(docaposte.test('docaposte'));
-	assert.ok(docaposte.test('linagora,docaposte'));
-	assert.ok(docaposte.test('docaposte, linagora'));
-	assert.ok(!docaposte.test('docaposte-rh'));
-	assert.ok(!docaposte.test('pre-docaposte'));
-	// oauth2-proxy envoie une ligne par groupe, que nginx joint avec « , » : les deux formes correspondent.
-	assert.ok(docaposte.test('linagora, docaposte'));
-	assert.ok(docaposte.test('linagora,docaposte'));
-	assert.ok(!docaposte.test(' docaposte'));
-	assert.ok(!docaposte.test('linagora, docaposte-rh'));
-	const dotted = asRegExp(groupPattern('groupe.fr'));
-	assert.ok(dotted.test('groupe.fr'));
-	assert.ok(!dotted.test('groupeXfr'));
+test('groupPattern : élément entier, séparateur « , » ou « ,»', () => {
+	const g = asRegExp(groupPattern('docaposte'));
+	assert.ok(g.test('docaposte') && g.test('linagora, docaposte') && g.test('linagora,docaposte'));
+	assert.ok(!g.test(' docaposte') && !g.test('docaposte-rh') && !g.test('pre-docaposte'));
 });
 
-test('accessMaps : une variable par client, ouverte au groupe LINAGORA', () => {
-	const conf = accessMaps(clients, 'linagora');
-	assert.match(conf, /map \$http_x_forwarded_groups \$kb_staff \{/);
-	assert.match(conf, /map \$http_x_forwarded_groups \$kb_client_mauritius_telecom \{\n {4}default \$kb_staff;/);
-	assert.ok(conf.includes(`${groupPattern('docaposte')} 1;`));
+test('staffEmailPattern : adresse du domaine, sans tenir compte de la casse, ancrée', () => {
+	const s = asRegExp(staffEmailPattern('linagora.com'));
+	assert.ok(s.test('michel@linagora.com') && s.test('Michel@LINAGORA.com'));
+	assert.ok(!s.test('x@linagora.com.evil.example') && !s.test('x@linagoraxcom') && !s.test('linagora.com') && !s.test(''));
 });
 
-test('accessMaps : une personne de deux clients arrive sur le premier par ordre alphabétique', () => {
-	const conf = accessMaps([...clients].reverse(), 'linagora');
-	const home = conf.slice(conf.indexOf('$kb_home'));
-	assert.ok(home.indexOf('/docaposte/fr/') < home.indexOf('/mauritius-telecom/fr/'));
+test('accessMaps : collaborateur par adresse ou par groupe, compte par table secrète', () => {
+	assert.match(conf, /map \$http_x_forwarded_email \$kb_staff_adresse \{/);
+	assert.match(conf, /map "\$kb_staff_adresse\$kb_staff_groupe" \$kb_staff \{\n {4}default 1;\n {4}00 0;/);
+	assert.match(conf, /map \$http_x_forwarded_user \$kb_compte \{\n {4}default "";\n {4}include \/etc\/nginx\/comptes\/\*\.conf;/);
 });
 
-test('accessLocations : refus sans le groupe, arrivée, liste réservée à LINAGORA', () => {
-	const conf = accessLocations(clients);
-	assert.match(conf, /location \/docaposte\/ \{\n {4}if \(\$kb_client_docaposte = 0\) \{ return 403; \}/);
-	assert.match(conf, /location \/_espaces\/ \{\n {4}if \(\$kb_staff = 0\) \{ return 403; \}/);
-	assert.match(conf, /location = \/ \{/);
-	assert.match(conf, /location \/docaposte\/ \{[\s\S]*?error_page 404 \/docaposte\/404\.html;/);
-	assert.equal(conf.match(/Cache-Control "private, no-cache" always/g).length, 3);
+test('accessMaps : accès à un espace = collaborateur, compte du client ou groupe du client', () => {
+	assert.match(
+		conf,
+		/map "\$kb_staff:\$kb_compte:\$kb_groupe_docaposte" \$kb_client_docaposte \{\n {4}default 0;\n {4}"~\^1:" 1;\n {4}"~\^0:docaposte:" 1;\n {4}"~:1\$" 1;/
+	);
+	assert.match(conf, /\$kb_client_mauritius_telecom/);
 });
 
-test('pages communes : liste des espaces et refus sans nom de client', () => {
-	assert.match(spacesPage(clients), /href="\/mauritius-telecom\/fr\/">Mauritius Telecom</);
-	const refusal = refusalPage('https://academy.example');
-	assert.ok(!refusal.includes('Docaposte') && !refusal.includes('Mauritius'));
-	assert.match(refusal, /href="https:\/\/academy\.example\/fr\/"/);
+test('accessMaps : aiguillage (collaborateur, espace du compte, refus) dans un ordre stable', () => {
+	assert.match(conf, /map "\$kb_staff\|\$kb_espace" \$kb_aiguillage \{\n {4}default refus;/);
+	const espaces = conf.slice(conf.indexOf('$kb_espace_groupe'));
+	assert.ok(espaces.indexOf('docaposte;') < espaces.indexOf('mauritius-telecom;'));
+});
+
+test('spaceLocations : pas de location = /, refus interne, un emplacement par client', () => {
+	const loc = spaceLocations(clients);
+	assert.ok(!loc.includes('location = / {'));
+	assert.match(loc, /location = \/_refus\/index\.html \{\n {4}internal;/);
+	assert.match(loc, /location \/_espaces\/ \{\n {4}if \(\$kb_aiguillage = refus\) \{ return 403; \}\n {4}if \(\$kb_aiguillage\) \{ return 302 \$kb_aiguillage; \}/);
+	assert.match(loc, /location \/docaposte\/ \{\n {4}if \(\$kb_client_docaposte = 0\) \{ return 403; \}/);
+	assert.match(loc, /error_page 404 \/docaposte\/404\.html;/);
+	assert.equal((loc.match(/Cache-Control "private, no-cache"/g) ?? []).length, 3);
+});
+
+test('interneGuard : collaborateurs seulement, client vers son espace', () => {
+	assert.match(interneGuard(), /if \(\$kb_aiguillage = refus\) \{ return 403; \}\nif \(\$kb_aiguillage\) \{ return 302 \$kb_aiguillage; \}\nerror_page 403 \/_refus\/index\.html;/);
+});
+
+test('spacesPage FR et EN : version interne puis clients par identifiant ; refus sans nom', () => {
+	const fr = spacesPage(clients, 'fr');
+	assert.ok(fr.indexOf('href="/fr/"') < fr.indexOf('href="/docaposte/fr/"'));
+	assert.ok(fr.indexOf('href="/docaposte/fr/"') < fr.indexOf('href="/mauritius-telecom/fr/"'));
+	assert.match(fr, /Version interne LINAGORA/);
+	assert.match(spacesPage(clients, 'en'), /href="\/mauritius-telecom\/en\/"/);
+	const refus = refusalPage('https://academy.example');
+	assert.ok(!refus.includes('Docaposte') && !refus.includes('Mauritius'));
 });

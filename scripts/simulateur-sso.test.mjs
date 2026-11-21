@@ -5,7 +5,7 @@ import { personas } from './lib/personas.mjs';
 import { createSimulator } from './simulateur-sso.mjs';
 
 const clients = [{ id: 'docaposte', nom: { fr: 'Docaposte' }, groupe: 'docaposte' }];
-const people = personas(clients, 'linagora', () => [{ nom: 'Prénom Nom', email: 'prenom.nom@exemple.example' }]);
+const people = personas(clients, { staffGroup: 'linagora', staffEmailDomain: 'linagora.com' }, () => [{ nom: 'Prénom Nom', email: 'prenom.nom@exemple.example' }]);
 
 let upstream, simulator, base, received;
 before(async () => {
@@ -26,7 +26,8 @@ const get = (path, persona, headers = {}) =>
 
 test('personas : générique par client, invités, LINAGORA, inconnu', () => {
 	assert.deepEqual(people.map((person) => person.cle), ['docaposte', 'docaposte-1', 'linagora', 'linagora-equipe', 'inconnu']);
-	assert.deepEqual(people[1].groupes, ['docaposte']);
+	assert.equal(people[1].client, 'docaposte');
+	assert.deepEqual(people[1].groupes, []);
 	assert.deepEqual(people.at(-1).groupes, []);
 });
 
@@ -45,9 +46,14 @@ test('choix d’une personne : cookie posé', async () => {
 test('en-têtes forgés par le navigateur remplacés par ceux de la personne', async () => {
 	const response = await get('/docaposte/fr/', 'docaposte-1', { 'X-Forwarded-Groups': 'linagora', 'X-Forwarded-Email': 'pirate@example.org' });
 	assert.equal(response.status, 200);
-	assert.ok(received['x-forwarded-groups'].split(', ').includes('docaposte'));
-	assert.ok(!received['x-forwarded-groups'].includes('linagora'));
-	assert.equal(received['x-forwarded-email'], 'prenom.nom@exemple.example');
+	assert.equal(received['x-forwarded-groups'], undefined);
+	assert.equal(received['x-forwarded-user'], 'prenom.nom@exemple.example');
+	assert.equal(received['x-forwarded-email'], undefined);
+});
+
+test('collaborateur : adresse du domaine collaborateurs', async () => {
+	await get('/fr/', 'linagora', { 'X-Forwarded-Email': 'pirate@linagora.com' });
+	assert.equal(received['x-forwarded-email'], 'collaborateur@linagora.com');
 });
 
 test('personne inconnue : aucun groupe transmis', async () => {
@@ -58,6 +64,6 @@ test('personne inconnue : aucun groupe transmis', async () => {
 test('userinfo pour l’avatar', async () => {
 	assert.equal((await get('/oauth2/userinfo')).status, 401);
 	const user = await (await get('/oauth2/userinfo', 'docaposte-1')).json();
-	assert.equal(user.email, 'prenom.nom@exemple.example');
+	assert.equal(user.user, 'prenom.nom@exemple.example');
 	assert.equal(user.preferredUsername, 'Prénom Nom');
 });
