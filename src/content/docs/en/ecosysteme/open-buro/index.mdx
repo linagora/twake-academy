@@ -9,12 +9,11 @@ sidebar:
 import Bandeau from '../../../../../components/Bandeau.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Frise from '../../../../../components/Frise.astro';
-import Schema from '../../../../../components/schema/Schema.astro';
-import Couche from '../../../../../components/schema/Couche.astro';
-import Liaisons from '../../../../../components/schema/Liaisons.astro';
 import Illustration from '../../../../../components/Illustration.astro';
 import logoOpenBuro from '../../../../../assets/v7/en/47-logo-open-buro.webp';
 import filePicker from '../../../../../assets/v7/en/48-open-buro-file-picker.webp';
+import OpenBuroVision from '../../../../../components/OpenBuroVision.astro';
+import architectureFilePicker from '../../../../../assets/open-buro/file-picker-architecture.webp';
 
 <Illustration src={logoOpenBuro} alt="Open Buro logo" largeur="200px" agrandir={false} />
 
@@ -22,38 +21,7 @@ Open Buro is the European standard for workplace orchestration: it aims to unify
 
 **Official website**: [open-buro.eu](https://open-buro.eu/) · specifications on [GitHub](https://github.com/openburo)
 
-<Schema legende="From isolated apps to a unified workplace, through the Open Buro layer (based on the open-buro.eu website)">
-<Couche titre="Isolated apps" precision="each with its own interface, data and accounts">
-
-- Mail
-- Documents
-- Tasks
-- …
-
-</Couche>
-<Liaisons>
-
-- a common standard
-
-</Liaisons>
-<Couche titre="Open Buro layer" precision="the orchestration standard" ton="rouge">
-
-- **Identity**: unified SSO
-- **Navigation**: shared home, app grid and search
-- **Data**: objects and events shared between apps
-
-</Couche>
-<Liaisons>
-
-- one experience
-
-</Liaisons>
-<Couche titre="Unified workplace" precision="a seamless experience for the user" ton="vert">
-
-- Apps discover and call each other
-
-</Couche>
-</Schema>
+<OpenBuroVision />
 
 ## The problem
 
@@ -76,35 +44,7 @@ Integrating heterogeneous tools to compete with Microsoft 365 is complex. Europe
 
 The File Picker is Open Buro's first standard. Any app (mail, documents, chat, calendar) can ask any drive to display its own file picker and get the result back in a standard format. The requesting app has no interface to build, and the user keeps their drive's search, favourites and recent files.
 
-<Schema legende="The Open Buro file picker: an app asks for a file, the chosen drive answers with its own interface (based on the File Picker specification)">
-<Couche titre="Requesting app" precision="for example the mail client">
-
-- **Intent**: pick a file, or save one
-
-</Couche>
-<Liaisons>
-
-- intent
-
-</Liaisons>
-<Couche titre="Open Buro registry" precision="what each app of the workplace can do" ton="rouge">
-
-- Each app declares its capabilities in a standard manifest
-- When several drives qualify, the user chooses
-
-</Couche>
-<Liaisons>
-
-- drive's picker
-- chosen file
-
-</Liaisons>
-<Couche titre="Answering drive" precision="for example Twake Drive, LaSuite Drive, Nextcloud" ton="vert">
-
-- Displays its own picker, then returns the file, by temporary link or by content
-
-</Couche>
-</Schema>
+<Illustration src={architectureFilePicker} alt="Open Buro file picker architecture: in the browser, the requesting app (for example mail, with its Open Buro consumer implementation) talks through postMessage with the provider's file picker (for example the Drive, with its provider implementation); the app asks the platform registry (for example the Open Buro server) for the list of capabilities, then gets the file content from the provider backend" legende="Consumer / provider architecture of the file picker (Open Buro File Picker specification, CC BY-SA 4.0)" />
 
 The Universal File Picker is the first topic handled by Open Buro, implemented on a V0 of the standard. Eleven major players are on board: eXo Platform, Jalios, Jamespot, Interstis, Open-Xchange, La Suite (DINUM), LaSuite.coop, mosa.cloud, Twake (LINAGORA), Univention and XWiki.
 

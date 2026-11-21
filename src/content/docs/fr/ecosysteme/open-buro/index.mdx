@@ -9,12 +9,11 @@ sidebar:
 import Bandeau from '../../../../../components/Bandeau.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Frise from '../../../../../components/Frise.astro';
-import Schema from '../../../../../components/schema/Schema.astro';
-import Couche from '../../../../../components/schema/Couche.astro';
-import Liaisons from '../../../../../components/schema/Liaisons.astro';
 import Illustration from '../../../../../components/Illustration.astro';
 import logoOpenBuro from '../../../../../assets/v7/fr/47-logo-open-buro.webp';
 import filePicker from '../../../../../assets/v7/fr/48-open-buro-file-picker.webp';
+import OpenBuroVision from '../../../../../components/OpenBuroVision.astro';
+import architectureFilePicker from '../../../../../assets/open-buro/file-picker-architecture.webp';
 
 <Illustration src={logoOpenBuro} alt="Logo Open Buro" largeur="200px" agrandir={false} />
 
@@ -22,38 +21,7 @@ Open Buro est le standard européen d’orchestration des workplaces : il vise �
 
 **Site officiel** : [open-buro.eu](https://open-buro.eu/) · spécifications sur [GitHub](https://github.com/openburo)
 
-<Schema legende="Des applications isolées à une workplace unifiée, grâce à la couche Open Buro (d’après le site open-buro.eu)">
-<Couche titre="Applications isolées" precision="chacune son interface, ses données, ses comptes">
-
-- Messagerie
-- Documents
-- Tâches
-- …
-
-</Couche>
-<Liaisons>
-
-- un standard commun
-
-</Liaisons>
-<Couche titre="Couche Open Buro" precision="le standard d’orchestration" ton="rouge">
-
-- **Identité** : SSO unifié
-- **Navigation** : accueil, grille d’applications et recherche communs
-- **Données** : objets et événements partagés entre applications
-
-</Couche>
-<Liaisons>
-
-- une seule expérience
-
-</Liaisons>
-<Couche titre="Workplace unifiée" precision="une expérience fluide pour l’utilisateur" ton="vert">
-
-- Les applications se découvrent et s’appellent entre elles
-
-</Couche>
-</Schema>
+<OpenBuroVision />
 
 ## Le constat
 
@@ -76,35 +44,7 @@ Intégrer des outils hétérogènes pour rivaliser avec Microsoft 365 est comple
 
 Le File Picker est le premier standard d’Open Buro. Toute application (messagerie, documents, chat, agenda) peut demander à n’importe quel drive d’afficher son propre sélecteur de fichiers et récupérer le résultat dans un format standard. L’application qui demande n’a aucune interface à développer, et l’utilisateur retrouve la recherche, les favoris et les fichiers récents de son drive.
 
-<Schema legende="Le sélecteur de fichiers Open Buro : une application demande un fichier, le drive choisi répond avec sa propre interface (d’après la spécification File Picker)">
-<Couche titre="Application qui demande" precision="par exemple la messagerie">
-
-- **Intention** : choisir un fichier, ou en enregistrer un
-
-</Couche>
-<Liaisons>
-
-- intention
-
-</Liaisons>
-<Couche titre="Registre Open Buro" precision="ce que sait faire chaque application de la workplace" ton="rouge">
-
-- Chaque application déclare ses capacités dans un manifeste standard
-- Si plusieurs drives conviennent, l’utilisateur choisit
-
-</Couche>
-<Liaisons>
-
-- sélecteur du drive
-- fichier choisi
-
-</Liaisons>
-<Couche titre="Drive qui répond" precision="par exemple Twake Drive, LaSuite Drive, Nextcloud" ton="vert">
-
-- Affiche son propre sélecteur, puis renvoie le fichier, par lien temporaire ou par contenu
-
-</Couche>
-</Schema>
+<Illustration src={architectureFilePicker} alt="Architecture du sélecteur de fichiers Open Buro : dans le navigateur, l’application qui demande un fichier (par exemple la messagerie, avec son implémentation consommateur Open Buro) échange par postMessage avec le sélecteur du fournisseur (par exemple le Drive, avec son implémentation fournisseur) ; l’application interroge le registre de la plateforme (par exemple le serveur Open Buro) pour la liste des capacités, puis récupère le contenu du fichier auprès du backend du fournisseur" legende="Architecture consommateur / fournisseur du sélecteur de fichiers (spécification Open Buro File Picker, CC BY-SA 4.0)" />
 
 Le Universal File Picker est le premier sujet traité par Open Buro, implémenté sur la base d’une V0 du standard. Onze acteurs majeurs sont réunis : eXo Platform, Jalios, Jamespot, Interstis, Open-Xchange, La Suite (DINUM), LaSuite.coop, mosa.cloud, Twake (LINAGORA), Univention et XWiki.
 
