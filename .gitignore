@@ -9,3 +9,5 @@ deploy/interne.env
 deploy/public.env
 studio/node_modules/
 studio/out/
+# Fichiers de travail de Michel (présentations .pptx avec coordonnées) : jamais versionnés.
+temp/
