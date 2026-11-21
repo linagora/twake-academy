@@ -1,10 +1,38 @@
 ---
 title: Administration
-description: Administrer la plateforme Twake.ai.
+description: Un panneau d’administration unique pour piloter les membres, les droits, la messagerie et les domaines de l’organisation.
 audience: public
 sidebar:
   label: Vue d’ensemble
   order: 0
 ---
 
-[À COMPLÉTER]
+import Essentiel from '../../../../components/Essentiel.astro';
+
+## Gestion centralisée des droits et des rôles
+
+Un panneau d’administration centralisé permet aux administrateurs d’une organisation de gérer les droits et les rôles des utilisateurs, de créer des drives d’équipe et de configurer la messagerie.
+
+<Essentiel icones="utilisateurs, cadenas, oeil, couches">
+
+- **Rôles** : plusieurs administrateurs par organisation, avec des rôles d’administrateur ou de modérateur.
+- **Accès** : des droits fins sur les dossiers, les chats, les listes et les mots de passe partagés ; dynamiques par équipe.
+- **Traçabilité** : toutes les actions des administrateurs sont tracées et consultables.
+- **Espaces** : création d’espaces de partage de fichiers, de mots de passe, de chats d’équipe et de listes.
+
+</Essentiel>
+
+## Administration avancée de la messagerie
+
+Les administrateurs pilotent finement la messagerie, le calendrier et les domaines : quotas globaux et individuels ; blocages et corbeille à double fond ; délégations, boîtes mail d’équipe et renvois ; messages d’absence pour des utilisateurs dans l’incapacité de le faire.
+
+<Essentiel icones="globe, engrenage, graphique, liste">
+
+- **Paramètres de domaine** : quotas, alias, boîtes d’équipe, limitation de débit…
+- **Actions utilisateur** : restauration de la corbeille, quota, délégations, messages d’absence…
+- **Monitoring** : indicateurs et métriques ; opérations comme les purges ou les certificats à recharger.
+- **Niveaux d’administration** : des droits distincts selon les rôles, par exemple en SaaS ou sur site, pour les opérations courantes ou rares.
+
+</Essentiel>
+
+Voir aussi la [fédération d’identité Twake IAM](/fr/technologie/twake-iam/).

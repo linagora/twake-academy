@@ -7,21 +7,18 @@
  *   [data-play][data-index="n"]   bouton de lecture
  *   [data-select][data-index="n"] choix d'une vidéo (playlist, cartes)
  *   [data-video="n"]              données : data-embed (URL youtube-nocookie), data-title
- *   [data-cc="fr|en"]             choix de la langue des sous-titres
+ * Les sous-titres s'affichent d'office dans la langue de la page, qui est celle de la vidéo (adresse data-embed).
  */
 class KbVideoPlayer extends HTMLElement {
 	#index = 0;
-	#cc = this.dataset.lang ?? document.documentElement.lang ?? 'fr';
 
 	connectedCallback() {
 		this.addEventListener('click', (event) => {
 			const target = event.target as HTMLElement;
 			const play = target.closest<HTMLElement>('[data-play]');
 			const select = target.closest<HTMLElement>('[data-select]');
-			const cc = target.closest<HTMLElement>('[data-cc]');
 			if (play) this.play(Number(play.dataset.index));
 			else if (select) this.select(Number(select.dataset.index), { fromGrid: select.hasAttribute('data-scroll') });
-			else if (cc) this.setSubtitles(cc.dataset.cc!);
 		});
 	}
 
@@ -68,8 +65,6 @@ class KbVideoPlayer extends HTMLElement {
 		if (!data?.embed || !stage) return;
 		this.#show(index);
 		const url = new URL(data.embed);
-		url.searchParams.set('cc_lang_pref', this.#cc);
-		url.searchParams.set('hl', this.#cc);
 		this.#iframe?.remove();
 		const iframe = document.createElement('iframe');
 		iframe.src = url.href;
@@ -81,14 +76,6 @@ class KbVideoPlayer extends HTMLElement {
 		stage.querySelectorAll<HTMLElement>('[data-for-index]').forEach((el) => (el.hidden = true));
 		stage.append(iframe);
 		iframe.focus();
-	}
-
-	setSubtitles(lang: string) {
-		this.#cc = lang;
-		this.querySelectorAll<HTMLElement>('[data-cc]').forEach((el) => {
-			el.setAttribute('aria-pressed', String(el.dataset.cc === lang));
-		});
-		if (this.#iframe) this.play(this.#index);
 	}
 }
 
