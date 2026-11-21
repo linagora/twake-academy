@@ -45,15 +45,22 @@ const { html, nombre: rang } = decorerPremierNiveau(await Astro.slots.render('de
 		line-height: 1.5;
 		color: var(--kb-slate);
 	}
-	/* Fil qui relie les pastilles. */
-	.kb-frise :global(> ol > li:not(:last-child))::after {
+	/* Fil qui relie les pastilles d'une carte à l'autre ; il passe derrière les pastilles, quelle que soit leur largeur. */
+	.kb-frise :global(> ol > li:not(:last-child))::after,
+	.kb-frise :global(> ol > li:not(:first-child))::before {
 		content: '';
 		position: absolute;
-		top: 34px;
-		left: calc(16px + 40px);
-		right: -15px;
+		top: 33px;
 		height: 2px;
 		background: var(--kb-pink-200);
+	}
+	.kb-frise :global(> ol > li:not(:last-child))::after {
+		left: 16px;
+		right: -15px;
+	}
+	.kb-frise :global(> ol > li:not(:first-child))::before {
+		left: -1px;
+		width: 36px;
 	}
 	.kb-frise :global(.kb-frise__marque) {
 		position: absolute;
@@ -65,6 +72,7 @@ const { html, nombre: rang } = decorerPremierNiveau(await Astro.slots.render('de
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		z-index: 1;
 		border-radius: 999px;
 		background: var(--kb-red);
 		color: #ffffff;
@@ -101,6 +109,9 @@ const { html, nombre: rang } = decorerPremierNiveau(await Astro.slots.render('de
 			right: auto;
 			width: 2px;
 			height: 14px;
+		}
+		.kb-frise :global(> ol > li:not(:first-child))::before {
+			display: none;
 		}
 	}
 </style>

@@ -11,44 +11,10 @@ import Chiffres from '../../../../../components/Chiffres.astro';
 import Bandeau from '../../../../../components/Bandeau.astro';
 import Frise from '../../../../../components/Frise.astro';
 import Barres from '../../../../../components/Barres.astro';
-import Logos from '../../../../../components/Logos.astro';
 
-JMAP est le protocole de référence de [Twake Mail](/fr/modules/mail/). LINAGORA est un acteur de premier plan de la communauté JMAP, le standard ouvert qui remplace un IMAP vieillissant.
+JMAP est le protocole de référence de [Twake Mail](/fr/modules/mail/) : un standard ouvert de l’IETF, innovant et sobre, qui remplace un IMAP vieillissant. LINAGORA est un acteur de premier plan de la communauté JMAP.
 
-## IMAP, un protocole vieillissant
-
-- **Mal adapté aux enjeux environnementaux** : des requêtes nombreuses et des connexions permanentes, une charge inutile pour les terminaux, le réseau et les serveurs.
-- **Peu adapté aux nouveaux usages** : temps réel, mobile, multiplication des terminaux.
-- **Les grands acteurs ont leur alternative fermée** : MAPI pour Microsoft, une API propriétaire pour Gmail.
-
-## JMAP, le standard ouvert
-
-<Essentiel icones="code, badge, feuille">
-
-- **Open source** : Apache James en est l’implémentation de référence, développée avec LINAGORA.
-- **Standardisé** : normalisé à l’IETF, sur HTTP et JSON ; pérenne et non propriétaire.
-- **Moderne et durable** : pensé pour le webmail, le mobile et le temps réel, sobre par conception.
-
-</Essentiel>
-
-### De la conception à la normalisation
-
-<Frise marques="2016, 2017, 2017-19, 2019, 2021">
-
-1. **Début de la conception** octobre 2016
-   - draft-jenkins-jmap
-1. **Adopté par l’IETF** mars 2017
-   - draft-ietf-jmap-core
-1. **Travail de normalisation** 2017 à 2019
-   - 17 révisions
-1. **Standard adopté** juillet 2019
-   - [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620)
-1. **Écrite par LINAGORA** mars 2021
-   - [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007)
-
-</Frise>
-
-## Un protocole sobre
+## Un protocole innovant et sobre
 
 Moins de requêtes et moins de débit : des gains sur les terminaux, le réseau et les serveurs.
 
@@ -62,9 +28,15 @@ Moins de requêtes et moins de débit : des gains sur les terminaux, le réseau 
 
 Trois mécanismes y contribuent :
 
+<Essentiel icones="lien, cloche, pile">
+
 - **Back-references** : une seule requête au lieu de cinq. Pour charger les dossiers et les 20 premières discussions, IMAP fait cinq allers-retours réseau ; JMAP enchaîne Mailbox/query, Mailbox/get, Email/query, Thread/get et Email/get en une seule requête HTTP.
 - **Web push** : pas d’interrogation régulière du serveur, qui indique quand et comment se resynchroniser ; une même connexion est partagée pour toutes les notifications.
 - **Compression HTTP** : une réduction mécanique du trafic de 30 à 40 %.
+
+</Essentiel>
+
+Les bonnes pratiques sont au cœur du protocole : sans état et propice au cache, journal des changements, identifiants immuables, push intégré sans interrogation, back-references, pas d’analyse syntaxique côté client.
 
 ## Un backend performant et économe
 
@@ -86,26 +58,56 @@ Un test de performances automatisé (Gatling) :
 
 </Chiffres>
 
-Les bonnes pratiques sont au cœur du protocole : sans état et propice au cache, journal des changements, identifiants immuables, push intégré sans interrogation, back-references, pas d’analyse syntaxique côté client.
+## Un standard ouvert, qui remplace IMAP
 
-## L’engagement de LINAGORA
+<Essentiel icones="code, badge, feuille">
 
-<Logos noms="james, apache" taille={56} />
+- **Open source** : Apache James en est l’implémentation de référence, développée avec LINAGORA.
+- **Standardisé** : normalisé à l’IETF, sur HTTP et JSON ; pérenne et non propriétaire.
+- **Moderne et durable** : pensé pour le webmail, le mobile et le temps réel, sobre par conception.
 
-<Essentiel icones="document, utilisateurs, globe, code, etoile">
+</Essentiel>
 
-- **Écriture et relecture de RFC** par des contributeurs LINAGORA, dont la RFC 9007 sur les accusés de réception en JMAP.
+IMAP, lui, est un protocole vieillissant :
+
+- **Mal adapté aux enjeux environnementaux** : des requêtes nombreuses et des connexions permanentes, une charge inutile pour les terminaux, le réseau et les serveurs.
+- **Peu adapté aux nouveaux usages** : temps réel, mobile, multiplication des terminaux.
+- **Les grands acteurs ont leur alternative fermée** : MAPI pour Microsoft, une API propriétaire pour Gmail.
+
+## Les engagements de LINAGORA
+
+<Essentiel logos="apache, james" icones=", , document, utilisateurs, globe, etoile">
+
+- **Présidence du projet Apache James** : Benoit Tellier, développeur principal de Twake Mail chez LINAGORA, préside le comité de gestion du projet (PMC) d’Apache James à la Fondation Apache.
+- **Contribution à Apache James** : l’implémentation de référence de JMAP, sur laquelle repose Twake Mail.
+- **Écriture et relecture de RFC** : des contributeurs LINAGORA écrivent et relisent des RFC, dont la RFC 9007 sur les accusés de réception en JMAP.
 - **Groupe de travail « Quotas for JMAP »** : un brouillon de spécification porté par nos équipes (draft-ietf-jmap-quotas).
-- **Participation active à l’IETF**, avec une présence régulière aux événements de normalisation.
-- **Contribution à Apache James**, l’implémentation de référence de JMAP.
+- **Participation active à l’IETF** : une présence régulière aux événements de normalisation.
 - **JMAP dans nos produits dès 2016** : une adoption précoce, au cœur de Twake Mail.
 
 </Essentiel>
 
 <Bandeau>
 
-**LINAGORA au cœur de JMAP** · auteur de la RFC 9007, porteur du brouillon « Quotas for JMAP », contributeur d’Apache James
+**LINAGORA au cœur de JMAP** · présidence du projet Apache James, auteur de la RFC 9007, porteur du brouillon « Quotas for JMAP »
 
 </Bandeau>
 
-Liens : [jmap.io](https://jmap.io/) · [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620) · [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621) · [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007) · [Apache James](https://james.apache.org/)
+## De la conception à la normalisation
+
+<Frise marques="2016, 2017, 2017-19, 2019, 2021">
+
+1. **Début de la conception** octobre 2016
+   - draft-jenkins-jmap
+1. **Adopté par l’IETF** mars 2017
+   - draft-ietf-jmap-core
+1. **Travail de normalisation** 2017 à 2019
+   - 17 révisions
+1. **Standard adopté** juillet 2019
+   - [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620)
+1. **Écrite par LINAGORA** mars 2021
+   - [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007)
+
+</Frise>
+
+Liens : [jmap.io](https://jmap.io/) · [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620) · [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621) · [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007) · [Apache James](https://james.apache.org/) · [PMC d’Apache James](https://projects.apache.org/committee.html?james)

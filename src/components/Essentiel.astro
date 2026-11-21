@@ -19,24 +19,25 @@ const LOGOS = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/**/*
 
 interface Props {
 	icones?: string;
-	/** Un logo par carte, dans l'ordre (fichiers de src/assets/logos/), à la place du pictogramme. */
+	/** Un logo par carte, dans l'ordre (fichiers de src/assets/logos/), à la place du pictogramme ; une position vide garde le pictogramme (« apache, james, , »). */
 	logos?: string;
 	numeros?: boolean;
 	/** Nombre de colonnes sur grand écran (par défaut, autant que la largeur le permet). */
 	colonnes?: number;
 }
 const { icones, logos, numeros = false, colonnes } = Astro.props;
-const logosNoms = (logos ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+const logosNoms = (logos ?? '').split(',').map((n) => n.trim());
 // getImage : l'image est produite par le build (une simple référence à .src ne la copie pas toujours).
 const logosSrc = await Promise.all(
 	logosNoms.map(async (nom) => {
+		if (!nom) return undefined;
 		const image = LOGOS[`../assets/logos/${nom}.png`]?.default;
 		if (!image) throw new Error(`Essentiel : logo inconnu « ${nom} » (src/assets/logos/)`);
 		return (await getImage({ src: image, height: 60 })).src;
 	})
 );
-const noms = (icones ?? '').split(',').map((n) => n.trim()).filter(Boolean);
-for (const nom of noms) if (!PICTOS[nom]) throw new Error(`Essentiel : pictogramme inconnu « ${nom} » (voir src/data/pictos.ts)`);
+const noms = (icones ?? '').split(',').map((n) => n.trim());
+for (const nom of noms) if (nom && !PICTOS[nom]) throw new Error(`Essentiel : pictogramme inconnu « ${nom} » (voir src/data/pictos.ts)`);
 const icone = (nom: string) =>
 	`<span class="kb-essentiel__picto" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PICTOS[nom]}</svg></span>`;
 const { html, nombre } = decorerPremierNiveau(
@@ -48,7 +49,7 @@ const { html, nombre } = decorerPremierNiveau(
 <div
 	class:list={[
 		'kb-essentiel',
-		{ 'kb-essentiel--deco': noms.length > 0 || logosNoms.length > 0 || numeros, 'kb-essentiel--quatre': nombre === 4 && !colonnes },
+		{ 'kb-essentiel--deco': noms.some(Boolean) || logosNoms.some(Boolean) || numeros, 'kb-essentiel--quatre': nombre === 4 && !colonnes },
 	]}
 	style={colonnes ? `--colonnes:${colonnes}` : undefined}
 	set:html={html}
