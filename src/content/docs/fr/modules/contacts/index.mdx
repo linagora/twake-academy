@@ -1,0 +1,45 @@
+---
+title: Twake Contacts
+description: Les carnets d’adresses de Twake.ai, consultables dans le navigateur et sur votre téléphone.
+audience: public
+module: contacts
+tagline: Retrouvez vos contacts partout.
+tags: [Carnets d’adresses, CardDAV, Mobile]
+sidebar:
+  order: 3
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+## L’essentiel
+
+<Essentiel icones="recherche, document, mobile, ia">
+
+- **Recherche** : recherche de personnes et de contacts depuis l’application web.
+- **Import vCard** : vos contacts existants s’importent au format vCard.
+- **Sur votre téléphone** : synchronisation des contacts sur votre mobile, pour une consultation directement dans vos applications natives.
+- **Dans vos agents IA** : le serveur MCP « Agenda et contacts » donne accès à vos carnets d’adresses CardDAV.
+
+</Essentiel>
+
+## Aperçu
+
+Twake Contacts est l’application de gestion des contacts de Twake.ai. Elle partage sa base technique avec l’[agenda Twake Calendar](/fr/modules/agenda/) et affiche en temps réel les modifications de vos carnets d’adresses.
+
+[À COMPLÉTER : captures de l’application sur des contacts de démonstration, web et mobile]
+
+## Sur votre téléphone
+
+Twake Sync synchronise vos contacts et vos agendas sur votre mobile, pour une consultation directement dans vos applications natives.
+
+[À COMPLÉTER : installation et réglage de Twake Sync]
+
+## Dans vos agents IA
+
+Le serveur [MCP Twake.ai](/fr/modules/mcp/) « Agenda et contacts » (CalDAV, CardDAV) permet à un assistant IA de consulter et de mettre à jour vos carnets d’adresses, avec votre accord pour chaque écriture.
+
+## Technologies utilisées
+
+Twake Contacts est un logiciel libre développé par LINAGORA, sous licence AGPL v3. Son application web (React, TypeScript) s’appuie sur esn-sabre, le serveur CalDAV et CardDAV de LINAGORA, qui héberge les carnets d’adresses.
+
+Liens : [code source de Twake Contacts](https://github.com/linagora/twake-contacts-frontend) · [esn-sabre](https://github.com/linagora/esn-sabre)
