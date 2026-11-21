@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { adresseConnexion, codeDepuisRetour, defiPkce } from '../lib/youtube.mjs';
+
+test('adresse de connexion : client, retour local, portée YouTube, accès hors ligne, PKCE', () => {
+	const url = new URL(adresseConnexion({ clientId: 'abc.apps.googleusercontent.com', etat: 'e1', defi: 'd1' }));
+	assert.equal(url.origin + url.pathname, 'https://accounts.google.com/o/oauth2/v2/auth');
+	assert.equal(url.searchParams.get('client_id'), 'abc.apps.googleusercontent.com');
+	assert.equal(url.searchParams.get('redirect_uri'), 'http://127.0.0.1:8765/oauth');
+	assert.equal(url.searchParams.get('scope'), 'https://www.googleapis.com/auth/youtube.force-ssl');
+	assert.equal(url.searchParams.get('access_type'), 'offline');
+	assert.equal(url.searchParams.get('prompt'), 'consent');
+	assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
+	assert.equal(url.searchParams.get('state'), 'e1');
+});
+
+test('le code est lu dans l’adresse de retour collée, et l’état est vérifié', () => {
+	assert.equal(codeDepuisRetour('http://127.0.0.1:8765/oauth?state=e1&code=4/0Ab&scope=x', 'e1'), '4/0Ab');
+	assert.throws(() => codeDepuisRetour('http://127.0.0.1:8765/oauth?state=autre&code=c', 'e1'), /état/);
+	assert.throws(() => codeDepuisRetour('http://127.0.0.1:8765/oauth?error=access_denied&state=e1', 'e1'), /access_denied/);
+});
+
+test('défi PKCE : vérificateur long et défi en base64url', () => {
+	const { verificateur, defi } = defiPkce();
+	assert.ok(verificateur.length >= 43);
+	assert.match(defi, /^[A-Za-z0-9_-]{43}$/);
+});
+
+test('métadonnées : titre « page · produit », description avec étapes et lien vers la page', async () => {
+	const { metadonneesVideo, playlistDe } = await import('../lib/youtube.mjs');
+	const scenario = { id: 'mail/message-absence', titre: 'Activer un message d’absence', page: '/fr/modules/mail/message-absence/', etapes: [{ titre: 'Ouvrez les paramètres' }, { titre: 'Suite', suite: true }, { titre: 'Enregistrez' }] };
+	const m = metadonneesVideo(scenario, 'fr');
+	assert.equal(m.title, 'Activer un message d’absence · Twake Mail');
+	assert.match(m.description, /https:\/\/twake-academy\.twake\.app\/fr\/modules\/mail\/message-absence\//);
+	assert.match(m.description, /1\. Ouvrez les paramètres\n2\. Enregistrez/);
+	assert.doesNotMatch(m.description, /Suite/);
+	assert.equal(playlistDe('mail/signatures', 'en').title, 'Twake Mail — Tutorials');
+	assert.equal(playlistDe('mail/signatures', 'fr').title, 'Twake Mail — Tutoriels');
+});

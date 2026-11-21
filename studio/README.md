@@ -21,7 +21,9 @@ Tout vit hors du dépôt, dans `~/.config/twake-academy-studio/` (dossier `700`,
 | `vnc.password` | mot de passe VNC, lu par x11vnc (`-passwdfile`), jamais passé en argument |
 | `Xauthority-<n>` | cookie d'accès à l'écran virtuel |
 | `gradium-api-key` | clé de l'API Gradium (`npm run secrets`) |
-| `voices.json` | identifiants des voix, par langue (`fr`, `en`) (`npm run secrets`) |
+| `voices.json` | identifiants des voix, par langue (`fr`, `en`) (`npm run secrets`) ; en anglais, la voix Garrett du catalogue Gradium |
+| `youtube-client.json` | client OAuth « application de bureau » du projet Google Cloud de Michel (YouTube Data API v3) |
+| `youtube-token.json` | jeton de rafraîchissement de la chaîne @twakeai (`npm run youtube -- login`) |
 
 Rien de ce dossier ne s'affiche ni ne se commite. Le jeton JMAP utilisé par la remise en état reste en mémoire.
 
@@ -40,6 +42,7 @@ Toutes depuis `studio/`.
 | `npm run tournage -- <module/action> --langue fr\|en --mode repetition\|captures\|film [--voix]` | Joue le scénario : répétition, captures (dans le dossier de la page) ou film (`out/<module>/<action>/<langue>/rush.mp4` et `reperes.json`) |
 | `npm run voix -- generer <module/action> --langue fr\|en` | Synthétise les phrases du scénario (`voix/`, `voix.json` avec les durées) |
 | `npm run voix -- essai --langue fr --texte "…"` · `definir --langue en --voix <id>` · `cloner <wav> --langue fr` | Essai d'une voix, choix ou clonage |
+| `npm run youtube -- login` · `chaine` · `videos` · `publier <module/action> --langue fr\|en --video <id>` | Chaîne YouTube @twakeai par l'API : connexion (adresse à ouvrir, puis `--retour "<adresse copiée>"`), vérification, liste des vidéos, et pour une vidéo téléversée à la main : titre, description, langue, sous-titres, miniature et playlist du module (« Twake Mail — Tutoriels » / « Tutorials »). Les envois de vidéos par l'API restent privés tant que le projet Google n'est pas audité |
 | `npm run montage -- <module/action> --langue fr\|en [--voix] [--brouillon]` | Monte la vidéo, ses sous-titres et sa miniature, nommés `twake-<module>-<action>-<langue>` (`.mp4`, `.vtt`, `.png`) |
 | `npm run donnees -- importer\|retirer <nom> --langue fr\|en` | Données de démo (`donnees/<nom>.yml`) : par exemple `mail-boite-demo`, un dossier de mails fictifs importés par JMAP, sans aucun envoi. Le retrait vérifie que le dossier ne contient que des mails de démo |
 | `npm test` · `npm run test:integration` | Tests unitaires · tests avec écran virtuel et navigateur |

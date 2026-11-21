@@ -11,6 +11,7 @@
     "login": "node bin/login.mjs",
     "explorer": "node bin/explorer.mjs",
     "apercu": "node bin/apercu.mjs",
+    "youtube": "node bin/youtube.mjs",
     "tournage": "node bin/tournage.mjs",
     "montage": "node bin/montage.mjs",
     "voix": "node bin/voix.mjs",
