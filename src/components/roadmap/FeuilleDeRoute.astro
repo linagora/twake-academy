@@ -10,38 +10,15 @@
  *   </FeuilleDeRoute>
  * Thèmes : ia, collaboration, securite, terminaux.
  */
-import { THEMES } from './themes';
-
-const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
 ---
 
 <div class="kb-roadmap not-content">
-	<p class="kb-roadmap__legende">
-		{
-			Object.entries(THEMES).map(([cle, theme]) => (
-				<span class={`kb-roadmap__theme kb-roadmap__theme--${cle}`}>{en ? theme.en : theme.fr}</span>
-			))
-		}
-		<span class="kb-roadmap__ecart-legende">{en ? '→ Microsoft 365 gap addressed' : '→ écart Microsoft 365 visé'}</span>
-	</p>
 	<div class="kb-roadmap__periodes"><slot /></div>
 </div>
 
 <style>
 	.kb-roadmap {
 		margin: 28px 0 36px;
-	}
-	.kb-roadmap__legende {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px 10px;
-		margin: 0 0 22px;
-		font-size: 13px;
-		color: var(--kb-slate);
-	}
-	.kb-roadmap__ecart-legende {
-		margin-left: 6px;
 	}
 	.kb-roadmap__periodes {
 		display: grid;
