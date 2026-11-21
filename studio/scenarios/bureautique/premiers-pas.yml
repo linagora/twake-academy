@@ -1,0 +1,73 @@
+# OnlyOffice › Premiers pas avec OnlyOffice : le compte rendu du dossier de démo du Drive (donnees/drive-dossier-demo.md),
+# ouvert dans OnlyOffice. Aucune modification : rien n'est saisi dans le document, aucun partage (accord de Michel le
+# 2026-11-21). L'éditeur et l'assistant s'affichent dans des cadres : le studio y cherche les cibles.
+# Libellés relevés le 2026-11-21 (OnlyOffice 9.4).
+id: bureautique/premiers-pas
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966
+  en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e
+titre: { fr: Premiers pas avec OnlyOffice, en: Getting started with OnlyOffice }
+page: { fr: /fr/modules/bureautique/, en: /en/modules/bureautique/ }
+apercu: document
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: tab, name: { fr: Collaboration, en: Collaboration } }
+    delai: 60
+  - { action: attendre, secondes: 3 }
+  # Bulle « Nouveau » d'OnlyOffice, puis panneau de l'assistant refermé : la vidéo part toujours du même écran.
+  - action: cliquer
+    cible: { role: button, name: OK }
+    si: { role: button, name: OK }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close } }
+    si: { role: button, name: { fr: Fermer, en: Close } }
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: document
+    titre: { fr: Vos documents, en: Your documents }
+    voix:
+      fr: Bienvenue dans OnlyOffice. Vos documents s'ouvrent dans le navigateur, directement depuis le Drive.
+      en: Welcome to OnlyOffice. Your documents open in the browser, straight from the Drive.
+    action: montrer
+    cible: { rect: [400, 300, 720, 500] }
+    duree: 4
+  - id: ruban
+    titre: { fr: Le ruban, en: The ribbon }
+    voix:
+      fr: Les onglets du ruban réunissent la mise en forme, l'insertion, la mise en page et les références.
+      en: The ribbon tabs bring together formatting, inserting, layout and references.
+    action: montrer
+    cible: { role: tab, name: { fr: Insertion, en: Insert } }
+    duree: 5
+  - id: collaboration
+    titre: { fr: Travaillez à plusieurs, en: Work together }
+    voix:
+      fr: L'onglet Collaboration permet de commenter et de suivre les modifications à plusieurs.
+      en: The Collaboration tab lets you comment and track changes together.
+    action: montrer
+    cible: { role: tab, name: { fr: Collaboration, en: Collaboration } }
+    duree: 4
+  - id: partager
+    titre: { fr: Partagez, en: Share }
+    voix:
+      fr: Partagez le document, et vos collègues le modifient avec vous, en temps réel.
+      en: Share the document, and your colleagues edit it with you, in real time.
+    action: montrer
+    cible: { role: button, name: { fr: Partager, en: Share } }
+    duree: 4
+  - id: assistant
+    titre: { fr: L'assistant IA, en: The AI assistant }
+    voix:
+      fr: Et l'assistant Twake AI vous aide à résumer, corriger ou traduire votre texte. Bonne découverte !
+      en: And the Twake AI assistant helps you summarise, correct or translate your text. Enjoy!
+    action: cliquer
+    cible: { role: button, name: { fr: Aide à la rédaction, en: Writing assistant } }
+    duree: 6
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close } }
+    si: { role: button, name: { fr: Fermer, en: Close } }
