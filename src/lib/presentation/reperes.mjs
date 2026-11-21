@@ -20,13 +20,17 @@ function definirTexte(el, texte) {
 	el.appendChild(el.ownerDocument.createTextNode(texte));
 }
 
-/** Met tout le texte d'un paragraphe dans son premier run (les autres runs et sauts de ligne disparaissent). */
+/**
+ * Met tout le texte d'un paragraphe dans un seul run, celui qui porte la mise en forme dominante (le plus long :
+ * « **Twake Mail** est construit sur… » reste en maigre). Les autres runs et sauts de ligne disparaissent.
+ */
 export function ecrireParagraphe(p, texte) {
 	const enfants = [...p.childNodes].filter((n) => n.namespaceURI === NS.a && ['r', 'br', 'fld'].includes(n.localName));
-	const premier = enfants.find((n) => n.localName === 'r');
-	if (!premier) throw new Error('Paragraphe sans texte : impossible d’y poser un repère');
-	for (const n of enfants) if (n !== premier) p.removeChild(n);
-	definirTexte(premier.getElementsByTagNameNS(NS.a, 't')[0], texte);
+	const runs = enfants.filter((n) => n.localName === 'r');
+	if (!runs.length) throw new Error('Paragraphe sans texte : impossible d’y poser un repère');
+	const garde = runs.reduce((a, b) => (b.textContent.length > a.textContent.length ? b : a));
+	for (const n of enfants) if (n !== garde) p.removeChild(n);
+	definirTexte(garde.getElementsByTagNameNS(NS.a, 't')[0], texte);
 }
 
 /**

@@ -61,8 +61,14 @@ test('erreurs explicites : image, repère, valeur non textuelle', () => {
 	assert.throws(() => remplirReperes(sld(sp('S', 'Voir {{encart}}')), { encart: { titre: 'x' } }, 'p#d'), /repère « encart » sans valeur texte/);
 });
 
-test('ecrireParagraphe regroupe le texte dans le premier run', () => {
-	const doc = new DOMParser().parseFromString(`<a:p xmlns:a="${NS.a}"><a:r><a:rPr sz="1200"/><a:t>Cloud</a:t></a:r><a:br/><a:r><a:t>souverain</a:t></a:r></a:p>`, 'text/xml');
+test('ecrireParagraphe garde la mise en forme dominante (le run le plus long), pas un mot en gras', () => {
+	const doc = new DOMParser().parseFromString(`<a:p xmlns:a="${NS.a}"><a:r><a:rPr b="1"/><a:t>Twake Mail</a:t></a:r><a:r><a:rPr b="0"/><a:t> est construit sur le serveur </a:t></a:r><a:r><a:rPr b="1"/><a:t>Apache James</a:t></a:r></a:p>`, 'text/xml');
+	ecrireParagraphe(doc.documentElement, '{{texte}}');
+	assert.equal(serialiser(doc), `<a:p xmlns:a="${NS.a}"><a:r><a:rPr b="0"/><a:t>{{texte}}</a:t></a:r></a:p>`);
+});
+
+test('ecrireParagraphe retire les autres runs et les sauts de ligne', () => {
+	const doc = new DOMParser().parseFromString(`<a:p xmlns:a="${NS.a}"><a:r><a:rPr sz="1200"/><a:t>Cloud souverain</a:t></a:r><a:br/><a:r><a:t>et</a:t></a:r></a:p>`, 'text/xml');
 	ecrireParagraphe(doc.documentElement, '{{t.pilier_1}}');
 	assert.equal(serialiser(doc), `<a:p xmlns:a="${NS.a}"><a:r><a:rPr sz="1200"/><a:t>{{t.pilier_1}}</a:t></a:r></a:p>`);
 });

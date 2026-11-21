@@ -16,7 +16,8 @@
     "check": "npm test && npm run check:images && astro check && npm run check:leaks && npm run build:interne && npm run check:links",
     "preview": "astro preview",
     "test": "node --test \"src/**/*.test.mjs\" \"scripts/**/*.test.mjs\"",
-    "check:images": "node scripts/check-images.mjs"
+    "check:images": "node scripts/check-images.mjs",
+    "presentation": "node scripts/presentation.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",
