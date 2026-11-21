@@ -7,6 +7,10 @@ sidebar:
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
+import Chiffres from '../../../../../components/Chiffres.astro';
+import Bandeau from '../../../../../components/Bandeau.astro';
+import Frise from '../../../../../components/Frise.astro';
+import Barres from '../../../../../components/Barres.astro';
 
 JMAP is the reference protocol of [Twake Mail](/en/modules/mail/). LINAGORA is a leading player in the JMAP community, the open standard that replaces an ageing IMAP.
 
@@ -18,7 +22,7 @@ JMAP is the reference protocol of [Twake Mail](/en/modules/mail/). LINAGORA is a
 
 ## JMAP, the open standard
 
-<Essentiel>
+<Essentiel icones="code, badge, feuille">
 
 - **Open source**: Apache James is its reference implementation, developed with LINAGORA.
 - **Standardized**: standardized at the IETF, over HTTP and JSON; lasting and non-proprietary.
@@ -26,15 +30,34 @@ JMAP is the reference protocol of [Twake Mail](/en/modules/mail/). LINAGORA is a
 
 </Essentiel>
 
-From design to standardization: design started in October 2016 (draft-jenkins-jmap), adopted by the IETF in March 2017 (draft-ietf-jmap-core), standardization work from 2017 to 2019 (17 revisions), standard adopted in July 2019 ([RFC 8620](https://www.rfc-editor.org/rfc/rfc8620)), then [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007) in March 2021, written by LINAGORA.
+### From design to standardization
+
+<Frise marques="2016, 2017, 2017-19, 2019, 2021">
+
+1. **Design starts** October 2016
+   - draft-jenkins-jmap
+1. **Adopted by the IETF** March 2017
+   - draft-ietf-jmap-core
+1. **Standardization work** 2017 to 2019
+   - 17 revisions
+1. **Standard adopted** July 2019
+   - [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620)
+1. **Written by LINAGORA** March 2021
+   - [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007)
+
+</Frise>
 
 ## A lean protocol
 
 Fewer requests and less bandwidth: gains on devices, network and servers.
 
-- **Devices**: less activity, network and battery saved.
-- **Network**: 50% less usage than IMAP.
-- **Servers**: 20 to 30 times fewer requests.
+<Chiffres>
+
+- **Less activity** on devices: network and battery saved
+- **–50%** network usage compared with IMAP
+- **20 to 30×** fewer server requests
+
+</Chiffres>
 
 Three mechanisms contribute:
 
@@ -44,16 +67,42 @@ Three mechanisms contribute:
 
 ## A fast, efficient backend
 
-Fewer requests means fewer servers, less energy and lower costs. For 1,000 users, IMAP generates 8,000 requests per minute, JMAP 240, that is 30 times fewer. An automated performance test (Gatling) measures 1,000 requests per second with 4 CPUs, with a 155 ms response time.
+Fewer requests means fewer servers, less energy and lower costs. Requests per minute for 1,000 users:
+
+<Barres>
+
+- **IMAP**: 8000 requests per minute
+- **JMAP**: 240 requests per minute, that is 30 times fewer
+
+</Barres>
+
+An automated performance test (Gatling):
+
+<Chiffres>
+
+- **1,000 req/s** with 4 CPUs
+- **155 ms** response time
+
+</Chiffres>
 
 Best practices are at the heart of the protocol: stateless and cache-friendly, change log, immutable identifiers, built-in push with no polling, back-references, no client-side parsing.
 
 ## LINAGORA's commitment
+
+<Essentiel icones="document, utilisateurs, globe, code, etoile">
 
 - **Writing and reviewing RFCs** by LINAGORA contributors, including RFC 9007 on read receipts in JMAP.
 - **"Quotas for JMAP" working group**: a draft specification led by our teams (draft-ietf-jmap-quotas).
 - **Active participation in the IETF**, with regular attendance at standardization events.
 - **Contribution to Apache James**, the reference implementation of JMAP.
 - **JMAP in our products since 2016**: early adoption, at the heart of Twake Mail.
+
+</Essentiel>
+
+<Bandeau>
+
+**LINAGORA at the heart of JMAP** · author of RFC 9007, lead of the "Quotas for JMAP" draft, contributor to Apache James
+
+</Bandeau>
 
 Links: [jmap.io](https://jmap.io/) · [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620) · [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621) · [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007) · [Apache James](https://james.apache.org/)

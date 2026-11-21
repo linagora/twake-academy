@@ -6,34 +6,50 @@ sidebar:
   order: 3
 ---
 
+import Bandeau from '../../../../../components/Bandeau.astro';
+import Frise from '../../../../../components/Frise.astro';
+
 Un chef de projet dédié et une comitologie (COPIL, COSUI) accompagnent la bascule vers Twake.ai, en quatre phases.
 
-## Phase 0 · Cadrage (1 à 6 semaines)
+<Frise marques="0, 1, 2, 3">
 
-Analyser, structurer : comprendre l’existant et les usages ; qualifier les contraintes techniques et organisationnelles ; partager les prérequis détaillés ; volumétries, architecture cible et stratégie de vagues ; personnalisation du planning projet ; mise en place de la comitologie. **Jalon** : planning et documentation.
+1. **Cadrage** 1 à 6 semaines<br />*Analyser, structurer*
+   - Comprendre l’existant et les usages
+   - Qualifier les contraintes techniques et organisationnelles
+   - Partager les prérequis détaillés
+   - Volumétries, architecture cible et stratégie de vagues
+   - Personnalisation du planning projet
+   - Mise en place de la comitologie
+   - **Jalon** : planning et documentation
+1. **Migration et bascule** 2 semaines à 6 mois<br />*Préparer, tester, migrer, basculer*
+   - Préparation des environnements
+   - Préparation et migration à blanc
+   - Migration pilote, validation de bout en bout, formation des équipes
+   - Migration des données, différentielle, avec contrôle de complétude
+   - Bascule des utilisateurs, communication, bascule en lot ou en une fois
+   - **Jalon** : bascule des utilisateurs
+1. **Phase probatoire** 2 semaines à 6 mois<br />*Stabiliser, accompagner*
+   - Constater la stabilité en conditions réelles
+   - Canaux de communication dédiés
+   - Suivi hebdomadaire, progressivement espacé
+   - Finaliser l’autonomie des équipes du client
+   - Transition vers le service régulier
+   - **Jalon** : PV de levée de réserves
+1. **Service régulier** tout au long du contrat<br />*Suivi, support*
+   - Exploitation courante
+   - Support (N1 par ticket, N2, N3)
+   - MCO et évolutions
+   - Customer Success Manager dédié
+   - Point de suivi régulier
+   - Reporting des usages et suivi des licences
+   - **Jalon** : COPIL récurrent
 
-## Phase 1 · Migration et bascule (2 semaines à 6 mois)
+</Frise>
 
-Préparer, tester, migrer, basculer :
+<Bandeau>
 
-1. préparation des environnements ;
-2. préparation et migration à blanc ;
-3. migration pilote, validation de bout en bout, formation des équipes ;
-4. migration des données, différentielle, avec contrôle de complétude ;
-5. bascule des utilisateurs, communication, bascule en lot ou en une fois.
+**Tout juste terminé** · 40 000 boîtes Zimbra migrées et plus de 1 000 sous-domaines, en moins de deux mois.
 
-**Jalon** : bascule des utilisateurs.
-
-## Phase 2 · Phase probatoire (2 semaines à 6 mois)
-
-Stabiliser, accompagner : constater la stabilité en conditions réelles ; canaux de communication dédiés ; suivi hebdomadaire, progressivement espacé ; finaliser l’autonomie des équipes du client ; transition vers le service régulier. **Jalon** : PV de levée de réserves.
-
-## Phase 3 · Service régulier (tout au long du contrat)
-
-Suivi, support : exploitation courante ; support (N1 par ticket, N2, N3) ; MCO et évolutions ; Customer Success Manager dédié ; point de suivi régulier ; reporting des usages et suivi des licences. **Jalon** : COPIL récurrent.
-
-:::tip[Retour d’expérience]
-Tout juste terminé : 40 000 boîtes Zimbra migrées et plus de 1 000 sous-domaines, en moins de deux mois.
-:::
+</Bandeau>
 
 Voir aussi le [planning type](/fr/deployer/planning-type/) et les [méthodes de migration](/fr/deployer/migration/).

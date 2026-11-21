@@ -6,9 +6,24 @@ sidebar:
   order: 5
 ---
 
+import Essentiel from '../../../../../components/Essentiel.astro';
 import Interne from '../../../../../components/Interne.astro';
+import Bandeau from '../../../../../components/Bandeau.astro';
+import Schema from '../../../../../components/schema/Schema.astro';
+import Couche from '../../../../../components/schema/Couche.astro';
+import Liaisons from '../../../../../components/schema/Liaisons.astro';
 
-Twake Migrator est notre outil de migration des données, utilisé dans les deux méthodes. Des garanties communes : **intégrité des données**, **continuité de service**, **traçabilité complète**. Dans les deux cas, les clients mails n’ont pas à être reconfigurés, si le secret IMAP est récupéré dans [Twake IAM](/fr/technologie/twake-iam/).
+Twake Migrator est notre outil de migration des données, utilisé dans les deux méthodes. Des garanties communes aux deux méthodes :
+
+<Essentiel icones="coche, horloge, liste">
+
+- **Intégrité des données** : contrôles d’intégrité et de complétude.
+- **Continuité de service** : les mails arrivés sur l’ancienne messagerie après la bascule sont rattrapés, ou les deux environnements restent actifs en parallèle.
+- **Traçabilité complète** : un journal de migration.
+
+</Essentiel>
+
+Dans les deux cas, les clients mails n’ont pas à être reconfigurés, si le secret IMAP est récupéré dans [Twake IAM](/fr/technologie/twake-iam/).
 
 | | Migration en bloc | Migration par vagues |
 |---|---|---|
@@ -23,7 +38,42 @@ Twake Migrator est notre outil de migration des données, utilisé dans les deux
 2. Les dernières itérations sont rapides, car les écarts deviennent petits : la bascule est rapide.
 3. Une fois le DNS (MX) basculé vers Twake, Twake Migrator continue de migrer les mails qui arrivent encore sur l’ancienne messagerie.
 
-**Avantage clé** : les utilisateurs perçoivent une migration instantanée, alors qu’elle aura pris plusieurs jours.
+<Schema legende="Migration en bloc : routage des e-mails pendant la migration">
+<Couche titre="Expéditeur" precision="envoie un e-mail à un utilisateur du client" ton="bleu">
+
+- DNS – MX
+
+</Couche>
+<Liaisons>
+
+- Avant la bascule
+- Après la bascule
+
+</Liaisons>
+<Couche titre="Les deux plateformes" ton="rouge">
+
+- **Ancienne plateforme** : reçoit les mails jusqu’à la bascule du MX
+- **Twake.ai** : reçoit les mails dès la bascule ; les clients mails n’ont pas à être reconfigurés
+
+</Couche>
+<Liaisons>
+
+- Données migrées en continu
+
+</Liaisons>
+<Couche titre="Twake Migrator" precision="migre les données de manière incrémentale" ton="vert">
+
+- Migration itérative, différentielle
+- Rattrapage des derniers mails après la bascule
+
+</Couche>
+</Schema>
+
+<Bandeau>
+
+**Avantage clé** · les utilisateurs perçoivent une migration instantanée, alors qu’elle aura pris plusieurs jours.
+
+</Bandeau>
 
 ## Migration par vagues
 
@@ -32,7 +82,41 @@ Twake Migrator est notre outil de migration des données, utilisé dans les deux
 3. Chaque e-mail est dirigé vers la bonne plateforme, l’ancienne ou la nouvelle.
 4. Twake Migrator poursuit la migration des données, vague après vague.
 
-**Avantage clé** : les deux populations restent actives en parallèle, le temps de migrer vague par vague. Une interface de suivi et de déclenchement des migrations rend le client autonome sur le rythme de migration.
+<Schema legende="Migration par vagues : routage des e-mails pendant la migration">
+<Couche titre="Expéditeur" precision="envoie un e-mail à un utilisateur du client" ton="bleu">
+
+- DNS – MX, qui pointe vers le proxy
+
+</Couche>
+<Liaisons>
+
+- Chaque e-mail
+
+</Liaisons>
+<Couche titre="Twake Migration Proxy" precision="aiguille chaque e-mail selon la liste des utilisateurs migrés, tenue par Twake Migrator" ton="rouge">
+
+- Proxy
+
+</Couche>
+<Liaisons>
+
+- Pas encore migrés
+- Déjà migrés
+
+</Liaisons>
+<Couche titre="Les deux plateformes, actives en parallèle" ton="vert">
+
+- **Ancienne plateforme** : utilisateurs pas encore migrés
+- **Twake.ai** : utilisateurs déjà migrés
+
+</Couche>
+</Schema>
+
+<Bandeau>
+
+**Avantage clé** · les deux populations restent actives en parallèle, le temps de migrer vague par vague. Une interface de suivi et de déclenchement des migrations rend le client autonome sur le rythme de migration.
+
+</Bandeau>
 
 <Interne>
 

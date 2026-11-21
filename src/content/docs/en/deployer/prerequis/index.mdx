@@ -7,8 +7,9 @@ sidebar:
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
+import Bandeau from '../../../../../components/Bandeau.astro';
 
-<Essentiel>
+<Essentiel icones="nuage, coche, migration, alerte">
 
 - **Deployment of your choice**: sovereign SaaS operated by LINAGORA; on-premises or in your private cloud; hybrid, depending on the sensitivity of user groups.
 - **What can stay Microsoft**: Entra ID or AD as identity provider; Windows and macOS workstations; Outlook desktop (IMAP, calendar sync); Office file formats, unchanged.
@@ -19,4 +20,8 @@ import Essentiel from '../../../../../components/Essentiel.astro';
 
 Residual dependencies are a choice: Entra ID or AD can remain the identity provider, Windows workstations and Outlook desktop keep working, and file formats do not change.
 
-**Infrastructure**: on-premises, Kubernetes, object storage, PostgreSQL, Cassandra and OpenSearch; in SaaS, nothing to operate.
+<Bandeau>
+
+**On-premises**: Kubernetes, object storage, PostgreSQL, Cassandra, OpenSearch · **In SaaS**: nothing to operate
+
+</Bandeau>

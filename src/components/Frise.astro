@@ -1,0 +1,106 @@
+---
+/**
+ * Frise d'étapes numérotées (phasage, planning, historique), à l'horizontale sur grand écran, à la verticale sur mobile.
+ * Usage :
+ *   <Frise>
+ *   1. **Cadrage** 1 à 6 semaines
+ *      - Comprendre l’existant
+ *   2. **Migration et bascule** 2 semaines à 6 mois
+ *   </Frise>
+ * Le gras devient le titre de l'étape ; le reste de la ligne, sa précision ; une sous-liste, son détail.
+ * `marques` : texte des pastilles, dans l'ordre (sinon 1, 2, 3…), par exemple marques="S1, S2-3, S4, S5, ∞".
+ */
+import { decorerPremierNiveau } from '../lib/listes';
+
+interface Props {
+	marques?: string;
+}
+const marques = (Astro.props.marques ?? '').split(',').map((m) => m.trim()).filter(Boolean);
+const { html, nombre: rang } = decorerPremierNiveau(await Astro.slots.render('default'), (i) => `<span class="kb-frise__marque" aria-hidden="true">${marques[i] ?? String(i + 1)}</span>`);
+---
+
+<div class="kb-frise not-content" style={`--etapes:${rang}`} set:html={html} />
+
+<style>
+	.kb-frise {
+		margin: 28px 0;
+	}
+	.kb-frise :global(> ol) {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(var(--etapes), minmax(0, 1fr));
+		gap: 14px;
+		counter-reset: none;
+	}
+	.kb-frise :global(> ol > li) {
+		position: relative;
+		margin: 0;
+		padding: 56px 16px 18px;
+		border: 1px solid var(--kb-border);
+		border-radius: 16px;
+		background: #ffffff;
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--kb-slate);
+	}
+	/* Fil qui relie les pastilles. */
+	.kb-frise :global(> ol > li:not(:last-child))::after {
+		content: '';
+		position: absolute;
+		top: 34px;
+		left: calc(16px + 40px);
+		right: -15px;
+		height: 2px;
+		background: var(--kb-pink-200);
+	}
+	.kb-frise :global(.kb-frise__marque) {
+		position: absolute;
+		top: 14px;
+		left: 16px;
+		min-width: 40px;
+		height: 40px;
+		padding: 0 10px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 999px;
+		background: var(--kb-red);
+		color: #ffffff;
+		font-family: var(--kb-font-heading);
+		font-size: 15px;
+		font-weight: 700;
+	}
+	.kb-frise :global(> ol > li > strong:first-of-type),
+	.kb-frise :global(> ol > li > p > strong:first-of-type) {
+		display: block;
+		margin-bottom: 4px;
+		font-family: var(--kb-font-heading);
+		font-size: 16px;
+		color: var(--kb-navy);
+	}
+	.kb-frise :global(li p) {
+		margin: 0;
+	}
+	.kb-frise :global(li ul) {
+		margin: 10px 0 0;
+		padding-left: 16px;
+	}
+	.kb-frise :global(li ul li) {
+		margin: 3px 0;
+	}
+	@media (max-width: 62rem) {
+		.kb-frise :global(> ol) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.kb-frise :global(> ol > li:not(:last-child))::after {
+			top: auto;
+			bottom: -15px;
+			left: 35px;
+			right: auto;
+			width: 2px;
+			height: 14px;
+		}
+	}
+</style>

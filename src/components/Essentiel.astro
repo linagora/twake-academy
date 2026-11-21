@@ -2,15 +2,31 @@
 /**
  * Présente une liste Markdown en cartes (section « L'essentiel », maquette Module).
  * Usage :
- *   <Essentiel>
+ *   <Essentiel icones="feuille, eclair, jauge">
  *   - **Titre de la carte** : texte de la carte.
  *   </Essentiel>
  * Le titre en gras devient le titre de la carte ; le « : » qui le suit est retiré.
+ * `icones` : un pictogramme par carte, dans l'ordre (noms de src/data/pictos.ts) ; `numeros` : cartes numérotées.
  */
-const html = (await Astro.slots.render('default')).replace(/(<\/strong>)\s*:\s*/g, '$1');
+import { PICTOS } from '../data/pictos';
+import { decorerPremierNiveau } from '../lib/listes';
+
+interface Props {
+	icones?: string;
+	numeros?: boolean;
+}
+const { icones, numeros = false } = Astro.props;
+const noms = (icones ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+for (const nom of noms) if (!PICTOS[nom]) throw new Error(`Essentiel : pictogramme inconnu « ${nom} » (voir src/data/pictos.ts)`);
+const icone = (nom: string) =>
+	`<span class="kb-essentiel__picto" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PICTOS[nom]}</svg></span>`;
+const { html } = decorerPremierNiveau(
+	(await Astro.slots.render('default')).replace(/(<\/strong>)\s*:\s*(\p{Ll})?/gu, (_, fin, lettre = '') => fin + lettre.toUpperCase()),
+	(i) => (noms[i] ? icone(noms[i]) : numeros ? `<span class="kb-essentiel__num" aria-hidden="true">${i + 1}</span>` : '')
+);
 ---
 
-<div class="kb-essentiel" set:html={html} />
+<div class:list={['kb-essentiel', { 'kb-essentiel--deco': noms.length > 0 || numeros }]} set:html={html} />
 
 <style>
 	.kb-essentiel :global(ul) {
@@ -31,7 +47,28 @@ const html = (await Astro.slots.render('default')).replace(/(<\/strong>)\s*:\s*/
 		line-height: 1.6;
 		color: var(--kb-slate);
 	}
-	.kb-essentiel :global(li strong:first-child) {
+	.kb-essentiel :global(.kb-essentiel__picto),
+	.kb-essentiel :global(.kb-essentiel__num) {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		margin-bottom: 14px;
+		border-radius: 50%;
+		background: var(--kb-pink-50);
+		color: var(--kb-red);
+	}
+	.kb-essentiel :global(.kb-essentiel__picto svg) {
+		width: 22px;
+		height: 22px;
+	}
+	.kb-essentiel :global(.kb-essentiel__num) {
+		font-family: var(--kb-font-heading);
+		font-size: 20px;
+		font-weight: 700;
+	}
+	.kb-essentiel :global(li > strong:first-of-type) {
 		display: block;
 		margin-bottom: 8px;
 		font-size: 17px;

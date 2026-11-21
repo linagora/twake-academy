@@ -6,9 +6,24 @@ sidebar:
   order: 5
 ---
 
+import Essentiel from '../../../../../components/Essentiel.astro';
 import Interne from '../../../../../components/Interne.astro';
+import Bandeau from '../../../../../components/Bandeau.astro';
+import Schema from '../../../../../components/schema/Schema.astro';
+import Couche from '../../../../../components/schema/Couche.astro';
+import Liaisons from '../../../../../components/schema/Liaisons.astro';
 
-Twake Migrator is our data migration tool, used in both methods. Common guarantees: **data integrity**, **service continuity**, **full traceability**. In both cases, mail clients need no reconfiguration, if the IMAP secret is retrieved in [Twake IAM](/en/technologie/twake-iam/).
+Twake Migrator is our data migration tool, used in both methods. Guarantees common to both methods:
+
+<Essentiel icones="coche, horloge, liste">
+
+- **Data integrity**: integrity and completeness checks.
+- **Service continuity**: mails that reach the old system after the switchover are caught up, or both environments stay active in parallel.
+- **Full traceability**: a migration log.
+
+</Essentiel>
+
+In both cases, mail clients need no reconfiguration, if the IMAP secret is retrieved in [Twake IAM](/en/technologie/twake-iam/).
 
 | | All-at-once migration | Migration in waves |
 |---|---|---|
@@ -23,7 +38,42 @@ Twake Migrator is our data migration tool, used in both methods. Common guarante
 2. The last iterations are fast, because the deltas become small: the switchover is fast.
 3. Once the DNS (MX) is switched to Twake, Twake Migrator keeps migrating the mails that still arrive on the old mail system.
 
-**Key advantage**: users perceive an instant migration, although it will have taken several days.
+<Schema legende="All-at-once migration: e-mail routing during the migration">
+<Couche titre="Sender" precision="sends an e-mail to a customer user" ton="bleu">
+
+- DNS – MX
+
+</Couche>
+<Liaisons>
+
+- Before the switchover
+- After the switchover
+
+</Liaisons>
+<Couche titre="Both platforms" ton="rouge">
+
+- **Old platform**: receives mails until the MX is switched
+- **Twake.ai**: receives mails once switched; mail clients need no reconfiguration
+
+</Couche>
+<Liaisons>
+
+- Data migrated continuously
+
+</Liaisons>
+<Couche titre="Twake Migrator" precision="migrates data incrementally" ton="vert">
+
+- Iterative, differential migration
+- Catch-up of the last mails after the switchover
+
+</Couche>
+</Schema>
+
+<Bandeau>
+
+**Key advantage** · users perceive an instant migration, although it will have taken several days.
+
+</Bandeau>
 
 ## Migration in waves
 
@@ -32,7 +82,41 @@ Twake Migrator is our data migration tool, used in both methods. Common guarante
 3. Each e-mail is routed to the right platform, old or new.
 4. Twake Migrator keeps migrating data, wave after wave.
 
-**Key advantage**: both populations stay active in parallel, while migrating wave by wave. A tracking and triggering interface makes the customer autonomous on the migration pace.
+<Schema legende="Migration in waves: e-mail routing during the migration">
+<Couche titre="Sender" precision="sends an e-mail to a customer user" ton="bleu">
+
+- DNS – MX, pointing to the proxy
+
+</Couche>
+<Liaisons>
+
+- Each e-mail
+
+</Liaisons>
+<Couche titre="Twake Migration Proxy" precision="routes each e-mail according to the list of migrated users, kept by Twake Migrator" ton="rouge">
+
+- Proxy
+
+</Couche>
+<Liaisons>
+
+- Not yet migrated
+- Already migrated
+
+</Liaisons>
+<Couche titre="Both platforms, active in parallel" ton="vert">
+
+- **Old platform**: users not yet migrated
+- **Twake.ai**: users already migrated
+
+</Couche>
+</Schema>
+
+<Bandeau>
+
+**Key advantage** · both populations stay active in parallel, while migrating wave by wave. A tracking and triggering interface makes the customer autonomous on the migration pace.
+
+</Bandeau>
 
 <Interne>
 

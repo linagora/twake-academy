@@ -1,0 +1,45 @@
+---
+/** Niveau de couverture en pastilles (●●●○), avec son libellé pour les lecteurs d'écran. */
+interface Props {
+	/** De 1 (limité) à 4 (équivalent). */
+	n: 1 | 2 | 3 | 4;
+}
+const { n } = Astro.props;
+const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
+const libelles = en ? ['Limited', 'Partial', 'Minor gaps', 'Equivalent'] : ['Limité', 'Partiel', 'Écarts mineurs', 'Équivalent'];
+---
+
+<span class="kb-niveau" data-n={n}><span aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ plein: i <= n }} />)}</span><span class="kb-niveau__texte">{libelles[n - 1]}</span></span>
+
+<style>
+	.kb-niveau {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		white-space: nowrap;
+	}
+	.kb-niveau i {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		margin-right: 3px;
+		border-radius: 50%;
+		background: var(--kb-border);
+	}
+	.kb-niveau i.plein {
+		background: var(--kb-red);
+	}
+	.kb-niveau[data-n='4'] i.plein {
+		background: #2b8a3e;
+	}
+	.kb-niveau[data-n='3'] i.plein {
+		background: #5c940d;
+	}
+	.kb-niveau[data-n='2'] i.plein {
+		background: #e8590c;
+	}
+	.kb-niveau__texte {
+		font-size: 13px;
+		color: var(--kb-slate);
+	}
+</style>

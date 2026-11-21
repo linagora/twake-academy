@@ -1,0 +1,31 @@
+---
+/**
+ * Bandeau rouge qui porte le message clé, comme en bas des diapos.
+ * Usage : <Bandeau>**Construire un numérique d’avenir** : logiciels libres, expertises et accompagnement.</Bandeau>
+ */
+const html = await Astro.slots.render('default');
+---
+
+<div class="kb-bandeau not-content" set:html={html} />
+
+<style>
+	.kb-bandeau {
+		margin: 32px 0;
+		padding: 18px 24px;
+		border-radius: 14px;
+		background: var(--kb-red);
+		color: #ffffff;
+		font-size: 17px;
+		line-height: 1.5;
+		text-align: center;
+	}
+	.kb-bandeau :global(p) {
+		margin: 0;
+	}
+	.kb-bandeau :global(strong) {
+		font-weight: 700;
+	}
+	.kb-bandeau :global(a) {
+		color: #ffffff;
+	}
+</style>

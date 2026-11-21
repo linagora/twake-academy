@@ -1,0 +1,51 @@
+---
+/**
+ * Barres de comparaison, proportionnelles au premier nombre de chaque ligne.
+ * Usage :
+ *   <Barres>
+ *   - **IMAP** : 8 000 requêtes par minute
+ *   - **JMAP** : 240 requêtes par minute
+ *   </Barres>
+ */
+const html = await Astro.slots.render('default');
+const valeurs = [...html.matchAll(/<li>[\s\S]*?<\/strong>\s*:?\s*([\d\s ,.]+)/g)].map((m) => Number(m[1].replace(/[\s ]/g, '').replace(',', '.')));
+const max = Math.max(...valeurs, 1);
+let rang = 0;
+const rendu = html.replace(/<li>/g, () => {
+	const v = valeurs[rang] ?? 0;
+	rang += 1;
+	return `<li style="--part:${Math.max((v / max) * 100, 2).toFixed(1)}%">`;
+});
+---
+
+<div class="kb-barres not-content" set:html={rendu} />
+
+<style>
+	.kb-barres :global(ul) {
+		list-style: none;
+		margin: 24px 0;
+		padding: 0;
+		display: grid;
+		gap: 14px;
+	}
+	.kb-barres :global(li) {
+		margin: 0;
+		font-size: 15px;
+		color: var(--kb-slate);
+	}
+	.kb-barres :global(li)::after {
+		content: '';
+		display: block;
+		width: var(--part);
+		height: 14px;
+		margin-top: 6px;
+		border-radius: 7px;
+		background: var(--kb-navy);
+	}
+	.kb-barres :global(li:last-child)::after {
+		background: var(--kb-red);
+	}
+	.kb-barres :global(strong) {
+		color: var(--kb-navy);
+	}
+</style>
