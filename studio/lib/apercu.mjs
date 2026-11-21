@@ -37,6 +37,8 @@ export function parseApercu(source) {
 			gestes.forEach((g, j) => {
 				if (!GESTES.includes(g?.action)) erreurs.push(`${chemin}.gestes[${j}].action : ${GESTES.join(' ou ')} attendu`);
 				if (!(g?.cible && typeof g.cible === 'object' && (g.cible.role || g.cible.texte))) erreurs.push(`${chemin}.gestes[${j}].cible : { role, name } ou { texte } attendu`);
+				// facultatif : geste ignoré si sa cible n'apparaît pas (une bulle « Nouveau » affichée une seule fois).
+				if (g?.facultatif !== undefined && typeof g.facultatif !== 'boolean') erreurs.push(`${chemin}.gestes[${j}].facultatif : true ou false attendu`);
 			});
 		return { pause: 2, ...v, gestes: Array.isArray(gestes) ? gestes : [] };
 	});

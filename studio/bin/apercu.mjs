@@ -31,7 +31,20 @@ const initScript = `(() => {
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else poser();
 })()`;
 
-const localiserCible = (page, { role, name, texte, exact = true }) => (role ? page.getByRole(role, { name, exact }) : page.getByText(texte, { exact })).first();
+const dansCadre = (cadre, { role, name, texte, exact = true }) => (role ? cadre.getByRole(role, { name, exact }) : cadre.getByText(texte, { exact })).first();
+
+/** Cible visible dans la page ou dans un de ses cadres (l'éditeur d'OnlyOffice est un iframe) ; null après le délai. */
+async function trouver(page, cible, delai) {
+	const fin = Date.now() + delai * 1000;
+	do {
+		for (const cadre of page.frames()) {
+			const loc = dansCadre(cadre, cible);
+			if (await loc.isVisible().catch(() => false)) return loc;
+		}
+		await page.waitForTimeout(500);
+	} while (Date.now() < fin);
+	return null;
+}
 
 const xvfb = await startXvfb();
 const { context, page } = await openBrowser({ url: vues[0].url, mode: 'tournage', locale, initScript });
@@ -45,8 +58,11 @@ try {
 		await naviguer(page, vue.url);
 		await ensureSession(page, vue.url);
 		for (const geste of vue.gestes) {
-			const cible = localiserCible(page, geste.cible);
-			await cible.waitFor({ state: 'visible', timeout: (geste.delai ?? 15) * 1000 });
+			const cible = await trouver(page, geste.cible, geste.delai ?? 15);
+			if (!cible) {
+				if (geste.facultatif) continue;
+				throw new Error(`Cible introuvable : ${JSON.stringify(geste.cible)}`);
+			}
 			if (geste.action === 'cliquer') await cible.click();
 		}
 		await page.waitForTimeout(vue.pause * 1000);

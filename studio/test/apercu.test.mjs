@@ -75,3 +75,8 @@ test('retirer : sélecteur par langue accepté', () => {
 	assert.deepEqual(parseApercu(parLangue).retirer[1], { fr: 'b', en: 'c' });
 	assert.ok(erreurs(parLangue.replace(`, en: 'c'`, '')).some((e) => e.startsWith('retirer')));
 });
+
+test('geste facultatif : booléen attendu', () => {
+	assert.equal(parseApercu(valide.replace('{ action: attendre, cible: { role: table, name: Messages } }', '{ action: cliquer, cible: { texte: OK }, facultatif: true }')).vues[0].gestes[1].facultatif, true);
+	assert.ok(erreurs(valide.replace('{ action: attendre, cible: { role: table, name: Messages } }', '{ action: cliquer, cible: { texte: OK }, facultatif: oui }')).some((e) => e.includes('vues[0].gestes[1].facultatif')));
+});
