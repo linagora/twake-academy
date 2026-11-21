@@ -9,7 +9,7 @@ import sharp from 'sharp';
 import { cssRetrait, loadApercu } from '../lib/apercu.mjs';
 import { ensureSession, naviguer, openBrowser, SessionExpiree } from '../lib/browser.mjs';
 import { SITE_DOCS } from '../lib/config.mjs';
-import { startXvfb, stopProcess } from '../lib/display.mjs';
+import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
 import { rectToBox } from '../lib/geometry.mjs';
 import { changerLangue } from '../lib/langue.mjs';
 import { localiser } from '../lib/scenario.mjs';
@@ -47,7 +47,7 @@ async function trouver(page, cible, delai) {
 }
 
 const xvfb = await startXvfb();
-const { context, page } = await openBrowser({ url: vues[0].url, mode: 'tournage', locale, initScript });
+const { context, page } = await openBrowser({ url: vues[0].url, mode: 'tournage', locale, initScript }).catch(fermerEcranSiEchec(xvfb));
 // Les libellés { fr, en } de la langue du compte servent dans les deux sens : ils ne se traduisent pas.
 const langueCompte = locale !== 'fr' && brut.langue_compte;
 let code = 0;

@@ -5,7 +5,8 @@ import { parse } from 'yaml';
 import { SCENARIOS_DIR } from './config.mjs';
 
 export const LANGUES = ['fr', 'en'];
-const ACTIONS = ['cliquer', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier', 'jmap'];
+// montrer : le curseur va sur la cible, sans cliquer, et le film zoome dessus (visite guidée d'un écran).
+const ACTIONS = ['cliquer', 'montrer', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier', 'jmap'];
 const ID = /^[a-z0-9-]+$/;
 const FICHIER = /^\d{2}-[a-z0-9-]+\.png$/;
 

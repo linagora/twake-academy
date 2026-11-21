@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { captureDir, DISPLAY, FPS, outDir, SCREEN } from '../lib/config.mjs';
-import { startXvfb, stopProcess } from '../lib/display.mjs';
+import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
 import { ensureSession, naviguer, openBrowser, SessionExpiree } from '../lib/browser.mjs';
 import { changerLangue } from '../lib/langue.mjs';
 import { tournerPrises } from '../lib/prises.mjs';
@@ -40,7 +40,7 @@ const xvfb = await startXvfb();
 let code = 0;
 const langueCompte = locale !== 'fr' && scenario.langue_compte;
 let langueChangee = false;
-const { context, page } = await openBrowser({ url: scenario.url, mode: 'tournage', locale, initScript: overlayScript(scenario.masques.filter((m) => m.css).map((m) => (m.sauf ? { css: m.css, sauf: m.sauf } : m.css))) });
+const { context, page } = await openBrowser({ url: scenario.url, mode: 'tournage', locale, initScript: overlayScript(scenario.masques.filter((m) => m.css).map((m) => (m.sauf ? { css: m.css, sauf: m.sauf } : m.css))) }).catch(fermerEcranSiEchec(xvfb));
 try {
 	await ensureSession(page, scenario.url);
 	// Mail suit la langue du compte Twake : on la bascule pour le tournage, puis on la remet en français (finally).

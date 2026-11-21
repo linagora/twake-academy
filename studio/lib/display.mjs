@@ -76,3 +76,9 @@ export async function stopProcess(proc) {
 	proc.kill('SIGTERM');
 	await once(proc, 'exit');
 }
+
+/** À passer à .catch() de openBrowser : un navigateur qui ne démarre pas (adresse injoignable) ne laisse pas l'écran virtuel occupé. */
+export const fermerEcranSiEchec = (proc) => async (error) => {
+	await stopProcess(proc);
+	throw error;
+};

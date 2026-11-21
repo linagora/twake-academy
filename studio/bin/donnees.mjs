@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parse } from 'yaml';
 import { STUDIO_DIR } from '../lib/config.mjs';
-import { startXvfb, stopProcess } from '../lib/display.mjs';
+import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
 import { ensureSession, openBrowser } from '../lib/browser.mjs';
 import { suivreJmap } from '../lib/jmap.mjs';
 import { dateRelative, domaineFictif, messageDemo } from '../lib/messages-demo.mjs';
@@ -27,7 +27,7 @@ const horsDomaine = donnees.messages.filter((m) => !domaineFictif(m.de.email));
 if (horsDomaine.length) throw new Error(`Expéditeurs hors domaine réservé : ${horsDomaine.map((m) => m.de.email).join(', ')}`);
 
 const xvfb = await startXvfb();
-const { context, page } = await openBrowser({ url: URL_MAIL, mode: 'tournage', locale });
+const { context, page } = await openBrowser({ url: URL_MAIL, mode: 'tournage', locale }).catch(fermerEcranSiEchec(xvfb));
 // Garde-fou : aucun envoi de mail depuis cette commande.
 await page.route((u) => /jmap/i.test(u.pathname), (route) =>
 	(route.request().postData() ?? '').includes('EmailSubmission/set') ? route.abort('blockedbyclient') : route.fallback());

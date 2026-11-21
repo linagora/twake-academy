@@ -5,7 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { OUT_DIR } from '../lib/config.mjs';
-import { startXvfb, stopProcess } from '../lib/display.mjs';
+import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
 import { ensureSession, openBrowser } from '../lib/browser.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' }, clic: { type: 'string', multiple: true, default: [] }, sortie: { type: 'string', default: 'exploration' } } });
@@ -13,7 +13,7 @@ const [url] = positionals;
 const dir = join(OUT_DIR, 'exploration', values.sortie, values.langue);
 await mkdir(dir, { recursive: true });
 const xvfb = await startXvfb();
-const { context, page } = await openBrowser({ url, mode: 'tournage', locale: values.langue });
+const { context, page } = await openBrowser({ url, mode: 'tournage', locale: values.langue }).catch(fermerEcranSiEchec(xvfb));
 const relever = async (n) => {
 	await page.waitForTimeout(1200);
 	await page.screenshot({ path: join(dir, `${String(n).padStart(2, '0')}.png`) });

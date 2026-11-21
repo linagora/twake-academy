@@ -85,6 +85,12 @@ test('vider demande une cible et pas de texte', () => {
 	assert.ok(e.some((x) => x.includes('remise_en_etat[1]') && x.includes('cible')));
 });
 
+test('montrer demande une cible', () => {
+	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: montrer, cible: { role: navigation, name: Dossiers } }");
+	assert.deepEqual(erreurs(base), []);
+	assert.ok(erreurs(base.replace(', cible: { role: navigation, name: Dossiers }', '')).some((e) => e.includes('cible')));
+});
+
 test('cocher demande une cible et coche true ou false', () => {
 	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: cocher, cible: { role: switch, name: Actif }, coche: false }");
 	assert.deepEqual(erreurs(base), []);

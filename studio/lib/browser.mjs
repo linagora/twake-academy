@@ -43,7 +43,11 @@ export async function openBrowser({ url, mode, locale = 'fr', display = DISPLAY,
 	if (existsSync(sessionFile)) await context.addCookies(JSON.parse(await readFile(sessionFile, 'utf8')));
 	if (initScript) await context.addInitScript(initScript);
 	const page = context.pages()[0] ?? (await context.newPage());
-	await naviguer(page, url);
+	// Adresse injoignable : on referme le navigateur, sinon il garde le verrou du profil.
+	await naviguer(page, url).catch(async (error) => {
+		await context.close();
+		throw error;
+	});
 	return { context, page };
 }
 

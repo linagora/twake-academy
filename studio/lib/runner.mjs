@@ -96,6 +96,9 @@ async function executer(page, e, { timeout, fluide, position, jmap }) {
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			await page.mouse.click(pos.x, pos.y);
 			break;
+		case 'montrer':
+			pos = await deplacer(page, pos, centre(trouve.box), fluide);
+			break;
 		case 'saisir':
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			await page.mouse.click(pos.x, pos.y);
