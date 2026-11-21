@@ -1,6 +1,12 @@
 ---
-/** Icône d'un module dans son carré teinté. */
+/**
+ * Icône d'un module : l'icône réelle de l'application (src/assets/modules/<module>.svg, relevée dans le lanceur
+ * d'applications de Twake), sinon un pictogramme dans un carré teinté.
+ */
+import type { ImageMetadata } from 'astro';
 import { getModule } from '../data/modules';
+
+const ICONES = import.meta.glob<{ default: ImageMetadata }>('../assets/modules/*.svg', { eager: true });
 
 interface Props {
 	module: string;
@@ -13,10 +19,14 @@ const { module: key, size = 48, class: className } = Astro.props;
 const module = getModule(key);
 const iconSize = Math.round(size / 2);
 const radius = Math.round(size * 0.29);
+const icone = ICONES[`../assets/modules/${key}.svg`]?.default;
 ---
 
 {
-	module && (
+	module && icone && <img class:list={['kb-module-icon', className]} src={icone.src} width={size} height={size} alt="" style={`--size:${size}px`} />
+}
+{
+	module && !icone && (
 		<span class:list={['kb-module-icon', className]} style={`--size:${size}px;--radius:${radius}px;background:${module.tint};color:${module.color}`}>
 			<svg width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={module.icon} />
 		</span>
