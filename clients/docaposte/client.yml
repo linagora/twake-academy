@@ -6,3 +6,5 @@ modules: tous
 accueil:
   fr: Bienvenue dans l'espace Docaposte.
   en: Welcome to the Docaposte space.
+# Pages publiques qui citent Docaposte comme partenaire (ECS) : son nom n'est permis dans le build public que là.
+partenaire: [deployer/ecs]

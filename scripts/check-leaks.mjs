@@ -14,10 +14,10 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { audiencesOf, blockAudience, clientIdOf, isVisible } from '../src/config/audiences.mjs';
-import { CLIENTS_DIR, listClientIds, loadClient } from '../src/config/clients.mjs';
+import { CLIENTS_DIR, citeCommePartenaire, listClientIds, loadClient } from '../src/config/clients.mjs';
 import { DEFAULT_LOCALE } from '../src/config/locales.mjs';
 import { DOCS_DIR, isShown, listClientPages, listPages, readInvites, walk } from './lib/content.mjs';
 
@@ -126,9 +126,10 @@ function checkBuild(distDir, build) {
 	];
 
 	const otherClients = clients.filter((other) => other.id !== client?.id);
-	const names = [...new Set(otherClients.flatMap((other) => [...Object.values(other.nom), other.id]))]
-		.filter((name) => name.length >= 3)
-		.map((name) => ({ name, needle: name.toLowerCase() }));
+	// Le nom d'un autre client n'est permis que sur les pages publiques qui le citent comme partenaire (client.yml).
+	const names = otherClients.flatMap((other) =>
+		[...new Set([...Object.values(other.nom), other.id])].filter((name) => name.length >= 3).map((name) => ({ name, needle: name.toLowerCase(), other }))
+	);
 	const logoHashes = new Map(
 		otherClients.filter((other) => other.logo).map((other) => [sha256(readFileSync(join(CLIENTS_DIR, other.id, other.logo))), other.id])
 	);
@@ -158,6 +159,7 @@ function checkBuild(distDir, build) {
 	const found = new Set();
 	for (const file of files) {
 		const where = relative('.', file);
+		const inBuild = relative(distDir, file).split(sep).join('/');
 		const buffer = readFileSync(file);
 		// Empreinte : couvre les logos SVG copiés tels quels ; les logos PNG, transformés par Astro,
 		// sont couverts par leur texte alternatif (alt = nom du client, voir Brand.astro), donc par
@@ -169,7 +171,9 @@ function checkBuild(distDir, build) {
 			for (const pattern of hiddenUrlPatterns) if (text.includes(pattern)) problems.push(`Lien vers une page cachée (${pattern}) dans ${where}`);
 			const raw = text.toLowerCase();
 			for (const email of invites) if (raw.includes(email)) problems.push(`Adresse d'une personne invitée dans ${where}`);
-			for (const { name, needle } of names) if (raw.includes(needle)) problems.push(`Nom ou identifiant du client « ${name} » dans ${where}`);
+			for (const { name, needle, other } of names) {
+				if (raw.includes(needle) && !citeCommePartenaire(other, inBuild)) problems.push(`Nom ou identifiant du client « ${name} » dans ${where}`);
+			}
 			const plain = normalize(file.endsWith('.html') ? htmlToText(text) : text);
 			for (const fragment of fragments) {
 				if (plain.includes(fragment.text)) problems.push(`Texte réservé de ${fragment.page} trouvé dans ${where} : « ${fragment.text} »`);

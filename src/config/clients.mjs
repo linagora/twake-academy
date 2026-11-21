@@ -16,7 +16,7 @@ export const CLIENT_PAGES_DIR = 'mon-espace';
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 /** Préfixes d'URL déjà pris à la racine du domaine des espaces clients. */
 const RESERVED_IDS = new Set([...Object.keys(LOCALES), 'oauth2', 'pagefind']);
-const FIELDS = new Set(['nom', 'groupe', 'modules', 'logo', 'instance', 'accueil']);
+const FIELDS = new Set(['nom', 'groupe', 'modules', 'logo', 'instance', 'accueil', 'partenaire']);
 const MODULE_KEYS = MODULES.map((module) => module.key);
 
 /** Identifiants des clients : sous-dossiers de clients/, triés (les noms en `_` ou `.` sont ignorés). */
@@ -75,7 +75,25 @@ export function loadClient(id, dir = CLIENTS_DIR) {
 	}
 
 	const accueil = data.accueil === undefined ? undefined : localized(data.accueil, 'accueil', fail);
-	return { id, nom, groupe: data.groupe, modules: [...modules], logo: data.logo, instance: { ...instance }, accueil };
+
+	// Pages publiques qui citent le client comme partenaire (chemin sans la langue : « deployer/ecs »).
+	const partenaire = data.partenaire ?? [];
+	if (!Array.isArray(partenaire) || !partenaire.every((path) => typeof path === 'string' && /^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(path))) {
+		fail('champ « partenaire » : liste de chemins de pages sans la langue attendue, par exemple [deployer/ecs].');
+	}
+	return { id, nom, groupe: data.groupe, modules: [...modules], logo: data.logo, instance: { ...instance }, accueil, partenaire: [...partenaire] };
+}
+
+/**
+ * Vrai si le nom du client peut figurer dans ce fichier d'un build (chemin relatif au dossier du build) :
+ * une page publique qui le cite comme partenaire (`partenaire:`), dans chaque langue, ou l'index Pagefind,
+ * tiré des pages. Une autre page qui citerait le client reste signalée par le test de fuite.
+ */
+export function citeCommePartenaire(client, relativePath) {
+	if (client.partenaire.length === 0) return false;
+	if (relativePath.startsWith('pagefind/')) return true;
+	const [locale, ...rest] = relativePath.split('/');
+	return locale in LOCALES && client.partenaire.some((path) => rest.join('/') === `${path}/index.html`);
 }
 
 /** Texte par langue, `fr` obligatoire. */

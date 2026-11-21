@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MODULES } from '../data/modules.ts';
-import { clientPageId, inClientModules, isClientPageId, listClientIds, loadClient, loadClients } from './clients.mjs';
+import { citeCommePartenaire, clientPageId, inClientModules, isClientPageId, listClientIds, loadClient, loadClients } from './clients.mjs';
 
 const VALIDE = 'nom: { fr: Exemple, en: Example }\ngroupe: exemple\nmodules: [mail, drive]\n';
 
@@ -41,6 +41,7 @@ test('loadClient lit une configuration complète', () => {
 		logo: 'logo.svg',
 		instance: { mail: 'https://mail.exemple.example' },
 		accueil: { fr: 'Bienvenue.' },
+		partenaire: [],
 	});
 });
 
@@ -72,6 +73,24 @@ test('loadClient refuse une configuration invalide en nommant le champ', () => {
 	refuse(VALIDE + 'instance:\n  mail: http://mail.exemple.example\n', '« instance.mail » : adresse https');
 	refuse(VALIDE.replace('nom: { fr: Exemple, en: Example }', 'nom: { en: Example }'), '« nom »');
 	refuse(VALIDE + 'accueil:\n  de: Willkommen.\n', '« accueil.de » : langue inconnue');
+	refuse(VALIDE + 'partenaire: deployer/ecs\n', '« partenaire »');
+	refuse(VALIDE + 'partenaire: [/fr/deployer/ecs/]\n', '« partenaire »');
+});
+
+test('loadClient lit les pages publiques qui citent le client comme partenaire', () => {
+	const dir = dossier({ exemple: VALIDE + 'partenaire: [deployer/ecs]\n' });
+	assert.deepEqual(loadClient('exemple', dir).partenaire, ['deployer/ecs']);
+});
+
+test('citeCommePartenaire : le nom est permis sur ces pages, dans chaque langue, et dans l’index de recherche', () => {
+	const client = { partenaire: ['deployer/ecs'] };
+	assert.equal(citeCommePartenaire(client, 'fr/deployer/ecs/index.html'), true);
+	assert.equal(citeCommePartenaire(client, 'en/deployer/ecs/index.html'), true);
+	assert.equal(citeCommePartenaire(client, 'pagefind/fragment/fr_5b9b8da.pf_fragment'), true);
+	assert.equal(citeCommePartenaire(client, 'fr/modules/mail/index.html'), false);
+	assert.equal(citeCommePartenaire(client, 'fr/deployer/ecs/autre/index.html'), false);
+	assert.equal(citeCommePartenaire(client, '_astro/page.js'), false);
+	assert.equal(citeCommePartenaire({ partenaire: [] }, 'pagefind/fragment/fr_5b9b8da.pf_fragment'), false);
 });
 
 test('loadClient : YAML mal formé, erreur qui nomme le fichier', () => {
