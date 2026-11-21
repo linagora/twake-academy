@@ -8,3 +8,31 @@ vues:
       - { action: cliquer, cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }, delai: 40 }
       - { action: attendre, cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }, delai: 40 }
     pause: 3
+  # Fonctionnalités de la page module (lecture seule : menu et panneaux ouverts, rien n'est modifié).
+  - fichier: fonction-ajouter.png
+    url: https://mmaudet-grist.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }, delai: 40 }
+      - { action: attendre, cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }, delai: 40 }
+      - { action: cliquer, cible: { css: '.test-dp-add-new' } }
+      - { action: attendre, cible: { texte: { fr: Ajouter une page, en: Add page } } }
+    zone: [0, 48, 1120, 630]
+  - fichier: fonction-colonne.png
+    url: https://mmaudet-grist.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }, delai: 40 }
+      - { action: attendre, cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }, delai: 40 }
+      - { action: cliquer, cible: { texte: { fr: En cours, en: In progress } } }
+      - { action: cliquer, cible: { css: '.test-right-opener' } }
+      - { action: cliquer, cible: { css: '.test-right-tab-field' } }
+    pause: 3
+    zone: [600, 48, 1320, 900]
+
+  - fichier: fonction-historique.png
+    url: https://mmaudet-grist.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }, delai: 40 }
+      - { action: attendre, cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }, delai: 40 }
+      - { action: cliquer, cible: { css: '.test-tools-log' } }
+    pause: 3
+    zone: [600, 48, 1320, 500]

@@ -9,7 +9,8 @@ import { LANGUES, ScenarioError } from './scenario.mjs';
 
 export { ScenarioError };
 
-const GESTES = ['cliquer', 'attendre'];
+// saisir : seulement dans un champ de recherche ou de filtre (rien n'est enregistré) ; touche : une touche (Escape…).
+const GESTES = ['cliquer', 'attendre', 'survoler', 'saisir', 'touche'];
 
 export function parseApercu(source) {
 	const a = parse(source) ?? {};
@@ -37,11 +38,20 @@ export function parseApercu(source) {
 		else
 			gestes.forEach((g, j) => {
 				if (!GESTES.includes(g?.action)) erreurs.push(`${chemin}.gestes[${j}].action : ${GESTES.join(' ou ')} attendu`);
-				if (!(g?.cible && typeof g.cible === 'object' && (g.cible.role || g.cible.texte))) erreurs.push(`${chemin}.gestes[${j}].cible : { role, name } ou { texte } attendu`);
+				if (g?.action === 'touche') {
+					if (typeof g.touche !== 'string' || !g.touche) erreurs.push(`${chemin}.gestes[${j}].touche : nom de touche attendu (Escape…)`);
+				} else if (!(g?.cible && typeof g.cible === 'object' && (g.cible.role || g.cible.texte || g.cible.css))) erreurs.push(`${chemin}.gestes[${j}].cible : { role, name }, { texte } ou { css } attendu`);
+				if (g?.action === 'saisir' && !(typeof g.texte === 'string' || (g.texte && LANGUES.every((l) => typeof g.texte[l] === 'string')))) erreurs.push(`${chemin}.gestes[${j}].texte : texte attendu (ou { fr, en })`);
 				// facultatif : geste ignoré si sa cible n'apparaît pas (une bulle « Nouveau » affichée une seule fois).
 				if (g?.facultatif !== undefined && typeof g.facultatif !== 'boolean') erreurs.push(`${chemin}.gestes[${j}].facultatif : true ou false attendu`);
+				// force : clic même si un élément transparent le recouvre (barre d'outils d'un message survolé).
+				if (g?.force !== undefined && typeof g.force !== 'boolean') erreurs.push(`${chemin}.gestes[${j}].force : true ou false attendu`);
 			});
-		return { pause: 2, ...v, gestes: Array.isArray(gestes) ? gestes : [] };
+		// retirer propre à la vue : appliqué après la navigation, en plus du retrait commun.
+		if (v?.retirer !== undefined && !(Array.isArray(v.retirer) && v.retirer.every(selecteur))) erreurs.push(`${chemin}.retirer : liste de sélecteurs CSS attendue`);
+		// style propre à la vue : CSS ajouté après la navigation (par exemple, vider l'affichage d'un champ qui contient un jeton).
+		if (v?.style !== undefined && !(typeof v.style === 'string' && v.style.trim())) erreurs.push(`${chemin}.style : feuille de style CSS attendue`);
+		return { pause: 2, retirer: [], ...v, gestes: Array.isArray(gestes) ? gestes : [] };
 	});
 	const fichiers = vues.map((v) => v.fichier);
 	for (const f of new Set(fichiers.filter((f, i) => fichiers.indexOf(f) !== i))) erreurs.push(`vues : fichier « ${f} » en double`);

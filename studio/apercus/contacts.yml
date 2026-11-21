@@ -20,3 +20,35 @@ vues:
       # Clic neutre sur le titre : le curseur quitte le menu, dont l'infobulle recouvrait le titre.
       - { action: cliquer, cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } } }
     pause: 3
+  # Fonctionnalités de la page module (lecture seule : la fiche, le formulaire et la fenêtre de partage sont ouverts,
+  # jamais enregistrés). L'adresse de Michel, sous « Vous » dans la fenêtre de partage, est retirée de l'affichage.
+  - fichier: fonction-fiche.png
+    url: https://contacts.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { role: button, name: Réessayer }, delai: 4, facultatif: true }
+      - { action: cliquer, cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }, delai: 30 }
+      - { action: cliquer, cible: { role: button, name: CM Camille Martin } }
+      - { action: attendre, cible: { texte: camille.martin@example.com } }
+    pause: 3
+    zone: [0, 0, 1120, 630]
+  - fichier: fonction-creer.png
+    url: https://contacts.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { role: button, name: Réessayer }, delai: 4, facultatif: true }
+      - { action: cliquer, cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }, delai: 30 }
+      - { action: attendre, cible: { role: button, name: CM Camille Martin } }
+      - { action: cliquer, cible: { role: link, name: { fr: Créer, en: Create } } }
+      - { action: attendre, cible: { role: heading, name: { fr: Créer un contact, en: Create contact } } }
+    pause: 2
+    zone: [0, 0, 1280, 860]
+  - fichier: fonction-partager.png
+    url: https://contacts.linagora.com/
+    retirer: ['[role="dialog"] .MuiListItemText-root .MuiTypography-caption']
+    gestes:
+      - { action: cliquer, cible: { role: button, name: Réessayer }, delai: 4, facultatif: true }
+      - { action: cliquer, cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }, delai: 30 }
+      - { action: attendre, cible: { role: button, name: CM Camille Martin } }
+      - { action: cliquer, cible: { css: 'main button:has-text("Partager"), main button:has-text("Share")' } }
+      - { action: attendre, cible: { css: '[role="dialog"]' } }
+    pause: 2
+    zone: [400, 170, 1120, 740]

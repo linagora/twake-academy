@@ -103,6 +103,29 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 ### Signature, Softphonie
 - « Bientôt disponible » : pas de vidéo avant leur disponibilité.
 
+## Fonctionnalités illustrées et vidéos prévues (relevé du 2026-11-21)
+
+Chaque page module a désormais une section « Les fonctionnalités » / « Features » : 3 à 5 fonctions relevées dans l'application, chacune avec sa capture sur données de démo (`fonction-*.png`, studio `npm run apercu`, FR et EN). Les vidéos prévues sont dans le frontmatter des pages (`youtube: A_COMPLETER`, « Bientôt disponible »).
+
+| Module | Fonctions illustrées | Vidéos (✅ tournée · 🎬 prévue) | Nombre |
+|---|---|---|---|
+| Mail | Recherche avancée · Règles de tri · Transfert · Délégation · Préférences (+ 3 pages action) | ✅ Premiers pas · 🎬 Déléguer sa boîte aux lettres · 🎬 Configurer des règles de tri · 🎬 Travailler dans une boîte partagée · 🎬 Rechercher dans ses messages · 🎬 Transférer ses mails vers une autre adresse (+ les 3 vidéos des pages action) | 6 |
+| Drive | Créer et importer · Partager avec des personnes · Partager par lien (date limite, mot de passe) · Organiser · Versions | ✅ Premiers pas · 🎬 Partager par lien sécurisé · 🎬 Synchroniser ses fichiers sur PC · 🎬 Partager un dossier avec des personnes · 🎬 Retrouver une version précédente | 5 |
+| Contacts | Fiche (e-mail, chat, événement) · Créer un contact · Partager un carnet · Importer (vCard, sans capture) | ✅ Premiers pas · 🎬 Créer un contact · 🎬 Partager un carnet d'adresses · 🎬 Importer des contacts | 4 |
+| Agenda | Rendez-vous complet · Plusieurs agendas · Partager et synchroniser (CalDAV, .ics) · Liens de prise de rendez-vous · Paramètres d'affichage | ✅ Premiers pas · 🎬 Gérer plusieurs agendas · 🎬 Synchroniser avec Outlook et Thunderbird · 🎬 Réserver une salle · 🎬 Créer un rendez-vous et inviter des participants · 🎬 Partager son agenda · 🎬 Créer un lien de prise de rendez-vous | 7 |
+| Space | Publier (sondage, annonce, formulaire…) · Accueil de l'espace · Inviter des membres · Créer un espace | ✅ Premiers pas · 🎬 Créer un espace projet · 🎬 Inviter un partenaire externe · 🎬 Publier une annonce ou un sondage · 🎬 Rôles et droits dans un espace | 5 |
+| Chat | Créer une conversation (groupe, fil, espace, diffusion) · Actions sur un message · Fichier du Drive et sondage · Scribe | ✅ Premiers pas · 🎬 Discuter par équipe ou projet · 🎬 Réagir, répondre et créer un thread · 🎬 Partager un fichier du Drive · 🎬 Écrire avec Scribe | 5 |
+| Visio | Créer une réunion (instantanée, planifiée) · Arrière-plans et effets · Outils de réunion (transcription, enregistrement) · Échanges pendant la réunion | ✅ Premiers pas · 🎬 Compte rendu IA d'une réunion · 🎬 Animer un webinar avec sous-groupes · 🎬 Planifier une réunion · 🎬 Flouter ou remplacer son arrière-plan (« Lancer une réunion depuis le navigateur » retirée : c'est la vidéo Premiers pas) | 5 |
+| OnlyOffice | Tableur et présentations · Coédition et révision (onglet Collaboration) · Scribe (capture ajoutée dans sa section) | ✅ Premiers pas · 🎬 Coéditer un document à plusieurs · 🎬 Résumer un document avec Scribe · 🎬 Travailler sur l'ordinateur avec OnlyOffice Desktop | 4 |
+| Assistant IA | L'assistant · Créer ses propres assistants · Scribe dans les éditeurs · Transcript dans Visio | ✅ Premiers pas · 🎬 Résumer et rédiger avec l'IA · 🎬 Créer son propre assistant (la vidéo MCP passe sur la page MCP) | 3 |
+| Docs | Créer une note depuis le Drive · Partager et télécharger (.docx, .pdf) · Épingler, copier en Markdown ou HTML | ✅ Premiers pas · 🎬 Créer une note Docs depuis le Drive · 🎬 Exporter une note en .docx ou en .pdf | 3 |
+| Grist | Ajouter pages, vues et tables · Typer ses colonnes · Historique du document | ✅ Premiers pas · 🎬 Ajouter des pages et des vues · 🎬 Configurer une colonne à choix | 3 |
+| MCP | (page déjà illustrée) | 🎬 Premiers pas avec MCP Twake.ai (schéma animé) · 🎬 Un agent IA qui agit dans Twake : démonstration avec Hermes | 2 |
+
+Total : 52 vidéos de module, dont 11 « Premiers pas » tournées ; 41 restent à produire (dont la vidéo MCP « Premiers pas »), en FR et en EN. S'y ajoutent les 3 vidéos des pages action de Mail (publiées), la présentation générale et les 5 guides transverses.
+
+Non capturées faute de données de démo sûres : la recherche de Drive et de Contacts (résultats réels), la corbeille de Drive, la liste des assistants de Twake AI (un nom de client), la fenêtre de partage de Docs (adresse de Michel).
+
 ## Volume
 
 | Type | Nombre |

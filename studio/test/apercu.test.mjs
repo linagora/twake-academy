@@ -46,8 +46,8 @@ test('page : chemin relatif sous la langue, sans barre initiale', () => {
 	assert.ok(erreurs(valide.replace('page: modules/mail', 'page: /fr/modules/mail/')).some((e) => e.startsWith('page')));
 });
 
-test('seuls cliquer et attendre sont admis, avec une cible', () => {
-	assert.ok(erreurs(valide.replace('action: attendre', 'action: saisir')).some((e) => e.includes('vues[0].gestes[1].action')));
+test('gestes admis seulement, avec une cible', () => {
+	assert.ok(erreurs(valide.replace('action: attendre', 'action: envoyer')).some((e) => e.includes('vues[0].gestes[1].action')));
 	assert.ok(erreurs(valide.replace('{ action: attendre, cible: { role: table, name: Messages } }', '{ action: attendre }')).some((e) => e.includes('vues[0].gestes[1].cible')));
 });
 
@@ -79,4 +79,22 @@ test('retirer : sélecteur par langue accepté', () => {
 test('geste facultatif : booléen attendu', () => {
 	assert.equal(parseApercu(valide.replace('{ action: attendre, cible: { role: table, name: Messages } }', '{ action: cliquer, cible: { texte: OK }, facultatif: true }')).vues[0].gestes[1].facultatif, true);
 	assert.ok(erreurs(valide.replace('{ action: attendre, cible: { role: table, name: Messages } }', '{ action: cliquer, cible: { texte: OK }, facultatif: oui }')).some((e) => e.includes('vues[0].gestes[1].facultatif')));
+});
+
+test('gestes touche, survoler et saisir ; cible par sélecteur CSS', () => {
+	const geste = '{ action: attendre, cible: { role: table, name: Messages } }';
+	assert.equal(parseApercu(valide.replace(geste, '{ action: touche, touche: Escape }')).vues[0].gestes[1].touche, 'Escape');
+	assert.ok(erreurs(valide.replace(geste, '{ action: touche }')).some((e) => e.includes('vues[0].gestes[1].touche')));
+	assert.equal(parseApercu(valide.replace(geste, `{ action: survoler, cible: { css: 'tr button' } }`)).vues[0].gestes[1].cible.css, 'tr button');
+	assert.ok(erreurs(valide.replace(geste, '{ action: saisir, cible: { role: textbox, name: Rechercher } }')).some((e) => e.includes('vues[0].gestes[1].texte')));
+});
+
+test('retirer propre à une vue : liste de sélecteurs, vide par défaut', () => {
+	assert.deepEqual(parseApercu(valide).vues[0].retirer, []);
+	assert.ok(erreurs(valide.replace('pause: 3', 'pause: 3\n    retirer: oui')).some((e) => e.includes('.retirer')));
+});
+
+test('style propre à une vue : texte CSS non vide', () => {
+	assert.equal(parseApercu(valide.replace('pause: 3', 'pause: 3\n    style: "input { color: transparent }"')).vues[0].style, 'input { color: transparent }');
+	assert.ok(erreurs(valide.replace('pause: 3', 'pause: 3\n    style: ""')).some((e) => e.includes('.style')));
 });

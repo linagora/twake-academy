@@ -19,9 +19,38 @@ vues:
       fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966
       en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e
     gestes:
-      - { action: attendre, cible: { role: button, name: { fr: Panneau Scribe, en: Help me write } }, delai: 40 }
+      # Le panneau de Scribe (« Demander à Twake AI ») s'ouvre de lui-même à l'ouverture du document.
+      - { action: attendre, cible: { role: tab, name: Collaboration }, delai: 60 }
       - { action: cliquer, cible: { texte: OK }, delai: 10, facultatif: true }
-      - { action: cliquer, cible: { role: button, name: { fr: Panneau Scribe, en: Help me write } } }
       # Scribe résume le document dans son panneau (génération par l'IA, rien n'est écrit dans le document).
-      - { action: cliquer, cible: { texte: { fr: Résumer, en: Summarize } }, delai: 20 }
+      - { action: cliquer, cible: { texte: { fr: Résumer, en: Summary } }, delai: 30 }
     pause: 30
+  # Fonctionnalités de la page module : le tableur et la présentation du dossier de démo, et l'onglet Collaboration
+  # du compte rendu. Lecture seule : rien n'est saisi.
+  - fichier: fonction-tableur.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-cf3e-7635-9b23-654712271f84
+      en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-f209-7635-aff7-4f432a5548c1
+    gestes:
+      - { action: attendre, cible: { role: tab, name: Collaboration }, delai: 60 }
+      - { action: cliquer, cible: { texte: OK }, delai: 10, facultatif: true }
+    pause: 6
+    zone: [0, 0, 1280, 620]
+  - fichier: fonction-presentation.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-dd25-7635-8949-5e2f3bef7edb
+      en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-fef5-7810-93db-95bd9a4630a4
+    gestes:
+      - { action: attendre, cible: { role: tab, name: Collaboration }, delai: 60 }
+      - { action: cliquer, cible: { texte: OK }, delai: 10, facultatif: true }
+    pause: 6
+  - fichier: fonction-collaboration.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966
+      en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e
+    gestes:
+      - { action: attendre, cible: { role: tab, name: Collaboration }, delai: 60 }
+      - { action: cliquer, cible: { texte: OK }, delai: 10, facultatif: true }
+      - { action: cliquer, cible: { role: tab, name: Collaboration } }
+    pause: 3
+    zone: [0, 0, 1520, 760]

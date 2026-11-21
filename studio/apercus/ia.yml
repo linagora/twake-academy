@@ -13,3 +13,13 @@ vues:
     gestes:
       - { action: attendre, cible: { role: button, name: { fr: Nouveau chat, en: New chat } }, delai: 40 }
     pause: 4
+  # Fonctionnalités de la page module : la fenêtre « Créer un assistant », ouverte puis abandonnée (rien n'est créé).
+  # La liste des assistants (un nom de client) n'est pas capturée : le menu se referme à l'ouverture de la fenêtre.
+  - fichier: fonction-assistant.png
+    url: https://mmaudet-assistant.twake.linagora.com/
+    gestes:
+      - { action: attendre, cible: { role: button, name: { fr: Nouveau chat, en: New chat } }, delai: 40 }
+      - { action: cliquer, cible: { texte: Assistant } }
+      - { action: cliquer, cible: { texte: { fr: Créer un assistant, en: Create Assistant } } }
+      - { action: attendre, cible: { role: dialog } }
+    zone: [440, 150, 1040, 780]

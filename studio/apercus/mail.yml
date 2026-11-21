@@ -20,3 +20,35 @@ vues:
     gestes:
       - { action: attendre, cible: { role: table, name: Messages } }
     pause: 4
+  # Fonctionnalités de la page module (lecture seule : panneau de recherche et fenêtres ouverts, jamais validés ;
+  # les pages de réglages sont vides, sans règle, transfert ni délégué).
+  - fichier: fonction-recherche.png
+    url:
+      fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+      en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+    gestes:
+      - { action: attendre, cible: { role: table, name: Messages }, delai: 30 }
+      - { action: cliquer, cible: { role: button, name: { fr: Recherche avancée, en: Advanced search } } }
+      - { action: attendre, cible: { role: textbox, name: { fr: Sujet, en: Subject } } }
+    zone: [0, 40, 1120, 700]
+  - fichier: fonction-regles.png
+    url: https://mail-ng.linagora.com/settings/email-rules
+    gestes:
+      - { action: cliquer, cible: { css: 'main button:has-text("Créer ma première règle"), main button:has-text("Create your first rule"), main button:has-text("Create my first rule")' }, delai: 30 }
+      - { action: attendre, cible: { role: dialog } }
+    zone: [480, 140, 960, 800]
+  - fichier: fonction-transfert.png
+    url: https://mail-ng.linagora.com/settings/forwarding
+    gestes:
+      - { action: attendre, cible: { role: heading, name: { fr: Adresse de transfert, en: Forwarding } }, delai: 30 }
+    zone: [0, 0, 1120, 700]
+  - fichier: fonction-delegation.png
+    url: https://mail-ng.linagora.com/settings/delegation
+    gestes:
+      - { action: attendre, cible: { role: heading, name: { fr: Délégation, en: Delegation } }, delai: 30 }
+    zone: [0, 0, 1120, 700]
+  - fichier: fonction-preferences.png
+    url: https://mail-ng.linagora.com/settings/preferences
+    gestes:
+      - { action: attendre, cible: { role: heading, name: { fr: Préférences, en: Preferences } }, delai: 30 }
+    zone: [0, 0, 1120, 1080]

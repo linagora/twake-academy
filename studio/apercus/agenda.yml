@@ -12,6 +12,8 @@ retirer:
   - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
   - fr: 'li:has(label[aria-label="Academy demo"])'
     en: 'li:has(label[aria-label="Démo Academy"])'
+  # Agenda personnel de test, retiré de l'affichage (aucune case n'est décochée).
+  - 'li:has(label[aria-label="Studio - Villa"])'
   - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
     en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
 vues:
@@ -23,3 +25,47 @@ vues:
       - { action: cliquer, cible: { role: button, name: { fr: Semaine suivante, en: Next week } } }
       - { action: attendre, cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }, delai: 20 }
     pause: 3
+  # Fonctionnalités de la page module (lecture seule : fenêtres et menus ouverts, jamais enregistrés ; Annuler, Fermer
+  # ou rien). Dans la fenêtre de partage, l'adresse de Michel est retirée et les adresses CalDAV et secrète (jeton)
+  # sont vidées à l'affichage.
+  - fichier: fonction-evenement.png
+    url: https://calendar-ng.linagora.com/calendar
+    gestes:
+      - { action: attendre, cible: { role: button, name: { fr: Aujourd'hui, en: Today } }, delai: 40 }
+      - { action: cliquer, cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } } }
+      - { action: cliquer, cible: { role: button, name: { fr: Développer, en: Expand } } }
+      - { action: attendre, cible: { role: textbox, name: { fr: Lieu, en: Location } } }
+    zone: [440, 90, 1040, 840]
+  - fichier: fonction-agendas.png
+    url: https://calendar-ng.linagora.com/calendar
+    gestes:
+      - { action: cliquer, cible: { role: button, name: { fr: Semaine suivante, en: Next week } }, delai: 40 }
+      - { action: cliquer, cible: { role: button, name: { fr: Semaine suivante, en: Next week } } }
+      - { action: attendre, cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }, delai: 20 }
+      - action: cliquer
+        cible: { css: { fr: 'li:has(label[aria-label="Démo Academy"]) button.MoreBtn', en: 'li:has(label[aria-label="Academy demo"]) button.MoreBtn' } }
+    zone: [0, 50, 1120, 820]
+  - fichier: fonction-partager.png
+    url: https://calendar-ng.linagora.com/calendar
+    retirer: ['[role="dialog"] .MuiTypography-caption']
+    style: '[role="dialog"] input[disabled] { color: transparent !important; -webkit-text-fill-color: transparent !important; }'
+    gestes:
+      - action: cliquer
+        cible: { css: { fr: 'li:has(label[aria-label="Démo Academy"]) button.MoreBtn', en: 'li:has(label[aria-label="Academy demo"]) button.MoreBtn' } }
+        delai: 40
+      - { action: cliquer, cible: { role: menuitem, name: { fr: Partager, en: Share } } }
+      - { action: attendre, cible: { role: tab, name: { fr: Accès, en: Access } } }
+    zone: [560, 180, 800, 720]
+  - fichier: fonction-reservation.png
+    url: https://calendar-ng.linagora.com/calendar
+    gestes:
+      - { action: cliquer, cible: { role: button, name: { fr: Créer un planning de rendez-vous, en: Create appointment schedule } }, delai: 40 }
+      - { action: attendre, cible: { css: '[role="dialog"]' } }
+    zone: [0, 50, 1280, 970]
+  - fichier: fonction-parametres.png
+    url: https://calendar-ng.linagora.com/calendar
+    gestes:
+      - { action: cliquer, cible: { css: 'button[aria-haspopup="menu"][aria-label="Paramètres"], button[aria-haspopup="menu"][aria-label="Settings"]' }, delai: 40 }
+      - { action: cliquer, cible: { role: menuitem, name: { fr: Paramètres, en: Settings } } }
+      - { action: attendre, cible: { role: heading, name: { fr: Choisissez vos jours ouvrés, en: Choose your working days } } }
+    zone: [0, 0, 1120, 780]

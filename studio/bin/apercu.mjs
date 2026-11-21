@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
 import { loadApercu } from '../lib/apercu.mjs';
-import { retraitScript } from '../lib/overlay.mjs';
+import { cssRetrait, retraitScript } from '../lib/overlay.mjs';
 import { ensureSession, naviguer, openBrowser, SessionExpiree } from '../lib/browser.mjs';
 import { SITE_DOCS, STUDIO_DIR } from '../lib/config.mjs';
 import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
@@ -15,18 +15,18 @@ import { rectToBox } from '../lib/geometry.mjs';
 import { changerLangue } from '../lib/langue.mjs';
 import { localiser } from '../lib/scenario.mjs';
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' }, vue: { type: 'string' } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' }, vue: { type: 'string', multiple: true } } });
 const locale = values.langue;
 const brut = await loadApercu(positionals[0]);
 const apercu = localiser(brut, locale);
-const vues = apercu.vues.filter((v) => !values.vue || v.fichier === values.vue);
-if (!vues.length) throw new Error(`Vue inconnue : ${values.vue}`);
+const vues = apercu.vues.filter((v) => !values.vue || values.vue.includes(v.fichier));
+if (!vues.length || (values.vue && vues.length !== values.vue.length)) throw new Error(`Vue inconnue : ${values.vue}`);
 const dir = join(SITE_DOCS, locale, ...apercu.page.split('/'));
 await mkdir(dir, { recursive: true });
 
 const initScript = retraitScript(apercu.retirer);
 
-const dansCadre = (cadre, { role, name, texte, exact = true }) => (role ? cadre.getByRole(role, { name, exact }) : cadre.getByText(texte, { exact })).first();
+const dansCadre = (cadre, { role, name, texte, css, exact = true }) => (css ? cadre.locator(css) : role ? cadre.getByRole(role, { name, exact }) : cadre.getByText(texte, { exact })).first();
 
 /** Cible visible dans la page ou dans un de ses cadres (l'éditeur d'OnlyOffice est un iframe) ; null après le délai. */
 async function trouver(page, cible, delai) {
@@ -52,15 +52,28 @@ try {
 	await ensureSession(page, vues[0].url);
 	if (langueCompte) await changerLangue(page, { ...langueCompte, de: 'fr', vers: locale, timeout: 60000 });
 	for (const vue of vues) {
+		// Chaque vue part d'une page neuve : sans cela, une adresse identique ou qui ne diffère que par son ancre (#)
+		// garderait le menu ouvert ou le document affiché par la vue précédente.
+		if (vue !== vues[0]) await page.goto('about:blank');
 		await naviguer(page, vue.url);
 		await ensureSession(page, vue.url);
+		if (vue.retirer.length) await page.addStyleTag({ content: cssRetrait(vue.retirer) });
+		if (vue.style) await page.addStyleTag({ content: vue.style });
 		for (const geste of vue.gestes) {
+			if (geste.action === 'touche') {
+				await page.keyboard.press(geste.touche);
+				await page.waitForTimeout(800);
+				continue;
+			}
 			const cible = await trouver(page, geste.cible, geste.delai ?? 15);
 			if (!cible) {
 				if (geste.facultatif) continue;
 				throw new Error(`Cible introuvable : ${JSON.stringify(geste.cible)}`);
 			}
-			if (geste.action === 'cliquer') await cible.click();
+			if (geste.action === 'cliquer') await cible.click({ force: geste.force === true });
+			else if (geste.action === 'survoler') await cible.hover();
+			else if (geste.action === 'saisir') await cible.pressSequentially(geste.texte, { delay: 60 });
+			if (geste.action !== 'attendre') await page.waitForTimeout(geste.apres ?? 800);
 		}
 		await page.waitForTimeout(vue.pause * 1000);
 		const image = await page.screenshot(vue.zone ? { clip: rectToBox(vue.zone) } : {});

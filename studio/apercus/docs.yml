@@ -12,3 +12,21 @@ vues:
       - { action: cliquer, cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }, delai: 40 }
       - { action: attendre, cible: { texte: { fr: Décisions, en: Decisions } }, delai: 20 }
     pause: 3
+  # Fonctionnalités de la page module : la fenêtre de téléchargement (fermée sans télécharger) et le menu « … »
+  # (rien n'est copié ni supprimé). La fenêtre de partage n'est pas capturée : elle montre l'adresse de Michel.
+  - fichier: fonction-telecharger.png
+    url: https://mmaudet-docs.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }, delai: 40 }
+      - { action: attendre, cible: { texte: { fr: Décisions, en: Decisions } }, delai: 20 }
+      - { action: cliquer, cible: { css: 'button:has-text("download")' } }
+      - { action: attendre, cible: { role: dialog } }
+    zone: [560, 340, 800, 460]
+  - fichier: fonction-plus.png
+    url: https://mmaudet-docs.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }, delai: 40 }
+      - { action: attendre, cible: { texte: { fr: Décisions, en: Decisions } }, delai: 20 }
+      - { action: cliquer, cible: { css: 'button:has-text("more_horiz")' } }
+      - { action: attendre, cible: { role: menu } }
+    zone: [700, 90, 1000, 440]

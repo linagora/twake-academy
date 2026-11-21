@@ -19,3 +19,49 @@ vues:
     gestes:
       - { action: attendre, cible: { texte: { fr: Démo Academy, en: Academy demo } } }
     pause: 6
+  # Fonctionnalités de la page module (lecture seule : menus et fenêtres ouverts, jamais validés ; aucun lien de
+  # partage n'est créé, « Copier le lien » et « Valider » ne sont pas cliqués).
+  - fichier: fonction-creer.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+      en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+    gestes:
+      - { action: attendre, cible: { css: 'tbody tr' }, delai: 30 }
+      - { action: cliquer, cible: { role: button, name: { fr: Créer, en: Create } } }
+    zone: [0, 0, 1120, 630]
+  - fichier: fonction-partager.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+      en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+    gestes:
+      - { action: attendre, cible: { css: 'tbody tr' }, delai: 30 }
+      - { action: cliquer, cible: { role: button, name: { fr: Partager, en: Share } } }
+      - { action: attendre, cible: { css: '[role="dialog"] button.MuiIconButton-root.large' } }
+    zone: [400, 220, 1120, 630]
+  - fichier: fonction-lien.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+      en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+    gestes:
+      - { action: attendre, cible: { css: 'tbody tr' }, delai: 30 }
+      - { action: cliquer, cible: { role: button, name: { fr: Partager, en: Share } } }
+      # Paramètres du lien de partage (roue dentée, seul grand bouton-icône de la fenêtre).
+      - { action: cliquer, cible: { css: '[role="dialog"] button.MuiIconButton-root.large' } }
+    zone: [400, 220, 1120, 630]
+  - fichier: fonction-organiser.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+      en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+    gestes:
+      - { action: attendre, cible: { css: 'tbody tr' }, delai: 30 }
+      - action: cliquer
+        cible: { css: { fr: 'tr:has(a[href*="01a1fdb5-bc27"]) button', en: 'tr:has(a[href*="01a1fdb5-f209"]) button' } }
+    zone: [240, 150, 1680, 830]
+  - fichier: fonction-versions.png
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6/file/01a1fdb5-bc27-7810-8a77-19dd008cb966/revision
+      en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad/file/01a1fdb5-ec30-7635-8a9e-ae44199ef45e/revision
+    gestes:
+      - { action: attendre, cible: { css: '[role="dialog"]' } }
+    pause: 3
+    zone: [400, 225, 1120, 630]

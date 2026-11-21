@@ -16,3 +16,41 @@ vues:
     gestes:
       - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
     pause: 3
+  # Fonctionnalités de la page module (lecture seule : menus ouverts, rien n'est envoyé ni créé). La page « Créer »
+  # liste de vrais interlocuteurs sous les types de conversation : la vue est recadrée au-dessus de cette liste.
+  - fichier: fonction-actions.png
+    url:
+      fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+      en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
+      - { action: survoler, cible: { css: '[data-testid="message"] >> nth=1' } }
+      - { action: cliquer, cible: { css: '[data-testid="message"]:hover [data-testid="message-more"]' }, force: true }
+      - { action: attendre, cible: { role: menu } }
+    zone: [900, 300, 1020, 560]
+  - fichier: fonction-scribe.png
+    url:
+      fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+      en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
+      - { action: cliquer, cible: { role: button, name: Scribe } }
+    zone: [360, 640, 1560, 440]
+  - fichier: fonction-ajouter.png
+    url:
+      fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+      en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
+      - { action: cliquer, cible: { css: 'main button[aria-label="Ajouter"], main button[aria-label="Add"]' } }
+      - { action: attendre, cible: { role: menu } }
+    zone: [360, 640, 1560, 440]
+  - fichier: fonction-creer.png
+    url:
+      fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+      en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
+      - { action: cliquer, cible: { css: '[data-testid="create-room"]' } }
+      - { action: attendre, cible: { texte: { fr: Nouvelle diffusion, en: New broadcast } } }
+    zone: [360, 140, 1200, 295]

@@ -16,6 +16,12 @@ videos:
     titre: { fr: "Synchroniser avec Outlook et Thunderbird", en: "Sync with Outlook and Thunderbird" }
   - youtube: A_COMPLETER
     titre: { fr: "Réserver une salle", en: "Book a room" }
+  - youtube: A_COMPLETER
+    titre: { fr: "Créer un rendez-vous et inviter des participants", en: "Create an event and invite attendees" }
+  - youtube: A_COMPLETER
+    titre: { fr: "Partager son agenda", en: "Share your calendar" }
+  - youtube: A_COMPLETER
+    titre: { fr: "Créer un lien de prise de rendez-vous", en: "Create a booking link" }
 sidebar:
   order: 6
 ---
@@ -35,4 +41,38 @@ import Videos from '../../../../../components/Videos.astro';
 
 </Essentiel>
 
+## Aperçu
+
 ![Twake Calendar en vue semaine, sur un agenda de démonstration : cinq rendez-vous fictifs du 30 novembre au 4 décembre](./apercu-web.png "Twake Calendar en vue semaine, sur un agenda de démonstration")
+
+## Les fonctionnalités
+
+### Créer un rendez-vous
+
+**Créer** ouvre un nouveau rendez-vous ; **Développer** affiche le formulaire complet : date et heure, journée entière, répétition, fuseau horaire, participants, visioconférence, description, fichiers du Drive, lieu, agenda, notification, disponibilité affichée (**M’afficher comme**) et visibilité.
+
+![Le formulaire complet d’un nouveau rendez-vous dans Twake Calendar : titre, date et heure, répétition, participants, visioconférence, description, fichiers du Drive, lieu, agenda, notification, disponibilité et visibilité](./fonction-evenement.png "Le formulaire complet d’un rendez-vous")
+
+### Gérer plusieurs agendas
+
+Le volet de gauche réunit vos calendriers, les calendriers partagés, d’autres calendriers et les calendriers d’équipe. Le menu d’un calendrier le masque, le modifie, le partage, l’imprime ou le supprime. **Vérifier la disponibilité** aide à trouver un créneau.
+
+![Le volet des agendas de Twake Calendar, avec le menu d’un calendrier de démonstration : Masquer, Modifier, Partager, Imprimer l’agenda et Supprimer](./fonction-agendas.png "Gérer ses agendas")
+
+### Partager et synchroniser un agenda
+
+**Partager** accorde des droits d’accès à des personnes. La même fenêtre donne l’adresse CalDAV, pour synchroniser l’agenda avec un autre logiciel ou un téléphone, une URL secrète de consultation, que l’on peut réinitialiser, et l’export au format iCalendar (.ics).
+
+![L’onglet Accès d’un calendrier de démonstration : droits d’accès, accès CalDAV, URL secrète et export du calendrier ; les adresses sont masquées sur la capture](./fonction-partager.png "Partager et synchroniser un agenda")
+
+### Proposer des créneaux de rendez-vous
+
+**Liens de réservation** crée un lien de prise de rendez-vous : durée des créneaux, horaires réguliers jour par jour et couleur.
+
+![La fenêtre Créer un lien de prise de rendez-vous : nom du planning, durée du créneau, horaires réguliers du lundi au dimanche et couleur](./fonction-reservation.png "Un lien de prise de rendez-vous")
+
+### Régler l’affichage
+
+**Paramètres** règle le thème, le fuseau horaire, les jours ouvrés, l’affichage des événements déclinés et des numéros de semaine, et les raccourcis clavier ; un onglet **Notifications** complète ces réglages.
+
+![Les paramètres de Twake Calendar : thème, fuseau horaire, jours ouvrés et options d’affichage](./fonction-parametres.png "Les paramètres de Twake Calendar")

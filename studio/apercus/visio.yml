@@ -11,3 +11,31 @@ vues:
       - { action: cliquer, cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } } }
       - { action: cliquer, cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }, delai: 30 }
     pause: 4
+  # Fonctionnalités de la page module. Chaque vue ouvre une réunion instantanée éphémère, comme l'aperçu ; rien n'est
+  # enregistré ni transcrit (les outils sont seulement affichés) ; le flou d'arrière-plan reste local au navigateur.
+  - fichier: fonction-creer.png
+    url: https://mmaudet-visio.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }, delai: 40 }
+      - { action: attendre, cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } } }
+    zone: [280, 160, 1280, 560]
+  - fichier: fonction-effets.png
+    url: https://mmaudet-visio.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }, delai: 40 }
+      - { action: cliquer, cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } } }
+      - { action: cliquer, cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }, delai: 30 }
+      - { action: cliquer, cible: { role: button, name: { fr: Plus d'options, en: More Options } } }
+      - { action: cliquer, cible: { role: menuitem, name: { fr: Arrière-plans et effets, en: Backgrounds and Effects } } }
+      # Flou d'arrière-plan (réglage local au navigateur du studio, retiré après l'aperçu).
+      - { action: cliquer, cible: { role: button, name: { fr: Flouter l'arrière-plan, en: Blur your background } }, facultatif: true, delai: 5 }
+    pause: 4
+  - fichier: fonction-outils.png
+    url: https://mmaudet-visio.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }, delai: 40 }
+      - { action: cliquer, cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } } }
+      - { action: cliquer, cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }, delai: 30 }
+      - { action: cliquer, cible: { role: button, name: { fr: Afficher les outils de réunion, en: Show more tools } } }
+      - { action: attendre, cible: { css: 'aside, [role="complementary"]' } }
+    pause: 3
