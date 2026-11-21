@@ -36,9 +36,9 @@ etapes:
     titre: { fr: Naviguez, en: Find your way }
     voix:
       fr: "À gauche : votre Drive, les fichiers récents, ceux que l'on partage avec vous, et la corbeille."
-      en: "On the left: your Drive, recent files, files shared with you, and the trash."
+      en: "On the left: your Drive, recent files, files shared with you, and the bin."
     action: montrer
-    cible: { role: link, name: { fr: Récents, en: Recent } }
+    cible: { role: link, name: { fr: Récents, en: Recents } }
     duree: 4
   - id: creer
     titre: { fr: Créez, en: Create }

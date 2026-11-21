@@ -63,10 +63,12 @@ try {
 	code = error instanceof RemiseEnEtatError ? 2 : error instanceof SessionExpiree ? 3 : 1;
 } finally {
 	if (langueChangee) {
-		// La page des paramètres du compte répond parfois lentement : trois essais avant d'alerter.
+		// La page des paramètres du compte répond parfois lentement : trois essais avant d'alerter, chacun dans
+		// un onglet neuf (l'onglet du tournage, après une longue prise, restait parfois bloqué sur les paramètres).
 		for (let essai = 1; essai <= 3; essai++) {
 			try {
-				await changerLangue(page, { ...langueCompte, de: locale, vers: 'fr', timeout: 60000 });
+				const onglet = await context.newPage().catch(() => page);
+				await changerLangue(onglet, { ...langueCompte, de: locale, vers: 'fr', timeout: 60000 });
 				console.log('Compte Twake remis en français.');
 				break;
 			} catch (error) {
