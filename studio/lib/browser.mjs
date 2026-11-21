@@ -22,10 +22,11 @@ async function couperBulles(profileDir) {
 	await writeFile(fichier, JSON.stringify(prefs));
 }
 
-export async function openBrowser({ url, mode, locale = 'fr', display = DISPLAY, profileDir = PROFILE_DIR, sessionFile = SESSION_FILE, initScript }) {
+export async function openBrowser({ url, mode, locale = 'fr', display = DISPLAY, profileDir = PROFILE_DIR, sessionFile = SESSION_FILE, initScript, argsExtra = [] }) {
 	const lang = locale === 'en' ? 'en-US' : 'fr-FR';
 	const args = ['--window-position=0,0', `--window-size=${SCREEN.width + 1},${SCREEN.height + 1}`, `--lang=${lang}`, '--no-first-run', '--disable-session-crashed-bubble'];
 	if (mode === 'tournage') args.push('--kiosk');
+	args.push(...argsExtra);
 	await couperBulles(profileDir);
 	const context = await chromium.launchPersistentContext(profileDir, {
 		headless: false,

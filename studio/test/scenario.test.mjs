@@ -100,6 +100,11 @@ test('url : une adresse ou une par langue', () => {
 	assert.ok(erreurs(base.replace('en: https://exemple.test/en', 'en: exemple')).some((e) => e.startsWith('url')));
 });
 
+test('camera_factice : fichier .mjpeg ou .y4m', () => {
+	assert.deepEqual(erreurs(valide.replace('masques:', 'camera_factice: out/camera/webcam.mjpeg\nmasques:')), []);
+	assert.ok(erreurs(valide.replace('masques:', 'camera_factice: webcam.mp4\nmasques:')).some((e) => e.includes('camera_factice')));
+});
+
 test('montrer demande une cible', () => {
 	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: montrer, cible: { role: navigation, name: Dossiers } }");
 	assert.deepEqual(erreurs(base), []);

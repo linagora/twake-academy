@@ -3,7 +3,8 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { captureDir, DISPLAY, FPS, outDir, SCREEN } from '../lib/config.mjs';
+import { existsSync } from 'node:fs';
+import { captureDir, DISPLAY, FPS, outDir, SCREEN, STUDIO_DIR } from '../lib/config.mjs';
 import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
 import { ensureSession, naviguer, openBrowser, SessionExpiree } from '../lib/browser.mjs';
 import { changerLangue } from '../lib/langue.mjs';
@@ -43,7 +44,11 @@ const langueCompte = locale !== 'fr' && scenario.langue_compte;
 let langueChangee = false;
 const calque = overlayScript(scenario.masques.filter((m) => m.css).map((m) => (m.sauf ? { css: m.css, sauf: m.sauf } : m.css)));
 const initScript = `${calque};\n${retraitScript(localiser(scenario.retirer, locale))}`;
-const { context, page } = await openBrowser({ url: adresse, mode: 'tournage', locale, initScript }).catch(fermerEcranSiEchec(xvfb));
+// Webcam factice (Visio) : Chromium lit la vidéo du scénario à la place d'une caméra et accepte l'accès sans demander.
+const camera = scenario.camera_factice ? join(STUDIO_DIR, scenario.camera_factice) : null;
+if (camera && !existsSync(camera)) throw new Error(`Webcam factice introuvable : ${camera} (voir donnees/visio-camera.md)`);
+const argsExtra = camera ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${camera}`] : [];
+const { context, page } = await openBrowser({ url: adresse, mode: 'tournage', locale, initScript, argsExtra }).catch(fermerEcranSiEchec(xvfb));
 try {
 	await ensureSession(page, adresse);
 	// Mail suit la langue du compte Twake : on la bascule pour le tournage, puis on la remet en français (finally).

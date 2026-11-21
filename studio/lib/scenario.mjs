@@ -135,6 +135,8 @@ export function parseScenario(source) {
 		if (!/^https:\/\//.test(s.langue_compte?.url ?? '')) erreurs.push('langue_compte.url : adresse https attendue');
 		if (!LANGUES.every((l) => typeof s.langue_compte?.libelles?.[l] === 'string')) erreurs.push(`langue_compte.libelles : libellé attendu pour ${LANGUES.join(' et ')}`);
 	}
+	// camera_factice : vidéo MJPEG ou Y4M (chemin depuis studio/) jouée par Chromium à la place d'une webcam.
+	if (s.camera_factice !== undefined && !(typeof s.camera_factice === 'string' && /\.(mjpeg|y4m)$/.test(s.camera_factice))) erreurs.push('camera_factice : fichier .mjpeg ou .y4m attendu');
 	if (s.apercu !== undefined && !ids.includes(s.apercu)) erreurs.push(`apercu : identifiant d'étape attendu (« ${s.apercu} » inconnu)`);
 	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, true);
 	// facultatif : un échec est noté et la remise continue ; controle : valeurs attendues dans la réponse JMAP.

@@ -1,0 +1,86 @@
+# Visio › Premiers pas avec Twake Visio : réunion instantanée (éphémère, personne d'autre n'y entre), filmée avec une
+# webcam factice (out/camera/webcam-visio.mjpeg, séquence Pexels libre de droits : donnees/visio-camera.md), puis quittée
+# (accord de Michel le 2026-11-21). Aucune donnée réelle : seul le lien de la réunion, jamais affiché en clair.
+# Visio s'affiche dans un cadre (meet.linagora.com) : le studio y cherche les cibles.
+# Libellés relevés le 2026-11-21. Visio suit sa propre langue (paramètres d'une réunion › Général › Langue de
+# l'application), pas celle du compte : la prise anglaise la passe en anglais avant et la remet en français après.
+id: visio/premiers-pas
+url: https://mmaudet-visio.twake.linagora.com/
+titre: { fr: Premiers pas avec Twake Visio, en: Getting started with Twake Visio }
+page: { fr: /fr/modules/visio/, en: /en/modules/visio/ }
+apercu: reunion
+camera_factice: out/camera/webcam-visio.mjpeg
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: creer
+    titre: { fr: Créez une réunion, en: Create a meeting }
+    voix:
+      fr: Bienvenue dans Twake Visio. Pour lancer une réunion, cliquez sur Créer une réunion.
+      en: Welcome to Twake Visio. To start a meeting, click Create a meeting.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    duree: 4
+  - id: instantanee
+    titre: { fr: Maintenant ou plus tard, en: Now or later }
+    voix:
+      fr: Démarrez-la tout de suite, ou programmez-la pour une date ultérieure.
+      en: Start it right away, or schedule it for a later date.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } }
+    duree: 4
+  - id: reunion
+    titre: { fr: Votre réunion est prête, en: Your meeting is ready }
+    voix:
+      fr: Votre réunion est prête. Copiez le lien et partagez-le avec vos invités.
+      en: Your meeting is ready. Copy the link and share it with your guests.
+    action: montrer
+    cible: { role: button, name: { fr: Copier les informations, en: Copy information } }
+    delai: 30
+    duree: 4
+  - id: fermer-modale
+    titre: { fr: Votre réunion est prête, en: Your meeting is ready }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }
+    duree: 1
+  - id: micro
+    titre: { fr: Micro et caméra, en: Microphone and camera }
+    voix:
+      fr: En bas, coupez ou rallumez votre micro et votre caméra.
+      en: At the bottom, mute or unmute your microphone and camera.
+    action: montrer
+    cible: { role: button, name: { fr: Désactiver le micro (Ctrl+d), en: Disable microphone (Ctrl+d) } }
+    duree: 4
+  - id: partage
+    titre: { fr: "Partagez, réagissez", en: Share and react }
+    voix:
+      fr: Partagez votre écran, levez la main ou envoyez une réaction.
+      en: Share your screen, raise your hand or send a reaction.
+    action: montrer
+    cible: { role: button, name: { fr: Partager l'écran, en: Share screen } }
+    duree: 4
+  - id: panneaux
+    titre: { fr: Discussion et participants, en: Chat and participants }
+    voix:
+      fr: À droite, la discussion, la liste des participants et les outils de la réunion.
+      en: On the right are the chat, the participants list and the meeting tools.
+    action: montrer
+    cible: { role: button, name: { fr: Afficher les participants, en: See everyone } }
+    duree: 4
+  - id: quitter
+    titre: { fr: Quittez la réunion, en: Leave the meeting }
+    voix:
+      fr: Quand vous avez terminé, quittez la réunion. Bonne découverte !
+      en: When you are done, leave the meeting. Enjoy!
+    action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    duree: 4
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    si: { role: button, name: { fr: Quitter, en: Leave } }

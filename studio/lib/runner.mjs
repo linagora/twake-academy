@@ -18,20 +18,34 @@ export class RemiseEnEtatError extends Error {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const secondes = () => performance.now() / 1000;
 
-async function trouver(page, cible, timeout) {
-	if (cible.rect) return { box: rectToBox(cible.rect) };
+// Les applications ouvertes dans la coquille Twake (Visio, Docs, Grist…) s'affichent dans un cadre (iframe) :
+// la cible est cherchée dans la page et dans chacun de ses cadres.
+function localiserDans(cadre, cible) {
 	const exact = cible.exact ?? true;
 	// « dans » délimite la recherche à un conteneur : deux boutons « Choisir une date », l'un dans « Début : », l'autre dans « Fin : ».
-	const racine = cible.dans ? page.getByRole(cible.dans.role, { name: cible.dans.name, exact: true }) : page;
-	const loc = cible.role ? racine.getByRole(cible.role, { name: cible.name, exact }) : racine.getByText(cible.texte, { exact });
-	const nom = (cible.role ? `${cible.role} « ${cible.name} »` : `texte « ${cible.texte} »`) + (cible.dans ? ` dans ${cible.dans.role} « ${cible.dans.name} »` : '');
-	try {
-		await loc.first().waitFor({ state: 'visible', timeout });
-	} catch {
-		throw new Error(`Cible introuvable : ${nom}`);
+	const racine = cible.dans ? cadre.getByRole(cible.dans.role, { name: cible.dans.name, exact: true }) : cadre;
+	return cible.role ? racine.getByRole(cible.role, { name: cible.name, exact }) : racine.getByText(cible.texte, { exact });
+}
+
+async function visiblesDans(page, cible) {
+	for (const cadre of page.frames()) {
+		const visibles = [];
+		for (const l of await localiserDans(cadre, cible).all().catch(() => [])) if (await l.isVisible().catch(() => false)) visibles.push(l);
+		if (visibles.length) return visibles;
 	}
-	const visibles = [];
-	for (const l of await loc.all()) if (await l.isVisible()) visibles.push(l);
+	return [];
+}
+
+async function trouver(page, cible, timeout) {
+	if (cible.rect) return { box: rectToBox(cible.rect) };
+	const nom = (cible.role ? `${cible.role} « ${cible.name} »` : `texte « ${cible.texte} »`) + (cible.dans ? ` dans ${cible.dans.role} « ${cible.dans.name} »` : '');
+	const fin = Date.now() + timeout;
+	let visibles = await visiblesDans(page, cible);
+	while (!visibles.length) {
+		if (Date.now() > fin) throw new Error(`Cible introuvable : ${nom}`);
+		await sleep(250);
+		visibles = await visiblesDans(page, cible);
+	}
 	if (visibles.length > 1) throw new Error(`Cible ambiguë : ${visibles.length} éléments ${nom}`);
 	// Cible plus bas dans une longue liste : on la fait défiler au centre de l'écran, pour que ce qui
 	// l'entoure reste visible (sans effet si elle est déjà entièrement à l'écran).
@@ -45,9 +59,7 @@ async function trouver(page, cible, timeout) {
 /** La cible est-elle affichée maintenant (sans attendre) ? */
 async function visible(page, cible) {
 	if (cible.rect) return true; // un rectangle est toujours « affiché »
-	const loc = cible.role ? page.getByRole(cible.role, { name: cible.name, exact: cible.exact ?? true }) : page.getByText(cible.texte, { exact: cible.exact ?? true });
-	for (const l of await loc.all()) if (await l.isVisible()) return true;
-	return false;
+	return (await visiblesDans(page, cible)).length > 0;
 }
 
 export async function masquer(page, masques, timeout) {
