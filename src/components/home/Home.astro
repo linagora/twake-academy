@@ -95,6 +95,7 @@ const paths = PATHS.map((item) => ({
 									<a class:list={['kb-hero__tile', { 'kb-hero__tile--bientot': entry.module.bientot }]} href={entry.href}>
 										<ModuleIcon module={entry.module.key} size={48} class="kb-hero__tile-icon" />
 										<span class="kb-hero__tile-name">{localized(entry.module.name, locale)}</span>
+										{entry.module.bientot && <span class="kb-hero__tile-bientot">{t('kb.module.bientotCourt')}</span>}
 									</a>
 								</li>
 							))}
@@ -349,6 +350,17 @@ const paths = PATHS.map((item) => ({
 	}
 	.kb-hero__tile--bientot :global(.kb-module-icon) {
 		opacity: 0.6;
+	}
+	/* Pastille « Bientôt » : mêmes couleurs que sur les cartes de module (contraste AA). */
+	.kb-hero__tile-bientot {
+		padding: 2px 8px;
+		border-radius: 999px;
+		background: var(--kb-pink-50);
+		color: var(--kb-red-dark);
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1.4;
+		white-space: nowrap;
 	}
 	.kb-hero__tile-name {
 		font-size: 14px;

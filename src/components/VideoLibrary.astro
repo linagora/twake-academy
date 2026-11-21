@@ -6,6 +6,7 @@
  */
 import VideoThumb from './VideoThumb.astro';
 import { localized, MODULES } from '../data/modules';
+import { LINKS } from '../config/site';
 import { allVideos, embedUrl } from '../lib/videos';
 
 const route = Astro.locals.starlightRoute;
@@ -34,6 +35,14 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 				<p class="kb-library__eyebrow">{t('kb.library.eyebrow')}</p>
 				<h1 id="_top">{t('kb.library.heading')}</h1>
 				<p class="kb-library__lead">{t('kb.library.lead')}</p>
+				{
+					LINKS.youtube && (
+						<p class="kb-library__channel">
+							{t('kb.library.channel')}{' '}
+							<a href={LINKS.youtube} rel="noopener">{t('kb.library.channelLink')}</a>
+						</p>
+					)
+				}
 				{
 					videos.map((video, index) => (
 						<div class="kb-library__now" data-for-index={index} hidden={index !== 0}>
@@ -188,6 +197,18 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 		font-size: 17px;
 		line-height: 1.6;
 		color: var(--kb-on-navy-2);
+	}
+	.kb-library__channel {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--kb-on-navy-2);
+	}
+	.kb-library__channel a {
+		color: #fff;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 	.kb-library__now {
 		display: flex;

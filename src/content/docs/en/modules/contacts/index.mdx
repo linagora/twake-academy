@@ -1,0 +1,45 @@
+---
+title: Twake Contacts
+description: The Twake.ai address books, in your browser and on your phone.
+audience: public
+module: contacts
+tagline: Find your contacts everywhere.
+tags: [Address books, CardDAV, Mobile]
+sidebar:
+  order: 3
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+## Key points
+
+<Essentiel icones="recherche, document, mobile, ia">
+
+- **Search**: search for people and contacts from the web app.
+- **vCard import**: import your existing contacts in vCard format.
+- **On your phone**: contacts synchronised to your mobile, to read them directly in your native apps.
+- **In your AI agents**: the « Calendar and contacts » MCP server gives access to your CardDAV address books.
+
+</Essentiel>
+
+## Overview
+
+Twake Contacts is the Twake.ai contact management app. It shares its technical base with the [Twake Calendar](/en/modules/agenda/) app and shows changes to your address books in real time.
+
+[TO BE COMPLETED: screenshots of the app on demo contacts, web and mobile]
+
+## On your phone
+
+Twake Sync synchronises your contacts and calendars to your mobile, so you read them directly in your native apps.
+
+[TO BE COMPLETED: installing and setting up Twake Sync]
+
+## In your AI agents
+
+The « Calendar and contacts » [Twake.ai MCP](/en/modules/mcp/) server (CalDAV, CardDAV) lets an AI assistant read and update your address books, with your approval for every write.
+
+## Technologies used
+
+Twake Contacts is free software developed by LINAGORA, under the AGPL v3 license. Its web app (React, TypeScript) relies on esn-sabre, LINAGORA's CalDAV and CardDAV server, which hosts the address books.
+
+Links: [Twake Contacts source code](https://github.com/linagora/twake-contacts-frontend) · [esn-sabre](https://github.com/linagora/esn-sabre)
