@@ -74,7 +74,7 @@ Centraliser dans un seul fichier de données (`src/data/modules.ts`) : clé, nom
 | Table des matières | Liens avec filet gauche 2 px, actif en rouge | `Module.html` |
 | Encadré info | Fond `--kb-info-bg`, icône info marine | `Module.html` |
 | Cartes de parcours | Deux blanches + une marine (DSI) | `Main.html` |
-| Menu mobile | Plein écran, sélecteur de langue en deux boutons, liens 20 px en Inter Tight, puces de modules, bouton marine en bas | `Mobile-Menu.html` |
+| Menu mobile | Plein écran, sélecteur de langue en deux boutons, liens 20 px en Inter Tight, rubriques de la barre latérale en cibles de 48 px (remplacent les puces de modules), défilement jusqu'à la page courante à l'ouverture, bouton marine en bas | `Mobile-Menu.html` (adapté, voir DECISIONS) |
 
 Éviter : dégradés décoratifs, cartes à bordure gauche colorée, emoji, ombres partout.
 

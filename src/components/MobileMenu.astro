@@ -1,20 +1,20 @@
 ---
 /**
  * Menu mobile plein écran (API popover : fonctionne sans JavaScript).
- * Langue, navigation principale, puces de modules, accès collaborateurs.
+ * Langue, navigation principale, rubriques du menu (comme la barre latérale), accès collaborateurs.
+ * À l'ouverture, le menu défile jusqu'à la page courante si elle est hors de vue.
  */
 import Brand from './Brand.astro';
 import Icon from './Icon.astro';
+import Rubriques from './Rubriques.astro';
 import { BUILD_KIND } from '../config/site';
 import { DEFAULT_LOCALE, LOCALE_ENTRIES, languageSwitchHref, pagesById } from '../lib/pages';
-import { moduleEntries, navLinks, signOutUrl, spacesPath, spacesUrl } from '../lib/navigation';
-import { localized } from '../data/modules';
+import { navLinks, signOutUrl, spacesPath, spacesUrl } from '../lib/navigation';
 
 const { locale = 'fr', entry } = Astro.locals.starlightRoute;
 const t = Astro.locals.t;
 const pages = await pagesById();
 const links = navLinks(pages, locale, Astro.url.pathname);
-const modules = moduleEntries(pages, locale).map((entry) => ({ href: entry.href, label: localized(entry.module.name, locale) }));
 const locales = LOCALE_ENTRIES;
 ---
 
@@ -65,20 +65,10 @@ const locales = LOCALE_ENTRIES;
 			)
 		}
 
-		{
-			modules.length > 0 && (
-				<section class="kb-menu__section">
-					<h2 class="kb-eyebrow-grey">{t('kb.menu.modules')}</h2>
-					<ul class="kb-menu__chips">
-						{modules.map((module) => (
-							<li>
-								<a href={module.href}>{module.label}</a>
-							</li>
-						))}
-					</ul>
-				</section>
-			)
-		}
+		<section class="kb-menu__section">
+			<h2 class="kb-eyebrow-grey">{t('kb.menu.rubriques')}</h2>
+			<Rubriques variante="menu" />
+		</section>
 	</div>
 
 	<div class="kb-menu__foot">
@@ -103,6 +93,20 @@ const locales = LOCALE_ENTRIES;
 		}
 	</div>
 </div>
+
+<script>
+	const menu = document.getElementById('kb-menu');
+	menu?.addEventListener('toggle', (event) => {
+		if ((event as ToggleEvent).newState !== 'open') return;
+		const body = menu.querySelector<HTMLElement>('.kb-menu__body');
+		const current = body?.querySelector<HTMLElement>('.kb-sidebar [aria-current="page"]');
+		if (!body || !current) return;
+		const top = current.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+		if (top + current.offsetHeight > body.scrollTop + body.clientHeight) {
+			body.scrollTop = top - (body.clientHeight - current.offsetHeight) / 2;
+		}
+	});
+</script>
 
 <style>
 	.kb-menu {
@@ -209,27 +213,6 @@ const locales = LOCALE_ENTRIES;
 	}
 	.kb-menu__nav :global(svg) {
 		color: #8a93a6;
-	}
-	.kb-menu__chips {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-	}
-	.kb-menu__chips a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		font-size: 14px;
-		font-weight: 500;
-		color: var(--kb-navy);
-		background: var(--kb-bg-soft);
-		border: 1px solid var(--kb-border);
-		border-radius: 999px;
-		padding: 0 14px;
-		text-decoration: none;
 	}
 	.kb-menu__foot {
 		flex: 0 0 auto;

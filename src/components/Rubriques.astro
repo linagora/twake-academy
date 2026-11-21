@@ -1,0 +1,114 @@
+---
+/**
+ * Rubriques du menu, partagées par la barre latérale et le menu mobile : rubriques repliables
+ * sur fond gris, seule celle de la page courante est ouverte (fond rose, texte rouge) ; une
+ * rubrique d'une seule page est un lien direct. Sous-pages repliables avec filet gauche,
+ * cadenas sur les pages internes. Variante « menu » : cibles agrandies pour le tactile.
+ */
+import Icon from './Icon.astro';
+import SidebarList from './SidebarList.astro';
+import { rubriques } from '../lib/sidebar';
+import { pagesById, splitPathname } from '../lib/pages';
+
+interface Props {
+	variante?: 'barre' | 'menu';
+}
+
+const { variante = 'barre' } = Astro.props;
+// Modules déjà renommés et rangés par le middleware de route (src/route-data.ts).
+const { sidebar } = Astro.locals.starlightRoute;
+const t = Astro.locals.t;
+const pages = await pagesById();
+const internalPaths = new Set(
+	[...pages.values()].filter((page) => page.data.audience !== 'public').map((page) => splitPathname(`/${page.id}/`).path)
+);
+const isInternal = (href: string) => internalPaths.has(splitPathname(href).path);
+---
+
+<div class:list={['kb-sidebar', { 'kb-sidebar--menu': variante === 'menu' }]}>
+	{
+		rubriques(sidebar).map((rubrique) =>
+			rubrique.type === 'lien' ? (
+				<a
+					href={rubrique.link.href}
+					aria-current={rubrique.link.isCurrent ? 'page' : undefined}
+					class:list={['kb-rubrique__titre', rubrique.link.attrs.class]}
+				>
+					<span>{rubrique.label}</span>
+					{isInternal(rubrique.link.href) && <Icon name="lock" size={14} label={t('kb.sidebar.interne')} class="kb-rubrique__lock" />}
+				</a>
+			) : (
+				<details class="kb-rubrique" open={rubrique.ouverte}>
+					<summary class:list={['kb-rubrique__titre', { 'kb-rubrique__titre--courante': rubrique.ouverte }]}>
+						<span>{rubrique.label}</span>
+						<Icon name="chevron-down" size={16} class="kb-rubrique__chevron" />
+					</summary>
+					<SidebarList entries={rubrique.entries} internalPaths={internalPaths} />
+				</details>
+			)
+		)
+	}
+</div>
+
+<style>
+	.kb-sidebar {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		font-size: 14px;
+	}
+	.kb-rubrique__titre {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 44px;
+		padding: 10px 12px;
+		border-radius: 10px;
+		background: var(--kb-bg-chip);
+		color: var(--kb-navy);
+		font-weight: 600;
+		line-height: 1.35;
+		text-decoration: none;
+		cursor: pointer;
+		list-style: none;
+	}
+	.kb-rubrique__titre::-webkit-details-marker {
+		display: none;
+	}
+	.kb-rubrique__titre:hover {
+		color: var(--kb-red);
+	}
+	.kb-rubrique__titre--courante,
+	.kb-rubrique__titre[aria-current='page'] {
+		background: var(--kb-pink-50);
+		color: var(--kb-red);
+	}
+	.kb-rubrique__titre :global(.kb-rubrique__chevron) {
+		flex-shrink: 0;
+		transform: rotate(-90deg);
+	}
+	.kb-rubrique[open] > .kb-rubrique__titre :global(.kb-rubrique__chevron) {
+		transform: none;
+	}
+	.kb-rubrique__titre :global(.kb-rubrique__lock) {
+		flex-shrink: 0;
+		color: var(--kb-red-dark);
+	}
+	.kb-rubrique > :global(.kb-side-list) {
+		padding: 6px 0 10px;
+	}
+	.kb-sidebar--menu {
+		gap: 8px;
+		font-size: 15px;
+	}
+	.kb-sidebar--menu .kb-rubrique__titre {
+		min-height: 48px;
+		padding: 12px 14px;
+		border-radius: 12px;
+		font-size: 16px;
+	}
+	.kb-sidebar--menu :global(.kb-side-link) {
+		min-height: 44px;
+	}
+</style>
