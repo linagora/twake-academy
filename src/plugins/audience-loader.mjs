@@ -1,5 +1,6 @@
 import { docsLoader } from '@astrojs/starlight/loaders';
 import { DEFAULT_PAGE_AUDIENCE, currentBuild, isVisible } from '../config/audiences.mjs';
+import { sansDiaposHorsInterne } from '../lib/presentation/audience.mjs';
 
 /**
  * Loader Starlight qui ne garde que les pages visibles dans le build courant.
@@ -26,7 +27,7 @@ export function audienceDocsLoader() {
 				get(target, prop) {
 					if (prop === 'set') {
 						return (entry) => {
-							if (visible(entry.data)) return target.set(entry);
+							if (visible(entry.data)) return target.set({ ...entry, data: sansDiaposHorsInterne(entry.data, build) });
 							// Une page passée en interne pendant le dev disparaît aussitôt.
 							target.delete(entry.id);
 							return false;

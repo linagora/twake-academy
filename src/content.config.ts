@@ -5,6 +5,7 @@ import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 import { AUDIENCES, DEFAULT_PAGE_AUDIENCE, DEFAULT_VIDEO_AUDIENCE } from './config/audiences.mjs';
 import { audienceDocsLoader } from './plugins/audience-loader.mjs';
 import frStrings from './content/i18n/fr.json';
+import { diaposSchema } from './lib/presentation/schema.mjs';
 
 const audience = z.enum(AUDIENCES);
 
@@ -34,6 +35,8 @@ export const collections = {
 				tags: z.array(z.string()).optional(),
 				playlist: z.string().optional(),
 				videos: z.array(video(image)).optional(),
+				// Diapos de la présentation générée (docs/superpowers/specs/2026-11-21-presentation-generee-design.md).
+				diapos: diaposSchema.optional(),
 			}),
 		}),
 	}),

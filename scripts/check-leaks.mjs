@@ -80,6 +80,13 @@ for (const id of hiddenIds) {
 	if (existsSync(pageFile)) problems.push(`Page cachée construite : ${relative('.', pageFile)}`);
 }
 
+// Fichiers PowerPoint (gabarit, diapos fixes, présentations) : seulement dans le build interne.
+if (!isVisible('interne', build)) {
+	for (const file of files.filter((path) => path.endsWith('.pptx'))) {
+		problems.push(`Fichier PowerPoint dans le build ${build} : ${relative('.', file)}`);
+	}
+}
+
 // Pages de test : jamais dans le sitemap, quel que soit le build.
 for (const file of files.filter((path) => /sitemap.*\.xml$/.test(path))) {
 	if (readFileSync(file, 'utf8').includes('/_tests/')) {
