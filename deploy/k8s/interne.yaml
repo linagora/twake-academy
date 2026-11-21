@@ -48,9 +48,11 @@ spec:
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
             - { name: hsts, mountPath: /etc/nginx/snippets/hsts.conf, subPath: hsts.conf, readOnly: true }
+            - { name: comptes, mountPath: /etc/nginx/comptes, readOnly: true }
       volumes:
         - { name: tmp, emptyDir: {} }
         - { name: hsts, configMap: { name: twake-academy-nginx-hsts } }
+        - { name: comptes, secret: { secretName: twake-academy-comptes, items: [{ key: comptes.conf, path: comptes.conf }] } }
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
@@ -115,7 +117,11 @@ spec:
             - { name: OAUTH2_PROXY_REVERSE_PROXY, value: "true" }
             # Traefik, dans le réseau des pods du cluster (Kapsule : 100.64.0.0/15).
             - { name: OAUTH2_PROXY_TRUSTED_PROXY_IPS, value: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,100.64.0.0/10" }
-            - { name: OAUTH2_PROXY_SKIP_PROVIDER_BUTTON, value: "true" }
+            - { name: OAUTH2_PROXY_SKIP_PROVIDER_BUTTON, value: "false" }
+            # Page de connexion à deux voies : SSO (collaborateurs) et comptes clients (fichier htpasswd).
+            - { name: OAUTH2_PROXY_HTPASSWD_FILE, value: /etc/oauth2-proxy/htpasswd }
+            - { name: OAUTH2_PROXY_DISPLAY_HTPASSWD_FORM, value: "true" }
+            - { name: OAUTH2_PROXY_CUSTOM_TEMPLATES_DIR, value: /etc/oauth2-proxy/templates }
             - { name: OAUTH2_PROXY_COOKIE_NAME, value: _twake_academy }
             - { name: OAUTH2_PROXY_COOKIE_SECURE, value: "true" }
             - { name: OAUTH2_PROXY_COOKIE_SAMESITE, value: lax }
@@ -134,6 +140,12 @@ spec:
           resources:
             requests: { cpu: 10m, memory: 32Mi }
             limits: { memory: 128Mi }
+          volumeMounts:
+            - { name: htpasswd, mountPath: /etc/oauth2-proxy/htpasswd, subPath: htpasswd, readOnly: true }
+            - { name: templates, mountPath: /etc/oauth2-proxy/templates, readOnly: true }
+      volumes:
+        - { name: htpasswd, secret: { secretName: twake-academy-comptes, items: [{ key: htpasswd, path: htpasswd }] } }
+        - { name: templates, configMap: { name: twake-academy-oauth2-templates } }
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

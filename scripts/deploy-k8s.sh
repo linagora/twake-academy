@@ -72,6 +72,21 @@ secrets() {
 	echo "Champs de twake-academy/oauth2 : $(bao "$token" GET data/twake-academy/oauth2 | jq -c '.data.data | keys')"
 }
 
+# Comptes clients : création ou réinitialisation (mots de passe dans clients/<id>/mots-de-passe.local.txt),
+# empreintes dans OpenBao (twake-academy/comptes-clients), puis rechargement par le cluster.
+comptes() {
+	local token
+	token="$(bao_login rw)"
+	KB_BAO_TOKEN="$token" KB_BAO_ADDR="$BAO_ADDR" KB_BAO_NAMESPACE="$BAO_NAMESPACE" KB_DOCKER="sudo docker" \
+		node scripts/comptes-clients.mjs "$@"
+	if k get externalsecret twake-academy-comptes >/dev/null 2>&1; then
+		k annotate externalsecret twake-academy-comptes force-sync="$(date +%s)" --overwrite >/dev/null
+		sleep 10
+		k rollout restart deployment/twake-academy-oauth2-proxy deployment/twake-academy-interne
+		k rollout status deployment/twake-academy-interne --timeout=300s
+	fi
+}
+
 publier() {
 	local token tag audience robot
 	if [ -n "$(git status --porcelain)" ]; then
@@ -81,6 +96,11 @@ publier() {
 	tag="$(git rev-parse --short=12 HEAD)"
 	docker_() { sudo docker --config "$CONF/docker" "$@"; }
 	token="$(bao_login ro)"
+	# oauth2-proxy ne démarre pas sans fichier htpasswd : les comptes doivent exister dans OpenBao.
+	if ! bao "$token" GET data/twake-academy/comptes-clients 2>/dev/null | jq -e '.data.data.htpasswd | length > 0' >/dev/null; then
+		echo "Comptes clients absents d'OpenBao : lancez d'abord scripts/deploy-k8s.sh comptes." >&2
+		exit 1
+	fi
 	robot="$(bao "$token" GET data/harbor/twake-academy-demos/robots/robot-push)"
 	jq -r .data.data.TOKEN <<<"$robot" \
 		| docker_ login "${REGISTRY%%/*}" --username "$(jq -r .data.data.ROBOT_NAME <<<"$robot")" --password-stdin >/dev/null
@@ -114,6 +134,7 @@ publier() {
 
 case "${1:-publier}" in
 	secrets) secrets ;;
+	comptes) shift; comptes "$@" ;;
 	publier) publier ;;
-	*) echo "Usage : $0 [secrets|publier]" >&2; exit 1 ;;
+	*) echo "Usage : $0 [secrets|comptes|publier]" >&2; exit 1 ;;
 esac

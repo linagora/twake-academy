@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Se connecter · Twake Academy</title>
+<style>
+body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f8f8f9; color: #2b2c30; }
+header { background: #0a204a; color: #fff; padding: 20px 16px; }
+header p { max-width: 880px; margin: 0 auto; font-weight: 700; font-size: 18px; }
+main { max-width: 880px; margin: 40px auto; padding: 0 16px; }
+h1 { color: #0a204a; font-size: 32px; margin: 0 0 24px; }
+h1 span, h2 span, label span { color: #6b7488; font-weight: 400; font-size: .7em; margin-left: 8px; }
+.voies { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+section { background: #fff; border: 1px solid #e5e6e9; border-radius: 16px; padding: 24px; }
+h2 { color: #0a204a; font-size: 20px; margin: 0 0 12px; }
+p.aide { color: #455269; font-size: 14px; margin: 0 0 16px; }
+label { display: block; font-weight: 600; margin: 12px 0 6px; }
+input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #c9ccd3; border-radius: 12px; font: inherit; }
+button { min-height: 44px; margin-top: 16px; padding: 10px 20px; border: 0; border-radius: 999px; background: #0a204a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #cd143b; outline-offset: 2px; }
+.alerte { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: #fcf3f6; border: 1px solid #f3c6d2; color: #a3112f; }
+footer { margin-top: 24px; }
+footer a { color: #0a204a; font-weight: 600; }
+</style>
+</head>
+<body>
+<header><p>Twake Academy</p></header>
+<main>
+  <h1>Se connecter<span lang="en">Sign in</span></h1>
+  <div class="voies">
+    <section>
+      <h2>Collaborateur LINAGORA<span lang="en">LINAGORA employee</span></h2>
+      <p class="aide">Connexion avec votre compte LINAGORA. <span lang="en">Sign in with your LINAGORA account.</span></p>
+      <form method="GET" action="{{.ProxyPrefix}}/start">
+        <input type="hidden" name="rd" value="{{.Redirect}}">
+        <button type="submit">Se connecter avec {{.ProviderName}}</button>
+      </form>
+    </section>
+    {{ if .CustomLogin }}
+    <section>
+      <h2>Accès client<span lang="en">Customer access</span></h2>
+      <p class="aide">Adresse e-mail et mot de passe reçus de LINAGORA. <span lang="en">E-mail address and password received from LINAGORA.</span></p>
+      <form method="POST" action="{{.ProxyPrefix}}/sign_in" onsubmit="this.username.value = this.username.value.trim().toLowerCase();">
+        <input type="hidden" name="rd" value="{{.Redirect}}">
+        <label for="username">Adresse e-mail<span lang="en">E-mail address</span></label>
+        <input type="email" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="password">Mot de passe<span lang="en">Password</span></label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <button type="submit">Accéder à mon espace</button>
+      </form>
+      {{ if eq .StatusCode 400 401 }}
+      <p class="alerte" role="alert">{{ if eq .StatusCode 400 }}Indiquez votre adresse e-mail. <span lang="en">Enter your e-mail address.</span>{{ else }}Adresse e-mail ou mot de passe incorrect. <span lang="en">Wrong e-mail address or password.</span>{{ end }}</p>
+      {{ end }}
+    </section>
+    {{ end }}
+  </div>
+  <footer><a href="https://twake-academy.twake.app/fr/">Retour au site public</a></footer>
+</main>
+</body>
+</html>

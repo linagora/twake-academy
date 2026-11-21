@@ -14,3 +14,6 @@ configMapGenerator:
   # HSTS ajouté par nginx : l'Ingress standard ne permet pas d'en-têtes sans middleware Traefik.
   - name: twake-academy-nginx-hsts
     files: [hsts.conf]
+  # Page de connexion d'oauth2-proxy (deux voies).
+  - name: twake-academy-oauth2-templates
+    files: [oauth2-proxy/sign_in.html]
