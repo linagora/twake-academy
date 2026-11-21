@@ -1,0 +1,59 @@
+---
+title: JMAP
+description: "La nouvelle génération de l’e-mail : un standard ouvert de l’IETF, sobre et performant, qui remplace IMAP."
+audience: public
+sidebar:
+  order: 1
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+JMAP est le protocole de référence de [Twake Mail](/fr/modules/mail/). LINAGORA est un acteur de premier plan de la communauté JMAP, le standard ouvert qui remplace un IMAP vieillissant.
+
+## IMAP, un protocole vieillissant
+
+- **Mal adapté aux enjeux environnementaux** : des requêtes nombreuses et des connexions permanentes, une charge inutile pour les terminaux, le réseau et les serveurs.
+- **Peu adapté aux nouveaux usages** : temps réel, mobile, multiplication des terminaux.
+- **Les grands acteurs ont leur alternative fermée** : MAPI pour Microsoft, une API propriétaire pour Gmail.
+
+## JMAP, le standard ouvert
+
+<Essentiel>
+
+- **Open source** : Apache James en est l’implémentation de référence, développée avec LINAGORA.
+- **Standardisé** : normalisé à l’IETF, sur HTTP et JSON ; pérenne et non propriétaire.
+- **Moderne et durable** : pensé pour le webmail, le mobile et le temps réel, sobre par conception.
+
+</Essentiel>
+
+De la conception à la normalisation : début de la conception en octobre 2016 (draft-jenkins-jmap), adoption par l’IETF en mars 2017 (draft-ietf-jmap-core), travail de normalisation de 2017 à 2019 (17 révisions), standard adopté en juillet 2019 ([RFC 8620](https://www.rfc-editor.org/rfc/rfc8620)), puis la [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007) en mars 2021, écrite par LINAGORA.
+
+## Un protocole sobre
+
+Moins de requêtes et moins de débit : des gains sur les terminaux, le réseau et les serveurs.
+
+- **Terminaux** : moins d’activité, réseau et batterie économisés.
+- **Réseau** : 50 % d’utilisation en moins par rapport à IMAP.
+- **Serveurs** : 20 à 30 fois moins de requêtes.
+
+Trois mécanismes y contribuent :
+
+- **Back-references** : une seule requête au lieu de cinq. Pour charger les dossiers et les 20 premières discussions, IMAP fait cinq allers-retours réseau ; JMAP enchaîne Mailbox/query, Mailbox/get, Email/query, Thread/get et Email/get en une seule requête HTTP.
+- **Web push** : pas d’interrogation régulière du serveur, qui indique quand et comment se resynchroniser ; une même connexion est partagée pour toutes les notifications.
+- **Compression HTTP** : une réduction mécanique du trafic de 30 à 40 %.
+
+## Un backend performant et économe
+
+Moins de requêtes, c’est moins de serveurs, moins d’énergie et moins de coûts. Pour 1 000 utilisateurs, IMAP génère 8 000 requêtes par minute, JMAP 240, soit 30 fois moins. Un test de performances automatisé (Gatling) mesure 1 000 requêtes par seconde avec 4 CPU, pour 155 ms de temps de réponse.
+
+Les bonnes pratiques sont au cœur du protocole : sans état et propice au cache, journal des changements, identifiants immuables, push intégré sans interrogation, back-references, pas d’analyse syntaxique côté client.
+
+## L’engagement de LINAGORA
+
+- **Écriture et relecture de RFC** par des contributeurs LINAGORA, dont la RFC 9007 sur les accusés de réception en JMAP.
+- **Groupe de travail « Quotas for JMAP »** : un brouillon de spécification porté par nos équipes (draft-ietf-jmap-quotas).
+- **Participation active à l’IETF**, avec une présence régulière aux événements de normalisation.
+- **Contribution à Apache James**, l’implémentation de référence de JMAP.
+- **JMAP dans nos produits dès 2016** : une adoption précoce, au cœur de Twake Mail.
+
+Liens : [jmap.io](https://jmap.io/) · [RFC 8620](https://www.rfc-editor.org/rfc/rfc8620) · [RFC 8621](https://www.rfc-editor.org/rfc/rfc8621) · [RFC 9007](https://www.rfc-editor.org/rfc/rfc9007) · [Apache James](https://james.apache.org/)

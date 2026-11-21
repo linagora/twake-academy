@@ -1,0 +1,69 @@
+---
+title: Architecture
+description: A platform of decoupled services, linked by a single IAM, shared buses and cross-cutting monitoring.
+audience: public
+sidebar:
+  order: 0
+---
+
+import Schema from '../../../../../components/schema/Schema.astro';
+import Couche from '../../../../../components/schema/Couche.astro';
+
+Architecture principles: modularity and deep integration. Services are decoupled and linked by a single IAM (Twake IAM), a shared Redis cache and RabbitMQ bus, a pooled data layer and cross-cutting monitoring.
+
+<Schema legende="Modular architecture of Twake.ai, from the customers’ identity providers down to the data layer">
+<Couche titre="Customer IAM" precision="directories and identity providers" ton="vert">
+
+- Organization 1 IAM
+- Organization 2 IAM
+- …
+- Organization N IAM
+
+</Couche>
+<Couche titre="Entry and identity" precision="every service goes through a single identity facade" ton="rouge">
+
+- HAProxy
+- **Twake IAM**: identity federation as a proxy/broker
+
+</Couche>
+<Couche titre="Platform and applications" ton="bleu">
+
+- Admin Panel
+- Platform metadata
+- Jobs Scheduler
+- Platform apps (Settings, Home…)
+
+</Couche>
+<Couche titre="Services" ton="bleu">
+
+- Docs · Visio
+- Grist
+- Drive
+- Mail
+- Calendar
+- Chat
+
+</Couche>
+<Couche titre="Shared foundation" ton="bleu">
+
+- **Shared cache**: Redis
+- **Common message bus**: RabbitMQ
+
+</Couche>
+<Couche titre="Data layer" precision="Swift storage per instance" ton="bleu">
+
+- CouchDB
+- Swift
+- OpenSearch
+- Cassandra
+- PostgreSQL
+- MongoDB
+
+</Couche>
+</Schema>
+
+## Cross-cutting monitoring
+
+Monitoring and operations tools, shared by the whole platform: Vault, Ansible, Salt, Grafana, Graylog, Zabbix, Metabase.
+
+See also [Twake IAM](/en/technologie/twake-iam/), the identity federation at the heart of the architecture, and the [Twake.ai APIs](/en/technologie/api/).

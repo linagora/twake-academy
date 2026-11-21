@@ -1,0 +1,22 @@
+---
+title: Prérequis et dépendances à Microsoft
+description: Ce qu’il faut, ce qui peut rester Microsoft, et ce qu’il faut prévoir.
+audience: public
+sidebar:
+  order: 6
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+<Essentiel>
+
+- **Déploiement au choix** : SaaS souverain opéré par LINAGORA ; sur site ou dans votre cloud privé ; hybride, selon la sensibilité des populations.
+- **Ce qui peut rester Microsoft** : Entra ID ou AD comme fournisseur d’identité ; les postes Windows et macOS ; Outlook client lourd (IMAP, synchronisation de l’agenda) ; les formats de fichiers Office, inchangés.
+- **Migration outillée** : depuis Exchange, Zimbra ou IMAP ; mails, agendas, contacts, règles et signatures ; contrôles d’intégrité et journal de migration ; bascule par vagues, en coexistence.
+- **À prévoir** : les macros VBA Excel et les applications Access ; les applications Power Platform et Teams ; les fonctions propres à Exchange (MAPI) ; les compléments Office tiers.
+
+</Essentiel>
+
+Les dépendances résiduelles sont un choix : Entra ID ou AD peut rester le fournisseur d’identité, les postes Windows et Outlook client lourd continuent de fonctionner, et les formats de fichiers ne changent pas.
+
+**Infrastructure** : sur site, Kubernetes, stockage objet, PostgreSQL, Cassandra et OpenSearch ; en SaaS, rien à exploiter.

@@ -49,6 +49,50 @@ L’assistant d’installation pose quelques questions et ne change rien avant v
 - **Chaque écriture est approuvée par vous** : l’agent montre l’action exacte (destinataire, objet, dossier…) et n’agit qu’après votre accord.
 - **Approbation par lot** : avant une série d’écritures (plusieurs tâches, plusieurs fichiers, plusieurs brouillons), l’agent propose une seule approbation pour la liste exacte ; tout ce qui n’y figure pas demande à nouveau votre accord.
 
+## Exemple : de l’e-mail au brouillon de réponse, en une seule demande
+
+On demande à l’agent de retrouver le mail qui contient la note de cadrage d’un projet, d’en détacher la pièce jointe, de la ranger dans son dossier personnel du Drive, puis de préparer une réponse qui propose trois créneaux d’une heure la semaine suivante.
+
+L’agent enchaîne les outils de trois serveurs :
+
+1. **Mail** : il retrouve le message, liste ses pièces jointes et enregistre la note sur l’ordinateur ;
+2. **Drive** : il retrouve le dossier personnel, sans qu’on lui ait donné son nom exact, et y dépose le document ;
+3. **Agenda** : il cherche les créneaux libres de la semaine suivante ;
+4. **Mail** : il prépare le brouillon de réponse.
+
+Chaque écriture attend votre accord : enregistrer la pièce jointe, déposer le fichier, créer le brouillon (non envoyé), et même une retouche du brouillon. Le brouillon reste dans Twake Mail : c’est vous qui le relisez et l’envoyez. Les fichiers ne passent pas par le modèle : le serveur Mail les enregistre dans `~/Downloads/Twake`, où le serveur Drive les reprend, et le modèle ne manipule que leur nom.
+
+Avec un modèle hébergé en France, l’ensemble a demandé 23 appels d’outils, un peu moins de quatre minutes, et quelques dizaines de centimes au plus.
+
+## Exemple : douze tâches, une seule approbation
+
+Après une réunion, on demande à l’agent de créer dans Twake Project les douze tâches de la check-list décidée, chacune dans la bonne section, avec son échéance. Plutôt que douze questions, l’agent présente la liste numérotée et propose une approbation unique (`approve_batch`).
+
+Le texte soumis à votre accord n’est pas un résumé rédigé par l’agent : le serveur prépare chaque action jusqu’au moment où il demanderait l’approbation, sans rien écrire, et affiche ce texte, action par action. Ensuite :
+
+- chaque écriture passe sans nouvelle question si elle correspond exactement à une action de la liste, une seule fois, dans les quinze minutes ;
+- si la cible a changé entre-temps (une tâche renommée par un collègue), la question habituelle revient ;
+- le lot entier est refusé si une seule action est inconnue ou invalide.
+
+Un lot ne peut que supprimer des questions : il n’approuve jamais autre chose que ce que vous avez lu. La compétence `twake-batch-approval`, installée avec MCP Twake.ai, indique à l’agent de proposer un lot dès trois écritures de même nature.
+
+## En ligne de commande
+
+Chaque serveur a aussi une interface en ligne de commande, regroupée sous `mcp-twake-ai`, par exemple `npx mcp-twake-ai call dav get_todays_schedule --arg calendar=mine` pour l’agenda du jour, limité à vos propres agendas.
+
+- **Lancée par vous**, dans un terminal : les écritures sont approuvées d’office ; `--i` fait revenir la question.
+- **Lancée par un agent** : toute écriture est refusée ; l’agent est renvoyé vers ses outils MCP, qui vous demandent d’abord.
+- **Tâche planifiée** (cron) : les lectures fonctionnent ; une écriture n’est acceptée que sous un nom que vous avez autorisé une fois, dans un vrai terminal.
+
+## Limite à connaître
+
+Ces règles arrêtent un agent qui suit des instructions, y compris celles qu’il s’invente. Elles n’arrêtent pas un programme malveillant qui s’exécuterait sous votre compte en se faisant passer pour autre chose, ou qui réécrirait la configuration.
+
+## Pour aller plus loin
+
+- [Twake.ai, la digital workplace IA et MCP native](https://blog.maudet.cloud/blog/twake-ai-digital-workplace-ia-mcp-native/) : le guide pas à pas, avec l’agent Hermes et un modèle hébergé en France.
+- [Déléguer à un agent IA sans lui céder la main](https://blog.maudet.cloud/blog/agents-ia-twake-ai-approbation-a-la-bonne-echelle/) : l’approbation par lot et la ligne de commande.
+
 ## Technologies utilisées
 
 MCP Twake.ai et ses six serveurs sont des logiciels libres développés par LINAGORA, sous licence AGPL-3.0, publiés sur npm.

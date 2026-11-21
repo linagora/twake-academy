@@ -1,0 +1,43 @@
+---
+title: Migration methods
+description: Two approaches, all at once or in waves, on a common technical foundation, Twake Migrator.
+audience: public
+sidebar:
+  order: 5
+---
+
+import Interne from '../../../../../components/Interne.astro';
+
+Twake Migrator is our data migration tool, used in both methods. Common guarantees: **data integrity**, **service continuity**, **full traceability**. In both cases, mail clients need no reconfiguration, if the IMAP secret is retrieved in [Twake IAM](/en/technologie/twake-iam/).
+
+| | All-at-once migration | Migration in waves |
+|---|---|---|
+| Switchover | Single, all at once | Progressive, by groups of users |
+| Users | All migrated in a single operation | Migrated in successive waves |
+| Environments | A single switchover window, planned with the customer; no dual population to maintain over time | Both environments stay active in parallel; e-mail routing is driven automatically |
+| Tools | Twake Migrator | Twake Migrator and Twake Migration Proxy |
+
+## All-at-once migration
+
+1. Twake Migrator runs an iterative, differential migration from the old platform.
+2. The last iterations are fast, because the deltas become small: the switchover is fast.
+3. Once the DNS (MX) is switched to Twake, Twake Migrator keeps migrating the mails that still arrive on the old mail system.
+
+**Key advantage**: users perceive an instant migration, although it will have taken several days.
+
+## Migration in waves
+
+1. The customer's MX is redirected to Twake Migration Proxy.
+2. The proxy checks the list of users already switched over, kept by Twake Migrator.
+3. Each e-mail is routed to the right platform, old or new.
+4. Twake Migrator keeps migrating data, wave after wave.
+
+**Key advantage**: both populations stay active in parallel, while migrating wave by wave. A tracking and triggering interface makes the customer autonomous on the migration pace.
+
+<Interne>
+
+## Reference to quote
+
+All-at-once migration, Government of Mauritius: 10 days for the first 10,000 users.
+
+</Interne>

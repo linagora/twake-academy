@@ -78,6 +78,11 @@ export default defineConfig({
 			routeMiddleware: './src/route-data.ts',
 			// Groupes vides (ex. sections internes dans le build public) masqués par src/overrides/Sidebar.astro.
 			sidebar: [
+				{
+					label: 'Pourquoi Twake.ai',
+					translations: { en: 'Why Twake.ai' },
+					items: [{ autogenerate: { directory: 'pourquoi-twake' } }],
+				},
 				{ label: 'Modules', translations: { en: 'Modules' }, items: [{ autogenerate: { directory: 'modules' } }] },
 				{ label: 'Guides', translations: { en: 'Guides' }, items: [{ autogenerate: { directory: 'guides' } }] },
 				{
@@ -89,6 +94,21 @@ export default defineConfig({
 					label: 'Technologies',
 					translations: { en: 'Technologies' },
 					items: [{ autogenerate: { directory: 'technologie' } }],
+				},
+				{
+					label: 'Écosystème',
+					translations: { en: 'Ecosystem' },
+					items: [{ autogenerate: { directory: 'ecosysteme' } }],
+				},
+				{
+					label: 'Déployer Twake.ai',
+					translations: { en: 'Deploy Twake.ai' },
+					items: [{ autogenerate: { directory: 'deployer' } }],
+				},
+				{
+					label: 'LINAGORA',
+					translations: { en: 'LINAGORA' },
+					items: [{ autogenerate: { directory: 'linagora' } }],
 				},
 				{
 					label: 'Interne',

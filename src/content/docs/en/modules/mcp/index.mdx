@@ -49,6 +49,50 @@ The guided setup asks a few questions and changes nothing before you confirm: yo
 - **Every write is approved by you**: the agent shows the exact action (recipient, subject, folder…) and acts only after your OK.
 - **Batch approval**: before a series of writes (several tasks, several files, several drafts), the agent proposes one approval for the exact list; anything not in the list asks for your OK again.
 
+## Example: from e-mail to draft reply, in a single request
+
+You ask the agent to find the e-mail that contains a project's scoping note, detach the attachment, file it in your personal Drive folder, then prepare a reply offering three one-hour slots the following week.
+
+The agent chains the tools of three servers:
+
+1. **Mail**: it finds the message, lists its attachments and saves the note on the computer;
+2. **Drive**: it finds the personal folder, without being given its exact name, and uploads the document there;
+3. **Calendar**: it looks for free slots the following week;
+4. **Mail**: it prepares the draft reply.
+
+Each write waits for your OK: saving the attachment, uploading the file, creating the draft (not sent), and even a fix to the draft. The draft stays in Twake Mail: you reread and send it yourself. Files never go through the model: the Mail server saves them to `~/Downloads/Twake`, where the Drive server picks them up, and the model only handles their name.
+
+With a model hosted in France, the whole run took 23 tool calls, a little under four minutes, and a few tens of cents at most.
+
+## Example: twelve tasks, one approval
+
+After a meeting, you ask the agent to create in Twake Project the twelve tasks of the agreed checklist, each in the right section, with its due date. Instead of twelve questions, the agent shows the numbered list and proposes a single approval (`approve_batch`).
+
+The text submitted for your OK is not a summary written by the agent: the server prepares each action up to the point where it would ask for approval, without writing anything, and shows that text, action by action. Then:
+
+- each write goes through without a new question if it exactly matches an action in the list, once, within fifteen minutes;
+- if the target changed in the meantime (a task renamed by a colleague), the usual question comes back;
+- the whole batch is refused if a single action is unknown or invalid.
+
+A batch can only remove questions: it never approves anything other than what you read. The `twake-batch-approval` skill, installed with Twake.ai MCP, tells the agent to propose a batch from three writes of the same kind.
+
+## On the command line
+
+Each server also has a command-line interface, grouped under `mcp-twake-ai`, for example `npx mcp-twake-ai call dav get_todays_schedule --arg calendar=mine` for today's schedule, limited to your own calendars.
+
+- **Run by you**, in a terminal: writes are approved automatically; `--i` brings the question back.
+- **Run by an agent**: every write is refused; the agent is pointed back to its MCP tools, which ask you first.
+- **Scheduled task** (cron): reads work; a write is accepted only under a name you authorized once, in a real terminal.
+
+## A limit to know
+
+These rules stop an agent that follows instructions, including ones it invents. They do not stop a malicious program running under your account while pretending to be something else, or rewriting the configuration.
+
+## Further reading (in French)
+
+- [Twake.ai, la digital workplace IA et MCP native](https://blog.maudet.cloud/blog/twake-ai-digital-workplace-ia-mcp-native/): the step-by-step guide, with the Hermes agent and a model hosted in France.
+- [Déléguer à un agent IA sans lui céder la main](https://blog.maudet.cloud/blog/agents-ia-twake-ai-approbation-a-la-bonne-echelle/): batch approval and the command line.
+
 ## Technologies used
 
 Twake.ai MCP and its six servers are free software developed by LINAGORA, under the AGPL-3.0 license, published on npm.

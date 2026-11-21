@@ -1,0 +1,33 @@
+---
+title: Couverture fonctionnelle face à Microsoft 365
+description: Chaque produit Microsoft 365, le module Twake.ai qui le remplace, son niveau de couverture et l’essentiel à savoir.
+audience: public
+sidebar:
+  order: 1
+---
+
+Quatre niveaux de couverture : **équivalent**, **écarts mineurs**, **partiel**, **limité**.
+
+| Microsoft 365 | Module Twake.ai | Niveau | L’essentiel |
+|---|---|---|---|
+| Exchange, Outlook | Twake Mail et Agenda | Équivalent | Outlook en IMAP et CalDAV, sans MAPI |
+| OneNote, Loop | Docs (La Suite) | Écarts mineurs | Notes collaboratives dans le Drive |
+| Word, Excel, PowerPoint | OnlyOffice | Écarts mineurs | Formats Office natifs ; sans VBA |
+| Lists, Access | Grist | Équivalent | Tables de données collaboratives |
+| OneDrive | Twake Drive | Équivalent | Synchro du poste, liens sécurisés |
+| Entra ID | Twake IAM | Équivalent | Le fédère : Entra ID est conservé |
+| SharePoint | Twake Space et Drive | Écarts mineurs | Intranets : Twake Pages, S1 2027 |
+| Copilot | Twake AI | Équivalent | Transcription, assistant, n8n |
+| Chat Teams | Twake Chat (Matrix) | Écarts mineurs | Chiffré, fédéré, avec passerelles |
+| Purview | Audit, export SIEM | Partiel | DCS / Zero Trust et DLP : S2 2027 |
+| Réunions Teams, webinaires | Twake Visio et Webinar | Équivalent | Enregistrement, transcription |
+| Power Automate, Power Apps | Workflows n8n | Partiel | Low-code et no-code : S1 2027 |
+| Teams Phone | Twake Phone | Partiel | Téléphonie complète : T1 2027 |
+| Intune | Gestion des terminaux | Limité | MDM : S2 2027 |
+
+- **Équivalent** : messagerie, fichiers, réunions et webinaires, listes, identité (Entra ID reste le fournisseur d’identité) et IA (transcription, assistant, rédaction, n8n).
+- **Écarts mineurs** : bureautique (pas de macros VBA), SharePoint (intranets avec Twake Pages au S1 2027), chat, notes.
+- **Partiel** : téléphonie (complète au T1 2027), Purview (DCS / Zero Trust et DLP au S2 2027), Power Platform (low-code et no-code au S1 2027).
+- **Limité** : gestion des terminaux, MDM au S2 2027.
+
+Au-delà de Microsoft 365 : Twake Pass, les passerelles Matrix, [JMAP](/fr/technologie/jmap/) et [MCP](/fr/modules/mcp/). Les livraisons qui comblent les écarts sont dans la [feuille de route 2027](/fr/deployer/feuille-de-route/).

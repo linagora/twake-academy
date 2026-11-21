@@ -1,0 +1,33 @@
+---
+title: Functional coverage against Microsoft 365
+description: Each Microsoft 365 product, the Twake.ai module that replaces it, its coverage level and the key point to know.
+audience: public
+sidebar:
+  order: 1
+---
+
+Four coverage levels: **equivalent**, **minor gaps**, **partial**, **limited**.
+
+| Microsoft 365 | Twake.ai module | Level | Key point |
+|---|---|---|---|
+| Exchange, Outlook | Twake Mail and Calendar | Equivalent | Outlook over IMAP and CalDAV, without MAPI |
+| OneNote, Loop | Docs (La Suite) | Minor gaps | Collaborative notes in the Drive |
+| Word, Excel, PowerPoint | OnlyOffice | Minor gaps | Native Office formats; no VBA |
+| Lists, Access | Grist | Equivalent | Collaborative data tables |
+| OneDrive | Twake Drive | Equivalent | Desktop sync, secure links |
+| Entra ID | Twake IAM | Equivalent | Federates it: Entra ID is kept |
+| SharePoint | Twake Space and Drive | Minor gaps | Intranets: Twake Pages, H1 2027 |
+| Copilot | Twake AI | Equivalent | Transcription, assistant, n8n |
+| Teams Chat | Twake Chat (Matrix) | Minor gaps | Encrypted, federated, with bridges |
+| Purview | Audit, SIEM export | Partial | DCS / Zero Trust and DLP: H2 2027 |
+| Teams meetings, webinars | Twake Visio and Webinar | Equivalent | Recording, transcription |
+| Power Automate, Power Apps | n8n workflows | Partial | Low-code and no-code: H1 2027 |
+| Teams Phone | Twake Phone | Partial | Full telephony: Q1 2027 |
+| Intune | Device management | Limited | MDM: H2 2027 |
+
+- **Equivalent**: mail, files, meetings and webinars, lists, identity (Entra ID stays the identity provider) and AI (transcription, assistant, writing, n8n).
+- **Minor gaps**: office suite (no VBA macros), SharePoint (intranets with Twake Pages in H1 2027), chat, notes.
+- **Partial**: telephony (full in Q1 2027), Purview (DCS / Zero Trust and DLP in H2 2027), Power Platform (low-code and no-code in H1 2027).
+- **Limited**: device management, MDM in H2 2027.
+
+Beyond Microsoft 365: Twake Pass, Matrix bridges, [JMAP](/en/technologie/jmap/) and [MCP](/en/modules/mcp/). The deliveries that close the gaps are in the [2027 roadmap](/en/deployer/feuille-de-route/).
