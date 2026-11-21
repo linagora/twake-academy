@@ -6,36 +6,11 @@ sidebar:
   order: 2
 ---
 
-import Bandeau from '../../../../../components/Bandeau.astro';
-import Frise from '../../../../../components/Frise.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import phases from '../../../../../assets/v7/en/55-methodologie-migration.webp';
 
 A dedicated project manager and a governance structure (steering and monitoring committees) support the switchover to Twake.ai, in four phases.
 
-<Frise marques="0, 1, 2, 3">
-
-1. **Scoping** 1 to 6 weeks<br />*Analyze, structure*
-   - Understand the existing setup and uses; qualify technical and organizational constraints; share detailed prerequisites; volumes, target architecture and wave strategy; tailored project schedule; governance set-up
-   - **Milestone**: schedule and documentation
-1. **Migration and switchover** 2 weeks to 6 months<br />*Prepare, test, migrate, switch over*
-   - Environment preparation
-   - Preparation and dry-run migration
-   - Pilot migration, end-to-end validation, team training
-   - Data migration, differential, with completeness checks
-   - User switchover, communication, switchover in batches or all at once
-   - **Milestone**: user switchover
-1. **Probation phase** 2 weeks to 6 months<br />*Stabilize, support*
-   - Confirm stability in real conditions; dedicated communication channels; weekly follow-up, gradually spaced out; complete the customer teams' autonomy; transition to regular service
-   - **Milestone**: sign-off of reservations
-1. **Regular service** throughout the contract<br />*Follow-up, support*
-   - Day-to-day operations; support (L1 by ticket, L2, L3); maintenance and upgrades; dedicated Customer Success Manager; regular follow-up meeting; usage reporting and license tracking
-   - **Milestone**: recurring steering committee
-
-</Frise>
-
-<Bandeau>
-
-**Just completed** · 40,000 Zimbra mailboxes and more than 1,000 subdomains migrated, in less than two months.
-
-</Bandeau>
+<Illustration src={phases} alt="The four phases of the switchover to Twake.ai: 0, scoping (1 to 6 weeks); 1, migration and switchover (2 weeks to 6 months); 2, probation phase (2 weeks to 6 months); 3, regular service throughout the contract; each phase with its actions and milestone. Just completed: 40,000 Zimbra mailboxes and more than 1,000 subdomains migrated in under two months" legende="Cutover roadmap to Twake.ai" />
 
 See also the [migration tooling](/en/deployer/outillage-migration/).

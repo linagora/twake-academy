@@ -6,64 +6,15 @@ sidebar:
   order: 1
 ---
 
-import Schema from '../../../../../components/schema/Schema.astro';
-import Couche from '../../../../../components/schema/Couche.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import architecture from '../../../../../assets/v7/fr/52-architecture.webp';
 
 Principes d’architecture : modularité et intégration profonde. Les services sont découplés et reliés par un IAM unique (Twake IAM), un cache Redis et un bus RabbitMQ partagés, une couche de données mutualisée et une supervision transverse.
 
-<Schema legende="Architecture modulaire de Twake.ai, des fournisseurs d’identité des clients jusqu’à la couche de données">
-<Couche titre="IAM des clients" precision="annuaires et fournisseurs d’identité" ton="vert">
-
-- IAM organisation 1
-- IAM organisation 2
-- …
-- IAM organisation N
-
-</Couche>
-<Couche titre="Entrée et identité" precision="tous les services passent par une façade d’identité unique" ton="rouge">
-
-- HAProxy
-- **Twake IAM** : fédération d’identité en proxy/broker
-
-</Couche>
-<Couche titre="Plateforme et applications" ton="bleu">
-
-- Admin Panel
-- Platform metadata
-- Jobs Scheduler
-- Applications de plateforme (Settings, Home…)
-
-</Couche>
-<Couche titre="Services" ton="bleu">
-
-- Docs · Visio
-- Grist
-- Drive
-- Mail
-- Calendar
-- Chat
-
-</Couche>
-<Couche titre="Socle partagé" ton="bleu">
-
-- **Cache partagé** : Redis
-- **Bus de messages commun** : RabbitMQ
-
-</Couche>
-<Couche titre="Couche de données" precision="stockage Swift par instance" ton="bleu">
-
-- CouchDB
-- Swift
-- OpenSearch
-- Cassandra
-- PostgreSQL
-- MongoDB
-
-</Couche>
-</Schema>
+<Illustration src={architecture} alt="Schéma d’architecture de Twake.ai : HAProxy et Twake IAM devant les services, reliés aux IAM des organisations clientes ; plateforme et applications (Platform metadata, Jobs Scheduler, Platform Apps), cache partagé Redis et bus de messages RabbitMQ ; services Drive, Mail, Calendar, Chat, Docs, Visio et Grist de La Suite, OnlyOffice ; couche de données CouchDB, Swift, OpenSearch, Cassandra, PostgreSQL, MongoDB ; supervision avec Vault, Ansible, Grafana, Salt, Graylog, Zabbix et Metabase" legende="Principes d’architecture : modularité et intégration profonde" />
 
 ## Supervision transverse
 
-Outils de supervision et d’exploitation, communs à toute la plateforme : Vault, Ansible, Salt, Grafana, Graylog, Zabbix, Metabase.
+Outils de supervision et d’exploitation, communs à toute la plateforme : Vault, Ansible, Salt, Grafana, Graylog, Zabbix, Metabase. Voir [exploitation et monitoring](/fr/deployer/exploitation-monitoring/).
 
 Voir aussi [Twake IAM](/fr/technologie/twake-iam/), la fédération d’identité au cœur de l’architecture, et les [API de Twake.ai](/fr/technologie/api/).

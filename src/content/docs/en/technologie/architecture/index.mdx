@@ -6,64 +6,15 @@ sidebar:
   order: 1
 ---
 
-import Schema from '../../../../../components/schema/Schema.astro';
-import Couche from '../../../../../components/schema/Couche.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import architecture from '../../../../../assets/v7/en/52-architecture.webp';
 
 Architecture principles: modularity and deep integration. Services are decoupled and linked by a single IAM (Twake IAM), a shared Redis cache and RabbitMQ bus, a pooled data layer and cross-cutting monitoring.
 
-<Schema legende="Modular architecture of Twake.ai, from the customers’ identity providers down to the data layer">
-<Couche titre="Customer IAM" precision="directories and identity providers" ton="vert">
-
-- Organization 1 IAM
-- Organization 2 IAM
-- …
-- Organization N IAM
-
-</Couche>
-<Couche titre="Entry and identity" precision="every service goes through a single identity facade" ton="rouge">
-
-- HAProxy
-- **Twake IAM**: identity federation as a proxy/broker
-
-</Couche>
-<Couche titre="Platform and applications" ton="bleu">
-
-- Admin Panel
-- Platform metadata
-- Jobs Scheduler
-- Platform apps (Settings, Home…)
-
-</Couche>
-<Couche titre="Services" ton="bleu">
-
-- Docs · Visio
-- Grist
-- Drive
-- Mail
-- Calendar
-- Chat
-
-</Couche>
-<Couche titre="Shared foundation" ton="bleu">
-
-- **Shared cache**: Redis
-- **Common message bus**: RabbitMQ
-
-</Couche>
-<Couche titre="Data layer" precision="Swift storage per instance" ton="bleu">
-
-- CouchDB
-- Swift
-- OpenSearch
-- Cassandra
-- PostgreSQL
-- MongoDB
-
-</Couche>
-</Schema>
+<Illustration src={architecture} alt="Twake.ai architecture diagram: HAProxy and Twake IAM in front of the services, connected to the customer organizations' IAM; platform and applications (Platform metadata, Jobs Scheduler, Platform Apps), shared Redis cache and RabbitMQ message bus; Drive, Mail, Calendar and Chat services, La Suite's Docs, Visio and Grist, OnlyOffice; data layer CouchDB, Swift, OpenSearch, Cassandra, PostgreSQL, MongoDB; monitoring with Vault, Ansible, Grafana, Salt, Graylog, Zabbix and Metabase" legende="Architecture principles: modularity and deep integration" />
 
 ## Cross-cutting monitoring
 
-Monitoring and operations tools, shared by the whole platform: Vault, Ansible, Salt, Grafana, Graylog, Zabbix, Metabase.
+Monitoring and operations tools, shared by the whole platform: Vault, Ansible, Salt, Grafana, Graylog, Zabbix, Metabase. See [operations and monitoring](/en/deployer/exploitation-monitoring/).
 
 See also [Twake IAM](/en/technologie/twake-iam/), the identity federation at the heart of the architecture, and the [Twake.ai APIs](/en/technologie/api/).

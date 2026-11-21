@@ -6,50 +6,11 @@ sidebar:
   order: 2
 ---
 
-import Bandeau from '../../../../../components/Bandeau.astro';
-import Frise from '../../../../../components/Frise.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import phases from '../../../../../assets/v7/fr/55-methodologie-migration.webp';
 
 Un chef de projet dédié et une comitologie (COPIL, COSUI) accompagnent la bascule vers Twake.ai, en quatre phases.
 
-<Frise marques="0, 1, 2, 3">
-
-1. **Cadrage** 1 à 6 semaines<br />*Analyser, structurer*
-   - Comprendre l’existant et les usages
-   - Qualifier les contraintes techniques et organisationnelles
-   - Partager les prérequis détaillés
-   - Volumétries, architecture cible et stratégie de vagues
-   - Personnalisation du planning projet
-   - Mise en place de la comitologie
-   - **Jalon** : planning et documentation
-1. **Migration et bascule** 2 semaines à 6 mois<br />*Préparer, tester, migrer, basculer*
-   - Préparation des environnements
-   - Préparation et migration à blanc
-   - Migration pilote, validation de bout en bout, formation des équipes
-   - Migration des données, différentielle, avec contrôle de complétude
-   - Bascule des utilisateurs, communication, bascule en lot ou en une fois
-   - **Jalon** : bascule des utilisateurs
-1. **Phase probatoire** 2 semaines à 6 mois<br />*Stabiliser, accompagner*
-   - Constater la stabilité en conditions réelles
-   - Canaux de communication dédiés
-   - Suivi hebdomadaire, progressivement espacé
-   - Finaliser l’autonomie des équipes du client
-   - Transition vers le service régulier
-   - **Jalon** : PV de levée de réserves
-1. **Service régulier** tout au long du contrat<br />*Suivi, support*
-   - Exploitation courante
-   - Support (N1 par ticket, N2, N3)
-   - MCO et évolutions
-   - Customer Success Manager dédié
-   - Point de suivi régulier
-   - Reporting des usages et suivi des licences
-   - **Jalon** : COPIL récurrent
-
-</Frise>
-
-<Bandeau>
-
-**Tout juste terminé** · 40 000 boîtes Zimbra migrées et plus de 1 000 sous-domaines, en moins de deux mois.
-
-</Bandeau>
+<Illustration src={phases} alt="Les quatre phases de la bascule vers Twake.ai : 0, cadrage (1 à 6 semaines) ; 1, migration et bascule (2 semaines à 6 mois) ; 2, phase probatoire (2 semaines à 6 mois) ; 3, service régulier tout au long du contrat ; chaque phase avec ses actions et son jalon. Tout juste terminé : 40 000 boîtes Zimbra migrées et plus de 1 000 sous-domaines, en moins de deux mois" legende="Phasage de bascule vers Twake.ai" />
 
 Voir aussi l’[outillage de migration](/fr/deployer/outillage-migration/).

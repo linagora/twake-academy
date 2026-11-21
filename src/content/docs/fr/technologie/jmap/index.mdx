@@ -7,10 +7,11 @@ sidebar:
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
-import Chiffres from '../../../../../components/Chiffres.astro';
 import Bandeau from '../../../../../components/Bandeau.astro';
 import Frise from '../../../../../components/Frise.astro';
-import Barres from '../../../../../components/Barres.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import jmapSobre from '../../../../../assets/v7/fr/42-jmap-sobre.webp';
+import jmapPerf from '../../../../../assets/v7/fr/43-jmap-performances.webp';
 
 JMAP est le protocole de référence de [Twake Mail](/fr/modules/mail/) : un standard ouvert de l’IETF, innovant et sobre, qui remplace un IMAP vieillissant. LINAGORA est un acteur de premier plan de la communauté JMAP.
 
@@ -18,45 +19,13 @@ JMAP est le protocole de référence de [Twake Mail](/fr/modules/mail/) : un sta
 
 Moins de requêtes et moins de débit : des gains sur les terminaux, le réseau et les serveurs.
 
-<Chiffres>
-
-- **Moins d’activité** sur les terminaux : réseau et batterie économisés
-- **– 50 %** d’utilisation du réseau par rapport à IMAP
-- **20 à 30×** moins de requêtes côté serveurs
-
-</Chiffres>
-
-Trois mécanismes y contribuent :
-
-<Essentiel icones="lien, cloche, pile">
-
-- **Back-references** : une seule requête au lieu de cinq. Pour charger les dossiers et les 20 premières discussions, IMAP fait cinq allers-retours réseau ; JMAP enchaîne Mailbox/query, Mailbox/get, Email/query, Thread/get et Email/get en une seule requête HTTP.
-- **Web push** : pas d’interrogation régulière du serveur, qui indique quand et comment se resynchroniser ; une même connexion est partagée pour toutes les notifications.
-- **Compression HTTP** : une réduction mécanique du trafic de 30 à 40 %.
-
-</Essentiel>
-
-Les bonnes pratiques sont au cœur du protocole : sans état et propice au cache, journal des changements, identifiants immuables, push intégré sans interrogation, back-references, pas d’analyse syntaxique côté client.
+<Illustration src={jmapSobre} alt="JMAP, protocole sobre : moins d’activité sur les terminaux, 50 % d’utilisation du réseau en moins par rapport à IMAP, 20 à 30 fois moins de requêtes côté serveurs ; back-references (une seule requête HTTP au lieu de cinq allers-retours IMAP), web push sans interrogation, compression HTTP de 30 à 40 %" legende="JMAP, le protocole email sobre" />
 
 ## Un backend performant et économe
 
-Moins de requêtes, c’est moins de serveurs, moins d’énergie et moins de coûts. Requêtes par minute pour 1 000 utilisateurs :
+Moins de requêtes, c’est moins de serveurs, moins d’énergie et moins de coûts.
 
-<Barres>
-
-- **IMAP** : 8 000 requêtes par minute
-- **JMAP** : 240 requêtes par minute, soit 30 fois moins
-
-</Barres>
-
-Un test de performances automatisé (Gatling) :
-
-<Chiffres>
-
-- **1 000 req/s** avec 4 CPU
-- **155 ms** de temps de réponse
-
-</Chiffres>
+<Illustration src={jmapPerf} alt="Un backend JMAP performant : 8 000 requêtes par minute pour 1 000 utilisateurs en IMAP contre 240 en JMAP, soit 30 fois moins ; test de performances automatisé Gatling, 1 000 requêtes par seconde avec 4 CPU et 155 ms de temps de réponse ; bonnes pratiques du protocole" legende="Un backend JMAP performant et économe" />
 
 ## Un standard ouvert, qui remplace IMAP
 

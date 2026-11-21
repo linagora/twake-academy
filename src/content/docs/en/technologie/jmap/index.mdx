@@ -7,10 +7,11 @@ sidebar:
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
-import Chiffres from '../../../../../components/Chiffres.astro';
 import Bandeau from '../../../../../components/Bandeau.astro';
 import Frise from '../../../../../components/Frise.astro';
-import Barres from '../../../../../components/Barres.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import jmapSobre from '../../../../../assets/v7/en/42-jmap-sobre.webp';
+import jmapPerf from '../../../../../assets/v7/en/43-jmap-performances.webp';
 
 JMAP is the reference protocol of [Twake Mail](/en/modules/mail/): an open IETF standard, innovative and lean, that replaces an ageing IMAP. LINAGORA is a leading player in the JMAP community.
 
@@ -18,45 +19,13 @@ JMAP is the reference protocol of [Twake Mail](/en/modules/mail/): an open IETF 
 
 Fewer requests and less bandwidth: gains on devices, network and servers.
 
-<Chiffres>
-
-- **Less activity** on devices: network and battery saved
-- **–50%** network usage compared with IMAP
-- **20 to 30×** fewer server requests
-
-</Chiffres>
-
-Three mechanisms contribute:
-
-<Essentiel icones="lien, cloche, pile">
-
-- **Back-references**: one request instead of five. To load the folders and the first 20 threads, IMAP makes five network round trips; JMAP chains Mailbox/query, Mailbox/get, Email/query, Thread/get and Email/get in a single HTTP request.
-- **Web push**: no regular polling of the server, which says when and how to resync; one connection is shared for all notifications.
-- **HTTP compression**: a mechanical traffic reduction of 30 to 40%.
-
-</Essentiel>
-
-Best practices are at the heart of the protocol: stateless and cache-friendly, change log, immutable identifiers, built-in push with no polling, back-references, no client-side parsing.
+<Illustration src={jmapSobre} alt="JMAP, a frugal protocol: less activity on devices, 50% less network usage than IMAP, 20 to 30 times fewer server requests; back-references (a single HTTP request instead of five IMAP round trips), web push with no polling, HTTP compression of 30 to 40%" legende="JMAP, the email protocol that stays frugal" />
 
 ## A fast, efficient backend
 
-Fewer requests means fewer servers, less energy and lower costs. Requests per minute for 1,000 users:
+Fewer requests means fewer servers, less energy and lower costs.
 
-<Barres>
-
-- **IMAP**: 8000 requests per minute
-- **JMAP**: 240 requests per minute, that is 30 times fewer
-
-</Barres>
-
-An automated performance test (Gatling):
-
-<Chiffres>
-
-- **1,000 req/s** with 4 CPUs
-- **155 ms** response time
-
-</Chiffres>
+<Illustration src={jmapPerf} alt="A high-performance JMAP backend: 8,000 requests per minute for 1,000 users with IMAP against 240 with JMAP, 30 times fewer; automated Gatling performance test, 1,000 requests per second with 4 CPUs and 155 ms response time; protocol best practices" legende="A high-performance, economical JMAP backend" />
 
 ## An open standard that replaces IMAP
 

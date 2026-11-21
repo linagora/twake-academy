@@ -7,12 +7,16 @@ sidebar:
 ---
 
 import Bandeau from '../../../../../components/Bandeau.astro';
-import Chiffres from '../../../../../components/Chiffres.astro';
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Frise from '../../../../../components/Frise.astro';
 import Schema from '../../../../../components/schema/Schema.astro';
 import Couche from '../../../../../components/schema/Couche.astro';
 import Liaisons from '../../../../../components/schema/Liaisons.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import logoOpenBuro from '../../../../../assets/v7/en/47-logo-open-buro.webp';
+import filePicker from '../../../../../assets/v7/en/48-open-buro-file-picker.webp';
+
+<Illustration src={logoOpenBuro} alt="Open Buro logo" largeur="200px" agrandir={false} />
 
 Open Buro is the European standard for workplace orchestration: it aims to unify open source workplace apps into a true platform alternative to Microsoft 365. Open Buro doesn't replace your apps: it makes them work together.
 
@@ -104,13 +108,7 @@ The File Picker is Open Buro's first standard. Any app (mail, documents, chat, c
 
 The Universal File Picker is the first topic handled by Open Buro, implemented on a V0 of the standard. Eleven major players are on board: eXo Platform, Jalios, Jamespot, Interstis, Open-Xchange, La Suite (DINUM), LaSuite.coop, mosa.cloud, Twake (LINAGORA), Univention and XWiki.
 
-<Chiffres>
-
-- **11** major players on board
-- **19** interconnections implemented
-- **V1** of the Universal File Picker
-
-</Chiffres>
+<Illustration src={filePicker} alt="The Universal File Picker, the first topic handled by Open Buro: 11 major players on board, 19 interconnections implemented, V1 of the Universal File Picker, and the diagram of interconnections between clients (Open Xchange, Jalios, Jamespot, Twake Mail, Twake Docs, XWiki, eXo Platform) and file providers (Jalios, Twake Drive, LaSuite.coop WebDAV File Picker, XWiki)" legende="Open Buro: a dynamic driven by LINAGORA" />
 
 ## An alliance, modelled on the Wi-Fi Alliance
 
@@ -140,6 +138,10 @@ Governance is inspired by the Linux Foundation, the CNCF and the W3C: a steering
 </Frise>
 
 Rather than keeping this know-how proprietary, LINAGORA turns it into an open standard: making it easier to deeply integrate new services into Twake.ai, and creating the conditions for a market that scales. After DINUM, the Caisse des Dépôts is getting involved and launching "EuroCommons": Open Buro meets its goals, with a first wave of TechSprints to bring coalitions of players together.
+
+### EuroCommons
+
+Led by the Caisse des Dépôts as part of its Horizon Numérique 2030 strategic plan, [EuroCommons](https://www.caissedesdepots.fr/eurocommons/en) calls on large European public and private organizations and open source vendors to migrate together to open source digital commons. Eleven coalitions cover the critical digital components, including the digital workplace: they plan, prepare, finance and execute concrete migrations, and make solutions interoperable by design by supporting open standards.
 
 <Bandeau>
 

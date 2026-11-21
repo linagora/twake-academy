@@ -6,31 +6,18 @@ sidebar:
   order: 3
 ---
 
-import Essentiel from '../../../../../components/Essentiel.astro';
 import Interne from '../../../../../components/Interne.astro';
-import Bandeau from '../../../../../components/Bandeau.astro';
-import Schema from '../../../../../components/schema/Schema.astro';
-import Couche from '../../../../../components/schema/Couche.astro';
-import Liaisons from '../../../../../components/schema/Liaisons.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import methodes from '../../../../../assets/v7/fr/57-methodes-migration.webp';
+import bloc from '../../../../../assets/v7/fr/58-migration-en-bloc.webp';
+import vagues from '../../../../../assets/v7/fr/59-migration-par-vagues.webp';
 
 Twake Migrator est notre outil de migration des données, utilisé dans les deux méthodes. Des garanties communes aux deux méthodes :
 
-<Essentiel icones="coche, horloge, liste">
-
-- **Intégrité des données** : contrôles d’intégrité et de complétude.
-- **Continuité de service** : les mails arrivés sur l’ancienne messagerie après la bascule sont rattrapés, ou les deux environnements restent actifs en parallèle.
-- **Traçabilité complète** : un journal de migration.
-
-</Essentiel>
+<Illustration src={methodes} alt="Les deux méthodes de migration sur un socle commun, Twake Migrator : migration en bloc complet (bascule unique, outil Twake Migrator) et migration par vagues (bascule progressive par groupes d’utilisateurs, outils Twake Migrator et Twake Migration Proxy) ; garanties communes : intégrité des données, continuité de service, traçabilité complète" legende="Les méthodes de migration" />
 
 Dans les deux cas, les clients mails n’ont pas à être reconfigurés, si le secret IMAP est récupéré dans [Twake IAM](/fr/technologie/twake-iam/).
 
-| | Migration en bloc | Migration par vagues |
-|---|---|---|
-| Bascule | Unique, en une seule fois | Progressive, par groupes d’utilisateurs |
-| Utilisateurs | Tous migrés en une seule opération | Migrés par vagues successives |
-| Environnements | Une fenêtre de bascule unique, planifiée avec le client ; pas de double population à maintenir dans la durée | Les deux environnements restent actifs en parallèle ; le routage des e-mails est piloté automatiquement |
-| Outils | Twake Migrator | Twake Migrator et Twake Migration Proxy |
 
 ## Migration en bloc
 
@@ -38,42 +25,7 @@ Dans les deux cas, les clients mails n’ont pas à être reconfigurés, si le s
 2. Les dernières itérations sont rapides, car les écarts deviennent petits : la bascule est rapide.
 3. Une fois le DNS (MX) basculé vers Twake, Twake Migrator continue de migrer les mails qui arrivent encore sur l’ancienne messagerie.
 
-<Schema legende="Migration en bloc : routage des e-mails pendant la migration">
-<Couche titre="Expéditeur" precision="envoie un e-mail à un utilisateur du client" ton="bleu">
-
-- DNS – MX
-
-</Couche>
-<Liaisons>
-
-- Avant la bascule
-- Après la bascule
-
-</Liaisons>
-<Couche titre="Les deux plateformes" ton="rouge">
-
-- **Ancienne plateforme** : reçoit les mails jusqu’à la bascule du MX
-- **Twake.ai** : reçoit les mails dès la bascule ; les clients mails n’ont pas à être reconfigurés
-
-</Couche>
-<Liaisons>
-
-- Données migrées en continu
-
-</Liaisons>
-<Couche titre="Twake Migrator" precision="migre les données de manière incrémentale" ton="vert">
-
-- Migration itérative, différentielle
-- Rattrapage des derniers mails après la bascule
-
-</Couche>
-</Schema>
-
-<Bandeau>
-
-**Avantage clé** · les utilisateurs perçoivent une migration instantanée, alors qu’elle aura pris plusieurs jours.
-
-</Bandeau>
+<Illustration src={bloc} alt="Migration en bloc : routage des e-mails pendant la migration ; l’expéditeur envoie au DNS (MX), qui pointe vers l’ancienne plateforme avant la bascule puis vers Twake.ai après ; Twake Migrator migre les données de manière incrémentale ; avantage clé : les utilisateurs perçoivent une migration instantanée, par exemple 10 jours pour les 10 000 premiers utilisateurs du Gouvernement de l’île Maurice" legende="Migration en bloc, pilotée par Twake Migrator" />
 
 ## Migration par vagues
 
@@ -82,41 +34,7 @@ Dans les deux cas, les clients mails n’ont pas à être reconfigurés, si le s
 3. Chaque e-mail est dirigé vers la bonne plateforme, l’ancienne ou la nouvelle.
 4. Twake Migrator poursuit la migration des données, vague après vague.
 
-<Schema legende="Migration par vagues : routage des e-mails pendant la migration">
-<Couche titre="Expéditeur" precision="envoie un e-mail à un utilisateur du client" ton="bleu">
-
-- DNS – MX, qui pointe vers le proxy
-
-</Couche>
-<Liaisons>
-
-- Chaque e-mail
-
-</Liaisons>
-<Couche titre="Twake Migration Proxy" precision="aiguille chaque e-mail selon la liste des utilisateurs migrés, tenue par Twake Migrator" ton="rouge">
-
-- Proxy
-
-</Couche>
-<Liaisons>
-
-- Pas encore migrés
-- Déjà migrés
-
-</Liaisons>
-<Couche titre="Les deux plateformes, actives en parallèle" ton="vert">
-
-- **Ancienne plateforme** : utilisateurs pas encore migrés
-- **Twake.ai** : utilisateurs déjà migrés
-
-</Couche>
-</Schema>
-
-<Bandeau>
-
-**Avantage clé** · les deux populations restent actives en parallèle, le temps de migrer vague par vague. Une interface de suivi et de déclenchement des migrations rend le client autonome sur le rythme de migration.
-
-</Bandeau>
+<Illustration src={vagues} alt="Migration par vagues : le MX pointe vers Twake Migration Proxy, qui aiguille chaque e-mail selon la liste des utilisateurs migrés tenue par Twake Migrator, vers l’ancienne plateforme ou vers Twake.ai ; avantage clé : les deux populations restent actives en parallèle, et une interface de suivi rend le client autonome sur le rythme" legende="Migration par vagues, pilotée par Twake Migration Proxy" />
 
 <Interne>
 
