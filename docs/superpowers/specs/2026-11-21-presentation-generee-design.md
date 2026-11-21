@@ -26,7 +26,8 @@ Incohérences à corriger à la reprise :
 - notes de la diapo 21 (Space) : copie de celles de Visio ;
 - notes de la diapo 33 : « Scribe, e-Mind, Dactylo » ; la diapo montre Scribe, Assistant, Transcript, n8n ;
 - diapo 29 : Docs « disponible au 1er trimestre 2026 » (date passée) ; diapo 15 : webinaire du 17 novembre 2026 (passé) ;
-- « Twake.AI » et « Twake.ai » mélangés ; diapo 22 : « abscence ».
+- « Twake.AI » et « Twake.ai » mélangés ; diapo 22 : « abscence » ;
+- les notes de la V7 anglaise sont en français : les pages anglaises portent leur traduction.
 
 Les points à trancher sur le fond (bonne liste d'outils IA, statut de Docs) sont marqués `[À COMPLÉTER]` et posés à Michel, jamais devinés.
 
@@ -64,13 +65,13 @@ diapos:
     gabarit: module            # voir la liste des gabarits
     titre: L’email à l’ère du cloud et de l’IA
     sous_titre: Twake Mail, la première messagerie universelle basée sur JMAP
-    texte: Twake Mail est construit sur le serveur Apache James…
-    images: [./diapo-mobile.png, ./mail.jpg]
-    cartes:
-      - { icone: feuille, titre: Innovation et frugalité, texte: JMAP, protocole sans état… }
-    bandeau: …                 # facultatif : bandeau rouge de conclusion
-    chiffres:                  # gabarit chiffres
-      - { valeur: 25+, texte: ans d’expertise open source }
+    texte: |-                  # un paragraphe par ligne ; ou `points:` (liste à puces), un seul des deux
+      Twake Mail est construit sur le serveur Apache James…
+    images: [./diapo-mobile.png, ./diapo-web.png]
+    legendes: [Application mobile, Client web]
+    cartes:                    # 3 ou 4 : le gabarit module-3 ou module-4
+      - { icone: feuille, titre: Innovation et frugalité, texte: "JMAP, protocole sans état…" }
+    encart: { titre: B2C, valeur: "60 000+", texte: utilisateurs }   # facultatif, avec 4 cartes
     notes: Twake Mail : messagerie universelle JMAP, construite sur Apache James.
   - id: iam-schema
     gabarit: fixe
@@ -78,7 +79,7 @@ diapos:
     notes: …                   # facultatif : sinon, les notes du fichier
 ```
 
-Schéma (zod), chaque champ texte ayant une longueur maximale propre à son gabarit (ordre de grandeur : titre 70, sous-titre 120, texte de carte 140, texte de module 450) : un dépassement fait échouer `npm run check`, puisqu'un `.pptx` ne mesure pas son texte et déborderait sans prévenir.
+La couverture a `surtitre`, `titre`, `accent` (seconde ligne du titre, en rouge) et `texte`. Schéma (zod) dans `src/lib/presentation/schema.mjs`, chaque champ texte ayant une longueur maximale (`LIMITES` : titre 70, sous-titre 120, texte de carte 150, texte de module 450…) : un dépassement fait échouer `npm run check`, puisqu'un `.pptx` ne mesure pas son texte et déborderait sans prévenir.
 
 Les chemins d'images et de fichiers sont des **chaînes**, pas des `image()` d'Astro : elles ne sont résolues que par le build interne, ce qui évite de les copier dans le build public.
 
@@ -98,7 +99,7 @@ parties:
 fin: [avant-vente/contacts#contacts, accueil#merci]
 ```
 
-Une référence `chemin-de-page#id` désigne une diapo ; le chemin est celui de la page sous `src/content/docs/<langue>/`. Les intercalaires sont générés depuis `titre` et `sous_titre` de la partie, le sommaire depuis la liste des parties et des titres de diapos. Une diapo absente du plan n'apparaît pas dans la présentation.
+Une référence `chemin-de-page#id` désigne une diapo ; le chemin est celui de la page sous `src/content/docs/<langue>/` (`index` pour l'accueil). Les intercalaires sont générés depuis `titre`, `sous_titre` et `photo` de la partie, numérotés dans l'ordre de la présentation générée (01, 02…) ; la photo est facultative (sans photo, son cadre est retiré). Le sommaire est généré depuis la liste des parties et des titres de diapos. Une diapo absente du plan n'apparaît pas dans la présentation.
 
 ### Sécurité
 
@@ -125,6 +126,8 @@ Page interne `src/content/docs/fr/avant-vente/contacts/index.mdx` (et EN) : cham
 | `chiffres` | titre, sous_titre, texte, chiffres[3], bandeau | — |
 | `contacts` | titre, texte, 1 à 4 contacts | 1 à 4 |
 | `merci` | titre, texte | — |
+
+Conventions du gabarit : `{{chemin}}` dans un texte (seul dans son paragraphe, il duplique le paragraphe par ligne) ; forme ou image nommée `si:<chemin>`, retirée quand la valeur manque ; image nommée `{{chemin}}`, remplacée et ajustée à son cadre sans déformation. Les textes fixes par langue (devise, piliers de la couverture) viennent de `presentation/textes.yml` (repères `{{t.…}}`). Le numéro de page reste le champ automatique de la V7. Les notes d'orateur sont générées depuis le champ `notes` (ou reprises de la diapo fixe).
 
 Le gabarit choisit la variante d'après le nombre d'éléments ; au-delà de la plus grande variante, `npm run check` échoue. Les icônes de la V7 sont extraites dans `presentation/icones/` et désignées par leur nom ; les logos produit découlent du champ `module` de la page (logo Twake.ai sinon).
 
@@ -174,7 +177,7 @@ Demande de Michel (2026-11-21) : la page interne « Contribuer » s'enrichit ave
 
 ## 8. Phasage
 
-1. **Moteur et pilote** : `gabarits.pptx` (gabarits couverture, intercalaire, module, cartes), générateur, `npm run presentation`, tests ; cinq diapos pilotes (couverture, intercalaire, Mail, Drive, Twake IAM en diapo fixe) comparées visuellement à la V7 par Michel.
+1. **Moteur et pilote** : `gabarits.pptx` (gabarits couverture, intercalaire, module à 3 ou 4 cartes ; le gabarit `cartes` passe à l'étape 2), générateur, `npm run presentation`, tests ; cinq diapos pilotes (couverture, intercalaire, Mail, Drive, Twake IAM en diapo fixe) comparées visuellement à la V7 par Michel.
 2. **Arborescence et contenus** : extraction V7 dans `docs/sources/`, nouvelles pages publiques et internes avec leurs `diapos:` FR et EN, gabarits restants, diapos fixes, plan complet, incohérences corrigées ou signalées.
 3. **Composition, annuaire et contributeurs** : page de composition, annuaire, présentations complètes au build, page « Contribuer » et skill mis à jour (section 7).
 

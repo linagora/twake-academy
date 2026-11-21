@@ -28,6 +28,7 @@ npm run dev:public     # version publique
 | `npm run check:links` | Liens internes cassés dans les deux builds |
 | `npm run check:images` | Aucune métadonnée (EXIF, position…) dans les images publiées |
 | `npm test` | Tests unitaires (`node:test`) du site et des scripts |
+| `npm run presentation -- --langue fr\|en [--parties a,b]` | Présentation Twake.ai générée depuis les pages (`dist/presentation/`) |
 | `npm run check` | Tests + images + `astro check` + fuite + build interne + liens |
 
 `KB_AUDIENCE` (`public` ou `interne`, défaut `interne`) choisit le build ; `astro.config.mjs` en déduit `outDir` et un cache de contenu séparé.
