@@ -1,0 +1,84 @@
+# Assistant IA › Premiers pas avec Twake AI : l'assistant, avec une demande de traduction d'un texte fictif, Drive retiré
+# de la question (la réponse ne puise dans aucun fichier). Une conversation de démonstration par prise, supprimée
+# ensuite (accord de Michel le 2026-11-21) : la suppression se fait après la prise, la liste des conversations étant
+# retirée de l'affichage pendant le film (titres réels). Libellés et positions relevés le 2026-11-21.
+id: ia/premiers-pas
+url: https://mmaudet-assistant.twake.linagora.com/
+titre: { fr: Premiers pas avec Twake AI, en: Getting started with Twake AI }
+page: { fr: /fr/modules/ia/, en: /en/modules/ia/ }
+apercu: reponse
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[class*="sidebar-conversations"]'
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+    delai: 40
+  - { action: attendre, secondes: 4 }
+etapes:
+  - id: accueil
+    titre: { fr: Votre assistant, en: Your assistant }
+    voix:
+      fr: Bienvenue dans Twake AI, l'assistant de Twake.ai. Ses réponses peuvent s'appuyer sur les fichiers de votre Drive.
+      en: Welcome to Twake AI, the Twake.ai assistant. Its answers can draw on the files in your Drive.
+    action: montrer
+    cible: { rect: [840, 340, 480, 100] }
+    duree: 5
+  - id: raccourcis
+    titre: { fr: Les raccourcis, en: Shortcuts }
+    voix:
+      fr: Des raccourcis proposent de résumer, de trouver une décision ou de traduire.
+      en: Shortcuts offer to summarise, find a decision or translate.
+    action: montrer
+    cible: { rect: [855, 462, 450, 90] }
+    duree: 4
+  - id: drive
+    titre: { fr: Posez votre question, en: Ask your question }
+    voix:
+      fr: Pour une question générale, retirez le Drive, puis écrivez votre demande, par exemple une traduction.
+      en: For a general question, remove the Drive, then write your request, for example a translation.
+    zoom: false
+    action: cliquer
+    cible: { rect: [789, 937, 12, 12] }
+    duree: 3
+  - id: question
+    titre: { fr: Posez votre question, en: Ask your question }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { rect: [705, 975, 690, 30] }
+    texte:
+      fr: "Traduis en anglais : Le comité de pilotage du projet Horizon aura lieu jeudi à 10 heures."
+      en: "Translate into French: The Horizon project steering committee will take place on Thursday at 10 am."
+    duree: 2
+  - id: envoyer
+    titre: { fr: Posez votre question, en: Ask your question }
+    suite: true
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: attente
+    titre: { fr: Posez votre question, en: Ask your question }
+    suite: true
+    action: attendre
+    secondes: 8
+  - id: reponse
+    titre: { fr: La réponse, en: The answer }
+    voix:
+      fr: Twake AI répond en quelques secondes, sur des modèles ouverts et hébergés en France.
+      en: Twake AI answers in a few seconds, using open models hosted in France.
+    action: montrer
+    cible: { rect: [690, 60, 780, 140] }
+    duree: 5
+  - id: nouveau
+    titre: { fr: Une nouvelle conversation, en: A new conversation }
+    voix:
+      fr: Nouveau chat ouvre une autre conversation, et vos échanges restent dans l'historique. Bonne découverte !
+      en: New chat opens another conversation, and your exchanges stay in the history. Enjoy!
+    action: montrer
+    cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+    duree: 5
+remise_en_etat: []

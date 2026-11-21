@@ -17,11 +17,21 @@ preparation:
   - action: attendre
     cible: { role: tab, name: { fr: Collaboration, en: Collaboration } }
     delai: 60
+  # La barre du Drive (Partager, assistant) s'affiche après l'éditeur : on l'attend aussi.
+  - action: attendre
+    cible: { role: button, name: { fr: Partager, en: Share } }
+    delai: 30
   - { action: attendre, secondes: 3 }
   # Bulle « Nouveau » d'OnlyOffice, puis panneau de l'assistant refermé : la vidéo part toujours du même écran.
+  # La bulle apparaît quelques secondes après l'ouverture : on lui laisse le temps, puis on la ferme.
+  - { action: attendre, secondes: 6 }
   - action: cliquer
     cible: { role: button, name: OK }
     si: { role: button, name: OK }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { texte: OK }
+    si: { texte: OK }
   - action: cliquer
     cible: { role: button, name: { fr: Fermer, en: Close } }
     si: { role: button, name: { fr: Fermer, en: Close } }
@@ -65,8 +75,15 @@ etapes:
       fr: Et l'assistant Twake AI vous aide à résumer, corriger ou traduire votre texte. Bonne découverte !
       en: And the Twake AI assistant helps you summarise, correct or translate your text. Enjoy!
     action: cliquer
-    cible: { role: button, name: { fr: Aide à la rédaction, en: Writing assistant } }
+    cible: { role: button, name: { fr: Aide à la rédaction, en: Help me write } }
     duree: 6
+  # Le panneau de l'assistant met quelques secondes à se charger : la vidéo le montre prêt avant la fin.
+  - id: assistant-pret
+    titre: { fr: L'assistant IA, en: The AI assistant }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 4
 remise_en_etat:
   - action: cliquer
     cible: { role: button, name: { fr: Fermer, en: Close } }

@@ -20,7 +20,8 @@ const nom = nomLivrable(id, locale);
 const [video, vtt, miniature] = ['mp4', 'vtt', 'png'].map((ext) => join(sortie, `${nom}.${ext}`));
 
 // Module : nom et couleur lus dans src/data/modules.ts (source unique du site).
-const moduleKey = id.split('/')[0];
+// Dossier de la page (scénario) → clé du module : OnlyOffice vit dans modules/bureautique/ mais a pour clé « office ».
+const moduleKey = ({ bureautique: 'office' })[id.split('/')[0]] ?? id.split('/')[0];
 const modules = await readFile(join(STUDIO_DIR, '..', 'src', 'data', 'modules.ts'), 'utf8');
 const bloc = modules.slice(modules.indexOf(`key: '${moduleKey}'`));
 const couleur = /color:\s*'([^']+)'/.exec(bloc)?.[1];
