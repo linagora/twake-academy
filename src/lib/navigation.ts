@@ -55,3 +55,13 @@ export function signOutUrl(locale: string): string {
 	const back = new URL(`/${locale}/`, SITE_URLS.public).href;
 	return `/oauth2/sign_out?rd=${encodeURIComponent(back)}`;
 }
+
+/** Page de choix des espaces, sur le domaine interne (servie par nginx, collaborateurs seulement). */
+export function spacesPath(locale: string): string {
+	return locale === 'en' ? '/_espaces/en/' : '/_espaces/';
+}
+
+/** « Se connecter » depuis le site public : la page de choix, après la connexion par oauth2-proxy. */
+export function spacesUrl(locale: string): string {
+	return new URL(spacesPath(locale), SITE_URLS.interne).href;
+}

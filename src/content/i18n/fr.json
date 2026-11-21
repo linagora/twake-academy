@@ -17,7 +17,7 @@
 	"kb.lang.label": "Langue",
 	"kb.lang.readIn": "Lire en français",
 	"kb.lang.untranslatedNote": "Les pages pas encore traduites s’affichent en français, avec un bandeau en haut de page.",
-	"kb.staff": "Espace collaborateurs",
+	"kb.signIn": "Se connecter",
 	"kb.staffPill": "Collaborateurs",
 	"kb.search.placeholder": "Rechercher…",
 	"kb.search.placeholderInterne": "Rechercher, y compris dans le contenu interne…",
@@ -121,5 +121,6 @@
 	"pagefind.search_suggestion": "Aucun résultat pour [SEARCH_TERM]. Essayez l’une des recherches suivantes :",
 	"pagefind.searching": "Recherche de [SEARCH_TERM]…",
 	"kb.user.menu": "Compte",
+	"kb.user.switchSpace": "Changer d'espace",
 	"kb.user.signOut": "Se déconnecter"
 }

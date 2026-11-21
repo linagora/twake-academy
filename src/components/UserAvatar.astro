@@ -1,23 +1,28 @@
 ---
 /**
- * Personne connectée (build interne) : initiales dans un bouton qui ouvre un menu
- * (nom, adresse, « Se déconnecter »). L'identité est lue côté navigateur sur
+ * Personne connectée (builds interne et client) : initiales dans un bouton qui ouvre un menu
+ * (nom, adresse, « Changer d'espace » pour les collaborateurs, « Se déconnecter »). L'identité est lue côté navigateur sur
  * /oauth2/userinfo, servi par oauth2-proxy (même origine). Masqué si indisponible.
  */
 import Icon from './Icon.astro';
-import { signOutUrl } from '../lib/navigation';
+import { BUILD_KIND, STAFF_EMAIL_DOMAIN } from '../config/site';
+import { signOutUrl, spacesPath } from '../lib/navigation';
 
 const locale = Astro.locals.starlightRoute.locale ?? 'fr';
 const t = Astro.locals.t;
 ---
 
-<div class="kb-user" data-kb-user hidden>
+<div class="kb-user" data-kb-user data-staff-domain={STAFF_EMAIL_DOMAIN.toLowerCase()} hidden>
 	<button type="button" class="kb-avatar" popovertarget="kb-user-menu" aria-haspopup="menu" data-label={t('kb.user.menu')}></button>
 	<div id="kb-user-menu" class="kb-user-menu" popover>
 		<p class="kb-user-menu__who">
 			<span class="kb-user-menu__name" data-kb-user-name></span>
 			<span class="kb-user-menu__email" data-kb-user-email></span>
 		</p>
+		<a class="kb-user-menu__switch" href={spacesPath(locale)} data-kb-switch hidden={BUILD_KIND === 'client'}>
+			<Icon name="arrow-right" size={16} />
+			{t('kb.user.switchSpace')}
+		</a>
 		<a class="kb-user-menu__signout" href={signOutUrl(locale)}>
 			<Icon name="arrow-left" size={16} />
 			{t('kb.user.signOut')}
@@ -33,7 +38,7 @@ const t = Astro.locals.t;
 	if (root && button && menu) {
 		fetch('/oauth2/userinfo', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
 			.then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-			.then((user: { email?: string; preferredUsername?: string; user?: string }) => {
+			.then((user: { email?: string; preferredUsername?: string; user?: string; groups?: string[] }) => {
 				const name = user.preferredUsername || user.email?.split('@')[0] || user.user || '';
 				const parts = name.split(/[._\s-]+/).filter(Boolean);
 				const initials = (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase();
@@ -43,6 +48,11 @@ const t = Astro.locals.t;
 				root.querySelector('[data-kb-user-name]')!.textContent = name;
 				root.querySelector('[data-kb-user-email]')!.textContent = user.email ?? '';
 				root.hidden = false;
+				// « Changer d'espace » : collaborateurs seulement (adresse du domaine collaborateurs) ; nginx décide de l'accès.
+				const domaine = root.dataset.staffDomain ?? '';
+				if (domaine && user.email?.toLowerCase().endsWith(`@${domaine}`)) {
+					document.querySelectorAll<HTMLElement>('[data-kb-switch]').forEach((lien) => (lien.hidden = false));
+				}
 			})
 			.catch(() => {});
 
@@ -119,6 +129,7 @@ const t = Astro.locals.t;
 		color: var(--kb-slate);
 		overflow-wrap: anywhere;
 	}
+	.kb-user-menu__switch,
 	.kb-user-menu__signout {
 		margin-top: 6px;
 		display: flex;
@@ -132,6 +143,10 @@ const t = Astro.locals.t;
 		color: var(--kb-navy);
 		text-decoration: none;
 	}
+	.kb-user-menu__switch[hidden] {
+		display: none;
+	}
+	.kb-user-menu__switch:hover,
 	.kb-user-menu__signout:hover {
 		background: var(--kb-bg-chip);
 		color: var(--kb-red);

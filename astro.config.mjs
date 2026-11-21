@@ -54,6 +54,7 @@ export default defineConfig({
 		define: {
 			__KB_BUILD__: JSON.stringify(build),
 			__KB_SITE_URLS__: JSON.stringify({ public: PUBLIC_SITE_URL, interne: INTERNAL_SITE_URL }),
+			__KB_STAFF_EMAIL_DOMAIN__: JSON.stringify(process.env.STAFF_EMAIL_DOMAIN || 'linagora.com'),
 			// Client de l'espace courant (sans son groupe), `null` hors espace client.
 			__KB_CLIENT__: JSON.stringify(
 				client

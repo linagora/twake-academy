@@ -8,3 +8,4 @@ declare namespace StarlightApp {
 declare const __KB_BUILD__: string;
 declare const __KB_CLIENT__: import('./config/site').ClientConfig | null;
 declare const __KB_SITE_URLS__: { public: string; interne: string };
+declare const __KB_STAFF_EMAIL_DOMAIN__: string;

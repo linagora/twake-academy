@@ -30,6 +30,9 @@ export const CLIENT: ClientConfig | null = __KB_CLIENT__;
 /** URL de base des deux versions (PUBLIC_SITE_URL, INTERNAL_SITE_URL). */
 export const SITE_URLS: Record<'public' | 'interne', string> = __KB_SITE_URLS__;
 
+/** Domaine des adresses des collaborateurs (STAFF_EMAIL_DOMAIN), reconnu aussi par nginx. */
+export const STAFF_EMAIL_DOMAIN: string = __KB_STAFF_EMAIL_DOMAIN__;
+
 /**
  * Liens externes. Une valeur `undefined` masque le lien partout.
  * [À COMPLÉTER] : demande de démo, code source, dépôt GitLab, contact de l'équipe Twake.

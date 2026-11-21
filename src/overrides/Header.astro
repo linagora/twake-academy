@@ -1,7 +1,7 @@
 ---
 /**
  * En-tête du site (remplace celui de Starlight).
- * Accueil : navigation complète et bouton « Espace collaborateurs ».
+ * Accueil : navigation complète et bouton « Se connecter ».
  * Autres pages : champ de recherche au centre. Build interne : bandeau en plus.
  */
 import Search from '@astrojs/starlight/components/Search.astro';
@@ -14,7 +14,7 @@ import SearchTrigger from '../components/SearchTrigger.astro';
 import UserAvatar from '../components/UserAvatar.astro';
 import { BUILD, BUILD_KIND } from '../config/site';
 import { pagesById } from '../lib/pages';
-import { navLinks, otherVersionUrl } from '../lib/navigation';
+import { navLinks, spacesUrl } from '../lib/navigation';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale ?? 'fr';
@@ -46,9 +46,9 @@ const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((li
 			<LanguageSwitch />
 			{BUILD_KIND !== 'public' && <UserAvatar />}
 			{BUILD === 'public' && isHome && (
-				<a class="kb-button-navy" href={otherVersionUrl(Astro.url.pathname, 'interne')}>
+				<a class="kb-button-navy" href={spacesUrl(locale)}>
 					<Icon name="lock" size={16} />
-					{t('kb.staff')}
+					{t('kb.signIn')}
 				</a>
 			)}
 		</div>

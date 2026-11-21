@@ -17,7 +17,7 @@
 	"kb.lang.label": "Language",
 	"kb.lang.readIn": "Read in English",
 	"kb.lang.untranslatedNote": "Pages not yet translated are shown in French, with a notice at the top.",
-	"kb.staff": "Employee space",
+	"kb.signIn": "Sign in",
 	"kb.staffPill": "Employees",
 	"kb.search.placeholder": "Search…",
 	"kb.search.placeholderInterne": "Search, including internal content…",
@@ -121,5 +121,6 @@
 	"pagefind.search_suggestion": "No results for [SEARCH_TERM]. Try one of the following searches:",
 	"pagefind.searching": "Searching for [SEARCH_TERM]…",
 	"kb.user.menu": "Account",
+	"kb.user.switchSpace": "Switch space",
 	"kb.user.signOut": "Sign out"
 }
