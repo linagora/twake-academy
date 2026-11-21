@@ -6,7 +6,7 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { getModule, localized, moduleRank } from './data/modules';
 import { findPage, pagesById, splitPathname } from './lib/pages';
-import { flattenLinks, organizeModules } from './lib/sidebar';
+import { flattenLinks, organizeModules, pagesSeules } from './lib/sidebar';
 import { hasVideoSection } from './lib/videos';
 
 export const onRequest = defineRouteMiddleware(async (context) => {
@@ -21,7 +21,7 @@ export const onRequest = defineRouteMiddleware(async (context) => {
 		};
 		// Libellés d'origine (titres des pages) pour « Précédent / Suivant ».
 		const titles = new Map(flattenLinks(route.sidebar).map((link) => [link.href, link.label]));
-		route.sidebar = organizeModules(route.sidebar, moduleAt, context.locals.t('kb.sidebar.overview'));
+		route.sidebar = pagesSeules(organizeModules(route.sidebar, moduleAt, context.locals.t('kb.sidebar.overview')));
 		const links = flattenLinks(route.sidebar).map((link) => ({ ...link, label: titles.get(link.href) ?? link.label }));
 		const current = links.findIndex((link) => link.isCurrent);
 		if (current !== -1) {
