@@ -1,0 +1,157 @@
+# Agenda › Premiers pas avec Twake Calendar : visite guidée de la semaine du 30 novembre 2026, sur l'agenda de démo
+# (donnees/agenda-demo.md : 5 rendez-vous fictifs, sans participant). Aucune modification durable du compte
+# (accord de Michel le 2026-11-21) : ses agendas personnels et l'agenda de démo de l'autre langue sont décochés
+# pendant la prise puis recochés (remise en état) ; la fenêtre de création est fermée sans rien enregistrer.
+# Les agendas partagés, d'équipe et les autres agendas (noms de collègues et de clients) sont retirés de l'affichage,
+# ainsi que, par sécurité, tout événement qui n'appartient pas à l'agenda de démo.
+# Libellés relevés le 2026-11-21 sur https://calendar-ng.linagora.com/.
+id: agenda/premiers-pas
+url: https://calendar-ng.linagora.com/calendar
+titre: { fr: Premiers pas avec Twake Calendar, en: Getting started with Twake Calendar }
+page: { fr: /fr/modules/agenda/, en: /en/modules/agenda/ }
+apercu: semaine
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+masques: []
+# Ordre imposé : après un clic sur l'agenda principal (« Michel-Marie MAUDET »), l'application ignore le clic
+# suivant sur un autre agenda ; il passe donc toujours en dernier (relevé le 2026-11-21).
+preparation:
+  - { action: attendre, secondes: 4 }
+  - action: cocher
+    cible: { role: checkbox, name: { fr: Academy demo, en: Démo Academy } }
+    coche: false
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  - action: cocher
+    cible: { role: checkbox, name: Studio - Villa }
+    coche: false
+  - { action: attendre, secondes: 2 }
+  - action: cocher
+    cible: { role: checkbox, name: Michel-Marie MAUDET }
+    coche: false
+  - { action: attendre, secondes: 2 }
+  - action: cocher
+    cible: { role: checkbox, name: { fr: Démo Academy, en: Academy demo } }
+    coche: true
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: checkbox, name: Michel-Marie MAUDET }
+    coche: false
+  - action: verifier
+    cible: { role: checkbox, name: Studio - Villa }
+    coche: false
+  - action: verifier
+    cible: { role: checkbox, name: { fr: Academy demo, en: Démo Academy } }
+    coche: false
+  - action: cliquer
+    cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+  - action: attendre
+    cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: semaine
+    titre: { fr: Votre semaine, en: Your week }
+    voix:
+      fr: Bienvenue dans Twake Calendar. Votre semaine en un coup d'œil, avec chaque rendez-vous à sa place.
+      en: Welcome to Twake Calendar. Your week at a glance, with every appointment in its place.
+    action: montrer
+    cible: { rect: [350, 300, 1110, 560] }
+    duree: 4
+  - id: vues
+    titre: { fr: Changez de vue, en: Change the view }
+    voix:
+      fr: Passez de la vue jour à la semaine ou au mois.
+      en: Switch between the day, week and month views.
+    action: montrer
+    cible: { role: combobox, name: { fr: Sélectionner la vue, en: Select view } }
+    duree: 3
+  - id: navigation
+    titre: { fr: Naviguez dans le temps, en: Move through time }
+    voix:
+      fr: Les flèches vous déplacent dans le temps, et Aujourd'hui vous ramène au jour même.
+      en: The arrows move you through time, and Today brings you back to the current day.
+    action: montrer
+    cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+    duree: 4
+  - id: agendas
+    titre: { fr: Vos agendas, en: Your calendars }
+    voix:
+      fr: À gauche, vos agendas et ceux que l'on partage avec vous. Cochez ceux que vous voulez afficher.
+      en: On the left are your calendars and the ones shared with you. Tick the ones you want to see.
+    action: montrer
+    cible: { role: button, name: { fr: Mes calendriers, en: My calendars } }
+    duree: 4
+  - id: creer
+    titre: { fr: Créez un rendez-vous, en: Create an event }
+    voix:
+      fr: "Le bouton Créer ouvre un nouveau rendez-vous : titre, date, participants."
+      en: "The Create button opens a new event: title, date, attendees."
+    action: cliquer
+    cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
+    duree: 4
+  - id: visio
+    titre: { fr: Ajoutez une visio, en: Add a video meeting }
+    voix:
+      fr: Ajoutez une visioconférence en un clic.
+      en: Add a video meeting in one click.
+    action: montrer
+    cible: { role: button, name: { fr: Ajouter une visioconférence, en: Add Visio conference }, exact: false }
+    duree: 3
+  - id: fermer
+    titre: { fr: Ajoutez une visio, en: Add a video meeting }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog, name: { fr: Créer, en: Create } } }
+    duree: 1
+  - id: disponibilite
+    titre: { fr: Trouvez un créneau, en: Find a slot }
+    voix:
+      fr: Vérifiez la disponibilité de vos collègues avant de proposer un créneau.
+      en: Check your colleagues' availability before suggesting a time.
+    action: montrer
+    cible: { role: combobox, name: { fr: Vérifier la disponibilité, en: Check availability } }
+    duree: 4
+  - id: recherche
+    titre: { fr: Retrouvez un rendez-vous, en: Find an event }
+    voix:
+      fr: Et la loupe retrouve un rendez-vous ou un agenda. Bonne découverte !
+      en: And the magnifier finds an event or a calendar. Enjoy!
+    action: montrer
+    cible: { role: button, name: { fr: Rechercher des événements ou des calendriers, en: Search for events or calendars } }
+    duree: 4
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog, name: { fr: Créer, en: Create } } }
+    si: { role: dialog, name: { fr: Créer, en: Create } }
+  # L'état des cases est enregistré par le serveur : une pause après chaque clic ; l'agenda principal en dernier.
+  - { action: attendre, secondes: 2 }
+  - action: cocher
+    cible: { role: checkbox, name: { fr: Academy demo, en: Démo Academy } }
+    coche: true
+  - { action: attendre, secondes: 2 }
+  - action: cocher
+    cible: { role: checkbox, name: Studio - Villa }
+    coche: true
+  - { action: attendre, secondes: 2 }
+  - action: cocher
+    cible: { role: checkbox, name: Michel-Marie MAUDET }
+    coche: true
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { role: checkbox, name: Michel-Marie MAUDET }
+    coche: true
+  - action: verifier
+    cible: { role: checkbox, name: Studio - Villa }
+    coche: true
+  - action: verifier
+    cible: { role: checkbox, name: { fr: Academy demo, en: Démo Academy } }
+    coche: true
