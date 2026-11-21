@@ -9,7 +9,7 @@ const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
 const libelles = en ? ['Limited', 'Partial', 'Minor gaps', 'Equivalent'] : ['Limité', 'Partiel', 'Écarts mineurs', 'Équivalent'];
 ---
 
-<span class="kb-niveau" data-n={n}><span aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ plein: i <= n }} />)}</span><span class="kb-niveau__texte">{libelles[n - 1]}</span></span>
+<span class="kb-niveau not-content" data-n={n}><span aria-hidden="true">{[1, 2, 3, 4].map((i) => <i class:list={{ plein: i <= n }} />)}</span><span class="kb-niveau__texte">{libelles[n - 1]}</span></span>
 
 <style>
 	.kb-niveau {
@@ -17,6 +17,9 @@ const libelles = en ? ['Limited', 'Partial', 'Minor gaps', 'Equivalent'] : ['Lim
 		align-items: center;
 		gap: 8px;
 		white-space: nowrap;
+		/* Aligné sur le milieu du texte, sans agrandir l'interligne (paragraphe, liste, tableau). */
+		vertical-align: middle;
+		line-height: 1;
 	}
 	.kb-niveau i {
 		display: inline-block;

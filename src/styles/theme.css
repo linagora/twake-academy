@@ -204,12 +204,19 @@ body {
 	background: var(--kb-bg-chip);
 	color: var(--kb-navy);
 	font-size: 17px;
+	font-style: italic;
 	line-height: 1.6;
 }
 .sl-markdown-content blockquote:not(:where(.not-content *)) > p:last-child:not(:first-child) {
 	margin-top: 10px;
 	font-size: 14px;
+	font-style: normal;
 	color: var(--kb-slate);
+}
+
+/* Premier titre de section, juste après l'introduction : écart resserré (les suivants gardent le leur). */
+.sl-markdown-content > .sl-heading-wrapper.level-h2:not(.level-h2 ~ .level-h2) {
+	margin-top: 1.25rem;
 }
 
 .sl-markdown-content table:not(:where(.not-content *)) {

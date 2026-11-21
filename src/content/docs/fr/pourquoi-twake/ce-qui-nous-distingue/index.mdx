@@ -8,11 +8,25 @@ sidebar:
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Bandeau from '../../../../../components/Bandeau.astro';
+import Chiffres from '../../../../../components/Chiffres.astro';
+import Interne from '../../../../../components/Interne.astro';
 import Photo from '../../../../../components/Photo.astro';
 
 Twake.ai permet d’organiser et d’automatiser ses flux de travail, tout en collaborant et en communiquant de manière simple et sécurisée avec ses clients, ses équipes et ses partenaires. Les applications gardent la même expérience sur tous vos appareils, du navigateur au téléphone.
 
 <Photo src="applications-twake" alt="Les applications mobiles de Twake.ai : l’écran d’accueil et ses applications, puis Chat, Drive, Visio et Pass" largeur="75%" />
+
+## Trois choix fondateurs
+
+<Essentiel icones="code, ecrans, puzzle">
+
+- **100 % open source** : sans composant propriétaire ni open core caché. Le code source complet est publié et peut être audité, modifié et redistribué sans restriction.
+- **Une alternative familière** : conçue comme alternative à Microsoft 365 et Google Workspace, avec une ergonomie inspirée du Material Design de Google, pour une prise en main immédiate.
+- **Interopérable et modulaire** : construite sur des standards ouverts (JMAP, Matrix, CalDAV, WebDAV, OIDC, SAML) et pensée pour s’intégrer aux systèmes d’information existants.
+
+</Essentiel>
+
+## Les quatre piliers de la plateforme
 
 <Essentiel icones="ecrans, ia, cadenas, couches">
 
@@ -23,8 +37,83 @@ Twake.ai permet d’organiser et d’automatiser ses flux de travail, tout en co
 
 </Essentiel>
 
+## La seule suite open source véritablement complète
+
+Twake.ai couvre, dans une expérience unifiée avec une authentification unique et une recherche transverse : la messagerie électronique, la messagerie instantanée chiffrée, la visioconférence avec transcription par l’IA, le stockage et l’édition collaborative, le calendrier partagé, la gestion de tâches, les notes collaboratives et le gestionnaire de mots de passe.
+
+Pas de version communautaire bridée, ni de « cœur propriétaire » caché : bien des solutions qui se disent open source s’appuient sur des composants propriétaires pour leurs fonctions critiques, comme la montée de version assistée, l’IA, la sauvegarde ou l’authentification avancée. Le détail des composants et de leurs licences est sur la page [open source](/fr/technologie/open-source/).
+
+## L’expérience « à la GAFAM », sans les GAFAM
+
+Twake.ai reprend délibérément les codes d’interface des grandes suites, pour réduire au minimum la courbe d’apprentissage. OnlyOffice garantit une compatibilité totale avec les formats Microsoft Office (DOCX, XLSX, PPTX) et une édition familière. On ouvre un fichier du Drive depuis un mail, on retrouve ses contacts partout, on passe d’un outil à l’autre sans rupture.
+
+<Bandeau>
+
+**L’expérience utilisateur n’est pas un livrable parmi d’autres** · c’est le fil conducteur de tous nos choix fonctionnels et technologiques
+
+</Bandeau>
+
+## L’IA souveraine, maîtrisée de bout en bout
+
+<Essentiel icones="cerveau, cadenas, euro">
+
+- **Développée en interne** : une brique stratégique construite depuis plusieurs années, avec des composants mûrs en production à l’échelle européenne, comme LinTO au Parlement européen.
+- **Sans dépendance** : des modèles open weight, sans appel aux API des géants américains, et un contrôle total de la chaîne, du modèle à la recherche documentaire (RAG), de l’infrastructure de calcul à la restitution.
+- **Un coût prévisible** : un prix de l’IA plafonné, indépendant des stratégies tarifaires des grands fournisseurs.
+
+</Essentiel>
+
+Voir [l’assistant IA](/fr/modules/ia/).
+
+## La passerelle vers La Suite numérique
+
+Twake.ai intègre nativement Docs, Grist et Visio, les briques phares de [La Suite numérique](/fr/ecosysteme/la-suite/) de l’État : cette intégration est en production. LINAGORA y contribue, comme à l’ensemble des logiciels libres de son offre, et participe à [Open Buro](/fr/ecosysteme/open-buro/). Là où La Suite numérique répond aux besoins des agents de l’État, Twake.ai prolonge cette logique souveraine aux métiers des collectivités et du médico-social : coordination entre acteurs, mobilité des professionnels de terrain, exigences réglementaires propres à chaque secteur.
+
+## Des références à grande échelle
+
+<Chiffres>
+
+- **55 000** agents du Gouvernement de Maurice
+- **20 000** avocats du Conseil national des barreaux
+- **1,2 M** d’utilisateurs en Estonie, sur Apache James
+
+</Chiffres>
+
+La messagerie de SESAM-Vitale, qui achemine les feuilles de soins électroniques entre les professionnels de santé et l’Assurance maladie, repose sur Apache James. LINAGORA y a implémenté des fonctions spécifiques, dont certaines reversées à la communauté, a défini une architecture résiliente sur trois sites et en assure le support : 950 000 professionnels de santé, 58 millions d’assurés, 3 millions d’e-mails par jour. Pour le Gouvernement de Maurice, plus de 10 To de données ont été migrés.
+
+## Un modèle économique prévisible
+
+<Essentiel icones="euro, sablier, pile">
+
+- **Sans licence propriétaire** : des budgets prévisibles, à l’abri des hausses tarifaires pratiquées ces dernières années par les grands éditeurs, et un coût total inférieur d’au moins 50 % à celui des solutions Microsoft pour un périmètre équivalent.
+- **Une maintenance financée dans la durée** : les services à valeur ajoutée, comme la signature électronique, la softphonie ou l’IA, financent en continu la maintenance réglementaire, la maintenance de sécurité et les évolutions.
+- **Un patrimoine commun** : chaque investissement finance des briques logicielles libres, sans redevance, dont tous les utilisateurs profitent.
+
+</Essentiel>
+
 <Bandeau>
 
 **La seule workplace souveraine, intelligente, à l’expérience utilisateur des grandes plateformes** · [découvrir les modules](/fr/modules/)
 
 </Bandeau>
+
+*Source : mémoire technique de LINAGORA pour l’accord-cadre ECS de la CANUT, juin 2026.*
+
+<Interne>
+
+## Arguments complémentaires du mémoire
+
+- **Concurrents** : le mémoire cite Wimi, eXo Platform, Jamespot et Interstis, dont aucun ne couvre tout le périmètre attendu. Ne pas les dénigrer en public : eXo Platform, Jamespot et Interstis sont aussi partenaires d’Open Buro.
+- **Chaîne de licences** : LINAGORA, éditeur historique du logiciel libre OBM, a vu ses droits patrimoniaux et moraux reconnus par la justice ; argument d’une propriété intellectuelle propre et traçable.
+- **Prix de l’IA** : selon le mémoire, les tarifs des API d’IA des grands fournisseurs sont aujourd’hui subventionnés pour capter des données, ce qui n’est pas tenable ; il cite la refonte de la grille tarifaire d’Anthropic. À manier avec prudence.
+- **Effectifs** : le mémoire indique plus de 180 collaborateurs (France, Tunisie, Vietnam, Maurice, Canada), dont 40 à Toulouse avec un centre de R&D en IA ; la V7 dit « plus de 200 ». [À COMPLÉTER : chiffre à retenir]
+
+## Soutien de l’ANFSI (courrier à la CANUT, à ne pas diffuser)
+
+Par courrier du 11 juin 2026, le général de brigade Fabrice Taupin, chef de la direction de la proximité et de l’appui à l’innovation de l’ANFSI, fait part à la CANUT du déploiement engagé de Twake.ai : plus de 300 000 personnels d’active et de réserve, une cible d’environ 400 000 boîtes aux lettres.
+
+> « Je tiens dans ce contexte à souligner l’importance stratégique que revêt, pour l’ensemble du secteur public, l’émergence d’une alternative réellement souveraine et libre dans le domaine des outils de collaboration. […] C’est pourquoi je me permets, par la présente, de témoigner de la confiance que l’ANFSI porte à la solution Twake.ai, pour le développement d’un commun numérique ouvert, au bénéfice de l’ensemble des acteurs publics. »
+>
+> — Général Fabrice Taupin, ANFSI, 11 juin 2026
+
+</Interne>
