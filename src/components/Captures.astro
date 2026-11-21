@@ -106,7 +106,13 @@ const captures = [
 		color: var(--kb-muted);
 		text-align: center;
 	}
+	/* Centrée à l'écran : position et marges explicites (la remise à zéro globale des marges annule le centrage natif). */
 	.kb-captures__fenetre {
+		position: fixed;
+		inset: 0;
+		margin: auto;
+		width: fit-content;
+		height: fit-content;
 		max-width: 96vw;
 		max-height: 96vh;
 		padding: 0;
