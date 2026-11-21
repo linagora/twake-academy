@@ -22,8 +22,10 @@ const modules = moduleEntries(await pagesById(), locale);
 				<li>
 					<a class:list={['kb-module-card', { 'kb-module-card--bientot': entry.module.bientot }]} href={entry.href}>
 						<ModuleIcon module={entry.module.key} size={48} class="kb-module-card__icon" />
-						<span class="kb-module-card__name">{localized(entry.module.name, locale)}</span>
-						{entry.module.bientot && <span class="kb-module-card__bientot">{Astro.locals.t('kb.module.bientot')}</span>}
+						<span class="kb-module-card__head">
+							<span class="kb-module-card__name">{localized(entry.module.name, locale)}</span>
+							{entry.module.bientot && <span class="kb-module-card__bientot">{Astro.locals.t('kb.module.bientot')}</span>}
+						</span>
 						{entry.description && <span class="kb-module-card__desc">{entry.description}</span>}
 					</a>
 				</li>
@@ -57,8 +59,15 @@ const modules = moduleEntries(await pagesById(), locale);
 		border-style: dashed;
 		background: var(--kb-bg-soft);
 	}
+	/* Nom et pastille « Bientôt disponible » l'un sous l'autre (aussi sur mobile, où la carte passe en ligne). */
+	.kb-module-card__head {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+		min-width: 0;
+	}
 	.kb-module-card__bientot {
-		align-self: flex-start;
 		padding: 3px 10px;
 		border-radius: 999px;
 		background: var(--kb-pink-50);
@@ -102,9 +111,17 @@ const modules = moduleEntries(await pagesById(), locale);
 			--size: 36px !important;
 			--radius: 10px !important;
 		}
+		.kb-module-card__head {
+			gap: 4px;
+		}
 		.kb-module-card__name {
 			font-family: var(--sl-font);
 			font-size: 15px;
+		}
+		.kb-module-card__bientot {
+			padding: 2px 8px;
+			font-size: 11px;
+			white-space: nowrap;
 		}
 		.kb-module-card__desc {
 			display: none;
