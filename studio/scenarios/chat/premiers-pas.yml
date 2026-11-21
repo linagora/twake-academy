@@ -1,0 +1,83 @@
+# Chat › Premiers pas avec Twake Chat : visite guidée du salon de démo (donnees/chat-demo.md : salon privé non chiffré,
+# Michel seul membre, 4 messages fictifs). Aucune modification du compte : rien n'est envoyé, aucun appel lancé
+# (accord de Michel le 2026-11-21). Toutes les autres conversations (noms de collègues, de clients) sont retirées de
+# l'affichage ; la fenêtre « Nouvelle conversation » (annuaire) n'est jamais ouverte.
+# Libellés relevés le 2026-11-21 sur https://chat-ng.linagora.com/.
+id: chat/premiers-pas
+url:
+  fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+  en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+titre: { fr: Premiers pas avec Twake Chat, en: Getting started with Twake Chat }
+page: { fr: /fr/modules/chat/, en: /en/modules/chat/ }
+apercu: salon
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: salon
+    titre: { fr: Vos salons, en: Your rooms }
+    voix:
+      fr: Bienvenue dans Twake Chat. Dans un salon, toute l'équipe échange en temps réel.
+      en: Welcome to Twake Chat. In a room, the whole team talks in real time.
+    action: montrer
+    cible: { rect: [1330, 670, 565, 265] }
+    duree: 4
+  - id: ecrire
+    titre: { fr: Écrivez, en: Write }
+    voix:
+      fr: Écrivez votre message, mettez-le en forme, et laissez Scribe vous aider à rédiger.
+      en: Write your message, format it, and let Scribe help you write.
+    action: montrer
+    cible: { role: button, name: Scribe }
+    duree: 4
+  - id: appel
+    titre: { fr: Passez en visio, en: Switch to video }
+    voix:
+      fr: Passez en visio depuis le salon, d'un clic.
+      en: Switch to a video call from the room, in one click.
+    action: montrer
+    cible: { role: button, name: { fr: Démarrer un appel, en: Start a call } }
+    duree: 3
+  - id: conversations
+    titre: { fr: Vos conversations, en: Your conversations }
+    voix:
+      fr: "À gauche, toutes vos conversations : salons d'équipe et messages directs."
+      en: "On the left are all your conversations: team rooms and direct messages."
+    action: montrer
+    cible: { rect: [16, 200, 330, 120] }
+    duree: 4
+  - id: filtres
+    titre: { fr: Filtrez, en: Filter }
+    voix:
+      fr: Filtrez les messages non lus, les messages directs ou les espaces.
+      en: Filter unread messages, direct messages or spaces.
+    action: montrer
+    cible: { role: button, name: { fr: Non lus, en: Unread } }
+    duree: 3
+  - id: nouvelle
+    titre: { fr: Démarrez une conversation, en: Start a conversation }
+    voix:
+      fr: Le crayon démarre une nouvelle conversation, avec un collègue ou un groupe.
+      en: The pencil starts a new conversation, with a colleague or a group.
+    action: montrer
+    cible: { role: button, name: { fr: Nouvelle conversation, en: New conversation } }
+    duree: 4
+  - id: recherche
+    titre: { fr: Retrouvez un message, en: Find a message }
+    voix:
+      fr: Et la recherche retrouve une conversation ou un message. Bonne découverte !
+      en: And search finds a conversation or a message. Enjoy!
+    action: montrer
+    cible: { role: textbox, name: { fr: Rechercher, en: Search } }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
