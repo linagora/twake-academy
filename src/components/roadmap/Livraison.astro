@@ -10,18 +10,15 @@ interface Props {
 	ecart?: string;
 	/** Page de la base de connaissance sur ce sujet, sans la langue (ex. « modules/signature ») : lien seulement si elle existe dans ce build. */
 	page?: string;
-	/** Date plus précise que la période, mise en avant (ex. « T1 »). */
-	jalon?: string;
 }
-const { titre, theme, ecart, page, jalon } = Astro.props;
+const { titre, theme, ecart, page } = Astro.props;
 if (!THEMES[theme]) throw new Error(`Livraison « ${titre} » : thème inconnu « ${theme} » (${Object.keys(THEMES).join(', ')})`);
 const locale = Astro.locals.starlightRoute.locale ?? 'fr';
 const en = locale === 'en';
 const lien = page && findPage(await pagesById(), locale, page) ? pageUrl(locale, page) : undefined;
 ---
 
-<li class:list={['kb-livraison', { 'kb-livraison--jalon': jalon }]}>
-	{jalon && <span class="kb-livraison__jalon">{jalon}</span>}
+<li class="kb-livraison">
 	<p class="kb-livraison__titre">{lien ? <a href={lien}>{titre}</a> : titre}</p>
 	<p class="kb-livraison__texte"><slot /></p>
 	<p class="kb-livraison__etiquettes">
@@ -45,20 +42,6 @@ const lien = page && findPage(await pagesById(), locale, page) ? pageUrl(locale,
 		border: 1px solid var(--kb-border);
 		border-radius: 14px;
 		background: #fff;
-	}
-	.kb-livraison--jalon {
-		border-color: var(--kb-red);
-		background: var(--kb-pink-50);
-	}
-	.kb-livraison__jalon {
-		display: inline-block;
-		margin-bottom: 6px;
-		padding: 2px 8px;
-		border-radius: 6px;
-		background: var(--kb-red);
-		color: #fff;
-		font-size: 12px;
-		font-weight: 700;
 	}
 	.kb-livraison__titre {
 		margin: 0;
