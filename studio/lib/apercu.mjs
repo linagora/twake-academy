@@ -19,6 +19,7 @@ export function parseApercu(source) {
 	const selecteur = (s) => (typeof s === 'string' ? s.length > 0 : s !== null && typeof s === 'object' && LANGUES.every((l) => typeof s[l] === 'string' && s[l]));
 	if (a.retirer !== undefined && !(Array.isArray(a.retirer) && a.retirer.every(selecteur))) erreurs.push('retirer : liste de sélecteurs CSS attendue (chacun texte ou { fr, en })');
 	if (a.langue_compte !== undefined && !/^https:\/\//.test(a.langue_compte?.url ?? '')) erreurs.push('langue_compte.url : adresse https attendue');
+	if (a.camera_factice !== undefined && !(typeof a.camera_factice === 'string' && /\.(mjpeg|y4m)$/.test(a.camera_factice))) erreurs.push('camera_factice : fichier .mjpeg ou .y4m attendu');
 	if (!Array.isArray(a.vues) || !a.vues.length) erreurs.push('vues : au moins une vue');
 	const vues = (Array.isArray(a.vues) ? a.vues : []).map((v, i) => {
 		const chemin = `vues[${i}]`;

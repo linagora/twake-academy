@@ -1,0 +1,13 @@
+# Aperçu de Twake Visio pour la page module : une réunion instantanée (éphémère) avec la webcam factice
+# (donnees/visio-camera.md). Visio suit sa propre langue : la passer en anglais avant l'aperçu anglais, puis la remettre.
+id: visio
+page: modules/visio
+camera_factice: out/camera/webcam-visio.mjpeg
+vues:
+  - fichier: apercu-web.png
+    url: https://mmaudet-visio.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }, delai: 40 }
+      - { action: cliquer, cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } } }
+      - { action: cliquer, cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }, delai: 30 }
+    pause: 4

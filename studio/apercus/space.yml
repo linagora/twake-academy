@@ -1,0 +1,18 @@
+# Aperçu de Twake Space pour la page module : le fil de l'espace de démo (donnees/space-demo.md).
+# Les autres espaces du menu (noms de clients) sont retirés de l'affichage.
+id: space
+page: modules/space
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'a[href*="/spaces/"]:not([href*="479efd41-1a0f-4328-b7e6-fefcb3ad00ab"])'
+    en: 'a[href*="/spaces/"]:not([href*="dcdc3ad5-882e-4f2a-833e-3326a9fbe52c"])'
+vues:
+  - fichier: apercu-web.png
+    url:
+      fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+      en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
+    pause: 3

@@ -1,0 +1,60 @@
+# Grist › Premiers pas avec Grist : le document de démo (donnees/grist-demo.md : suivi fictif du projet Horizon), ouvert
+# avant le film depuis l'accueil de Grist (la liste des documents réels n'est jamais filmée). Aucune modification : rien
+# n'est saisi ni partagé (accord de Michel le 2026-11-21). Grist s'affiche dans un cadre (grist.linagora.com) et suit
+# la langue du navigateur. Libellés et positions relevés le 2026-11-21.
+id: grist/premiers-pas
+url: https://mmaudet-grist.twake.linagora.com/
+titre: { fr: Premiers pas avec Grist, en: Getting started with Grist }
+page: { fr: /fr/modules/grist/, en: /en/modules/grist/ }
+apercu: tableau
+masques: []
+preparation:
+  - action: cliquer
+    cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+etapes:
+  - id: tableau
+    titre: { fr: Vos tableaux, en: Your tables }
+    voix:
+      fr: Bienvenue dans Grist, le tableur collaboratif de La Suite numérique, intégré à Twake.ai.
+      en: Welcome to Grist, the collaborative spreadsheet from La Suite numérique, built into Twake.ai.
+    action: montrer
+    cible: { rect: [265, 150, 765, 140] }
+    duree: 5
+  - id: colonnes
+    titre: { fr: Des colonnes typées, en: Typed columns }
+    voix:
+      fr: "Chaque colonne a un type : du texte, une date, ou une liste de choix, comme ici le statut."
+      en: "Each column has a type: text, a date, or a list of choices, like the status here."
+    action: montrer
+    cible: { rect: [910, 150, 118, 140] }
+    duree: 5
+  - id: ajouter
+    titre: { fr: Ajoutez des vues, en: Add views }
+    voix:
+      fr: Le bouton Ajouter crée de nouvelles tables, pages et vues, comme des graphiques ou des fiches.
+      en: The Add new button creates new tables, pages and views, such as charts or cards.
+    action: montrer
+    cible: { role: button, name: { fr: Ajouter, en: Add new } }
+    duree: 5
+  - id: partager
+    titre: { fr: Travaillez à plusieurs, en: Work together }
+    voix:
+      fr: Partagez le document et travaillez à plusieurs, en temps réel.
+      en: Share the document and work on it together, in real time.
+    action: montrer
+    cible: { rect: [1750, 60, 22, 24] }
+    duree: 4
+  - id: outils
+    titre: { fr: Les outils, en: The tools }
+    voix:
+      fr: Enfin, les outils règlent les permissions avancées, l'historique et les automatisations. Bonne découverte !
+      en: Finally, the tools handle advanced permissions, history and automations. Enjoy!
+    action: montrer
+    cible: { rect: [16, 750, 215, 190] }
+    duree: 5
+remise_en_etat: []

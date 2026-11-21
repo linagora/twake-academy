@@ -1,0 +1,18 @@
+# Aperçu de Twake Chat pour la page module : le salon de démo (donnees/chat-demo.md).
+# Toutes les autres conversations sont retirées de l'affichage.
+id: chat
+page: modules/chat
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+vues:
+  - fichier: apercu-web.png
+    url:
+      fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+      en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
+    pause: 3

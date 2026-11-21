@@ -1,0 +1,15 @@
+# Aperçu de Twake AI pour la page module : l'accueil de l'assistant. La liste des conversations (titres réels) est
+# retirée de l'affichage.
+id: ia
+page: modules/ia
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[class*="sidebar-conversations"]'
+vues:
+  - fichier: apercu-web.png
+    url: https://mmaudet-assistant.twake.linagora.com/
+    gestes:
+      - { action: attendre, cible: { role: button, name: { fr: Nouveau chat, en: New chat } }, delai: 40 }
+    pause: 4

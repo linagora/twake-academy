@@ -1,0 +1,14 @@
+# Aperçu de Docs pour la page module : la note de démo ouverte (donnees/docs-demo.md). Les autres notes de la liste
+# sont retirées de l'affichage. Docs suit la langue de son profil : la passer en « en-us » avant l'aperçu anglais.
+id: docs
+page: modules/docs
+retirer:
+  - fr: '[role="row"]:has(a[href^="/docs/"]):not(:has(a[href*="55d719f7-b1ff-4e1d-82be-5b5e21a45d25"]))'
+    en: '[role="row"]:has(a[href^="/docs/"]):not(:has(a[href*="7b319bd8-b88c-4002-a6c0-30ce0575bc5d"]))'
+vues:
+  - fichier: apercu-web.png
+    url: https://mmaudet-docs.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }, delai: 40 }
+      - { action: attendre, cible: { texte: { fr: Décisions, en: Decisions } }, delai: 20 }
+    pause: 3

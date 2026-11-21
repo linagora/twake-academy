@@ -9,7 +9,7 @@ import sharp from 'sharp';
 import { loadApercu } from '../lib/apercu.mjs';
 import { retraitScript } from '../lib/overlay.mjs';
 import { ensureSession, naviguer, openBrowser, SessionExpiree } from '../lib/browser.mjs';
-import { SITE_DOCS } from '../lib/config.mjs';
+import { SITE_DOCS, STUDIO_DIR } from '../lib/config.mjs';
 import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
 import { rectToBox } from '../lib/geometry.mjs';
 import { changerLangue } from '../lib/langue.mjs';
@@ -42,13 +42,15 @@ async function trouver(page, cible, delai) {
 }
 
 const xvfb = await startXvfb();
-const { context, page } = await openBrowser({ url: vues[0].url, mode: 'tournage', locale, initScript }).catch(fermerEcranSiEchec(xvfb));
+// Webcam factice (Visio), comme pour les tournages.
+const argsExtra = apercu.camera_factice ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${join(STUDIO_DIR, apercu.camera_factice)}`] : [];
+const { context, page } = await openBrowser({ url: vues[0].url, mode: 'tournage', locale, initScript, argsExtra }).catch(fermerEcranSiEchec(xvfb));
 // Les libellés { fr, en } de la langue du compte servent dans les deux sens : ils ne se traduisent pas.
 const langueCompte = locale !== 'fr' && brut.langue_compte;
 let code = 0;
 try {
 	await ensureSession(page, vues[0].url);
-	if (langueCompte) await changerLangue(page, { ...langueCompte, de: 'fr', vers: locale });
+	if (langueCompte) await changerLangue(page, { ...langueCompte, de: 'fr', vers: locale, timeout: 60000 });
 	for (const vue of vues) {
 		await naviguer(page, vue.url);
 		await ensureSession(page, vue.url);
@@ -72,7 +74,7 @@ try {
 } finally {
 	if (langueCompte) {
 		try {
-			await changerLangue(page, { ...langueCompte, de: locale, vers: 'fr', timeout: 30000 });
+			await changerLangue(page, { ...langueCompte, de: locale, vers: 'fr', timeout: 60000 });
 		} catch (error) {
 			console.error(`LANGUE DU COMPTE NON REMISE EN FRANÇAIS : vérifiez à la main. ${error.message}`);
 			code = 2;

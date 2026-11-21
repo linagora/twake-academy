@@ -1,0 +1,10 @@
+# Aperçu de Grist pour la page module : le document de démo (donnees/grist-demo.md), ouvert depuis l'accueil de Grist.
+id: grist
+page: modules/grist
+vues:
+  - fichier: apercu-web.png
+    url: https://mmaudet-grist.twake.linagora.com/
+    gestes:
+      - { action: cliquer, cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }, delai: 40 }
+      - { action: attendre, cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }, delai: 40 }
+    pause: 3

@@ -1,0 +1,25 @@
+# Aperçu de Twake Calendar pour la page module : la semaine du 30 novembre 2026 sur l'agenda de démo
+# (donnees/agenda-demo.md). Les agendas partagés, d'équipe et les autres agendas, l'agenda de démo de l'autre langue et
+# tout événement hors de l'agenda de démo sont retirés de l'affichage (aucune case n'est décochée).
+id: agenda
+page: modules/agenda
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  # Infobulle de la flèche « Semaine suivante », restée affichée sous le curseur.
+  - '[role="tooltip"]'
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
+  - fr: 'li:has(label[aria-label="Academy demo"])'
+    en: 'li:has(label[aria-label="Démo Academy"])'
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+vues:
+  - fichier: apercu-web.png
+    url: https://calendar-ng.linagora.com/calendar
+    gestes:
+      - { action: cliquer, cible: { role: button, name: { fr: Semaine suivante, en: Next week } }, delai: 40 }
+      - { action: attendre, cible: { role: button, name: { fr: Aujourd'hui, en: Today } } }
+      - { action: cliquer, cible: { role: button, name: { fr: Semaine suivante, en: Next week } } }
+      - { action: attendre, cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }, delai: 20 }
+    pause: 3

@@ -1,0 +1,70 @@
+# Docs › Premiers pas avec Docs : la note de démo (donnees/docs-demo.md) dans Docs (La Suite numérique), intégré à la
+# coquille Twake (cadre docs.linagora.com). Aucune modification : rien n'est saisi, aucun partage, aucune note créée
+# (accord de Michel le 2026-11-21). Les autres notes de la liste (titres réels) sont retirées de l'affichage.
+# Docs suit la langue de son propre profil (API /users/me, « fr-fr ») : la prise anglaise la passe en « en-us » avant
+# et la remet en « fr-fr » après. Libellés relevés le 2026-11-21.
+id: docs/premiers-pas
+url: https://mmaudet-docs.twake.linagora.com/
+titre: { fr: Premiers pas avec Docs, en: Getting started with Docs }
+page: { fr: /fr/modules/docs/, en: /en/modules/docs/ }
+apercu: rediger
+retirer:
+  - fr: '[role="row"]:has(a[href^="/docs/"]):not(:has(a[href*="55d719f7-b1ff-4e1d-82be-5b5e21a45d25"]))'
+    en: '[role="row"]:has(a[href^="/docs/"]):not(:has(a[href*="7b319bd8-b88c-4002-a6c0-30ce0575bc5d"]))'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: liste
+    titre: { fr: Vos notes, en: Your notes }
+    voix:
+      fr: Bienvenue dans Docs, l'éditeur de notes collaboratives de La Suite numérique, intégré à Twake.ai.
+      en: Welcome to Docs, the collaborative note editor from La Suite numérique, built into Twake.ai.
+    action: montrer
+    cible: { rect: [655, 60, 910, 140] }
+    duree: 5
+  - id: nouveau
+    titre: { fr: Créez une note, en: Create a note }
+    voix:
+      fr: Le bouton Nouveau doc crée une note en un clic.
+      en: The New doc button creates a note in one click.
+    action: montrer
+    cible: { role: button, name: { fr: Nouveau doc, en: New doc } }
+    duree: 3
+  - id: ouvrir
+    titre: { fr: Ouvrez une note, en: Open a note }
+    voix:
+      fr: Ouvrez une note pour la lire ou la modifier.
+      en: Open a note to read or edit it.
+    action: cliquer
+    cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }
+    duree: 3
+  - id: rediger
+    titre: { fr: Rédigez, en: Write }
+    voix:
+      fr: "Rédigez librement : titres, listes et mise en forme, au clavier ou en tapant une barre oblique."
+      en: "Write freely: headings, lists and formatting, from the keyboard or by typing a slash."
+    action: montrer
+    cible: { rect: [730, 220, 760, 300] }
+    delai: 20
+    duree: 5
+  - id: partager
+    titre: { fr: Rédigez à plusieurs, en: Write together }
+    voix:
+      fr: Partagez la note, et rédigez-la à plusieurs, en temps réel.
+      en: Share the note, and write it together, in real time.
+    action: montrer
+    cible: { role: button, name: { fr: Partager, en: Share } }
+    duree: 4
+  - id: drive
+    titre: { fr: Dans votre Drive, en: In your Drive }
+    voix:
+      fr: Et vos notes Docs sont aussi rangées dans votre Drive. Bonne découverte !
+      en: And your Docs notes are also stored in your Drive. Enjoy!
+    action: montrer
+    cible: { rect: [60, 0, 760, 46] }
+    duree: 5
+remise_en_etat: []
