@@ -1,0 +1,41 @@
+---
+/**
+ * Schéma d'architecture en couches, écrit en Markdown dans la page (texte traduisible, lisible sur mobile).
+ * Usage :
+ *   <Schema legende="Twake IAM entre les services et les organisations">
+ *   <Couche titre="Services" precision="ne connaissent que Twake IAM" ton="bleu">
+ *   - Twake Mail
+ *   </Couche>
+ *   <Liaisons>
+ *   - OIDC / SAML
+ *   </Liaisons>
+ *   <Couche titre="Twake IAM" ton="rouge">
+ *   - **LemonLDAP::NG** : fournisseur d'identité.
+ *   </Couche>
+ *   </Schema>
+ */
+interface Props {
+	/** Légende affichée sous le schéma, lue aussi par les lecteurs d'écran. */
+	legende?: string;
+}
+const { legende } = Astro.props;
+---
+
+<figure class="kb-schema">
+	<slot />
+	{legende && <figcaption>{legende}</figcaption>}
+</figure>
+
+<style>
+	.kb-schema {
+		margin: 32px 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.kb-schema figcaption {
+		margin-top: 12px;
+		font-size: 14px;
+		color: var(--kb-muted);
+		text-align: center;
+	}
+</style>

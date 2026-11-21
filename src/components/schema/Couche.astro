@@ -1,0 +1,113 @@
+---
+/**
+ * Une couche d'un <Schema> : un titre, une précision, puis une liste Markdown.
+ * - Élément simple (« - Twake Mail ») : une pastille.
+ * - Élément qui commence par un gras (« - **CrowdSec** : texte » ou « - **CrowdSec** » suivi d'une sous-liste) :
+ *   une carte, le gras en titre ; le « : » qui le suit est retiré.
+ */
+interface Props {
+	titre: string;
+	precision?: string;
+	ton?: 'bleu' | 'rouge' | 'vert';
+}
+const { titre, precision, ton = 'bleu' } = Astro.props;
+const html = (await Astro.slots.render('default')).replace(/(<\/strong>)\s*:\s*/g, '$1');
+---
+
+<section class:list={['kb-couche', `kb-couche--${ton}`]}>
+	<p class="kb-couche__titre">
+		<strong>{titre}</strong>
+		{precision && <span>{precision}</span>}
+	</p>
+	<div class="kb-couche__contenu" set:html={html} />
+</section>
+
+<style>
+	.kb-couche {
+		--fond: #f3f6fb;
+		--bord: #b9c6dd;
+		--titre: var(--kb-navy-2);
+		padding: 16px 20px 20px;
+		border: 1.5px dashed var(--bord);
+		border-radius: 16px;
+		background: var(--fond);
+	}
+	.kb-couche--rouge {
+		--fond: var(--kb-pink-50);
+		--bord: var(--kb-red);
+		--titre: var(--kb-red-dark);
+		border-style: solid;
+	}
+	.kb-couche--vert {
+		--fond: #f1f8f3;
+		--bord: #9fcdb0;
+		--titre: #1d6b3c;
+	}
+	.kb-couche__titre {
+		margin: 0 0 12px;
+		font-size: 15px;
+		line-height: 1.4;
+		color: var(--kb-slate);
+	}
+	.kb-couche__titre strong {
+		margin-right: 8px;
+		font-family: var(--kb-font-heading);
+		font-size: 17px;
+		font-weight: 700;
+		color: var(--titre);
+	}
+	.kb-couche__contenu :global(> ul) {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-width: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+	.kb-couche__contenu :global(> ul > li) {
+		margin: 0;
+		padding: 10px 14px;
+		border: 1px solid var(--kb-border);
+		border-radius: 10px;
+		background: #ffffff;
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.35;
+		color: var(--kb-navy);
+	}
+	.kb-couche__contenu :global(> ul > li:has(> strong:first-child)),
+	.kb-couche__contenu :global(> ul > li:has(> p > strong:first-child)) {
+		flex: 1 1 200px;
+		padding: 14px 16px;
+		font-weight: 400;
+		color: var(--kb-slate);
+	}
+	.kb-couche__contenu :global(> ul > li > strong:first-child),
+	.kb-couche__contenu :global(> ul > li > p > strong:first-child) {
+		display: block;
+		margin-bottom: 6px;
+		font-size: 15px;
+		font-weight: 700;
+		color: var(--titre);
+	}
+	.kb-couche__contenu :global(> ul > li p) {
+		margin: 0;
+	}
+	.kb-couche__contenu :global(> ul > li ul) {
+		margin: 0;
+		padding-left: 18px;
+		font-size: 14px;
+	}
+	.kb-couche__contenu :global(> ul > li ul li) {
+		margin: 2px 0;
+	}
+	@media (max-width: 50rem) {
+		.kb-couche {
+			padding: 14px 14px 16px;
+		}
+		.kb-couche__titre span {
+			display: block;
+		}
+	}
+</style>

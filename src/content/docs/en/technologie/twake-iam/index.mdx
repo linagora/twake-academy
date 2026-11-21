@@ -11,19 +11,109 @@ diapos:
     notes: "Twake IAM acts as a proxy/broker: each connector translates the organization’s protocol into the internal Twake IAM contract."
 ---
 
+import Schema from '../../../../../components/schema/Schema.astro';
+import Couche from '../../../../../components/schema/Couche.astro';
+import Liaisons from '../../../../../components/schema/Liaisons.astro';
+
 Twake Workplace services see a single, stable identity interface: connecting a new organization only affects Twake IAM.
+
+<Schema legende="Twake IAM, the identity facade between Twake services and the identity providers of customer organizations">
+<Couche titre="Twake platform: application services" precision="only know Twake IAM" ton="bleu">
+
+- Twake Mail
+- Twake Drive
+- Twake Chat
+- OnlyOffice
+- Twake Workplace
+- Twake AI
+- Admin console
+- …
+
+</Couche>
+<Liaisons>
+
+- OIDC / SAML (authentication)
+- REST / LDAP (directory)
+
+</Liaisons>
+<Couche titre="Twake IAM" precision="single identity facade, adaptation point for every organization" ton="rouge">
+
+- **CrowdSec**
+  - Modern open source Fail2Ban
+  - Community-enriched list of IP addresses to ban
+  - SIEM-ready dashboard
+- **LemonLDAP::NG**
+  - OIDC, SAML and CAS identity provider
+  - SSO, sessions, MFA, ACL
+  - Multi-IdP federation
+- **LDAP-REST**
+  - Unified directory exposed over REST
+  - Normalized view of users
+  - Groups, roles, attributes
+
+</Couche>
+<Liaisons>
+
+- OIDC
+- SAML
+- LDAP bind
+- OIDC (FranceConnect+)
+- OIDC
+
+</Liaisons>
+<Couche titre="Customer organizations’ IAM and directories" precision="heterogeneous: each organization keeps its identity provider and directory" ton="vert">
+
+- **Organization A**: Keycloak (OIDC) and Active Directory
+- **Organization B**: ADFS (SAML) and Active Directory
+- **Organization C**: Authentik (OIDC) and OpenLDAP
+- **Organization D**: FranceConnect+ and AgentConnect
+- **New organization E**: Entra ID (OIDC) and internal directory
+
+</Couche>
+</Schema>
 
 ## A single identity facade
 
-Application services (Twake Mail, Twake Drive, Twake Chat, OnlyOffice, Twake Workplace, Twake AI, the admin console…) only know Twake IAM: OIDC or SAML for authentication, REST or LDAP for the directory.
+Application services (Twake Mail, Twake Drive, Twake Chat, OnlyOffice, Twake Workplace, Twake AI, the admin console…) only know Twake IAM: OIDC or SAML for authentication, REST or LDAP for the directory. Twake IAM relies on three open source building blocks, described below.
 
-Twake IAM relies on three open source building blocks:
+### CrowdSec: protection against attacks
 
-| Building block | Role |
-|---|---|
-| CrowdSec | Modern open source Fail2Ban; community-enriched list of IP addresses to ban; SIEM-ready dashboard |
-| LemonLDAP::NG | OIDC, SAML and CAS identity provider; SSO, sessions, MFA, ACL; multi-IdP federation |
-| LDAP-REST | Unified directory exposed over REST; normalized view of users; groups, roles, attributes |
+[CrowdSec](https://www.crowdsec.net/) is an open source security engine, under the MIT license, that detects and blocks malicious actors. It is a modern Fail2Ban:
+
+- **Detection**: it analyzes logs and HTTP requests and recognizes attack behaviors in them, described as “scenarios”.
+- **Blocking**: remediation components block malicious IP addresses at the chosen level (firewall, web server, reverse proxy).
+- **Collective intelligence**: each installation shares the attacks it detects and receives in return a list of validated malicious IP addresses, enriched by the community.
+- **Data stays local**: the analysis runs on site; logs never leave the infrastructure.
+- **Monitoring**: a web console centralizes alerts, and metrics can be exported to monitoring tools and a SIEM.
+
+LemonLDAP::NG and LDAP-REST each have a CrowdSec integration, to reject a malicious IP address at login.
+
+Links: [official website](https://www.crowdsec.net/) · [documentation](https://docs.crowdsec.net/) · [source code](https://github.com/crowdsecurity/crowdsec)
+
+### LemonLDAP::NG: single sign-on and federation
+
+[LemonLDAP::NG](https://www.lemonldap-ng.org/) is a free software solution for single sign-on (WebSSO), access control and identity federation, hosted by the [OW2](https://projects.ow2.org/view/lemonldap-ng/) consortium. In Twake IAM, it is the identity provider every service sees:
+
+- **Protocols**: OpenID Connect, SAML 2.0 and CAS, both as a provider and as a client of another identity provider. All protocols work at the same time.
+- **Protocol gateway**: an organization that authenticates with SAML (ADFS) can access a service that speaks OIDC, with no change to the service.
+- **Identity sources**: LDAP, Active Directory, SQL, Kerberos, OIDC, SAML, CAS, social logins, or a combination of several sources.
+- **Strong authentication**: TOTP, WebAuthn, code by e-mail or SMS, Yubico OTP; passkeys.
+- **Sessions and access control**: SSO sessions, global logout, access rules per application and per URL.
+
+Links: [official website](https://www.lemonldap-ng.org/) · [documentation](https://www.lemonldap-ng.org/documentation/latest/) · [OW2 project](https://projects.ow2.org/view/lemonldap-ng/)
+
+### LDAP-REST: the unified directory
+
+[LDAP-REST](https://github.com/linagora/ldap-rest) is a lightweight directory manager developed by LINAGORA, under the AGPL-3.0 license. It exposes an LDAP directory as a REST API and keeps its data consistent:
+
+- **Complete REST API**: every operation on users, groups and organizations, described in OpenAPI; the SCIM standard is also supported.
+- **Normalized view**: Twake services read the same attributes and identifiers, whatever the organization’s directory.
+- **Data consistency**: groups, password policy, account lifecycle, trash, bulk import.
+- **Twake integration**: extensions provision accounts in Twake Mail, the calendar, Twake Drive and spaces.
+- **Security**: authentication by token, OpenID Connect or LemonLDAP::NG, per-branch and per-route rights, rate limiting, CrowdSec integration.
+- **Deployment**: Docker image and Helm chart published with each release, high availability with several LDAP servers.
+
+Links: [source code and documentation](https://github.com/linagora/ldap-rest)
 
 ## Each organization keeps its identity provider
 
