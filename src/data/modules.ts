@@ -1,4 +1,4 @@
-// Les modules de Twake Workplace : nom, couleurs (docs/DESIGN.md § 1) et icône.
+// Les modules de Twake.ai : nom, couleurs (docs/DESIGN.md § 1) et icône.
 // L'ordre de ce tableau est celui de l'accueil, du menu et de la vidéothèque.
 // Une page de module s'y rattache par son frontmatter `module: <clé>`.
 
