@@ -847,19 +847,20 @@ const paths = PATHS.map((item) => ({
 		.kb-hero__submit :global(.kb-hero__submit-icon) {
 			display: block;
 		}
-		.kb-hero__popular {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			margin-inline: calc(-1 * var(--kb-gutter));
-			padding: 4px var(--kb-gutter);
-			scrollbar-width: none;
-		}
-		.kb-hero__popular > span {
+		/* Pas de mosaïque des modules : la grille « Explorer par module » suit juste en dessous.
+		   La place va aux recherches fréquentes, toutes visibles. */
+		.kb-hero__modules {
 			display: none;
 		}
+		.kb-hero__popular {
+			gap: 8px;
+		}
+		.kb-hero__popular > span {
+			flex-basis: 100%;
+		}
 		.kb-hero__popular button {
-			min-height: 40px;
-			white-space: nowrap;
+			min-height: 44px;
+			text-align: left;
 		}
 		.kb-shot {
 			margin-top: var(--home-gap);

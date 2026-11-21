@@ -64,7 +64,7 @@ Centraliser dans un seul fichier de données (`src/data/modules.ts`) : clé, nom
 |---|---|---|
 | En-tête public | Logo Twake AI + « Academy » séparé par un filet, navigation, sélecteur FR/EN (pilule grise, langue active sur blanc), bouton marine « Espace collaborateurs » avec cadenas | `Main.html` |
 | En-tête de page | Variante avec champ de recherche gris (Ctrl K) au centre | `Module.html` |
-| Héros d'accueil | Fond marine, 2 cercles en filet blanc 8 % en haut à droite, surtitre avec point rouge, recherche blanche avec bouton rouge, puces de suggestions translucides | `Main.html` |
+| Héros d'accueil | Fond marine, 2 cercles en filet blanc 8 % en haut à droite, surtitre avec point rouge, recherche blanche avec bouton rouge, puces de suggestions translucides ; sur mobile, pas de mosaïque des modules et suggestions toutes visibles sur plusieurs lignes | `Main.html` |
 | Carte de module | Icône dans un carré arrondi teinté, nom en Inter Tight, description 14 px | `Main.html` |
 | Miniature vidéo | Fond marine, grand cercle couleur du module (opacité 0,55–0,6) qui déborde en bas à droite, pastille du module, titre blanc en gros, bouton lecture blanc rond (triangle rouge ou marine). Avec une image `miniature` (pages action) : l'image seule, bouton lecture centré | `Videos.html` |
 | Bloc vidéo de module | Section marine arrondie : lecteur + playlist numérotée, élément courant surligné, choix des sous-titres FR/EN, lien vers YouTube | `Module.html` |
