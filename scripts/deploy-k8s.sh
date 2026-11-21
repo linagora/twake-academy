@@ -4,6 +4,7 @@
 #   version interne  → https://twake-academy-interne.twake.app (oauth2-proxy + Twake IAM)
 #
 #   scripts/deploy-k8s.sh secrets   pose l'accès OpenBao du cluster et la clé du cookie oauth2-proxy
+#   scripts/deploy-k8s.sh comptes [--reinitialiser <id>…]  crée ou réinitialise les comptes clients (OpenBao), puis recharge le cluster
 #   scripts/deploy-k8s.sh           construit les deux images (test de fuite compris), les pousse
 #                                   dans Harbor, puis applique deploy/k8s
 #
@@ -79,12 +80,32 @@ comptes() {
 	token="$(bao_login rw)"
 	KB_BAO_TOKEN="$token" KB_BAO_ADDR="$BAO_ADDR" KB_BAO_NAMESPACE="$BAO_NAMESPACE" KB_DOCKER="sudo docker" \
 		node scripts/comptes-clients.mjs "$@"
-	if k get externalsecret twake-academy-comptes >/dev/null 2>&1; then
-		k annotate externalsecret twake-academy-comptes force-sync="$(date +%s)" --overwrite >/dev/null
-		sleep 10
-		k rollout restart deployment/twake-academy-oauth2-proxy deployment/twake-academy-interne
-		k rollout status deployment/twake-academy-interne --timeout=300s
+	local err avant apres pret essais=0
+	if ! err="$(k get externalsecret twake-academy-comptes 2>&1 >/dev/null)"; then
+		if grep -q NotFound <<<"$err"; then
+			echo "ExternalSecret twake-academy-comptes absente : le premier scripts/deploy-k8s.sh publier chargera les comptes."
+			return 0
+		fi
+		echo "Lecture de l'ExternalSecret twake-academy-comptes impossible : $err" >&2
+		exit 1
 	fi
+	# Redémarrage seulement après une vraie resynchronisation : htpasswd est monté en subPath et nginx ne relit pas comptes.conf.
+	avant="$(k get externalsecret twake-academy-comptes -o jsonpath='{.status.refreshTime}')"
+	k annotate externalsecret twake-academy-comptes force-sync="$(date +%s)" --overwrite >/dev/null
+	while :; do
+		apres="$(k get externalsecret twake-academy-comptes -o jsonpath='{.status.refreshTime}')"
+		pret="$(k get externalsecret twake-academy-comptes -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}')"
+		if [ "$apres" != "$avant" ] && [ "$pret" = "True" ]; then break; fi
+		essais=$((essais + 1))
+		if [ "$essais" -ge 30 ]; then
+			echo "La synchronisation du secret des comptes n'a pas abouti : pods non redémarrés." >&2
+			exit 1
+		fi
+		sleep 3
+	done
+	k rollout restart deployment/twake-academy-oauth2-proxy deployment/twake-academy-interne
+	k rollout status deployment/twake-academy-oauth2-proxy --timeout=300s
+	k rollout status deployment/twake-academy-interne --timeout=300s
 }
 
 publier() {
@@ -97,7 +118,7 @@ publier() {
 	docker_() { sudo docker --config "$CONF/docker" "$@"; }
 	token="$(bao_login ro)"
 	# oauth2-proxy ne démarre pas sans fichier htpasswd : les comptes doivent exister dans OpenBao.
-	if ! bao "$token" GET data/twake-academy/comptes-clients 2>/dev/null | jq -e '.data.data.htpasswd | length > 0' >/dev/null; then
+	if ! bao "$token" GET data/twake-academy/comptes-clients 2>/dev/null | jq -e '(.data.data.htpasswd | length > 0) and (.data.data["nginx-comptes"] | length > 0)' >/dev/null; then
 		echo "Comptes clients absents d'OpenBao : lancez d'abord scripts/deploy-k8s.sh comptes." >&2
 		exit 1
 	fi

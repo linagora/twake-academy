@@ -17,7 +17,7 @@ section { background: #fff; border: 1px solid #e5e6e9; border-radius: 16px; padd
 h2 { color: #0a204a; font-size: 20px; margin: 0 0 12px; }
 p.aide { color: #455269; font-size: 14px; margin: 0 0 16px; }
 label { display: block; font-weight: 600; margin: 12px 0 6px; }
-input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #c9ccd3; border-radius: 12px; font: inherit; }
+input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #8a919e; border-radius: 12px; font: inherit; }
 button { min-height: 44px; margin-top: 16px; padding: 10px 20px; border: 0; border-radius: 999px; background: #0a204a; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid #cd143b; outline-offset: 2px; }
 .alerte { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: #fcf3f6; border: 1px solid #f3c6d2; color: #a3112f; }
@@ -28,10 +28,10 @@ footer a { color: #0a204a; font-weight: 600; }
 <body>
 <header><p>Twake Academy</p></header>
 <main>
-  <h1>Se connecter<span lang="en">Sign in</span></h1>
+  <h1>Se connecter<span lang="en"> (Sign in)</span></h1>
   <div class="voies">
     <section>
-      <h2>Collaborateur LINAGORA<span lang="en">LINAGORA employee</span></h2>
+      <h2>Collaborateur LINAGORA<span lang="en"> (LINAGORA employee)</span></h2>
       <p class="aide">Connexion avec votre compte LINAGORA. <span lang="en">Sign in with your LINAGORA account.</span></p>
       <form method="GET" action="{{.ProxyPrefix}}/start">
         <input type="hidden" name="rd" value="{{.Redirect}}">
@@ -40,13 +40,13 @@ footer a { color: #0a204a; font-weight: 600; }
     </section>
     {{ if .CustomLogin }}
     <section>
-      <h2>Accès client<span lang="en">Customer access</span></h2>
+      <h2>Accès client<span lang="en"> (Customer access)</span></h2>
       <p class="aide">Adresse e-mail et mot de passe reçus de LINAGORA. <span lang="en">E-mail address and password received from LINAGORA.</span></p>
       <form method="POST" action="{{.ProxyPrefix}}/sign_in" onsubmit="this.username.value = this.username.value.trim().toLowerCase();">
         <input type="hidden" name="rd" value="{{.Redirect}}">
-        <label for="username">Adresse e-mail<span lang="en">E-mail address</span></label>
+        <label for="username">Adresse e-mail<span lang="en"> (E-mail address)</span></label>
         <input type="email" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-        <label for="password">Mot de passe<span lang="en">Password</span></label>
+        <label for="password">Mot de passe<span lang="en"> (Password)</span></label>
         <input type="password" id="password" name="password" autocomplete="current-password" required>
         <button type="submit">Accéder à mon espace</button>
       </form>
