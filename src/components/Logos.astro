@@ -1,0 +1,51 @@
+---
+/**
+ * Logos de produits (src/assets/logos/, sous-dossiers compris), en ligne.
+ * Usage : <Logos noms="microsoft/exchange, microsoft/outlook" /> · <Logos noms="james, apache" taille={56} />
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+const LOGOS = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/**/*.png', { eager: true });
+const NOMS: Record<string, string> = {
+	'microsoft/exchange': 'Exchange', 'microsoft/outlook': 'Outlook', 'microsoft/word': 'Word', 'microsoft/excel': 'Excel',
+	'microsoft/powerpoint': 'PowerPoint', 'microsoft/onedrive': 'OneDrive', 'microsoft/sharepoint': 'SharePoint', 'microsoft/teams': 'Teams',
+	'microsoft/onenote': 'OneNote', 'microsoft/access': 'Access', 'microsoft/microsoft': 'Microsoft', 'microsoft/powerautomate': 'Power Automate',
+	'microsoft/powerapps': 'Power Apps', 'twake-ai': 'Twake.ai', linagora: 'LINAGORA', linto: 'LinTO', linid: 'LinID', linshare: 'LinShare',
+	lasuite: 'La Suite numérique', james: 'Apache James', apache: 'Apache Software Foundation', onlyoffice: 'OnlyOffice',
+};
+
+interface Props {
+	noms: string;
+	/** Hauteur des logos, en pixels. */
+	taille?: number;
+	/** Décoratifs : le nom est déjà écrit à côté (tableau). */
+	decoratifs?: boolean;
+}
+const { noms, taille = 22, decoratifs = false } = Astro.props;
+const logos = noms.split(',').map((n) => n.trim()).filter(Boolean).map((nom) => {
+	const image = LOGOS[`../assets/logos/${nom}.png`]?.default;
+	if (!image) throw new Error(`Logos : logo inconnu « ${nom} » (src/assets/logos/)`);
+	return { nom, image };
+});
+---
+
+<span class="kb-logos" style={`--taille:${taille}px`}>
+	{logos.map(({ nom, image }) => <Image src={image} alt={decoratifs ? '' : (NOMS[nom] ?? nom)} height={taille * 2} />)}
+</span>
+
+<style>
+	.kb-logos {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		vertical-align: middle;
+	}
+	.kb-logos :global(img) {
+		display: block;
+		width: auto;
+		height: var(--taille);
+		margin: 0;
+	}
+</style>

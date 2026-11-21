@@ -8,25 +8,40 @@
  * Le titre en gras devient le titre de la carte ; le « : » qui le suit est retiré.
  * `icones` : un pictogramme par carte, dans l'ordre (noms de src/data/pictos.ts) ; `numeros` : cartes numérotées.
  */
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import { PICTOS } from '../data/pictos';
 import { decorerPremierNiveau } from '../lib/listes';
 
+const LOGOS = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/**/*.png', { eager: true });
+
 interface Props {
 	icones?: string;
+	/** Un logo par carte, dans l'ordre (fichiers de src/assets/logos/), à la place du pictogramme. */
+	logos?: string;
 	numeros?: boolean;
 }
-const { icones, numeros = false } = Astro.props;
+const { icones, logos, numeros = false } = Astro.props;
+const logosNoms = (logos ?? '').split(',').map((n) => n.trim()).filter(Boolean);
+// getImage : l'image est produite par le build (une simple référence à .src ne la copie pas toujours).
+const logosSrc = await Promise.all(
+	logosNoms.map(async (nom) => {
+		const image = LOGOS[`../assets/logos/${nom}.png`]?.default;
+		if (!image) throw new Error(`Essentiel : logo inconnu « ${nom} » (src/assets/logos/)`);
+		return (await getImage({ src: image, height: 60 })).src;
+	})
+);
 const noms = (icones ?? '').split(',').map((n) => n.trim()).filter(Boolean);
 for (const nom of noms) if (!PICTOS[nom]) throw new Error(`Essentiel : pictogramme inconnu « ${nom} » (voir src/data/pictos.ts)`);
 const icone = (nom: string) =>
 	`<span class="kb-essentiel__picto" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PICTOS[nom]}</svg></span>`;
 const { html } = decorerPremierNiveau(
 	(await Astro.slots.render('default')).replace(/(<\/strong>)\s*:\s*(\p{Ll})?/gu, (_, fin, lettre = '') => fin + lettre.toUpperCase()),
-	(i) => (noms[i] ? icone(noms[i]) : numeros ? `<span class="kb-essentiel__num" aria-hidden="true">${i + 1}</span>` : '')
+	(i) => (logosNoms[i] ? `<img class="kb-essentiel__logo" src="${logosSrc[i]}" alt="" />` : noms[i] ? icone(noms[i]) : numeros ? `<span class="kb-essentiel__num" aria-hidden="true">${i + 1}</span>` : '')
 );
 ---
 
-<div class:list={['kb-essentiel', { 'kb-essentiel--deco': noms.length > 0 || numeros }]} set:html={html} />
+<div class:list={['kb-essentiel', { 'kb-essentiel--deco': noms.length > 0 || logosNoms.length > 0 || numeros }]} set:html={html} />
 
 <style>
 	.kb-essentiel :global(ul) {
@@ -58,6 +73,13 @@ const { html } = decorerPremierNiveau(
 		border-radius: 50%;
 		background: var(--kb-pink-50);
 		color: var(--kb-red);
+	}
+	.kb-essentiel :global(.kb-essentiel__logo) {
+		display: block;
+		height: 30px;
+		width: auto;
+		max-width: 100%;
+		margin: 0 0 16px;
 	}
 	.kb-essentiel :global(.kb-essentiel__picto svg) {
 		width: 22px;

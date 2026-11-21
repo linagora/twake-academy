@@ -7,25 +7,26 @@ sidebar:
 ---
 
 import Niveau from '../../../../../components/Niveau.astro';
+import Logos from '../../../../../components/Logos.astro';
 
 Quatre niveaux de couverture : <Niveau n={4} />, <Niveau n={3} />, <Niveau n={2} />, <Niveau n={1} />.
 
 | Microsoft 365 | Module Twake.ai | Niveau | L’essentiel |
 |---|---|---|---|
-| Exchange, Outlook | Twake Mail et Agenda | <Niveau n={4} /> | Outlook en IMAP et CalDAV, sans MAPI |
-| OneNote, Loop | Docs (La Suite) | <Niveau n={3} /> | Notes collaboratives dans le Drive |
-| Word, Excel, PowerPoint | OnlyOffice | <Niveau n={3} /> | Formats Office natifs ; sans VBA |
-| Lists, Access | Grist | <Niveau n={4} /> | Tables de données collaboratives |
-| OneDrive | Twake Drive | <Niveau n={4} /> | Synchro du poste, liens sécurisés |
-| Entra ID | Twake IAM | <Niveau n={4} /> | Le fédère : Entra ID est conservé |
-| SharePoint | Twake Space et Drive | <Niveau n={3} /> | Intranets : Twake Pages, S1 2027 |
-| Copilot | Twake AI | <Niveau n={4} /> | Transcription, assistant, n8n |
-| Chat Teams | Twake Chat (Matrix) | <Niveau n={3} /> | Chiffré, fédéré, avec passerelles |
-| Purview | Audit, export SIEM | <Niveau n={2} /> | DCS / Zero Trust et DLP : S2 2027 |
-| Réunions Teams, webinaires | Twake Visio et Webinar | <Niveau n={4} /> | Enregistrement, transcription |
-| Power Automate, Power Apps | Workflows n8n | <Niveau n={2} /> | Low-code et no-code : S1 2027 |
-| Teams Phone | Twake Phone | <Niveau n={2} /> | Téléphonie complète : T1 2027 |
-| Intune | Gestion des terminaux | <Niveau n={1} /> | MDM : S2 2027 |
+| <Logos noms="microsoft/exchange, microsoft/outlook" decoratifs /> Exchange, Outlook | Twake Mail et Agenda | <Niveau n={4} /> | Outlook en IMAP et CalDAV, sans MAPI |
+| <Logos noms="microsoft/onenote" decoratifs /> OneNote, Loop | Docs (La Suite) | <Niveau n={3} /> | Notes collaboratives dans le Drive |
+| <Logos noms="microsoft/word, microsoft/excel, microsoft/powerpoint" decoratifs /> Word, Excel, PowerPoint | OnlyOffice | <Niveau n={3} /> | Formats Office natifs ; sans VBA |
+| <Logos noms="microsoft/access" decoratifs /> Lists, Access | Grist | <Niveau n={4} /> | Tables de données collaboratives |
+| <Logos noms="microsoft/onedrive" decoratifs /> OneDrive | Twake Drive | <Niveau n={4} /> | Synchro du poste, liens sécurisés |
+| <Logos noms="microsoft/microsoft" decoratifs /> Entra ID | Twake IAM | <Niveau n={4} /> | Le fédère : Entra ID est conservé |
+| <Logos noms="microsoft/sharepoint" decoratifs /> SharePoint | Twake Space et Drive | <Niveau n={3} /> | Intranets : Twake Pages, S1 2027 |
+| <Logos noms="microsoft/microsoft" decoratifs /> Copilot | Twake AI | <Niveau n={4} /> | Transcription, assistant, n8n |
+| <Logos noms="microsoft/teams" decoratifs /> Chat Teams | Twake Chat (Matrix) | <Niveau n={3} /> | Chiffré, fédéré, avec passerelles |
+| <Logos noms="microsoft/microsoft" decoratifs /> Purview | Audit, export SIEM | <Niveau n={2} /> | DCS / Zero Trust et DLP : S2 2027 |
+| <Logos noms="microsoft/teams" decoratifs /> Réunions Teams, webinaires | Twake Visio et Webinar | <Niveau n={4} /> | Enregistrement, transcription |
+| <Logos noms="microsoft/powerautomate, microsoft/powerapps" decoratifs /> Power Automate, Power Apps | Workflows n8n | <Niveau n={2} /> | Low-code et no-code : S1 2027 |
+| <Logos noms="microsoft/teams" decoratifs /> Teams Phone | Twake Phone | <Niveau n={2} /> | Téléphonie complète : T1 2027 |
+| <Logos noms="microsoft/microsoft" decoratifs /> Intune | Gestion des terminaux | <Niveau n={1} /> | MDM : S2 2027 |
 
 - **Équivalent** : messagerie, fichiers, réunions et webinaires, listes, identité (Entra ID reste le fournisseur d’identité) et IA (transcription, assistant, rédaction, n8n).
 - **Écarts mineurs** : bureautique (pas de macros VBA), SharePoint (intranets avec Twake Pages au S1 2027), chat, notes.
