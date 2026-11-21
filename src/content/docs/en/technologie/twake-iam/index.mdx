@@ -1,0 +1,44 @@
+---
+title: Twake IAM
+description: Twake Workplace identity federation as a proxy/broker, with a single, stable identity interface for every service.
+audience: public
+sidebar:
+  order: 2
+diapos:
+  - id: schema
+    gabarit: fixe
+    fichier: ./schema.pptx
+    notes: "Twake IAM acts as a proxy/broker: each connector translates the organization’s protocol into the internal Twake IAM contract."
+---
+
+Twake Workplace services see a single, stable identity interface: connecting a new organization only affects Twake IAM.
+
+## A single identity facade
+
+Application services (Twake Mail, Twake Drive, Twake Chat, OnlyOffice, Twake Workplace, Twake AI, the admin console…) only know Twake IAM: OIDC or SAML for authentication, REST or LDAP for the directory.
+
+Twake IAM relies on three open source building blocks:
+
+| Building block | Role |
+|---|---|
+| CrowdSec | Modern open source Fail2Ban; community-enriched list of IP addresses to ban; SIEM-ready dashboard |
+| LemonLDAP::NG | OIDC, SAML and CAS identity provider; SSO, sessions, MFA, ACL; multi-IdP federation |
+| LDAP-REST | Unified directory exposed over REST; normalized view of users; groups, roles, attributes |
+
+## Each organization keeps its identity provider
+
+Each customer organization keeps its own identity provider and directory, even heterogeneous ones: for example Keycloak (OIDC) with Active Directory, ADFS (SAML) with Active Directory, Authentik (OIDC) with OpenLDAP, FranceConnect+ and AgentConnect, or Entra ID (OIDC) with an internal directory.
+
+Adding an organization means:
+
+- configuring its identity provider in LemonLDAP::NG;
+- mapping its directory to LDAP-REST;
+- with no change to Twake services.
+
+## A stable contract for the services
+
+- A single OIDC and SAML identity provider: Twake IAM.
+- A single directory API: LDAP-REST.
+- A normalized attribute schema and stable identifiers.
+
+This stability brings security, less maintenance and savings.

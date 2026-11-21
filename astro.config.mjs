@@ -86,6 +86,11 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'administration' } }],
 				},
 				{
+					label: 'Technologie',
+					translations: { en: 'Technology' },
+					items: [{ autogenerate: { directory: 'technologie' } }],
+				},
+				{
 					label: 'Interne',
 					translations: { en: 'Internal' },
 					items: [

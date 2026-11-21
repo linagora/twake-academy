@@ -1,0 +1,25 @@
+# Ordre de la présentation générée : la couverture, puis chaque partie (intercalaire généré, puis ses diapos).
+# Une diapo se désigne par « chemin/de/la/page#id », chemin relatif à src/content/docs/<langue>/.
+# Étape 1 (pilote) : couverture, Mail, Drive, Twake IAM.
+couverture: index#couverture
+parties:
+  - id: workplace
+    titre:
+      fr: "Twake\nWorkplace"
+      en: "Twake\nWorkplace"
+    sous_titre:
+      fr: La suite collaborative souveraine, intelligente et ouverte
+      en: The sovereign, intelligent and open collaboration suite
+    photo: presentation/photos/workplace.png
+    diapos:
+      - modules/mail#mail
+      - modules/drive#drive
+  - id: architecture
+    titre:
+      fr: Architecture
+      en: Architecture
+    sous_titre:
+      fr: Modularité, fédération d’identité et standards ouverts
+      en: Modularity, identity federation and open standards
+    diapos:
+      - technologie/twake-iam#schema

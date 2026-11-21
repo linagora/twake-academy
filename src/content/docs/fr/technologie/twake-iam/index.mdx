@@ -1,0 +1,44 @@
+---
+title: Twake IAM
+description: La fédération d’identité de Twake Workplace, en proxy/broker, avec une interface d’identité unique et stable pour tous les services.
+audience: public
+sidebar:
+  order: 2
+diapos:
+  - id: schema
+    gabarit: fixe
+    fichier: ./schema.pptx
+    notes: "Twake IAM agit en proxy/broker : chaque connecteur traduit le protocole de l’organisation vers le contrat interne de Twake IAM."
+---
+
+Les services de Twake Workplace voient une interface d’identité unique et stable : brancher une nouvelle organisation n’a d’effet que sur Twake IAM.
+
+## Une façade d’identité unique
+
+Les services applicatifs (Twake Mail, Twake Drive, Twake Chat, OnlyOffice, Twake Workplace, Twake AI, la console d’administration…) ne connaissent que Twake IAM : OIDC ou SAML pour l’authentification, REST ou LDAP pour l’annuaire.
+
+Twake IAM s’appuie sur trois briques open source :
+
+| Brique | Rôle |
+|---|---|
+| CrowdSec | Fail2Ban moderne et open source ; liste d’adresses IP à bannir enrichie par la communauté ; tableau de bord intégrable à un SIEM |
+| LemonLDAP::NG | Fournisseur d’identité OIDC, SAML et CAS ; SSO, sessions, MFA, ACL ; fédération de plusieurs fournisseurs d’identité |
+| LDAP-REST | Annuaire unifié exposé en REST ; vue normalisée des utilisateurs ; groupes, rôles, attributs |
+
+## Chaque organisation garde son fournisseur d’identité
+
+Chaque organisation cliente conserve son fournisseur d’identité et son annuaire, même hétérogènes : par exemple Keycloak (OIDC) avec Active Directory, ADFS (SAML) avec Active Directory, Authentik (OIDC) avec OpenLDAP, FranceConnect+ et AgentConnect, ou Entra ID (OIDC) avec un annuaire interne.
+
+Ajouter une organisation, c’est :
+
+- configurer son fournisseur d’identité dans LemonLDAP::NG ;
+- faire correspondre son annuaire à LDAP-REST ;
+- sans aucune modification des services Twake.
+
+## Un contrat stable pour les services
+
+- Un seul fournisseur d’identité OIDC et SAML : Twake IAM.
+- Une seule API d’annuaire : LDAP-REST.
+- Un schéma d’attributs normalisé et des identifiants stables.
+
+Cette stabilité apporte la sécurité, une maintenance moindre et des économies.
