@@ -194,6 +194,24 @@ body {
 	border-radius: 16px;
 }
 
+/* Citation (« > » en Markdown) : texte marine sur fond gris clair, sans bordure gauche colorée ;
+   le dernier paragraphe (« — Nom, fonction ») sert d'attribution. */
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+	margin: 28px 0;
+	padding: 22px 26px;
+	border: 0;
+	border-radius: 16px;
+	background: var(--kb-bg-chip);
+	color: var(--kb-navy);
+	font-size: 17px;
+	line-height: 1.6;
+}
+.sl-markdown-content blockquote:not(:where(.not-content *)) > p:last-child:not(:first-child) {
+	margin-top: 10px;
+	font-size: 14px;
+	color: var(--kb-slate);
+}
+
 .sl-markdown-content table:not(:where(.not-content *)) {
 	border-collapse: collapse;
 	font-size: 15px;

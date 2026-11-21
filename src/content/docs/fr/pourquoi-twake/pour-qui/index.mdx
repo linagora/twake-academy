@@ -1,6 +1,6 @@
 ---
 title: Pour qui, et pour quoi
-description: "Trois raisons pour lesquelles les organisations choisissent Twake.ai : résilience, autonomie, souveraineté."
+description: "Le monde numérique a changé : dépendance aux géants américains, pannes, kill switch. Pourquoi les organisations choisissent Twake.ai : résilience, autonomie, souveraineté."
 audience: public
 sidebar:
   order: 1
@@ -9,6 +9,47 @@ sidebar:
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Interne from '../../../../../components/Interne.astro';
 import Bandeau from '../../../../../components/Bandeau.astro';
+import Chiffres from '../../../../../components/Chiffres.astro';
+
+En deux ans, le monde numérique a changé. La dépendance des organisations européennes aux géants américains de la tech, longtemps acceptée par simplicité, est devenue un risque concret : une panne mondiale qui coupe la messagerie et la visio, un service retiré du jour au lendemain par une décision politique. Twake.ai répond à ce risque avec une workplace complète, construite en France sur des logiciels libres.
+
+## Le monde a changé
+
+<Chiffres>
+
+- **83 %** des dépenses européennes en logiciels et cloud professionnels vont à des entreprises américaines
+- **54 Md€** de dépenses par an en France
+- **38 h** de panne mondiale de Microsoft en novembre 2026
+
+</Chiffres>
+
+En avril 2025, le Cigref a calculé qu’en Europe, 83 % des 400 milliards d’euros de dépenses liées aux logiciels et services cloud à usage professionnel vont à des entreprises américaines ; en France, le montant s’élève à 54 milliards d’euros par an. Cette hégémonie résulte de l’effet « winner takes it all » propre au numérique : plus un outil est utilisé, plus les autres l’adoptent.
+
+Les 12 et 13 novembre 2026, une panne mondiale de Microsoft a touché Outlook et Teams : des collaborateurs injoignables par mail, des réunions en visio reportées, dans des entreprises et des administrations de plus de 70 pays, France incluse. Il a fallu 38 heures pour rétablir progressivement le service.
+
+> « Si la panne chez Microsoft avait duré un mois, l’impact dans nos usines aurait été très lourd. »
+>
+> — Le directeur de la sûreté informatique d’un grand groupe industriel français (La Croix)
+
+## Le kill switch n’est plus une hypothèse
+
+Le kill switch, c’est la coupure unilatérale et immédiate d’un service numérique. Il est devenu réalité en juin 2026, quand Donald Trump a ordonné la suspension de l’accès aux modèles d’intelligence artificielle d’Anthropic pour les utilisateurs non américains, au nom de la sécurité nationale. La dépendance fait courir trois risques :
+
+<Essentiel icones="euro, balance, monde">
+
+- **Économique** : face à un acteur en situation de monopole, la négociation peut vite devenir défavorable, et il faut suivre quand il augmente ses prix.
+- **Juridique** : les lois d’extraterritorialité américaines permettent d’accéder à des données confidentielles.
+- **Géopolitique** : la dépendance peut être exploitée contre le secteur ou le pays dont l’organisation dépend.
+
+</Essentiel>
+
+> « Être dépendant des géants américains n’est pas grave en soi, mais cela peut devenir très ennuyeux si l’on n’a pas prévu de solutions alternatives à déployer en cas de problème. »
+>
+> — Xavier Hartout, président de BRG Conseil (La Croix)
+
+La réglementation va dans le même sens. Le projet de loi cybersécurité adopté par l’Assemblée nationale le 17 novembre 2026 transpose notamment la directive NIS 2, qui triple le nombre de secteurs jugés critiques, de 6 à 18 : en France, dix-huit mille structures sont concernées, dont des collectivités locales.
+
+## Pour qui : trois portes d’entrée
 
 <Essentiel icones="bouclier, cle, batiment">
 
@@ -24,25 +65,70 @@ import Bandeau from '../../../../../components/Bandeau.astro';
 
 </Bandeau>
 
-## Résilience : Twake Rescue
+### Résilience : Twake Rescue
 
-Twake Rescue est une workplace de secours, activée en cas de crise cyber ou si l’accès à la suite principale est coupé, le risque dit de « kill switch ». Messagerie, chat et visio restent disponibles, prêts à basculer.
+Dans un grand groupe industriel cité par La Croix, les messageries de crise ne servent qu’à quelques milliers de collaborateurs et ne sont pas déployées pour le travail quotidien à grande échelle. Les grandes entreprises envisagent Twake.ai comme une roue de secours, pour diversifier leurs risques. Twake Rescue est une workplace de secours, activée en cas de crise cyber ou si l’accès à la suite principale est coupé : messagerie, chat et visio restent disponibles, prêts à basculer.
 
-## Autonomie numérique
+> « Avec la multiplication des cyberattaques, nous avons décidé de prendre Twake comme solution de reprise d’activité, en cas d’arrêt de Microsoft. C’est déjà un premier pas vers un environnement plus souverain, open source, et que j’espère plus fiable. »
+>
+> — Ludovic Tassy, directeur des systèmes d’information du groupe Afflelou (La Croix)
+
+### Autonomie : des choix réversibles
 
 Les organisations qui veulent maîtriser leurs dépendances numériques trouvent dans Twake.ai une workplace complète, construite sur des standards ouverts : elles peuvent repartir à tout moment avec leurs données, en formats ouverts.
 
-## Gouvernements et organisations sensibles
+> « Nous sommes plus méfiants aujourd’hui, parce qu’on a vu qu’une fois que tout le monde a été formé sur un outil, on est dépendant de ce fournisseur, et contraints de suivre lorsqu’il augmente ses prix. Maintenant, nous choisissons des solutions réversibles. »
+>
+> — Fabrice Morlet, directeur de la data, de l’innovation et de l’IA du groupe Ramsay Santé (La Croix)
 
-Twake.ai est déployé à l’échelle nationale, sur site ou dans un cloud de confiance.
+### Souveraineté : gouvernements et organisations sensibles
+
+Twake.ai est déployé à l’échelle nationale, sur site ou dans un cloud de confiance. Une version sur site s’adresse aux acteurs publics qui disposent de leur propre hébergement de données. Des PME et des acteurs publics, comme la Gendarmerie nationale, choisissent Twake.ai à la place de leur solution précédente. Pour le secteur public français, voir [l’ECS](/fr/deployer/ecs/).
+
+## Pourquoi Twake.ai, pourquoi LINAGORA
+
+Twake.ai est la quatrième génération d’un espace de travail numérique alternatif à Microsoft 365 développé par LINAGORA : messagerie, chat, traitement de texte et drive compris. Tout est basé en France et construit sur des logiciels libres, la marque de fabrique de LINAGORA depuis plus de 25 ans. Son prix, « cinq fois moins cher que Microsoft », séduit, et LINAGORA reçoit 5 à 10 demandes par jour ces derniers mois.
+
+> « Depuis le départ, je martèle qu’il y a un numérique alternatif aux outils Big Tech. Ma mission, c’est de faire en sorte que les utilisateurs aient le choix. »
+>
+> — Alexandre Zapolsky, président et cofondateur de LINAGORA (La Croix)
+
+<Bandeau>
+
+**La résilience provient surtout de la diversité** · les organisations ont intérêt à ce qu’aucun acteur ne domine seul
+
+</Bandeau>
+
+Pour aller plus loin : [ce qui nous distingue](/fr/pourquoi-twake/ce-qui-nous-distingue/), [la couverture face à Microsoft 365](/fr/pourquoi-twake/couverture-m365/), [l’open source de Twake.ai](/fr/technologie/open-source/).
+
+*Sources : La Croix, « Comment s’affranchir des géants de la tech américains » et « Twake, le petit français qui veut défier Microsoft », 20 novembre 2026 ; chiffres du Cigref, avril 2025.*
 
 <Interne>
 
+## Éléments de langage
+
+- **Le contexte** : la panne Microsoft de novembre 2026 (38 heures, plus de 70 pays) et la coupure d’accès à Anthropic décidée par Donald Trump rendent le kill switch concret ; « l’Europe, colonie numérique des États-Unis » (Alexandre Zapolsky).
+- **La conviction** : « La résilience provient surtout de la diversité, les entreprises ont intérêt à ce qu’il n’y ait pas un seul acteur qui domine. »
+- **L’élan** : « On est au démarrage de quelque chose de très puissant. » 5 à 10 demandes par jour ces derniers mois.
+- **La porte d’entrée** : les grands groupes commencent en roue de secours (Afflelou), les PME et les acteurs publics remplacent leur solution (Gendarmerie nationale).
+
+## Chiffres de l’article, à réserver à l’oral
+
+- Version pour les particuliers : environ 70 000 utilisateurs.
+- Offres entreprises, sorties depuis moins de deux mois (à la date de l’article) : quelques dizaines d’entreprises et leurs milliers d’utilisateurs.
+- Objectif de chiffre d’affaires 2026 : 19 millions d’euros.
+
+## Objections à préparer
+
+- **Concurrence citée** : LibreOffice, OnlyOffice, La Suite (DINUM). Réponse : Twake.ai intègre [OnlyOffice](/fr/modules/bureautique/) et des briques de [La Suite numérique](/fr/ecosysteme/la-suite/) ; sa valeur ajoutée est l’intégration transverse.
+- **« Ce type d’offre n’est pas une alternative à l’identique, du fait de la taille des environnements, de l’interopérabilité des systèmes, des technologies monopolistiques, du niveau de performance ou des garanties de sécurité »** (un expert, dans l’article). Réponse : montrer la [couverture face à Microsoft 365](/fr/pourquoi-twake/couverture-m365/) produit par produit, le [phasage d’une bascule](/fr/deployer/phasage/) et la référence Gendarmerie nationale ; proposer de commencer en plan B.
+- **Lucie** : l’article rappelle que LINAGORA a lancé en 2025 Lucie, une IA générative open source soutenue par l’État pour l’éducation, retirée après des critiques sur ses réponses. [À COMPLÉTER : réponse validée par la direction]
+
 ## Exemples à citer
 
-- Résilience : Somfy et Afflelou. Vérifier avec les équipes commerciales ce qui peut être dit publiquement.
+- Résilience : Afflelou, cité publiquement par La Croix (20 novembre 2026) ; Somfy, à vérifier avec les équipes commerciales avant de le dire publiquement.
 - Autonomie : le Conseil national des barreaux et l’ENSIIE.
-- Gouvernements et organisations sensibles : Mongolie, Maurice, ANFSI (Gendarmerie).
+- Gouvernements et organisations sensibles : Mongolie, Maurice, ANFSI (Gendarmerie nationale, citée publiquement par La Croix).
 - Pour Transdev, la première porte d’entrée est souvent la plus naturelle : commencer en plan B, puis grandir.
 
 </Interne>
