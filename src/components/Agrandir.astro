@@ -30,12 +30,36 @@ const t = en ? { agrandir: 'Enlarge', fermer: 'Close' } : { agrandir: 'Agrandir'
 			image.replaceWith(bouton);
 			bouton.append(image);
 		}
+		// La plus grande version proposée par srcset (la page n'a chargé que celle de sa colonne).
+		const plusGrande = (image: HTMLImageElement) => {
+			let url = image.currentSrc || image.src;
+			let largeur = 0;
+			for (const candidat of (image.srcset || '').split(',')) {
+				const [adresse, descripteur = ''] = candidat.trim().split(/\s+/);
+				const w = parseInt(descripteur, 10);
+				if (adresse && w > largeur) {
+					largeur = w;
+					url = adresse;
+				}
+			}
+			return url;
+		};
+		// Mise à l'échelle : 92 % de la largeur ou 90 % de la hauteur de la fenêtre, selon les proportions.
+		const ajuster = () => {
+			if (!grande.naturalWidth) return;
+			const echelle = Math.min((window.innerWidth * 0.92) / grande.naturalWidth, (window.innerHeight * 0.9) / grande.naturalHeight);
+			grande.style.width = `${Math.round(grande.naturalWidth * echelle)}px`;
+		};
+		grande.addEventListener('load', ajuster);
+		window.addEventListener('resize', () => fenetre.open && ajuster());
 		for (const bouton of document.querySelectorAll<HTMLButtonElement>('[data-agrandir]')) {
 			bouton.addEventListener('click', () => {
 				const image = bouton.querySelector('img');
-				grande.src = bouton.dataset.agrandir || image?.currentSrc || image?.src || '';
+				grande.style.width = '';
+				grande.src = bouton.dataset.agrandir || (image ? plusGrande(image) : '');
 				grande.alt = image?.alt ?? '';
 				fenetre.showModal();
+				if (grande.complete) ajuster();
 			});
 		}
 		fenetre.querySelector('.kb-agrandir__fermer')!.addEventListener('click', () => fenetre.close());
@@ -78,6 +102,7 @@ const t = en ? { agrandir: 'Enlarge', fermer: 'Close' } : { agrandir: 'Agrandir'
 	.kb-agrandir::backdrop {
 		background: rgb(10 32 74 / 0.8);
 	}
+	/* Largeur fixée par le script (environ 92 % de la fenêtre) ; les maximums ne servent que de garde-fou. */
 	.kb-agrandir img {
 		display: block;
 		max-width: 96vw;
