@@ -53,7 +53,7 @@ etapes:
     diction:
       fr: Hermès découpe lui-même la demande en tâches, et appelle les outils des serveurs Mail et Drive.
       en: Hermes breaks the request down into tasks on its own, and calls the tools of the Mail and Drive servers.
-    source: { fr: [15.3, 40], en: [11.3, 28.8] }
+    source: { fr: [15.3, 40], en: [11.3, 24] }
     efface: true
     duree: 5
   - id: lecture
