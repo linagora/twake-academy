@@ -3,6 +3,8 @@
  * En-tête du site (remplace celui de Starlight).
  * Accueil : navigation complète et bouton « Se connecter ».
  * Autres pages : champ de recherche au centre. Build interne : bandeau en plus.
+ * Largeurs : champ de recherche des pages complet (≥ 1376 px), loupe en dessous et sur l'accueil, puis loupe et
+ * menu ☰ comme sur mobile (< 1100 px, ou < 1248 px quand l'en-tête est dense).
  */
 import Search from '@astrojs/starlight/components/Search.astro';
 import Brand from '../components/Brand.astro';
@@ -22,19 +24,22 @@ const t = Astro.locals.t;
 const isHome = route.id === locale;
 const showSearchField = !isHome || BUILD_KIND !== 'public';
 const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((link) => isHome || !link.homeOnly);
+// Accueil public (six rubriques et « Se connecter ») et builds avec pastille : passent au menu ☰ plus tôt.
+const dense = !showSearchField || BUILD_KIND !== 'public';
 ---
 
 {BUILD_KIND !== 'public' && <InternalBanner />}
 <div class="kb-header">
-	<div class:list={['kb-header__inner', { 'kb-header__inner--home': !showSearchField }]}>
+	<div class:list={['kb-header__inner', { 'kb-header__inner--home': !showSearchField, 'kb-header__inner--dense': dense }]}>
 		<Brand />
 		{showSearchField && (
-			<div class="kb-desktop-only kb-header__search">
-				<SearchTrigger variant="field" />
+			<div class:list={['kb-header__large kb-header__search', { 'kb-header__search--loupe': isHome }]}>
+				{!isHome && <SearchTrigger variant="field" />}
+				<SearchTrigger variant="icon" />
 			</div>
 		)}
 		{links.length > 0 && (
-			<nav class="kb-desktop-only kb-header__nav" aria-label={t('kb.nav.label')}>
+			<nav class="kb-header__large kb-header__nav" aria-label={t('kb.nav.label')}>
 				{links.map((link) => (
 					<a class="kb-hit" href={link.href} aria-current={link.current ? 'page' : undefined}>
 						{t(`kb.nav.${link.key}`)}
@@ -42,7 +47,7 @@ const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((li
 				))}
 			</nav>
 		)}
-		<div class="kb-desktop-only kb-header__end">
+		<div class="kb-header__large kb-header__end">
 			<LanguageSwitch />
 			{BUILD_KIND !== 'public' && <UserAvatar />}
 			{BUILD === 'public' && isHome && (
@@ -52,7 +57,7 @@ const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((li
 				</a>
 			)}
 		</div>
-		<div class="kb-mobile-only kb-header__mobile">
+		<div class="kb-header__mobile">
 			<SearchTrigger variant="icon" />
 			<button type="button" class="kb-icon-button kb-icon-button--filled" popovertarget="kb-menu" aria-label={t('kb.menu.open')}>
 				<Icon name="menu" size={22} />
@@ -119,11 +124,61 @@ const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((li
 		align-items: center;
 		gap: 8px;
 	}
+	/* Builds interne et client (pastille ou logo, avatar) : espacements resserrés à toutes les largeurs. */
+	.kb-header__inner--dense:not(.kb-header__inner--home),
+	.kb-header__inner--dense:not(.kb-header__inner--home) .kb-header__nav {
+		gap: 20px;
+	}
+	/* Champ complet seulement quand l'en-tête des pages a toute sa largeur ; sinon (et sur l'accueil, plus étroit),
+	   une loupe laisse la place aux rubriques. */
+	.kb-header__search :global(.kb-search-field ~ .kb-icon-button) {
+		display: none;
+	}
+	.kb-header__search--loupe {
+		flex: 0 0 auto;
+	}
+	@media (max-width: 85.99rem) {
+		.kb-header__inner {
+			gap: 20px;
+		}
+		.kb-header__search {
+			flex: 0 0 auto;
+		}
+		.kb-header__search :global(.kb-search-field) {
+			display: none;
+		}
+		.kb-header__search :global(.kb-search-field ~ .kb-icon-button) {
+			display: inline-flex;
+		}
+		.kb-header__nav,
+		.kb-header__inner--home .kb-header__nav {
+			gap: 20px;
+		}
+	}
 	/* Starlight garde sa boîte de dialogue de recherche (et Ctrl/Cmd + K) ; son bouton est remplacé. */
 	.kb-starlight-search :global(button[data-open-modal]) {
 		display: none;
 	}
+	/* Plus étroit, les rubriques ne tiennent plus : loupe et menu ☰, comme sur mobile. */
+	@media (min-width: 68.75rem) {
+		.kb-header__inner:not(.kb-header__inner--dense) .kb-header__mobile {
+			display: none;
+		}
+	}
+	@media (min-width: 78rem) {
+		.kb-header__mobile {
+			display: none;
+		}
+	}
+	@media (max-width: 77.99rem) {
+		.kb-header__inner--dense .kb-header__large {
+			display: none;
+		}
+	}
 	@media (max-width: 68.74rem) {
+		.kb-header__large {
+			display: none;
+		}
 		.kb-header__inner {
 			padding: 0 12px 0 20px;
 			gap: 8px;

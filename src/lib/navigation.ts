@@ -12,12 +12,15 @@ export interface NavLink {
 /** Liens de navigation principale dont la page existe dans ce build. */
 export function navLinks(pages: Map<string, Page>, locale: string, pathname: string): NavLink[] {
 	const { path: currentPath } = splitPathname(pathname);
-	return NAV[BUILD_KIND].filter((item) => findPage(pages, locale, item.path)).map((item) => ({
-		key: item.key,
-		href: pageUrl(locale, item.path),
-		current: currentPath === item.path || currentPath.startsWith(`${item.path}/`),
-		homeOnly: Boolean(item.homeOnly),
-	}));
+	return NAV[BUILD_KIND].filter((item) => findPage(pages, locale, item.path)).map((item) => {
+		const section = item.section ?? item.path;
+		return {
+			key: item.key,
+			href: pageUrl(locale, item.path),
+			current: currentPath === section || currentPath.startsWith(`${section}/`),
+			homeOnly: Boolean(item.homeOnly),
+		};
+	});
 }
 
 /** Pages de module (frontmatter `module`) du build, dans l'ordre de src/data/modules.ts. */

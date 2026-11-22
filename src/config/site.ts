@@ -53,6 +53,8 @@ export interface NavItem {
 	key: NavKey;
 	/** Chemin de la page cible, sans la langue (ex. « modules »). */
 	path: string;
+	/** Rubrique signalée comme courante, quand la cible n'en est que la première page (ex. « pourquoi-twake »). */
+	section?: string;
 	/** Masqué dans l'en-tête des pages (celui qui contient la recherche), faute de place. */
 	homeOnly?: boolean;
 }
@@ -64,6 +66,7 @@ export interface NavItem {
  */
 export const NAV: Record<BuildKind, NavItem[]> = {
 	public: [
+		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
 		{ key: 'guides', path: 'guides' },
@@ -71,6 +74,7 @@ export const NAV: Record<BuildKind, NavItem[]> = {
 		{ key: 'news', path: 'nouveautes', homeOnly: true },
 	],
 	interne: [
+		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
 		{ key: 'presales', path: 'avant-vente' },
@@ -78,6 +82,7 @@ export const NAV: Record<BuildKind, NavItem[]> = {
 	],
 	client: [
 		{ key: 'mySpace', path: 'mon-espace' },
+		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
 		{ key: 'guides', path: 'guides' },
