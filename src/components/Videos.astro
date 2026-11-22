@@ -67,8 +67,9 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 						{videos.map(
 							(video, index) =>
 								video.youtube && (
-									<a class="kb-videos__youtube" href={watchUrl(video.youtube)} data-for-index={index} hidden={index !== 0} data-pagefind-ignore>
+									<a class="kb-videos__youtube" href={watchUrl(video.youtube)} target="_blank" rel="noopener" data-for-index={index} hidden={index !== 0} data-pagefind-ignore>
 										{t('kb.videos.watchOnYouTube')}
+										<span class="sr-only" data-pagefind-ignore> ({t('kb.newTab')})</span>
 										<Icon name="external" size={14} />
 									</a>
 								)
@@ -99,8 +100,9 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 							</ol>
 						)}
 						{playlist && (
-							<a class="kb-videos__playlist" href={playlistUrl(playlist)}>
+							<a class="kb-videos__playlist" href={playlistUrl(playlist)} target="_blank" rel="noopener">
 								{t('kb.videos.openPlaylist')}
+								<span class="sr-only" data-pagefind-ignore> ({t('kb.newTab')})</span>
 								<Icon name="external" size={14} />
 							</a>
 						)}

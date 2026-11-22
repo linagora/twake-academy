@@ -40,7 +40,10 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 					LINKS.youtube && (
 						<p class="kb-library__channel">
 							{t('kb.library.channel')}{' '}
-							<a href={LINKS.youtube} rel="noopener">{t('kb.library.channelLink')}</a>
+							<a href={LINKS.youtube} target="_blank" rel="noopener">
+								{t('kb.library.channelLink')}
+								<span class="sr-only" data-pagefind-ignore> ({t('kb.newTab')})</span>
+							</a>
 						</p>
 					)
 				}
@@ -56,8 +59,9 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 									{video.product}
 								</a>
 								{video.youtube && (
-									<a class="kb-library__now-youtube" href={watchUrl(video.youtube)}>
+									<a class="kb-library__now-youtube" href={watchUrl(video.youtube)} target="_blank" rel="noopener">
 										{t('kb.videos.watchOnYouTube')}
+										<span class="sr-only" data-pagefind-ignore> ({t('kb.newTab')})</span>
 										<Icon name="external" size={14} />
 									</a>
 								)}
