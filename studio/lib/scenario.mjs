@@ -141,7 +141,7 @@ function enregistrement(s, erreurs) {
 			if (!(Array.isArray(v) && v.length === 2 && v.every(secondes) && v[1] > v[0])) erreurs.push(`${cs} : [début, fin] en secondes attendu`);
 		});
 		if (e.fige !== undefined) parLangue(e.fige, `${c}.fige`, (v, cs) => secondes(v) || erreurs.push(`${cs} : seconde attendue`));
-		if (e.efface !== undefined && typeof e.efface !== 'boolean') erreurs.push(`${c}.efface : true ou false attendu`);
+		if (e.efface !== undefined) parLangue(e.efface, `${c}.efface`, (v, cs) => typeof v === 'boolean' || erreurs.push(`${cs} : true ou false attendu`));
 		if (e.cible !== undefined) parLangue(e.cible, `${c}.cible`, (v, cs) => rect(v?.rect, `${cs}.rect`, erreurs));
 	});
 }
@@ -194,7 +194,8 @@ export function parseScenario(source) {
 	}
 	// camera_factice : vidéo MJPEG ou Y4M (chemin depuis studio/) jouée par Chromium à la place d'une webcam.
 	if (s.camera_factice !== undefined && !(typeof s.camera_factice === 'string' && /\.(mjpeg|y4m)$/.test(s.camera_factice))) erreurs.push('camera_factice : fichier .mjpeg ou .y4m attendu');
-	if (s.apercu !== undefined && !ids.includes(s.apercu)) erreurs.push(`apercu : identifiant d'étape attendu (« ${s.apercu} » inconnu)`);
+	// Un par langue ({ fr, en }) quand les prises diffèrent (démonstration enregistrée deux fois).
+	if (s.apercu !== undefined) parLangue(s.apercu, 'apercu', (v, c) => ids.includes(v) || erreurs.push(`${c} : identifiant d'étape attendu (« ${v} » inconnu)`));
 	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, !sansTournage);
 	// facultatif : un échec est noté et la remise continue ; controle : valeurs attendues dans la réponse JMAP.
 	remise.forEach((e, i) => {
