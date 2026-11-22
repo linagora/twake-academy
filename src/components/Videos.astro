@@ -6,7 +6,7 @@
  */
 import Icon from './Icon.astro';
 import VideoThumb from './VideoThumb.astro';
-import { embedUrl, hasVideoSection, pagePlaylist, pageVideos, playlistUrl, type Video } from '../lib/videos';
+import { embedUrl, hasVideoSection, pagePlaylist, pageVideos, playlistUrl, watchUrl, type Video } from '../lib/videos';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale ?? 'fr';
@@ -64,6 +64,15 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 					))}
 					<div class="kb-videos__bar">
 						<h2 id="demos-video">{t('kb.videos.title')}</h2>
+						{videos.map(
+							(video, index) =>
+								video.youtube && (
+									<a class="kb-videos__youtube" href={watchUrl(video.youtube)} data-for-index={index} hidden={index !== 0} data-pagefind-ignore>
+										{t('kb.videos.watchOnYouTube')}
+										<Icon name="external" size={14} />
+									</a>
+								)
+						)}
 					</div>
 					<p class="kb-videos__note" data-pagefind-ignore>{t('kb.videos.note')}</p>
 				</div>
@@ -145,6 +154,23 @@ const listLabel = `${t('kb.videos.playlist')} ${videos[0]?.product ?? ''}`.trim(
 		font-size: 20px;
 		letter-spacing: -0.01em;
 		color: #fff;
+	}
+	/* Recours quand le lecteur intégré est bloqué (VPN, réseau filtré) : la vidéo courante sur youtube.com. */
+	.kb-videos__youtube {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		font-size: 13px;
+		font-weight: 600;
+		color: #fff;
+		text-decoration: none;
+	}
+	.kb-videos__youtube[hidden] {
+		display: none;
+	}
+	.kb-videos__youtube:hover {
+		color: var(--kb-pink-on-navy);
 	}
 	.kb-videos__note {
 		margin: 0;

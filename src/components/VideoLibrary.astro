@@ -4,10 +4,11 @@
  * lecteur principal en haut, filtres par module (avec compteur), grille de cartes.
  * Filtrage côté client par un petit script, sans framework.
  */
+import Icon from './Icon.astro';
 import VideoThumb from './VideoThumb.astro';
 import { localized, MODULES } from '../data/modules';
 import { LINKS } from '../config/site';
-import { allVideos, embedUrl } from '../lib/videos';
+import { allVideos, embedUrl, watchUrl } from '../lib/videos';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale ?? 'fr';
@@ -50,9 +51,17 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 							<span class="kb-library__now-label">{t('kb.library.nowPlaying')}</span>
 							<span class="kb-library__now-title">{video.title}</span>
 							{video.description && <span class="kb-library__now-desc">{video.description}</span>}
-							<a class="kb-library__now-product" href={video.pageHref}>
-								{video.product}
-							</a>
+							<span class="kb-library__now-links">
+								<a class="kb-library__now-product" href={video.pageHref}>
+									{video.product}
+								</a>
+								{video.youtube && (
+									<a class="kb-library__now-youtube" href={watchUrl(video.youtube)}>
+										{t('kb.videos.watchOnYouTube')}
+										<Icon name="external" size={14} />
+									</a>
+								)}
+							</span>
 						</div>
 					))
 				}
@@ -236,8 +245,6 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 		color: var(--kb-on-navy-2);
 	}
 	.kb-library__now-product {
-		align-self: flex-start;
-		margin-top: 4px;
 		font-size: 13px;
 		font-weight: 600;
 		color: #fff;
@@ -246,6 +253,27 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 		min-height: 32px;
 		display: inline-flex;
 		align-items: center;
+	}
+	.kb-library__now-links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		column-gap: 20px;
+		margin-top: 4px;
+	}
+	/* Recours quand le lecteur intégré est bloqué (VPN, réseau filtré) : la vidéo courante sur youtube.com. */
+	.kb-library__now-youtube {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		font-size: 13px;
+		font-weight: 600;
+		color: #fff;
+		text-decoration: none;
+	}
+	.kb-library__now-youtube:hover {
+		color: var(--kb-pink-on-navy);
 	}
 	.kb-library__player {
 		flex: 999 1 560px;

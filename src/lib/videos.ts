@@ -95,6 +95,11 @@ export function embedUrl(target: { youtube?: string; playlist?: string }, lang: 
 	return `${EMBED_ORIGIN}/embed/${encodeURIComponent(target.youtube ?? '')}?${params}`;
 }
 
+/** Lien (simple lien, pas de requête) vers la vidéo sur YouTube : recours quand le lecteur intégré est bloqué (VPN, réseau filtré). */
+export function watchUrl(id: string): string {
+	return `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+}
+
 /** Lien (simple lien, pas de requête) vers la playlist sur YouTube. */
 export function playlistUrl(id: string): string {
 	return `https://www.youtube.com/playlist?list=${encodeURIComponent(id)}`;
