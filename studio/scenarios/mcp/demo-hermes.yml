@@ -1,0 +1,84 @@
+# MCP › Démonstration avec l'agent Hermes : enregistrement d'écran fait par Michel sur son ordinateur (accord du 2026-11-22),
+# sur les données de démo seulement : le mail de Thomas Martin (dossier « Démo Academy » / « Academy demo »), sa pièce jointe
+# rangée dans le Drive (« Démo Academy / Projet Horizon »), un brouillon de réponse jamais envoyé. Pas d'agenda : le serveur
+# MCP Agenda et contacts ne voit que les vrais agendas du compte.
+# Enregistrements (Hermes_FR.mov, Hermes_EN.mov) dans out/mcp/demo-hermes/<langue>/, jamais commités.
+# Cadre : la colonne de la conversation ; la barre latérale (titres des vraies sessions) et la barre d'état sont coupées.
+# Masques : le nom du modèle, l'adresse de l'instance dans la carte d'accord du Drive (fond de la carte : 0xFAFAFA) et le lien du
+# Drive dans le résumé.
+# Positions et temps relevés par OCR (tesseract) sur une image toutes les 0,5 s, puis le rush relu de même.
+id: mcp/demo-hermes
+enregistrement:
+  fichier: { fr: Hermes_FR.mov, en: Hermes_EN.mov }
+  cadre: [540, 100, 2520, 1660]
+  masques:
+    fr:
+      - { rect: [2385, 1670, 420, 68] }
+      - { de: 59, a: 66, rect: [790, 976, 420, 44], couleur: '0xFAFAFA' }
+      - { de: 82, a: 98, rect: [585, 868, 1840, 44] }
+    en:
+      - { rect: [2385, 1670, 420, 68] }
+      - { de: 37.5, a: 43, rect: [790, 976, 420, 44], couleur: '0xFAFAFA' }
+      - { de: 58.5, a: 70, rect: [585, 976, 1840, 44] }
+titre: { fr: "Un agent IA qui agit dans Twake : démonstration avec Hermes", en: "An AI agent at work in Twake: a demo with Hermes" }
+resume:
+  fr: "Une seule demande en langage courant : avec MCP Twake.ai, l'agent Hermes retrouve un mail, range sa pièce jointe dans le Drive et prépare une réponse. Chaque écriture attend votre accord."
+  en: "One request in plain language: with Twake.ai MCP, the Hermes agent finds an e-mail, files its attachment in the Drive and prepares a reply. Every write waits for your approval."
+page: { fr: /fr/modules/mcp/, en: /en/modules/mcp/ }
+apercu: accord-drive
+etapes:
+  - id: demande
+    titre: { fr: Une demande en langage courant, en: One request in plain language }
+    voix:
+      fr: "Avec MCP Twake.ai, l'agent Hermes travaille dans Twake. Une seule demande, en langage courant : retrouver un mail, ranger sa pièce jointe dans le Drive, et préparer une réponse."
+      en: "With Twake.ai MCP, the Hermes agent works inside Twake. One request, in plain language: find an e-mail, file its attachment in the Drive, and prepare a reply."
+    diction:
+      fr: "Avec èm-cé-pé Twake AI, l'agent Hermès travaille dans Twake. Une seule demande, en langage courant : retrouver un mail, ranger sa pièce jointe dans le Drive, et préparer une réponse."
+      en: "With Twake AI M-C-P, the Hermes agent works inside Twake. One request, in plain language: find an e-mail, file its attachment in the Drive, and prepare a reply."
+    source: { fr: [9, 15.3], en: [9, 16] }
+    # Le champ de saisie, en bas : le titre de l'étape passe en haut pour ne pas cacher la demande.
+    cible: { rect: [580, 1570, 2460, 175] }
+    duree: 6
+  - id: outils
+    titre: { fr: L'agent choisit ses outils, en: The agent picks its tools }
+    voix:
+      fr: Hermes découpe lui-même la demande en tâches, et appelle les outils des serveurs Mail et Drive.
+      en: Hermes breaks the request down into tasks on its own, and calls the tools of the Mail and Drive servers.
+    # Sans « MCP » : épelé au milieu de la phrase, il était suivi d'une pause d'une seconde.
+    diction:
+      fr: Hermès découpe lui-même la demande en tâches, et appelle les outils des serveurs Mail et Drive.
+      en: Hermes breaks the request down into tasks on its own, and calls the tools of the Mail and Drive servers.
+    source: { fr: [15.3, 40], en: [16, 28] }
+    efface: true
+    duree: 5
+  - id: lecture
+    titre: { fr: Les lectures sont immédiates, en: Reads are immediate }
+    voix:
+      fr: "Les lectures sont immédiates : il retrouve le mail de Thomas Martin et sa pièce jointe."
+      en: "Reads are immediate: it finds Thomas Martin's e-mail and its attachment."
+    source: { fr: [40, 58.5], en: [28, 37.5] }
+    efface: true
+    duree: 4
+  - id: accord-drive
+    titre: { fr: Vous approuvez chaque écriture, en: You approve every write }
+    voix:
+      fr: Chaque écriture attend votre accord. Ici, déposer le compte rendu dans le dossier Projet Horizon du Drive.
+      en: Every write waits for your approval. Here, saving the notes to the Horizon project folder in the Drive.
+    source: { fr: [59.2, 65.5], en: [38, 42.8] }
+    cible: { rect: [600, 930, 1150, 520] }
+    duree: 5
+  - id: accord-brouillon
+    titre: { fr: "Un brouillon, jamais envoyé", en: "A draft, never sent" }
+    voix:
+      fr: "Même chose pour le brouillon de réponse : vous acceptez, et il est créé, sans être envoyé."
+      en: "Same for the draft reply: you approve, and it is created, without being sent."
+    source: { fr: [72, 76], en: [47, 51] }
+    cible: { fr: { rect: [600, 230, 1350, 760] }, en: { rect: [600, 230, 1350, 760] } }
+    duree: 4
+  - id: resultat
+    titre: { fr: À vous de relire et d'envoyer, en: You review and send }
+    voix:
+      fr: "C'est fait : le fichier est rangé, et le brouillon attend dans Twake Mail. C'est vous qui le relisez et l'envoyez."
+      en: "Done: the file is filed, and the draft is waiting in Twake Mail. You review it and send it yourself."
+    source: { fr: [83, 88], en: [59.5, 64] }
+    duree: 5

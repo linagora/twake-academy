@@ -152,15 +152,17 @@ export function metadonneesVideo(scenario, langue) {
 	const fr = langue === 'fr';
 	// Vidéo « Premiers pas » d'un module : son titre nomme déjà le produit, et elle renvoie à la page du module.
 	const premiersPas = scenario.id.endsWith('/premiers-pas');
+	// Vidéo affichée sur la page du module (démonstration) : même renvoi que les « Premiers pas ».
+	const pageModule = premiersPas || /\/modules\/[^/]+\/$/.test(scenario.page);
 	return {
 		title: premiersPas ? scenario.titre : `${scenario.titre} · ${produit}`,
 		description: [
-			premiersPas
+			scenario.resume ?? (premiersPas
 				? scenario.animation
 					? fr ? `Découvrez ${produit} en une minute, en schémas animés.` : `Discover ${produit} in one minute, with animated diagrams.`
 					: fr ? `Découvrez ${produit} en une minute : les principaux écrans et les gestes essentiels.` : `Discover ${produit} in one minute: the main screens and the essential actions.`
-				: fr ? `${scenario.titre} dans ${produit}, pas à pas.` : `${scenario.titre} in ${produit}, step by step.`,
-			premiersPas
+				: fr ? `${scenario.titre} dans ${produit}, pas à pas.` : `${scenario.titre} in ${produit}, step by step.`),
+			pageModule
 				? fr ? `Démos vidéo, guides et fiches pratiques de ${produit} : ${SITE}${scenario.page}` : `Video demos, guides and how-tos for ${produit}: ${SITE}${scenario.page}`
 				: fr ? `Le guide complet, avec les captures : ${SITE}${scenario.page}` : `The full guide, with screenshots: ${SITE}${scenario.page}`,
 			(fr ? 'Les étapes :\n' : 'Steps:\n') + etapes,

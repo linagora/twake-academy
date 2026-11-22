@@ -55,3 +55,11 @@ test('métadonnées « Premiers pas » animés : pas d’écrans à montrer, des
 	assert.match(m.description, /https:\/\/twake-academy\.twake\.app\/fr\/modules\/mcp\//);
 	assert.match(metadonneesVideo({ ...scenario, titre: 'Getting started with Twake.ai MCP', page: '/en/modules/mcp/' }, 'en').description, /^Discover Twake\.ai MCP in one minute/);
 });
+
+test('métadonnées d’une démonstration : sa première phrase (resume), renvoi à la page du module', async () => {
+	const { metadonneesVideo } = await import('../lib/youtube.mjs');
+	const scenario = { id: 'mcp/demo-hermes', titre: 'Un agent IA qui agit dans Twake : démonstration avec Hermes', resume: 'Une seule demande en langage courant.', page: '/fr/modules/mcp/', etapes: [{ titre: 'Une demande' }] };
+	const m = metadonneesVideo(scenario, 'fr');
+	assert.equal(m.title, 'Un agent IA qui agit dans Twake : démonstration avec Hermes · MCP Twake.ai');
+	assert.match(m.description, /^Une seule demande en langage courant\.\n\nDémos vidéo, guides et fiches pratiques de MCP Twake\.ai : https:\/\/twake-academy\.twake\.app\/fr\/modules\/mcp\//);
+});

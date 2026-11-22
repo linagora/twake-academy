@@ -64,9 +64,9 @@ function etape(e, chemin, erreurs, filmee, anime) {
 			if (e.capture?.zone === undefined && !e.cible) erreurs.push(`${chemin}.capture : zone ou cible attendue`);
 		}
 	}
-	// Animation : l'étape cale une scène sur sa voix, sans geste.
+	// Animation ou enregistrement : l'étape cale une scène ou un passage de l'enregistrement sur sa voix, sans geste.
 	if (anime) {
-		if (e.action !== undefined) erreurs.push(`${chemin}.action : pas de geste dans une animation`);
+		if (e.action !== undefined) erreurs.push(`${chemin}.action : pas de geste dans une animation ni dans un enregistrement`);
 		return;
 	}
 	if (!ACTIONS.includes(e.action)) return erreurs.push(`${chemin}.action : ${ACTIONS.join(', ')} attendu`);
@@ -106,18 +106,66 @@ function liste(value, chemin, erreurs, filmee, obligatoire, anime) {
 	return value;
 }
 
+// Valeur unique ou une par langue ({ fr, en }) : chaque variante passe la vérification.
+function parLangue(value, chemin, verifier) {
+	if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length && Object.keys(value).every((k) => LANGUES.includes(k))) {
+		for (const l of LANGUES) verifier(value[l], `${chemin}.${l}`);
+	} else verifier(value, chemin);
+}
+
+const secondes = (v) => Number.isFinite(v) && v >= 0;
+
+// fichier : nom de l'enregistrement dans out/<id>/<langue>/ (jamais commité) ; cadre : zone gardée [x, y, largeur, hauteur] ;
+// masques : rectangles peints en blanc (ou couleur), de la seconde de à la seconde a de l'enregistrement, ou tout du long.
+// Chaque étape montre un passage (source : [début, fin], accéléré ou prolongé selon sa voix) ou une image (fige : seconde) ;
+// efface : le texte gris clair (raisonnement de l'agent) disparaît ; cible : { rect } de l'enregistrement, où le film zoome.
+function enregistrement(s, erreurs) {
+	const r = s.enregistrement;
+	if (!r || typeof r !== 'object') return erreurs.push('enregistrement : { fichier, cadre, masques } attendu');
+	parLangue(r.fichier, 'enregistrement.fichier', (v, c) => {
+		if (!(typeof v === 'string' && /^[\w.-]+\.(mov|mp4|mkv|webm)$/.test(v))) erreurs.push(`${c} : nom de fichier vidéo attendu (sans dossier)`);
+	});
+	parLangue(r.cadre, 'enregistrement.cadre', (v, c) => rect(v, c, erreurs));
+	parLangue(r.masques ?? [], 'enregistrement.masques', (v, c) => {
+		if (!Array.isArray(v)) return erreurs.push(`${c} : liste attendue`);
+		v.forEach((m, i) => {
+			rect(m?.rect, `${c}[${i}].rect`, erreurs);
+			for (const k of ['de', 'a']) if (m?.[k] !== undefined && !secondes(m[k])) erreurs.push(`${c}[${i}].${k} : seconde attendue`);
+			if (m?.couleur !== undefined && !/^(white|0x[0-9a-f]{6})$/i.test(m.couleur)) erreurs.push(`${c}[${i}].couleur : white ou 0xRRGGBB attendu`);
+		});
+	});
+	(Array.isArray(s.etapes) ? s.etapes : []).forEach((e, i) => {
+		const c = `etapes[${i}]`;
+		if ((e?.source === undefined) === (e?.fige === undefined)) return erreurs.push(`${c} : source [début, fin] ou fige (une seconde) attendu`);
+		if (e.source !== undefined) parLangue(e.source, `${c}.source`, (v, cs) => {
+			if (!(Array.isArray(v) && v.length === 2 && v.every(secondes) && v[1] > v[0])) erreurs.push(`${cs} : [début, fin] en secondes attendu`);
+		});
+		if (e.fige !== undefined) parLangue(e.fige, `${c}.fige`, (v, cs) => secondes(v) || erreurs.push(`${cs} : seconde attendue`));
+		if (e.efface !== undefined && typeof e.efface !== 'boolean') erreurs.push(`${c}.efface : true ou false attendu`);
+		if (e.cible !== undefined) parLangue(e.cible, `${c}.cible`, (v, cs) => rect(v?.rect, `${cs}.rect`, erreurs));
+	});
+}
+
 export function parseScenario(source) {
 	const s = parse(source) ?? {};
 	const erreurs = [];
 	if (typeof s.id !== 'string' || !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(s.id)) erreurs.push('id : « module/action » attendu');
 	// url : une adresse, ou une par langue ({ fr, en }) quand les données de démo diffèrent (dossier « Démo Academy » / « Academy demo »).
 	// animation : vidéo sans tournage, scène HyperFrames de studio/animations/<module>/<action>/ calée sur les voix.
+	// enregistrement : vidéo tirée d'un enregistrement d'écran fait hors du studio (fichier dans out/<id>/<langue>/).
 	const anime = s.animation !== undefined;
+	const enregistre = s.enregistrement !== undefined;
+	const sansTournage = anime || enregistre;
 	if (anime && !(typeof s.animation === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(s.animation))) erreurs.push('animation : « module/action » attendu');
-	if (anime && (s.url !== undefined || s.preparation !== undefined || s.remise_en_etat !== undefined)) erreurs.push('animation : ni url, ni preparation, ni remise_en_etat (rien n\'est filmé)');
+	if (anime && enregistre) erreurs.push('animation ou enregistrement, pas les deux');
+	const sorte = anime ? 'animation' : 'enregistrement';
+	if (sansTournage && (s.url !== undefined || s.preparation !== undefined || s.remise_en_etat !== undefined)) erreurs.push(`${sorte} : ni url, ni preparation, ni remise_en_etat (rien n'est filmé)`);
+	if (enregistre) enregistrement(s, erreurs);
 	const adresses = s.url && typeof s.url === 'object' ? LANGUES.map((l) => s.url[l]) : [s.url];
-	if (!anime && !adresses.every((u) => typeof u === 'string' && /^(https|file):\/\//.test(u))) erreurs.push('url : adresse https attendue (ou { fr, en })');
+	if (!sansTournage && !adresses.every((u) => typeof u === 'string' && /^(https|file):\/\//.test(u))) erreurs.push('url : adresse https attendue (ou { fr, en })');
 	texte(s.titre, 'titre', erreurs);
+	// resume : première phrase de la description YouTube, à la place de la phrase type (démonstration, par exemple).
+	if (s.resume !== undefined) texte(s.resume, 'resume', erreurs);
 	for (const l of LANGUES) if (typeof s.page?.[l] !== 'string' || !s.page[l].startsWith(`/${l}/`)) erreurs.push(`page.${l} : chemin « /${l}/… » attendu`);
 	// { css } : masque recalculé dans la page à chaque image (contenu qui apparaît d'un coup, comme la liste des identités).
 	// sauf : la zone des éléments désignés (une fenêtre posée par-dessus) est découpée du flou.
@@ -129,7 +177,7 @@ export function parseScenario(source) {
 	// retirer : sélecteurs CSS des éléments réels retirés de l'affichage pendant tout le tournage (autres dossiers, salons…).
 	if (s.retirer !== undefined && !(Array.isArray(s.retirer) && s.retirer.every((r, i) => (texte(r, `retirer[${i}]`, erreurs), true)))) erreurs.push('retirer : liste de sélecteurs CSS attendue (chacun texte ou { fr, en })');
 	const preparation = liste(s.preparation, 'preparation', erreurs, false, false);
-	const etapes = liste(s.etapes, 'etapes', erreurs, true, true, anime);
+	const etapes = liste(s.etapes, 'etapes', erreurs, true, true, sansTournage);
 	if (Array.isArray(s.etapes) && !s.etapes.length) erreurs.push('etapes : au moins une étape');
 	// suite : geste rattaché à l'étape précédente (même numéro, même titre à l'écran), comme une étape de la page.
 	if (etapes[0]?.suite) erreurs.push('etapes[0].suite : la première étape ne peut pas prolonger une étape précédente');
@@ -147,7 +195,7 @@ export function parseScenario(source) {
 	// camera_factice : vidéo MJPEG ou Y4M (chemin depuis studio/) jouée par Chromium à la place d'une webcam.
 	if (s.camera_factice !== undefined && !(typeof s.camera_factice === 'string' && /\.(mjpeg|y4m)$/.test(s.camera_factice))) erreurs.push('camera_factice : fichier .mjpeg ou .y4m attendu');
 	if (s.apercu !== undefined && !ids.includes(s.apercu)) erreurs.push(`apercu : identifiant d'étape attendu (« ${s.apercu} » inconnu)`);
-	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, !anime);
+	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, !sansTournage);
 	// facultatif : un échec est noté et la remise continue ; controle : valeurs attendues dans la réponse JMAP.
 	remise.forEach((e, i) => {
 		if (e?.facultatif !== undefined && typeof e.facultatif !== 'boolean') erreurs.push(`remise_en_etat[${i}].facultatif : true ou false attendu`);

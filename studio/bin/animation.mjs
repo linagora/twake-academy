@@ -15,7 +15,7 @@ const { values, positionals } = parseArgs({ allowPositionals: true, options: { l
 const [id] = positionals;
 const locale = values.langue;
 const scenario = localiser(await loadScenario(id), locale);
-if (!scenario.animation) throw new Error(`${id} : scénario filmé, utiliser npm run tournage`);
+if (!scenario.animation) throw new Error(`${id} : pas une animation (npm run tournage ou npm run enregistrement)`);
 const sortie = outDir(id, locale);
 const modele = join(STUDIO_DIR, 'animations', ...scenario.animation.split('/'));
 const projet = join(sortie, 'anim');
