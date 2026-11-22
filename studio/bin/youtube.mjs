@@ -8,6 +8,7 @@
 //        titre, description, langue, sous-titres (.vtt), miniature (.png) et playlist du module, pour une vidéo
 //        déjà téléversée (les envois par l'API d'un projet non audité restent privés : la vidéo est téléversée à la main)
 //   npm run youtube -- playlist mail --langue fr   crée la playlist du module si elle n'existe pas (identifiant affiché)
+//   npm run youtube -- visibilite --video <id> --visibilite private   change seulement la visibilité d'une vidéo
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -99,6 +100,18 @@ switch (positionals[0]) {
 		console.log(`youtube: ${videoId}`);
 		break;
 	}
+	case 'visibilite': {
+		// Seul le statut change (50 unités de quota, contre plus de 800 pour publier, qui renvoie les sous-titres).
+		const videoId = values.video;
+		if (!videoId || !['public', 'unlisted', 'private'].includes(values.visibilite)) throw new Error('visibilite --video <id> --visibilite public|unlisted|private');
+		const { items: [video] = [] } = await api('videos', { parametres: { part: 'status', id: videoId } });
+		if (!video) throw new Error(`Vidéo ${videoId} introuvable sur la chaîne`);
+		// Un PUT efface les champs absents du statut : on renvoie ceux qui sont modifiables.
+		const { embeddable, license, publicStatsViewable, selfDeclaredMadeForKids } = video.status;
+		await api('videos', { methode: 'PUT', parametres: { part: 'status' }, corps: { id: videoId, status: { privacyStatus: values.visibilite, embeddable, license, publicStatsViewable, selfDeclaredMadeForKids } } });
+		console.log(`${videoId} : ${video.status.privacyStatus} → ${values.visibilite}`);
+		break;
+	}
 	case 'playlist': {
 		const module = positionals[1];
 		if (!module || !['fr', 'en'].includes(values.langue)) throw new Error('playlist <module> --langue fr|en');
@@ -107,6 +120,6 @@ switch (positionals[0]) {
 		break;
 	}
 	default:
-		console.error('Commandes : login, chaine, videos, publier, playlist');
+		console.error('Commandes : login, chaine, videos, publier, playlist, visibilite');
 		process.exit(1);
 }

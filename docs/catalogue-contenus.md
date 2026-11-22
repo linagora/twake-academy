@@ -92,7 +92,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - ✅ Dans Mail : rédiger un e-mail · 📄🎬 autres usages à confirmer avec la V7 (outils cités : Scribe, Assistant, Transcript, n8n — liste à faire trancher, voir la spec de la présentation) ⓡ
 
 ### MCP
-- ✅ **Premiers pas avec MCP Twake.ai** (schéma animé, publiée le 2026-11-22) — une commande, six serveurs, tous les grands agents, une connexion sans secret, approbation de chaque écriture et par lot (V7)
+- 🎬 **Premiers pas avec MCP Twake.ai** (schéma animé ; publiée le 2026-11-22, retirée le jour même : « MCP » mal prononcé ; nouvelle version à téléverser) — une commande, six serveurs, tous les grands agents, une connexion sans secret, approbation de chaque écriture et par lot (V7)
 
 ### Docs
 - 🎬 **Premiers pas : créer une note Docs dans le Drive** ⓡ
@@ -120,9 +120,9 @@ Chaque page module a désormais une section « Les fonctionnalités » / « Feat
 | Assistant IA | L'assistant · Créer ses propres assistants · Scribe dans les éditeurs · Transcript dans Visio | ✅ Premiers pas · 🎬 Résumer et rédiger avec l'IA · 🎬 Créer son propre assistant (la vidéo MCP passe sur la page MCP) | 3 |
 | Docs | Créer une note depuis le Drive · Partager et télécharger (.docx, .pdf) · Épingler, copier en Markdown ou HTML | ✅ Premiers pas · 🎬 Créer une note Docs depuis le Drive · 🎬 Exporter une note en .docx ou en .pdf | 3 |
 | Grist | Ajouter pages, vues et tables · Typer ses colonnes · Historique du document | ✅ Premiers pas · 🎬 Ajouter des pages et des vues · 🎬 Configurer une colonne à choix | 3 |
-| MCP | (page déjà illustrée) | ✅ Premiers pas avec MCP Twake.ai (schéma animé) · 🎬 Un agent IA qui agit dans Twake : démonstration avec Hermes | 2 |
+| MCP | (page déjà illustrée) | 🎬 Premiers pas avec MCP Twake.ai (schéma animé, nouvelle version à téléverser) · 🎬 Un agent IA qui agit dans Twake : démonstration avec Hermes | 2 |
 
-Total : 52 vidéos de module, dont les 12 « Premiers pas », publiées sur YouTube en FR et en EN (2026-11-22) ; 40 restent à produire, en FR et en EN. S'y ajoutent les 3 vidéos des pages action de Mail (publiées), la présentation générale et les 5 guides transverses.
+Total : 52 vidéos de module, dont 11 « Premiers pas » publiées sur YouTube en FR et en EN (2026-11-22) et celle de MCP, retirée pour sa voix et à republier ; 40 restent à produire, en FR et en EN. S'y ajoutent les 3 vidéos des pages action de Mail (publiées), la présentation générale et les 5 guides transverses.
 
 Non capturées faute de données de démo sûres : la recherche de Drive et de Contacts (résultats réels), la corbeille de Drive, la liste des assistants de Twake AI (un nom de client), la fenêtre de partage de Docs (adresse de Michel).
 
@@ -134,7 +134,7 @@ Non capturées faute de données de démo sûres : la recherche de Drive et de C
 | Vidéos « Premiers pas » | 12 (tous les modules sauf Signature et Softphonie) |
 | Guides transverses (page + vidéo) | 5 |
 | Pages action à écrire (avec vidéo pour la plupart) | environ 30 |
-| Déjà publiées | 3 pages action (Mail) et les 12 « Premiers pas », en FR et en EN |
+| Déjà publiées | 3 pages action (Mail) et 11 « Premiers pas » (MCP à republier), en FR et en EN |
 
 Chaque vidéo existe en français et en anglais (voix FR de Michel, voix EN Gradium Garrett).
 
