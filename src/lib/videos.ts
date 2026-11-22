@@ -62,9 +62,15 @@ export function hasVideoSection(data: Page['data']): boolean {
 	return Boolean(data.videos?.some((video) => isVisible(video.audience, BUILD)) || data.playlist);
 }
 
+/** Page des modules : sa présentation générale de la suite passe avant les vidéos des modules. */
+export const OVERVIEW_PATH = 'modules';
+
+const videoRank = (page: Page): number =>
+	splitPathname(`/${page.id}/`).path === OVERVIEW_PATH ? -1 : moduleRank(pageModuleKey(page));
+
 /**
  * Toutes les vidéos des pages du build, dans la langue demandée (traduction de la
- * page si elle existe, sinon page française), triées par module puis par page.
+ * page si elle existe, sinon page française) : la présentation générale, puis par module et par page.
  */
 export async function allVideos(locale: string): Promise<Video[]> {
 	const byPath = new Map<string, Page>();
@@ -76,7 +82,7 @@ export async function allVideos(locale: string): Promise<Video[]> {
 	return [...byPath.values()]
 		.sort(
 			(a, b) =>
-				moduleRank(pageModuleKey(a)) - moduleRank(pageModuleKey(b)) ||
+				videoRank(a) - videoRank(b) ||
 				(a.data.sidebar.order ?? 0) - (b.data.sidebar.order ?? 0) ||
 				a.id.localeCompare(b.id)
 		)

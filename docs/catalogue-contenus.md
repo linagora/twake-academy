@@ -21,7 +21,7 @@ Les écrans Twake des vidéos CNB datent de 2023 : T-Mail et l'ancien agenda ont
 
 | Vidéo | Contenu | Place |
 |---|---|---|
-| **Twake.ai en 3 minutes** (FR, EN) | La suite collaborative souveraine, open source, conçue et opérée par LINAGORA (V7) ; Space comme point d'entrée ; tour rapide de Mail, Contacts, Agenda, Drive, OnlyOffice, Chat, Visio, Assistant IA ; MCP, Docs, Grist ; mobile et synchronisation ; hébergement en France | En tête de la section « Démos vidéo » de l'accueil et de la vidéothèque ; épinglée sur la chaîne YouTube |
+| ✅ **Twake.ai en 3 minutes** (FR, EN), publiée sur YouTube le 2026-11-22 (FR gUFNkPMv0W8, EN QFVJFDMEz6w) | La suite collaborative souveraine, open source, conçue et opérée par LINAGORA (V7) ; Space comme point d'entrée ; tour rapide de Mail, Contacts, Agenda, Drive, OnlyOffice, Chat, Visio, Assistant IA ; MCP, Docs, Grist ; mobile et synchronisation ; hébergement en France | En tête de la section « Démos vidéo » de l'accueil et de la vidéothèque, et sur la page « Fonctionnalités » (tous les modules) qui la déclare ; épinglée sur la chaîne YouTube |
 
 ## Guides transverses (rubrique Guides)
 
@@ -122,7 +122,7 @@ Chaque page module a désormais une section « Les fonctionnalités » / « Feat
 | Grist | Ajouter pages, vues et tables · Typer ses colonnes · Historique du document | ✅ Premiers pas · 🎬 Ajouter des pages et des vues · 🎬 Configurer une colonne à choix | 3 |
 | MCP | (page déjà illustrée) | ✅ Premiers pas avec MCP Twake.ai (schéma animé) · ✅ Un agent IA qui agit dans Twake : démonstration avec Hermes (enregistrement d'écran) | 2 |
 
-Total : 52 vidéos de module, dont les 12 « Premiers pas », publiées sur YouTube en FR et en EN (2026-11-22) ; 40 restent à produire, en FR et en EN. S'y ajoutent les 3 vidéos des pages action de Mail (publiées), la présentation générale et les 5 guides transverses.
+Total : 52 vidéos de module, dont les 12 « Premiers pas », publiées sur YouTube en FR et en EN (2026-11-22) ; 40 restent à produire, en FR et en EN. S'y ajoutent les 3 vidéos des pages action de Mail et la présentation générale (publiées), et les 5 guides transverses.
 
 Non capturées faute de données de démo sûres : la recherche de Drive et de Contacts (résultats réels), la corbeille de Drive, la liste des assistants de Twake AI (un nom de client), la fenêtre de partage de Docs (adresse de Michel).
 
@@ -134,7 +134,7 @@ Non capturées faute de données de démo sûres : la recherche de Drive et de C
 | Vidéos « Premiers pas » | 12 (tous les modules sauf Signature et Softphonie) |
 | Guides transverses (page + vidéo) | 5 |
 | Pages action à écrire (avec vidéo pour la plupart) | environ 30 |
-| Déjà publiées | 3 pages action (Mail) et les 12 « Premiers pas », en FR et en EN |
+| Déjà publiées | 3 pages action (Mail), les 12 « Premiers pas » et la présentation générale, en FR et en EN |
 
 Chaque vidéo existe en français et en anglais (voix FR de Michel, voix EN Gradium Garrett).
 

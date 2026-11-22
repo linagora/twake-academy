@@ -15,7 +15,7 @@ import { BUILD_KIND, CLIENT } from '../../config/site';
 import { localized } from '../../data/modules';
 import { findPage, pageUrl, pagesById } from '../../lib/pages';
 import { moduleEntries } from '../../lib/navigation';
-import { allVideos, embedUrl } from '../../lib/videos';
+import { allVideos, embedUrl, OVERVIEW_PATH } from '../../lib/videos';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale ?? 'fr';
@@ -31,9 +31,11 @@ const searches = (POPULAR_SEARCHES[locale] ?? POPULAR_SEARCHES.fr ?? []).filter(
 // Message d'accueil de l'espace client (clients/<id>/client.yml).
 const welcome = CLIENT?.accueil ? (CLIENT.accueil[locale] ?? CLIENT.accueil.fr) : undefined;
 
-// Vidéos mises en avant : première vidéo de chaque module choisi, puis les autres.
+// Vidéos mises en avant : la présentation générale, la première vidéo de chaque module choisi, puis les autres.
 const videos = await allVideos(locale);
+const overviewHref = pageUrl(locale, OVERVIEW_PATH);
 const featured = [
+	...videos.filter((video) => video.pageHref === overviewHref),
 	...HOME_VIDEOS.modules.flatMap((key) => videos.find((video) => video.module?.key === key) ?? []),
 	...videos,
 ]

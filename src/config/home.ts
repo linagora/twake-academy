@@ -18,7 +18,8 @@ export const POPULAR_SEARCHES: Record<string, { label: string; query: string; mo
 
 /**
  * Démos vidéo de l'accueil : une vidéo en avant puis les suivantes.
- * On prend la première vidéo de chaque module listé, puis on complète avec les autres.
+ * La présentation générale (page des modules) d'abord, puis la première vidéo de chaque module listé ;
+ * on complète avec les autres.
  */
 export const HOME_VIDEOS = {
 	modules: ['visio', 'mail', 'agenda', 'space', 'drive'],

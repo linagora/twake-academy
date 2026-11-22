@@ -5,8 +5,16 @@ audience: public
 sidebar:
   label: All modules
   order: 0
+# Présentation générale de la suite (studio/scenarios/presentation/generale.yml), en tête des démos de l'accueil et de la vidéothèque.
+videos:
+  - youtube: QFVJFDMEz6w
+    miniature: ./miniature-presentation-generale.png
+    titre: { fr: "Twake.ai en 3 minutes", en: "Twake.ai in 3 minutes" }
 ---
 
 import ModuleGrid from '../../../../components/ModuleGrid.astro';
+import Videos from '../../../../components/Videos.astro';
+
+<Videos />
 
 <ModuleGrid columns={3} />
