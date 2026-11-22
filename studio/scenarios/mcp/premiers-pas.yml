@@ -2,7 +2,8 @@
 # Faits de la diapo 34 de la présentation V7 et de la page MCP (approbation par lot). Accord de Michel le 2026-11-21 :
 # une vidéo animée, puis une démonstration filmée avec l'agent Hermes.
 # Voix : sigles écrits tels quels (« IA » épelé faisait buter la voix) ; « npm » et « AGPL » restent à l'écran.
-# Prononciation vérifiée par transcription (faster-whisper) : « Twake.ai » lu « Twake AI », « Hermès » en français.
+# Prononciation vérifiée par transcription (faster-whisper) : « Twake.ai » lu « Twake AI », « Hermès » en français,
+# « MCP » épelé « èm-cé-pé » (FR) et « M-C-P » (EN) : une transcription qui écrit « Monsieur » ou « million » trahit un sigle mal lu.
 id: mcp/premiers-pas
 animation: mcp/premiers-pas
 titre: { fr: Premiers pas avec MCP Twake.ai, en: Getting started with Twake.ai MCP }
@@ -12,12 +13,14 @@ etapes:
   - id: plateforme
     titre: { fr: Vos agents IA dans Twake.ai, en: Your AI agents in Twake.ai }
     voix:
-      fr: MCP Twake.ai relie vos agents IA à toute la plateforme Twake.ai.
+      fr: Avec MCP Twake.ai, vos agents IA sont reliés à toute la plateforme Twake.ai.
       en: Twake.ai MCP connects your AI agents to the whole Twake.ai platform.
     # « Twake.ai » : le point faisait une pause d'une seconde et demie ; « Twake AI » se lit d'un trait.
+    # « MCP » : lu « Monsieur C P » en français, « Micro-P's » ou « six million » en anglais ; épelé ici. En français, en tête de
+    # phrase, il était suivi d'une pause : la phrase commence par « Avec » (et « Et » pour la dernière).
     diction:
-      fr: MCP Twake AI relie vos agents IA à toute la plateforme Twake AI.
-      en: Twake AI MCP connects your AI agents to the whole Twake AI platform.
+      fr: Avec èm-cé-pé Twake AI, vos agents IA sont reliés à toute la plateforme Twake AI.
+      en: Twake AI M-C-P connects your AI agents to the whole Twake AI platform.
     duree: 4
   - id: installation
     titre: { fr: Une seule commande, en: A single command }
@@ -30,6 +33,9 @@ etapes:
     voix:
       fr: "Elle met en place six serveurs MCP : Mail, Agenda et contacts, Drive, Chat, Space et Project."
       en: "It sets up six MCP servers: Mail, Calendar and contacts, Drive, Chat, Space and Project."
+    diction:
+      fr: "Elle met en place six serveurs èm-cé-pé : Mail, Agenda et contacts, Drive, Chat, Space et Project."
+      en: "It sets up six M-C-P servers: Mail, Calendar and contacts, Drive, Chat, Space and Project."
     duree: 6
   - id: agents
     titre: { fr: Tous les grands agents IA, en: All the major AI agents }
@@ -67,9 +73,9 @@ etapes:
   - id: open-source
     titre: { fr: Open source, en: Open source }
     voix:
-      fr: MCP Twake.ai est open source. Bonne découverte !
+      fr: Et MCP Twake.ai est open source. Bonne découverte !
       en: Twake.ai MCP is open source. Enjoy!
     diction:
-      fr: MCP Twake AI est open source. Bonne découverte !
-      en: Twake AI MCP is open source. Enjoy!
+      fr: Et èm-cé-pé Twake AI est open source. Bonne découverte !
+      en: Twake AI M-C-P is open source. Enjoy!
     duree: 5
