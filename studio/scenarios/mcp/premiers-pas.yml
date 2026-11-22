@@ -1,0 +1,75 @@
+# MCP › Premiers pas avec MCP Twake.ai : schéma animé (studio/animations/mcp/premiers-pas/), sans tournage ni compte.
+# Faits de la diapo 34 de la présentation V7 et de la page MCP (approbation par lot). Accord de Michel le 2026-11-21 :
+# une vidéo animée, puis une démonstration filmée avec l'agent Hermes.
+# Voix : sigles écrits tels quels (« IA » épelé faisait buter la voix) ; « npm » et « AGPL » restent à l'écran.
+# Prononciation vérifiée par transcription (faster-whisper) : « Twake.ai » lu « Twake AI », « Hermès » en français.
+id: mcp/premiers-pas
+animation: mcp/premiers-pas
+titre: { fr: Premiers pas avec MCP Twake.ai, en: Getting started with Twake.ai MCP }
+page: { fr: /fr/modules/mcp/, en: /en/modules/mcp/ }
+apercu: agents
+etapes:
+  - id: plateforme
+    titre: { fr: Vos agents IA dans Twake.ai, en: Your AI agents in Twake.ai }
+    voix:
+      fr: MCP Twake.ai relie vos agents IA à toute la plateforme Twake.ai.
+      en: Twake.ai MCP connects your AI agents to the whole Twake.ai platform.
+    # « Twake.ai » : le point faisait une pause d'une seconde et demie ; « Twake AI » se lit d'un trait.
+    diction:
+      fr: MCP Twake AI relie vos agents IA à toute la plateforme Twake AI.
+      en: Twake AI MCP connects your AI agents to the whole Twake AI platform.
+    duree: 4
+  - id: installation
+    titre: { fr: Une seule commande, en: A single command }
+    voix:
+      fr: Une seule commande suffit pour l'installer.
+      en: A single command is all it takes to install it.
+    duree: 5
+  - id: serveurs
+    titre: { fr: Six serveurs MCP, en: Six MCP servers }
+    voix:
+      fr: "Elle met en place six serveurs MCP : Mail, Agenda et contacts, Drive, Chat, Space et Project."
+      en: "It sets up six MCP servers: Mail, Calendar and contacts, Drive, Chat, Space and Project."
+    duree: 6
+  - id: agents
+    titre: { fr: Tous les grands agents IA, en: All the major AI agents }
+    voix:
+      fr: "Et elle les relie à votre agent : Claude Code, Hermes, Claude Desktop, Cursor ou VS Code, avec un export prêt pour tout autre."
+      en: "And it connects them to your agent: Claude Code, Hermes, Claude Desktop, Cursor or VS Code, with an export ready for any other."
+    diction:
+      fr: "Et elle les relie à votre agent : Claude Code, Hermès, Claude Desktop, Cursor ou VS Code, avec un export prêt pour tout autre."
+      en: "And it connects them to your agent: Claude Code, Hermes, Claude Desktop, Cursor or VS Code, with an export ready for any other."
+    duree: 6
+  - id: connexion
+    titre: { fr: "Une connexion, aucun secret", en: "One connection, no secrets" }
+    voix:
+      fr: "Vous vous connectez une seule fois. Aucun secret n'est écrit dans vos agents : le jeton reste dans le trousseau du système."
+      en: "You sign in once. No secret is written into your agents: the token stays in the system keychain."
+    duree: 6
+  - id: demander
+    titre: { fr: Demandez en langage courant, en: Ask in plain language }
+    voix:
+      fr: "Ensuite, demandez simplement : « Résume mes e-mails non lus d'aujourd'hui ». Les lectures sont immédiates."
+      en: 'Then simply ask: "Summarize my unread emails from today". Reads are immediate.'
+    duree: 6
+  - id: approuver
+    titre: { fr: Vous approuvez chaque écriture, en: You approve every write }
+    voix:
+      fr: "Chaque écriture attend votre accord : un brouillon, un message, une modification."
+      en: "Every write waits for your approval: a draft, a message, a change."
+    duree: 5
+  - id: lot
+    titre: { fr: Une approbation par lot, en: One approval for a batch }
+    voix:
+      fr: Pour une série d'écritures, une seule approbation couvre la liste exacte.
+      en: For a series of writes, a single approval covers the exact list.
+    duree: 5
+  - id: open-source
+    titre: { fr: Open source, en: Open source }
+    voix:
+      fr: MCP Twake.ai est open source. Bonne découverte !
+      en: Twake.ai MCP is open source. Enjoy!
+    diction:
+      fr: MCP Twake AI est open source. Bonne découverte !
+      en: Twake AI MCP is open source. Enjoy!
+    duree: 5

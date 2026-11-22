@@ -46,3 +46,12 @@ test('métadonnées « Premiers pas » : titre seul, renvoi à la page du module
 	assert.match(m.description, /^Discover Twake Contacts in one minute/);
 	assert.match(m.description, /https:\/\/twake-academy\.twake\.app\/en\/modules\/contacts\//);
 });
+
+test('métadonnées « Premiers pas » animés : pas d’écrans à montrer, des schémas', async () => {
+	const { metadonneesVideo } = await import('../lib/youtube.mjs');
+	const scenario = { id: 'mcp/premiers-pas', animation: 'mcp/premiers-pas', titre: 'Premiers pas avec MCP Twake.ai', page: '/fr/modules/mcp/', etapes: [{ titre: 'Six serveurs MCP' }] };
+	const m = metadonneesVideo(scenario, 'fr');
+	assert.match(m.description, /^Découvrez MCP Twake\.ai en une minute, en schémas animés\./);
+	assert.match(m.description, /https:\/\/twake-academy\.twake\.app\/fr\/modules\/mcp\//);
+	assert.match(metadonneesVideo({ ...scenario, titre: 'Getting started with Twake.ai MCP', page: '/en/modules/mcp/' }, 'en').description, /^Discover Twake\.ai MCP in one minute/);
+});

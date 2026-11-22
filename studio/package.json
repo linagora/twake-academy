@@ -14,6 +14,7 @@
     "youtube": "node bin/youtube.mjs",
     "tournage": "node bin/tournage.mjs",
     "montage": "node bin/montage.mjs",
+    "animation": "node bin/animation.mjs",
     "voix": "node bin/voix.mjs",
     "donnees": "node bin/donnees.mjs",
     "secrets": "node bin/secrets.mjs"

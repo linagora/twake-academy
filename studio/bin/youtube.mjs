@@ -79,15 +79,23 @@ switch (positionals[0]) {
 		} catch (error) {
 			console.log(`Miniature : non posée (${error.message.slice(0, 160)})`);
 		}
-		const { liste, creee, voulue } = await playlistDuModule(id, langue);
-		if (creee) console.log(`Playlist créée : ${voulue.title} (${liste.id})`);
-		// Playlist toute juste créée : YouTube ne la trouve pas encore (404) pendant quelques secondes.
-		if (creee) await new Promise((r) => setTimeout(r, 15000));
-		const { items: dedans = [] } = await api('playlistItems', { parametres: { part: 'snippet', playlistId: liste.id, maxResults: '50' } });
-		if (!dedans.some((i) => i.snippet.resourceId.videoId === videoId)) {
-			await api('playlistItems', { methode: 'POST', parametres: { part: 'snippet' }, corps: { snippet: { playlistId: liste.id, resourceId: { kind: 'youtube#video', videoId } } } });
+		// YouTube limite la création de playlists par jour (RATE_LIMIT_EXCEEDED), à part du quota : la vidéo reste
+		// publiée, et la même commande relancée plus tard crée la playlist et l'y range.
+		const playlist = await playlistDuModule(id, langue).catch((error) => {
+			if (!/RATE_LIMIT_EXCEEDED/.test(error.message)) throw error;
+			console.log(`Playlist : non créée (limite de YouTube), relancer cette commande plus tard`);
+		});
+		if (playlist) {
+			const { liste, creee, voulue } = playlist;
+			if (creee) console.log(`Playlist créée : ${voulue.title} (${liste.id})`);
+			// Playlist toute juste créée : YouTube ne la trouve pas encore (404) pendant quelques secondes.
+			if (creee) await new Promise((r) => setTimeout(r, 15000));
+			const { items: dedans = [] } = await api('playlistItems', { parametres: { part: 'snippet', playlistId: liste.id, maxResults: '50' } });
+			if (!dedans.some((i) => i.snippet.resourceId.videoId === videoId)) {
+				await api('playlistItems', { methode: 'POST', parametres: { part: 'snippet' }, corps: { snippet: { playlistId: liste.id, resourceId: { kind: 'youtube#video', videoId } } } });
+			}
+			console.log(`Playlist : ${voulue.title} (${liste.id})`);
 		}
-		console.log(`Playlist : ${voulue.title} (${liste.id})`);
 		console.log(`youtube: ${videoId}`);
 		break;
 	}

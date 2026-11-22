@@ -21,6 +21,7 @@ if (!id || !['fr', 'en'].includes(values.langue) || !['repetition', 'captures', 
 	process.exit(1);
 }
 const scenario = await loadScenario(id);
+if (scenario.animation) throw new Error(`${id} : animation, rien à filmer : npm run animation -- ${id}`);
 const locale = values.langue;
 const adresse = localiser(scenario.url, locale);
 const sortie = outDir(id, locale);

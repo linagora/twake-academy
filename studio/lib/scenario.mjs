@@ -41,7 +41,7 @@ function cible(value, chemin, erreurs) {
 	erreurs.push(`${chemin} : { role, name }, { texte } ou { rect } attendu`);
 }
 
-function etape(e, chemin, erreurs, filmee) {
+function etape(e, chemin, erreurs, filmee, anime) {
 	if (!e || typeof e !== 'object') return erreurs.push(`${chemin} : étape attendue`);
 	if (filmee) {
 		if (typeof e.id !== 'string' || !ID.test(e.id)) erreurs.push(`${chemin}.id : identifiant [a-z0-9-] attendu`);
@@ -63,6 +63,11 @@ function etape(e, chemin, erreurs, filmee) {
 			if (e.capture?.encadre !== undefined) cible(e.capture.encadre, `${chemin}.capture.encadre`, erreurs);
 			if (e.capture?.zone === undefined && !e.cible) erreurs.push(`${chemin}.capture : zone ou cible attendue`);
 		}
+	}
+	// Animation : l'étape cale une scène sur sa voix, sans geste.
+	if (anime) {
+		if (e.action !== undefined) erreurs.push(`${chemin}.action : pas de geste dans une animation`);
+		return;
 	}
 	if (!ACTIONS.includes(e.action)) return erreurs.push(`${chemin}.action : ${ACTIONS.join(', ')} attendu`);
 	// si : geste joué seulement si cette cible est visible (remise en état qui dépend de l'écran où la prise s'est arrêtée).
@@ -91,13 +96,13 @@ function etape(e, chemin, erreurs, filmee) {
 	if (e.action === 'cocher' && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
 }
 
-function liste(value, chemin, erreurs, filmee, obligatoire) {
+function liste(value, chemin, erreurs, filmee, obligatoire, anime) {
 	if (value === undefined && !obligatoire) return [];
 	if (!Array.isArray(value)) {
 		erreurs.push(`${chemin} : liste attendue${obligatoire ? ' (obligatoire, même vide)' : ''}`);
 		return [];
 	}
-	value.forEach((e, i) => etape(e, `${chemin}[${i}]`, erreurs, filmee));
+	value.forEach((e, i) => etape(e, `${chemin}[${i}]`, erreurs, filmee, anime));
 	return value;
 }
 
@@ -106,8 +111,12 @@ export function parseScenario(source) {
 	const erreurs = [];
 	if (typeof s.id !== 'string' || !/^[a-z0-9-]+\/[a-z0-9-]+$/.test(s.id)) erreurs.push('id : « module/action » attendu');
 	// url : une adresse, ou une par langue ({ fr, en }) quand les données de démo diffèrent (dossier « Démo Academy » / « Academy demo »).
+	// animation : vidéo sans tournage, scène HyperFrames de studio/animations/<module>/<action>/ calée sur les voix.
+	const anime = s.animation !== undefined;
+	if (anime && !(typeof s.animation === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(s.animation))) erreurs.push('animation : « module/action » attendu');
+	if (anime && (s.url !== undefined || s.preparation !== undefined || s.remise_en_etat !== undefined)) erreurs.push('animation : ni url, ni preparation, ni remise_en_etat (rien n\'est filmé)');
 	const adresses = s.url && typeof s.url === 'object' ? LANGUES.map((l) => s.url[l]) : [s.url];
-	if (!adresses.every((u) => typeof u === 'string' && /^(https|file):\/\//.test(u))) erreurs.push('url : adresse https attendue (ou { fr, en })');
+	if (!anime && !adresses.every((u) => typeof u === 'string' && /^(https|file):\/\//.test(u))) erreurs.push('url : adresse https attendue (ou { fr, en })');
 	texte(s.titre, 'titre', erreurs);
 	for (const l of LANGUES) if (typeof s.page?.[l] !== 'string' || !s.page[l].startsWith(`/${l}/`)) erreurs.push(`page.${l} : chemin « /${l}/… » attendu`);
 	// { css } : masque recalculé dans la page à chaque image (contenu qui apparaît d'un coup, comme la liste des identités).
@@ -120,7 +129,7 @@ export function parseScenario(source) {
 	// retirer : sélecteurs CSS des éléments réels retirés de l'affichage pendant tout le tournage (autres dossiers, salons…).
 	if (s.retirer !== undefined && !(Array.isArray(s.retirer) && s.retirer.every((r, i) => (texte(r, `retirer[${i}]`, erreurs), true)))) erreurs.push('retirer : liste de sélecteurs CSS attendue (chacun texte ou { fr, en })');
 	const preparation = liste(s.preparation, 'preparation', erreurs, false, false);
-	const etapes = liste(s.etapes, 'etapes', erreurs, true, true);
+	const etapes = liste(s.etapes, 'etapes', erreurs, true, true, anime);
 	if (Array.isArray(s.etapes) && !s.etapes.length) erreurs.push('etapes : au moins une étape');
 	// suite : geste rattaché à l'étape précédente (même numéro, même titre à l'écran), comme une étape de la page.
 	if (etapes[0]?.suite) erreurs.push('etapes[0].suite : la première étape ne peut pas prolonger une étape précédente');
@@ -138,7 +147,7 @@ export function parseScenario(source) {
 	// camera_factice : vidéo MJPEG ou Y4M (chemin depuis studio/) jouée par Chromium à la place d'une webcam.
 	if (s.camera_factice !== undefined && !(typeof s.camera_factice === 'string' && /\.(mjpeg|y4m)$/.test(s.camera_factice))) erreurs.push('camera_factice : fichier .mjpeg ou .y4m attendu');
 	if (s.apercu !== undefined && !ids.includes(s.apercu)) erreurs.push(`apercu : identifiant d'étape attendu (« ${s.apercu} » inconnu)`);
-	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, true);
+	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, !anime);
 	// facultatif : un échec est noté et la remise continue ; controle : valeurs attendues dans la réponse JMAP.
 	remise.forEach((e, i) => {
 		if (e?.facultatif !== undefined && typeof e.facultatif !== 'boolean') erreurs.push(`remise_en_etat[${i}].facultatif : true ou false attendu`);
