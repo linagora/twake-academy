@@ -67,6 +67,8 @@ function etape(e, chemin, erreurs, filmee, anime) {
 	// Animation ou enregistrement : l'étape cale une scène ou un passage de l'enregistrement sur sa voix, sans geste.
 	if (anime) {
 		if (e.action !== undefined) erreurs.push(`${chemin}.action : pas de geste dans une animation ni dans un enregistrement`);
+		// bulle : false, pas de titre d'étape à l'écran (carton qui porte déjà son titre).
+		if (e.bulle !== undefined && typeof e.bulle !== 'boolean') erreurs.push(`${chemin}.bulle : true ou false attendu`);
 		return;
 	}
 	if (!ACTIONS.includes(e.action)) return erreurs.push(`${chemin}.action : ${ACTIONS.join(', ')} attendu`);
@@ -115,6 +117,20 @@ function parLangue(value, chemin, verifier) {
 
 const secondes = (v) => Number.isFinite(v) && v >= 0;
 
+// plans : à la place de la scène, l'étape montre des étapes d'autres films déjà tournés (leur rush, dans la langue de la
+// vidéo), bout à bout, accélérées ou prolongées pour durer le temps de la voix ; chaque plan garde le zoom de son film.
+function plans(s, erreurs) {
+	(Array.isArray(s.etapes) ? s.etapes : []).forEach((e, i) => {
+		if (e?.plans === undefined) return;
+		const c = `etapes[${i}].plans`;
+		if (!Array.isArray(e.plans) || !e.plans.length) return erreurs.push(`${c} : liste de { film, etape } attendue`);
+		e.plans.forEach((p, j) => {
+			if (!(typeof p?.film === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(p.film))) erreurs.push(`${c}[${j}].film : « module/action » attendu`);
+			if (!(typeof p?.etape === 'string' && ID.test(p.etape))) erreurs.push(`${c}[${j}].etape : identifiant d'étape attendu`);
+		});
+	});
+}
+
 // fichier : nom de l'enregistrement dans out/<id>/<langue>/ (jamais commité) ; cadre : zone gardée [x, y, largeur, hauteur] ;
 // masques : rectangles peints en blanc (ou couleur), de la seconde de à la seconde a de l'enregistrement, ou tout du long.
 // Chaque étape montre un passage (source : [début, fin], accéléré ou prolongé selon sa voix) ou une image (fige : seconde) ;
@@ -161,6 +177,12 @@ export function parseScenario(source) {
 	const sorte = anime ? 'animation' : 'enregistrement';
 	if (sansTournage && (s.url !== undefined || s.preparation !== undefined || s.remise_en_etat !== undefined)) erreurs.push(`${sorte} : ni url, ni preparation, ni remise_en_etat (rien n'est filmé)`);
 	if (enregistre) enregistrement(s, erreurs);
+	if (anime) plans(s, erreurs);
+	else if (Array.isArray(s.etapes) && s.etapes.some((e) => e?.plans !== undefined)) erreurs.push('plans : seulement dans une animation');
+	// service : nom affiché en grand dans l'ouverture à la place du module (vidéo qui présente toute la suite) ;
+	// numeros : false, titres d'étapes sans numéro (chapitres plutôt que gestes).
+	if (s.service !== undefined) texte(s.service, 'service', erreurs);
+	if (s.numeros !== undefined && typeof s.numeros !== 'boolean') erreurs.push('numeros : true ou false attendu');
 	const adresses = s.url && typeof s.url === 'object' ? LANGUES.map((l) => s.url[l]) : [s.url];
 	if (!sansTournage && !adresses.every((u) => typeof u === 'string' && /^(https|file):\/\//.test(u))) erreurs.push('url : adresse https attendue (ou { fr, en })');
 	texte(s.titre, 'titre', erreurs);

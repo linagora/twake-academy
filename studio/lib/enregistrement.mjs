@@ -1,6 +1,6 @@
 // Vidéo tirée d'un enregistrement d'écran fait hors du studio (un agent IA sur l'ordinateur de Michel) : zone gardée,
 // masques, passages accélérés ou figés et calés sur la voix, puis rush.mp4 monté comme un film (ouverture, titres, fin).
-import { chronologieAnimation } from './animation.mjs';
+import { ajuster, chronologieAnimation } from './animation.mjs';
 
 const r3 = (n) => Math.round(n * 1000) / 1000;
 // Au-dessus de ce niveau (0-255), un pixel devient blanc : le raisonnement de l'agent, écrit en gris clair (≈ 175),
@@ -56,9 +56,7 @@ export function argumentsFfmpeg({ fichier, etapes, cadre, masques = [], ecran, s
 				return `drawbox=x=${x}:y=${y}:w=${l}:h=${h}:color=${m.couleur ?? 'white'}:t=fill${quand}`;
 			});
 		const seuil = `if(gt(val\\,${SEUIL_EFFACE})\\,255\\,val*0.45)`;
-		const temps = e.fige === undefined && longueur > duree
-			? [`setpts=(PTS-STARTPTS)*${r3(duree / longueur)}`]
-			: ['setpts=PTS-STARTPTS', `tpad=stop_mode=clone:stop_duration=${r3(duree - (e.fige === undefined ? longueur : 0))}`];
+		const temps = e.fige === undefined ? ajuster(longueur, duree) : ['setpts=PTS-STARTPTS', `tpad=stop_mode=clone:stop_duration=${duree}`];
 		return [
 			`[${i}:v]format=rgb24`,
 			...caches,

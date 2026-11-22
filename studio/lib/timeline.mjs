@@ -10,6 +10,7 @@ export function buildTimeline({ reperes, dureeRush, intro = 3, outro = 3, voix =
 		fin: r3(intro + e.fin),
 		cible: e.cible,
 		zoom: e.zoom,
+		bulle: e.bulle,
 		voix: voix[e.id] ? { fichier: voix[e.id].fichier, debut: r3(intro + e.debut + 0.2), duree: voix[e.id].duree, texte: e.voix } : undefined,
 	}));
 	return { total: r3(intro + dureeRush + outro), intro, ecran: { debut: intro, duree: dureeRush }, fin: { debut: r3(intro + dureeRush), duree: outro }, etapes };

@@ -1,0 +1,133 @@
+# Présentation générale : « Twake.ai en 3 minutes » (catalogue des contenus, docs/catalogue-contenus.md), en tête des démos
+# de l'accueil et de la vidéothèque, épinglée sur la chaîne. Aucun tournage : les modules défilent avec des plans des films
+# « Premiers pas » déjà publiés (données de démo), entre trois cartons animés (animations/presentation/generale/).
+# Faits : présentation V7 (docs/sources/presentation-twake-v7.{fr,en}.md), diapos 1, 17, 18, 20 à 23, 35 et 41.
+id: presentation/generale
+animation: presentation/generale
+titre: { fr: Twake.ai en 3 minutes, en: Twake.ai in 3 minutes }
+service: { fr: Présentation, en: Overview }
+resume:
+  fr: "La suite collaborative souveraine en un tour : Space, Mail, Contacts, Agenda, Drive, OnlyOffice, Chat, Visio, Twake AI, Docs, Grist et MCP, puis le mobile et la synchronisation."
+  en: "The sovereign collaborative suite at a glance: Space, Mail, Contacts, Calendar, Drive, OnlyOffice, Chat, Visio, Twake AI, Docs, Grist and MCP, then mobile and sync."
+page: { fr: /fr/, en: /en/ }
+numeros: false
+apercu: space
+etapes:
+  - id: ouverture
+    titre: { fr: La suite collaborative souveraine, en: The sovereign collaborative suite }
+    bulle: false
+    voix:
+      fr: "Twake.ai, c'est la suite collaborative souveraine, open source, conçue et opérée par LINAGORA : messagerie, agenda, visio, documents, chat et IA, dans un espace de travail unique, hébergé en France."
+      en: "Twake.ai is the sovereign collaborative suite, open source, designed and operated by LINAGORA: mail, calendar, video, documents, chat and AI, in a single workspace hosted in France."
+    diction:
+      fr: "Twake AI, c'est la suite collaborative souveraine, open source, conçue et opérée par Linagora : messagerie, agenda, visio, documents, chat et IA, dans un espace de travail unique, hébergé en France."
+      en: "Twake AI is the sovereign collaborative suite, open source, designed and operated by Linagora: mail, calendar, video, documents, chat and AI, in a single workspace hosted in France."
+    duree: 6
+  - id: space
+    titre: Twake Space
+    voix:
+      fr: "Tout part de Twake Space : un espace par projet, avec son fil d'annonces et de sondages, son chat, son Drive et son agenda. Vous y invitez aussi vos partenaires externes, avec des droits par espace."
+      en: "It all starts in Twake Space: one space per project, with its feed of announcements and polls, its chat, its Drive and its calendar. You can invite external partners too, with rights set per space."
+    plans:
+      - { film: space/premiers-pas, etape: fil }
+      - { film: space/premiers-pas, etape: inviter }
+  - id: mail
+    titre: Twake Mail
+    voix:
+      fr: "Twake Mail est la messagerie universelle construite sur JMAP : boîtes partagées, délégation, signatures multiples, règles de tri et messages d'absence."
+      en: "Twake Mail is the universal mailbox built on JMAP: shared mailboxes, delegation, multiple signatures, filtering rules and out-of-office replies."
+    diction:
+      fr: "Twake Mail est la messagerie universelle construite sur ji-map : boîtes partagées, délégation, signatures multiples, règles de tri et messages d'absence."
+      en: "Twake Mail is the universal mailbox built on jay-map: shared mailboxes, delegation, multiple signatures, filtering rules and out-of-office replies."
+    plans:
+      - { film: mail/premiers-pas, etape: liste }
+      - { film: mail/premiers-pas, etape: rediger }
+  - id: contacts
+    titre: Twake Contacts
+    voix:
+      fr: "Twake Contacts réunit l'annuaire et les carnets d'adresses partagés. Depuis une fiche, un e-mail ou un rendez-vous part en un clic."
+      en: "Twake Contacts brings together the directory and shared address books. From a contact card, send an e-mail or set up an event in one click."
+    plans:
+      - { film: contacts/premiers-pas, etape: fiche }
+      - { film: contacts/premiers-pas, etape: actions }
+  - id: agenda
+    titre: Twake Calendar
+    voix:
+      fr: "Twake Calendar, ce sont des agendas partagés, des salles et des invitations externes. Une visio s'ajoute à un rendez-vous en un clic."
+      en: "Twake Calendar brings shared calendars, rooms and external invitations. Add a video meeting to an event in one click."
+    plans:
+      - { film: agenda/premiers-pas, etape: semaine }
+      - { film: agenda/premiers-pas, etape: visio }
+  - id: drive
+    titre: Twake Drive
+    voix:
+      fr: "Twake Drive stocke vos fichiers, les synchronise sur votre poste, et les partage par liens sécurisés."
+      en: "Twake Drive stores your files, syncs them to your computer, and shares them through secure links."
+    plans:
+      - { film: drive/premiers-pas, etape: partager }
+  - id: bureautique
+    titre: OnlyOffice
+    voix:
+      fr: "Documents, tableurs et présentations s'ouvrent dans OnlyOffice, aux formats Office, et se modifient à plusieurs, en temps réel."
+      en: "Documents, spreadsheets and presentations open in OnlyOffice, in Office formats, and you edit them together, in real time."
+    plans:
+      - { film: bureautique/premiers-pas, etape: document }
+      - { film: bureautique/premiers-pas, etape: partager }
+  - id: chat
+    titre: Twake Chat
+    voix:
+      fr: "Twake Chat, c'est la messagerie instantanée de vos équipes, fédérée et chiffrée, sur le protocole ouvert Matrix."
+      en: "Twake Chat is your teams' instant messaging, federated and encrypted, on the open Matrix protocol."
+    plans:
+      - { film: chat/premiers-pas, etape: salon }
+      - { film: chat/premiers-pas, etape: ecrire }
+  - id: visio
+    titre: Twake Visio
+    voix:
+      fr: "Twake Visio lance vos réunions depuis le navigateur, sans rien installer, avec partage d'écran et réactions."
+      en: "Twake Visio runs your meetings in the browser, with nothing to install, plus screen sharing and reactions."
+    plans:
+      - { film: visio/premiers-pas, etape: micro }
+      - { film: visio/premiers-pas, etape: partage }
+  - id: ia
+    titre: Twake AI
+    voix:
+      fr: "Twake AI résume, rédige et cherche dans vos contenus, sur des modèles open source hébergés en France."
+      en: "Twake AI summarizes, writes and searches your content, on open models hosted in France."
+    plans:
+      - { film: ia/premiers-pas, etape: reponse }
+  - id: suite-numerique
+    titre: { fr: Docs et Grist, en: Docs and Grist }
+    voix:
+      fr: "Docs et Grist, deux briques de La Suite numérique de l'État, sont intégrés au Drive : des notes et des tableaux de données, à plusieurs."
+      en: "Docs and Grist, two building blocks from the French government's La Suite numérique, are built into the Drive: notes and data tables, shared with your team."
+    plans:
+      - { film: docs/premiers-pas, etape: ouvrir }
+      - { film: grist/premiers-pas, etape: colonnes }
+  - id: mcp
+    titre: { fr: MCP Twake.ai, en: Twake.ai MCP }
+    voix:
+      fr: "Et avec MCP Twake.ai, une seule installation relie vos agents IA à Mail, Agenda, Drive, Chat, Space et Project."
+      en: "And with Twake.ai MCP, a single installation connects your AI agents to Mail, Calendar, Drive, Chat, Space and Project."
+    diction:
+      fr: "Et avec èm-cé-pé Twake AI, une seule installation relie vos agents IA à Mail, Agenda, Drive, Chat, Space et Project."
+      en: "And with Twake AI M-C-P, a single installation connects your AI agents to Mail, Calendar, Drive, Chat, Space and Project."
+    plans:
+      - { film: mcp/premiers-pas, etape: serveurs }
+  - id: mobile
+    titre: { fr: Sur mobile et sur ordinateur, en: On mobile and desktop }
+    bulle: false
+    voix:
+      fr: "Sur mobile, des applications natives pour iOS et Android, dont Twake Mail et Twake Chat, et Twake Sync pour vos contacts et vos agendas. Sur ordinateur, Outlook et Thunderbird se synchronisent aussi."
+      en: "On mobile, native apps for iOS and Android, including Twake Mail and Twake Chat, and Twake Sync for your contacts and calendars. On desktop, Outlook and Thunderbird sync too."
+    duree: 6
+  - id: fin
+    titre: { fr: Vous restez parce que vous pouvez partir, en: You stay because you can leave }
+    bulle: false
+    voix:
+      fr: "Véritable open source, en SaaS, dédiée ou sur site, Twake.ai ne vous enferme pas : vous restez parce que vous pouvez partir. Retrouvez toutes les démos sur Twake Academy."
+      en: "Truly open source, as SaaS, dedicated or on-premise, Twake.ai doesn't lock you in: you stay because you can leave. Find all the demos on Twake Academy."
+    diction:
+      fr: "Véritable open source, en SaaS, dédiée ou sur site, Twake AI ne vous enferme pas : vous restez parce que vous pouvez partir. Retrouvez toutes les démos sur Twake Academy."
+      en: "Truly open source, as SaaS, dedicated or on-premise, Twake AI doesn't lock you in: you stay because you can leave. Find all the demos on Twake Academy."
+    duree: 6

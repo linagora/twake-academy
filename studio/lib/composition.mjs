@@ -5,7 +5,7 @@ import { zoomFor } from './geometry.mjs';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const n = (v) => String(Math.round(v * 1000) / 1000);
 
-export function buildComposition({ timeline, ecran, titre, module, adresse, locale, apercu }) {
+export function buildComposition({ timeline, ecran, titre, module, adresse, locale, apercu, numeros = true }) {
 	const t = timeline;
 	const zooms = t.etapes
 		.filter((e) => e.cible && e.zoom !== false) // saisies et dates en plan fixe : pas d'allers-retours
@@ -23,8 +23,10 @@ export function buildComposition({ timeline, ecran, titre, module, adresse, loca
 		// Cible dans le bas de l'écran (au-delà de 70 % de la hauteur) : la bulle, en bas à gauche, la cacherait.
 		const enBas = Boolean(e.cible && e.cible.y + e.cible.height / 2 > ecran.height * 0.7);
 		if (groupes.at(-1)?.numero === e.numero) Object.assign(groupes.at(-1), { fin: e.fin, enHaut: groupes.at(-1).enHaut || enBas });
-		else groupes.push({ id: e.id, numero: e.numero, titre: e.titre, debut: e.debut, fin: e.fin, enHaut: enBas });
+		else groupes.push({ id: e.id, numero: e.numero, titre: e.titre, debut: e.debut, fin: e.fin, enHaut: enBas, bulle: e.bulle !== false });
 	}
+	// Carton qui porte déjà son titre (bulle: false) : pas de bulle.
+	const bulles = groupes.filter((g) => g.bulle);
 	// Ouverture : la marque, puis le service en grand, l'aperçu de l'écran qui monte, enfin la fonctionnalité.
 	const ouverture = [
 		`\ttl.from('#intro .marque', { opacity: 0, y: -16, duration: 0.5 }, 0.1);`,
@@ -33,7 +35,7 @@ export function buildComposition({ timeline, ecran, titre, module, adresse, loca
 		`\ttl.from('#intro .fonction', { opacity: 0, y: 30, duration: 0.7, ease: 'power2.out' }, ${apercu ? 1.5 : 0.8});`,
 		`\ttl.from('#fin .marque', { opacity: 0, scale: 0.94, duration: 0.6 }, ${n(t.fin.debut + 0.1)});`,
 	];
-	const titres = groupes.map((g) => `\ttl.from('#titre-${g.id}', { opacity: 0, y: 24, duration: 0.4 }, ${n(g.debut)});`);
+	const titres = bulles.map((g) => `\ttl.from('#titre-${g.id}', { opacity: 0, y: 24, duration: 0.4 }, ${n(g.debut)});`);
 	return `<!doctype html>
 <html lang="${locale}">
 <head>
@@ -79,7 +81,7 @@ ${apercu ? `		<img id="apercu" src="assets/${esc(apercu)}" alt="">
 	<div id="ecran" class="ecran">
 		<div id="zoom"><video id="rush" src="assets/rush.mp4" data-start="${n(t.ecran.debut)}" data-duration="${n(t.ecran.duree)}" data-track-index="1" muted playsinline></video></div>
 	</div>
-${groupes.map((g) => `\t<div id="titre-${g.id}" class="clip titre${g.enHaut ? ' en-haut' : ''}" data-start="${n(g.debut)}" data-duration="${n(g.fin - g.debut)}" data-track-index="2"><span>${g.numero}. ${esc(g.titre)}</span></div>`).join('\n')}
+${bulles.map((g) => `\t<div id="titre-${g.id}" class="clip titre${g.enHaut ? ' en-haut' : ''}" data-start="${n(g.debut)}" data-duration="${n(g.fin - g.debut)}" data-track-index="2"><span>${numeros ? `${g.numero}. ` : ''}${esc(g.titre)}</span></div>`).join('\n')}
 ${t.etapes.filter((e) => e.voix).map((e) => `\t<audio id="voix-${e.id}" src="assets/${esc(e.voix.fichier)}" data-start="${n(e.voix.debut)}" data-duration="${n(e.voix.duree)}" data-track-index="3"></audio>`).join('\n')}
 	<section id="fin" class="clip carton" data-start="${n(t.fin.debut)}" data-duration="${n(t.fin.duree)}" data-track-index="0">
 		<div class="marque"><img src="assets/twake-logo.png" alt="Twake AI"><span class="academy">Academy</span></div>

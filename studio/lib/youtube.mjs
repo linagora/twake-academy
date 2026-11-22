@@ -154,6 +154,19 @@ export function metadonneesVideo(scenario, langue) {
 	const premiersPas = scenario.id.endsWith('/premiers-pas');
 	// Vidéo affichée sur la page du module (démonstration) : même renvoi que les « Premiers pas ».
 	const pageModule = premiersPas || /\/modules\/[^/]+\/$/.test(scenario.page);
+	// Présentation de toute la suite (service à la place d'un module) : titre seul, renvoi à l'accueil, sommaire.
+	if (scenario.service) {
+		return {
+			title: scenario.titre,
+			description: [
+				scenario.resume,
+				fr ? `Démos vidéo, guides et fiches pratiques de chaque module : ${SITE}${scenario.page}` : `Video demos, guides and how-tos for every module: ${SITE}${scenario.page}`,
+				(fr ? 'Au sommaire :\n' : 'Contents:\n') + scenario.etapes.map((e) => `• ${e.titre}`).join('\n'),
+				fr ? 'Twake.ai, la suite collaborative souveraine et open source de LINAGORA.' : "Twake.ai, LINAGORA's sovereign, open source collaborative suite.",
+			].filter(Boolean).join('\n\n'),
+			tags: ['Twake.ai', 'LINAGORA', fr ? 'suite collaborative souveraine' : 'sovereign collaborative suite', 'open source'],
+		};
+	}
 	return {
 		title: premiersPas ? scenario.titre : `${scenario.titre} · ${produit}`,
 		description: [

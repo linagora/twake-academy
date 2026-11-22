@@ -96,3 +96,18 @@ test('cible dans le bas de l’écran : la bulle de titre passe en haut, pour ne
 	assert.match(h, /id="titre-bas" class="clip titre en-haut"/);
 	assert.match(h, /\.titre\.en-haut \{[^}]*inset: 56px auto auto 56px/);
 });
+
+test('numeros: false et bulle: false : titres sans numéro, aucune bulle sur un carton', () => {
+	const t = buildTimeline({
+		reperes: { etapes: [
+			{ id: 'ouverture', numero: 1, titre: 'La suite', debut: 0, fin: 3, bulle: false },
+			{ id: 'mail', numero: 2, titre: 'Twake Mail', debut: 3, fin: 5 },
+			{ id: 'mail-2', numero: 2, titre: 'Twake Mail', debut: 5, fin: 7 },
+		] },
+		dureeRush: 7,
+	});
+	const h = buildComposition({ timeline: t, ecran: { width: 1920, height: 1080 }, titre: 'T', module: { nom: 'Présentation générale' }, adresse: 'a', locale: 'fr', numeros: false });
+	assert.ok(!h.includes('id="titre-ouverture"'));
+	assert.match(h, /id="titre-mail" class="clip titre" data-start="6" data-duration="4" data-track-index="2"><span>Twake Mail<\/span>/);
+	assert.match(h, /<p class="service">Présentation générale<\/p>/);
+});

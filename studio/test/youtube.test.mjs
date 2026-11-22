@@ -63,3 +63,14 @@ test('métadonnées d’une démonstration : sa première phrase (resume), renvo
 	assert.equal(m.title, 'Un agent IA qui agit dans Twake : démonstration avec Hermes · MCP Twake.ai');
 	assert.match(m.description, /^Une seule demande en langage courant\.\n\nDémos vidéo, guides et fiches pratiques de MCP Twake\.ai : https:\/\/twake-academy\.twake\.app\/fr\/modules\/mcp\//);
 });
+
+test('métadonnées de la présentation générale : titre seul, renvoi à l’accueil, sommaire des chapitres', async () => {
+	const { localiser, loadScenario } = await import('../lib/scenario.mjs');
+	const { metadonneesVideo } = await import('../lib/youtube.mjs');
+	const m = metadonneesVideo(localiser(await loadScenario('presentation/generale'), 'fr'), 'fr');
+	assert.equal(m.title, 'Twake.ai en 3 minutes');
+	assert.match(m.description, /^La suite collaborative souveraine en un tour/);
+	assert.match(m.description, /Démos vidéo, guides et fiches pratiques de chaque module : https:\/\/[^\s]+\/fr\//);
+	assert.match(m.description, /Au sommaire :\n• La suite collaborative souveraine\n• Twake Space\n/);
+	assert.ok(!m.description.includes('Le guide complet'));
+});

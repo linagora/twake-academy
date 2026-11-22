@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- Présentation générale : les trois cartons de la vidéo (ouverture, mobile, fin). Les autres étapes montrent des plans des
+     films « Premiers pas » (plans: du scénario), posés par-dessus la scène au rendu : ici, rien n'y est dessiné.
+     Rendu par npm run animation, qui remplace les jetons LANGUE, DUREE et ETAPES. Textes en deux langues : [lang] masque
+     l'autre. Images du site (icônes des modules, diapo 35 de la V7, logo LINAGORA) : site.json. -->
+<html lang="{{LANGUE}}">
+<head>
+<meta charset="utf-8">
+<style>
+	@font-face { font-family: 'Inter'; src: url(assets/inter-400.woff2); font-weight: 400; }
+	@font-face { font-family: 'Inter Tight'; src: url(assets/inter-tight-600.woff2); font-weight: 600; }
+	@font-face { font-family: 'Inter Tight'; src: url(assets/inter-tight-700.woff2); font-weight: 700; }
+	html[lang="fr"] [lang="en"], html[lang="en"] [lang="fr"] { display: none !important; }
+	html, body { margin: 0; background: #f8f8f9; }
+	#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Inter'; color: #0a204a; background: #f8f8f9; }
+	.clip { position: absolute; inset: 0; }
+	.scene { position: absolute; inset: 0; opacity: 0; }
+	.monte { opacity: 0; transform: translateY(28px); }
+	.surtitre { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font: 600 28px 'Inter Tight'; letter-spacing: .12em; text-transform: uppercase; color: #4a5875; }
+	.grand { position: absolute; left: 0; right: 0; margin: 0; padding: 0 112px; text-align: center; font: 700 92px/1.08 'Inter Tight'; letter-spacing: -0.02em; }
+	.pastilles { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 28px; }
+	.pastille { padding: 18px 34px; border-radius: 999px; background: #fff; box-shadow: 0 16px 40px -24px rgba(10, 32, 74, .45), 0 0 0 2px #d5dae3; font: 600 36px 'Inter Tight'; color: #13306a; }
+
+	/* Ouverture : la promesse, les modules cités par la voix, puis ce qui distingue la suite. */
+	#s-ouverture .surtitre { top: 200px; }
+	#s-ouverture .grand { top: 270px; }
+	#modules { position: absolute; left: 0; right: 0; top: 480px; display: flex; justify-content: center; gap: 34px; }
+	.module { width: 124px; display: grid; justify-items: center; gap: 16px; }
+	.module img { width: 124px; height: 124px; display: block; }
+	.module .tuile { width: 124px; height: 124px; box-sizing: border-box; border-radius: 40px; background: #fff; box-shadow: 0 0 0 2px #d5dae3; display: grid; place-items: center; }
+	.module .tuile img { width: 92px; height: auto; }
+	.module span { font: 600 25px 'Inter Tight'; color: #13306a; white-space: nowrap; }
+	#s-ouverture .pastilles { top: 750px; }
+
+	/* Mobile : la diapo 35 de la V7 (applications natives, Twake Sync), puis les clients de bureau. */
+	#s-mobile .grand { top: 80px; font-size: 76px; }
+	#mobile { position: absolute; left: 50%; top: 220px; width: 1500px; margin-left: -770px; padding: 20px; border-radius: 28px; background: #fff; box-shadow: 0 40px 90px -40px rgba(10, 32, 74, .45), 0 0 0 1px rgba(10, 32, 74, .08); }
+	#mobile img { width: 1500px; display: block; border-radius: 14px; }
+	#s-mobile .pastilles { top: 930px; }
+
+	/* Fin : ouverte, sans dépendance ; la phrase de la V7 en grand ; les deux marques. */
+	#s-fin .pastilles { top: 230px; }
+	#s-fin .grand { top: 400px; font-size: 96px; color: #13306a; text-wrap: balance; }
+	#marques { position: absolute; left: 0; right: 0; top: 760px; display: flex; justify-content: center; align-items: center; gap: 72px; }
+	#marques img { display: block; }
+	#marques .trait { width: 2px; height: 72px; background: #d5dae3; }
+</style>
+<script src="assets/gsap.min.js"></script>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-width="1920" data-height="1080" data-duration="{{DUREE}}">
+<section id="scenes" class="clip" data-start="0" data-duration="{{DUREE}}" data-track-index="0">
+
+	<div id="s-ouverture" class="scene">
+		<p class="surtitre monte"><span lang="fr">Souveraineté numérique · Logiciels libres · Impacts durables</span><span lang="en">Digital sovereignty · Open source software · Lasting impact</span></p>
+		<h1 class="grand monte"><span lang="fr">La suite collaborative souveraine</span><span lang="en">The sovereign collaborative suite</span></h1>
+		<div id="modules">
+			<div class="module monte"><img src="assets/module-space.svg" alt=""><span>Space</span></div>
+			<div class="module monte"><img src="assets/module-mail.svg" alt=""><span>Mail</span></div>
+			<div class="module monte"><img src="assets/module-contacts.svg" alt=""><span>Contacts</span></div>
+			<div class="module monte"><img src="assets/module-agenda.svg" alt=""><span lang="fr">Agenda</span><span lang="en">Calendar</span></div>
+			<div class="module monte"><img src="assets/module-drive.svg" alt=""><span>Drive</span></div>
+			<div class="module monte"><div class="tuile"><img src="assets/module-office.png" alt=""></div><span>OnlyOffice</span></div>
+			<div class="module monte"><img src="assets/module-chat.svg" alt=""><span>Chat</span></div>
+			<div class="module monte"><img src="assets/module-visio.svg" alt=""><span>Visio</span></div>
+			<div class="module monte"><img src="assets/module-ia.svg" alt=""><span lang="fr">IA</span><span lang="en">AI</span></div>
+			<div class="module monte"><img src="assets/module-docs.svg" alt=""><span>Docs</span></div>
+			<div class="module monte"><img src="assets/module-grist.svg" alt=""><span>Grist</span></div>
+		</div>
+		<div class="pastilles">
+			<span id="p-libre" class="pastille monte">Open source</span>
+			<span id="p-linagora" class="pastille monte"><span lang="fr">Conçue et opérée par LINAGORA</span><span lang="en">Designed and operated by LINAGORA</span></span>
+			<span id="p-france" class="pastille monte"><span lang="fr">Hébergée en France</span><span lang="en">Hosted in France</span></span>
+		</div>
+	</div>
+
+	<div id="s-mobile" class="scene">
+		<h1 class="grand monte"><span lang="fr">Sur mobile et sur ordinateur</span><span lang="en">On mobile and desktop</span></h1>
+		<div id="mobile" class="monte"><img lang="fr" src="assets/mobile-fr.webp" alt=""><img lang="en" src="assets/mobile-en.webp" alt=""></div>
+		<div class="pastilles">
+			<span id="p-outlook" class="pastille monte">Outlook</span>
+			<span id="p-thunderbird" class="pastille monte">Thunderbird</span>
+		</div>
+	</div>
+
+	<div id="s-fin" class="scene">
+		<div class="pastilles">
+			<span id="p-ouvert" class="pastille monte"><span lang="fr">Véritable open source</span><span lang="en">Truly open source</span></span>
+			<span id="p-deploiement" class="pastille monte"><span lang="fr">SaaS, dédiée ou sur site</span><span lang="en">SaaS, dedicated or on-premise</span></span>
+		</div>
+		<h1 id="phrase" class="grand monte"><span lang="fr">Vous restez parce que vous pouvez partir.</span><span lang="en">You stay because you can leave.</span></h1>
+		<div id="marques" class="monte">
+			<img src="assets/twake-logo.png" alt="Twake AI" style="height: 76px">
+			<span class="trait"></span>
+			<img src="assets/linagora.png" alt="LINAGORA" style="height: 64px">
+		</div>
+	</div>
+
+</section>
+</div>
+<script>
+	const T = {{ETAPES}};
+	// Instant où chaque mot est prononcé, en secondes depuis le début de l'étape : mots repérés par transcription
+	// (faster-whisper) des voix générées, plus 0,2 s (la voix part 0,2 s après le début de l'étape au montage).
+	// À reprendre si un texte de voix change.
+	const MOTS = {
+		fr: {
+			ouverture: { libre: 3.36, linagora: 4.46, modules: [6.76, 10.64], france: 13.08 },
+			mobile: { outlook: 10.82, thunderbird: 11.36 },
+			fin: { deploiement: 1.64, phrase: 6.38, marques: 8.54 },
+		},
+		en: {
+			ouverture: { libre: 2.78, linagora: 3.9, modules: [6.36, 10.0], france: 11.74 },
+			mobile: { outlook: 11.02, thunderbird: 11.64 },
+			fin: { deploiement: 1.62, phrase: 6.64, marques: 8.36 },
+		},
+	}[document.documentElement.lang];
+	const tl = gsap.timeline({ paused: true });
+	const at = (id, dt) => T[id].debut + dt;
+	const dit = (id, dt, avance = 0.15) => at(id, dt + 0.2 - avance);
+	const entrer = (sel, t, vars = {}) => tl.to(sel, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: 'power2.out', ...vars }, t);
+	const scene = (sel, id) => {
+		tl.to(sel, { opacity: 1, duration: 0.4 }, Math.max(0, T[id].debut));
+		tl.to(sel, { opacity: 0, duration: 0.4 }, T[id].fin - 0.4);
+	};
+
+	// 1. Ouverture : la promesse, puis chaque module au fil de l'énumération de la voix, enfin l'hébergement.
+	const o = MOTS.ouverture;
+	scene('#s-ouverture', 'ouverture');
+	entrer('#s-ouverture .surtitre', at('ouverture', 0.2));
+	entrer('#s-ouverture .grand', at('ouverture', 0.5), { duration: 0.7 });
+	entrer('#p-libre', dit('ouverture', o.libre));
+	entrer('#p-linagora', dit('ouverture', o.linagora));
+	const modules = document.querySelectorAll('#modules .module');
+	const pas = (o.modules[1] - o.modules[0]) / (modules.length - 1);
+	modules.forEach((el, i) => entrer(el, dit('ouverture', o.modules[0] + i * pas), { ease: 'back.out(1.6)' }));
+	entrer('#p-france', dit('ouverture', o.france));
+
+	// 13. Mobile : la diapo des applications natives, puis Outlook et Thunderbird quand la voix les nomme.
+	const m = MOTS.mobile;
+	scene('#s-mobile', 'mobile');
+	entrer('#s-mobile .grand', at('mobile', 0.2));
+	entrer('#mobile', at('mobile', 0.5), { duration: 0.8, ease: 'power3.out' });
+	entrer('#p-outlook', dit('mobile', m.outlook));
+	entrer('#p-thunderbird', dit('mobile', m.thunderbird));
+
+	// 14. Fin : jusqu'au bout de la scène, enchaînée avec la fin du montage.
+	const f = MOTS.fin;
+	tl.to('#s-fin', { opacity: 1, duration: 0.4 }, T.fin.debut);
+	entrer('#p-ouvert', at('fin', 0.3));
+	entrer('#p-deploiement', dit('fin', f.deploiement));
+	entrer('#phrase', dit('fin', f.phrase), { duration: 0.7 });
+	entrer('#marques', dit('fin', f.marques), { duration: 0.7 });
+
+	window.__timelines = window.__timelines || {};
+	window.__timelines['root'] = tl;
+</script>
+</body>
+</html>

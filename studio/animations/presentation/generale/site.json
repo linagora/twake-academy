@@ -1,0 +1,16 @@
+{
+	"module-space.svg": "src/assets/modules/space.svg",
+	"module-mail.svg": "src/assets/modules/mail.svg",
+	"module-contacts.svg": "src/assets/modules/contacts.svg",
+	"module-agenda.svg": "src/assets/modules/agenda.svg",
+	"module-drive.svg": "src/assets/modules/drive.svg",
+	"module-chat.svg": "src/assets/modules/chat.svg",
+	"module-visio.svg": "src/assets/modules/visio.svg",
+	"module-ia.svg": "src/assets/modules/ia.svg",
+	"module-docs.svg": "src/assets/modules/docs.svg",
+	"module-grist.svg": "src/assets/modules/grist.svg",
+	"module-office.png": "src/assets/logos/onlyoffice.png",
+	"linagora.png": "src/assets/linagora-logo.png",
+	"mobile-fr.webp": "src/assets/v7/fr/35-applications-mobiles.webp",
+	"mobile-en.webp": "src/assets/v7/en/35-applications-mobiles.webp"
+}
