@@ -1,0 +1,185 @@
+# Mail › Configurer des règles de tri : une règle qui range les messages d'un expéditeur fictif dans le dossier de démo.
+# Libellés relevés le 2026-11-28 sur mail-ng 0.18.2, compte de démo, en français puis en anglais (compte basculé).
+# Changement du compte : la règle « Démo Academy – Lettre d’information » / « Academy demo – Newsletter », sur
+# l'expéditeur fictif newsletter@academy.example (aucun mail ne vient de cette adresse), créée pendant la prise puis
+# supprimée ; elle ne prévient personne. Contrôle en lecture seule par JMAP : aucune règle dans le compte avant et après.
+id: mail/regles-tri
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Configurer des règles de tri, en: Set up sorting rules }
+page: { fr: /fr/modules/mail/regles-tri/, en: /en/modules/mail/regles-tri/ }
+apercu: regle
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  # Choix du dossier d'arrivée : seul le dossier de démo de la langue reste parmi les dossiers personnels ; les autres
+  # listes (boîtes d'équipe) sont retirées.
+  - fr: '[data-testid="mailbox-picker"] ul[id$="-list-personal"] li[role="option"]:not([id$="-option-60baaad0-e0b3-11f1-847b-dd7664cd431d"])'
+    en: '[data-testid="mailbox-picker"] ul[id$="-list-personal"] li[role="option"]:not([id$="-option-d57a6000-e0b7-11f1-847b-dd7664cd431d"])'
+  - '[data-testid="mailbox-picker"] [data-testid="mailbox-picker-list"]:not([id$="-list-system"]):not([id$="-list-choices"]):not([id$="-list-personal"])'
+masques:
+  # Page des profils, affichée un instant après le clic sur Paramètres : identités (adresses, signature) floutées.
+  - { css: 'ul[aria-label="Identités"], ul[aria-label="Identities"]' }
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: parametres
+    titre: { fr: Ouvrez les paramètres, en: Open the settings }
+    voix:
+      fr: Dans Twake Mail, cliquez sur la roue dentée pour ouvrir les paramètres.
+      en: In Twake Mail, click the gear icon to open the settings.
+    action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    duree: 3
+  - id: regles
+    titre: { fr: Choisissez « Règles des messages », en: Choose “Email Rules” }
+    voix:
+      fr: Dans le menu de gauche, choisissez Règles des messages.
+      en: In the left menu, choose Email Rules.
+    action: cliquer
+    cible: { role: link, name: { fr: Règles des messages, en: Email Rules } }
+    duree: 3
+  - id: creer
+    titre: { fr: Créez une règle, en: Create a rule }
+    voix:
+      fr: Cliquez sur Créer ma première règle.
+      en: Click Create your first rule.
+    action: cliquer
+    cible: { css: 'main button:has-text("première règle"), main button:has-text("first rule")' }
+    duree: 3
+  - id: nom
+    titre: { fr: Nommez la règle, en: Name the rule }
+    voix:
+      fr: Donnez un nom à la règle, pour la reconnaître dans la liste.
+      en: Give the rule a name, so you can recognize it in the list.
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="rule-name-input"]' }
+    texte: { fr: Démo Academy – Lettre d’information, en: Academy demo – Newsletter }
+    duree: 3
+  - id: condition
+    titre: { fr: Définissez la condition, en: Set the condition }
+    voix:
+      fr: Sous Conditions, la règle examine ici l'expéditeur. Saisissez son adresse dans Valeur.
+      en: Under Condition, the rule looks at the sender here. Type their address in the Value field.
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="rule-condition-value-input"]' }
+    texte: newsletter@academy.example
+    duree: 3
+  - id: action
+    titre: { fr: Choisissez l’action, en: Choose the action }
+    voix:
+      fr: Sous Actions à effectuer, choisissez Déplacer le message.
+      en: Under Actions to Perform, choose Move message.
+    action: choisir
+    cible: { css: '[data-testid="rule-action-select"]' }
+    option: { fr: Déplacer le message, en: Move message }
+    duree: 2
+  - id: vers-dossier
+    titre: { fr: Choisissez l’action, en: Choose the action }
+    suite: true
+    voix:
+      fr: Choisissez ensuite le dossier d'arrivée.
+      en: Then choose the destination folder.
+    action: cliquer
+    cible: { css: '[data-testid="rule-action-folder-button"]' }
+    duree: 2
+  - id: dossier-demo
+    titre: { fr: Choisissez l’action, en: Choose the action }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: Démo Academy, en: Academy demo }, dans: { css: '[data-testid="mailbox-picker"]' } }
+    duree: 2
+  # Le choix du dossier se referme en fondu : un clic trop rapide sur Créer tomberait sur son voile.
+  - id: dossier-ferme
+    titre: { fr: Choisissez l’action, en: Choose the action }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1
+    duree: 1
+  - id: creer-regle
+    titre: { fr: Créez la règle, en: Create the rule }
+    voix:
+      fr: Cliquez sur Créer.
+      en: Click Create.
+    # Plan fixe : le clic referme la fenêtre, un zoom resterait sur l'espace vide qu'elle laisse.
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="create-rule-button"]' }
+    duree: 2
+  - id: regle
+    titre: { fr: La règle est créée, en: The rule is created }
+    voix:
+      fr: La règle apparaît dans la liste, avec sa condition. Elle s'applique aux messages qui arrivent ensuite.
+      en: The rule appears in the list, with its condition. It applies to the messages that arrive from then on.
+    action: montrer
+    cible: { role: listitem, dans: { role: list, name: { fr: Règles, en: Rules } } }
+    delai: 20
+    duree: 4
+  - id: boutons
+    titre: { fr: La règle est créée, en: The rule is created }
+    suite: true
+    voix:
+      fr: Les boutons de sa ligne permettent de la modifier ou de la supprimer.
+      en: Use the buttons on its row to edit or delete it.
+    action: montrer
+    cible: { role: button, name: { fr: Modifier Démo Academy – Lettre d’information, en: Edit Academy demo – Newsletter } }
+    duree: 3
+# Toujours jouée, même après un échec : referme le choix du dossier et la fenêtre de création si la prise s'y est arrêtée
+# (rien n'est créé tant que Créer n'est pas cliqué).
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { css: '[data-testid="mailbox-picker"]' } }
+    si: { css: '[data-testid="mailbox-picker"]' }
+    facultatif: true
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog, name: { fr: Créer une nouvelle règle, en: Create a New Rule } } }
+    si: { role: dialog, name: { fr: Créer une nouvelle règle, en: Create a New Rule } }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { role: dialog, name: { fr: Créer une nouvelle règle, en: Create a New Rule } }
+    absent: true
+# La règle créée : supprimée depuis la liste des règles (bouton de sa ligne, puis confirmation), puis contrôlée par JMAP en
+# lecture seule (aucune règle dans le compte, comme avant la prise).
+changements:
+  - nom: { fr: la règle « Démo Academy – Lettre d’information », en: the “Academy demo – Newsletter” rule }
+    defaire:
+      - { action: aller, url: https://mail-ng.linagora.com/settings/email-rules }
+      - action: attendre
+        cible: { role: heading, name: { fr: Règles des messages, en: Email Rules } }
+        delai: 30
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer Démo Academy – Lettre d’information, en: Delete Academy demo – Newsletter } }
+        si: { role: button, name: { fr: Supprimer Démo Academy – Lettre d’information, en: Delete Academy demo – Newsletter } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: 'button:has-text("Supprimer"), button:has-text("Delete")', dans: { css: '[role="dialog"], [role="alertdialog"]' }, index: -1 }
+        si: { css: '[role="dialog"], [role="alertdialog"]' }
+      - { action: attendre, secondes: 2 }
+    controle:
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, com:linagora:params:jmap:filter]
+        appels:
+          - [Filter/get, { accountId: $compte, ids: [singleton] }]
+        controle: { 0.list.0.rules.length: 0 }

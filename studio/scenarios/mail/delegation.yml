@@ -1,0 +1,178 @@
+# Mail › Déléguer sa boîte aux lettres, puis retirer l'accès.
+# Libellés relevés le 2026-11-28 sur mail-ng 0.18.2, compte de démo, en français puis en anglais (compte basculé) ;
+# structure de la liste des délégués, de la fenêtre de retrait et des notifications lue dans le code de mail-ng 0.18.2.
+# À tourner seulement avec le compte de démo (STUDIO_COMPTE=demo) : il délègue sa propre boîte à Michel
+# (mmaudet@linagora.com), qui l'accepte et reçoit les e-mails de notification (accord de Michel du 2026-11-28). La boîte
+# de Michel ne s'ouvre jamais. L'adresse est saisie en entier, puis la suggestion qui est exactement celle de Michel est
+# cliquée (jamais Entrée) ; les autres personnes de l'annuaire sont retirées des suggestions. Le nom de Michel reste
+# visible, son adresse est floutée partout (champ, suggestion, ligne du délégué, fenêtre de retrait) et les notifications,
+# qui peuvent la nommer, sont retirées de l'affichage. L'accès est retiré à l'écran (seconde partie de la page), puis
+# défait et contrôlé en lecture seule par JMAP (aucun délégué, comme avant la prise).
+id: mail/delegation
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Déléguer sa boîte aux lettres, en: Delegate your mailbox }
+page: { fr: /fr/modules/mail/delegation/, en: /en/modules/mail/delegation/ }
+apercu: delegue
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  # Suggestions : seule celle de Michel reste ; la liste entière est retirée tant qu'elle ne la contient pas
+  # (l'identifiant de chaque suggestion finit par son adresse).
+  - '[data-testid="delegation-suggestions"] [role="option"]:not([id$="-option-mmaudet@linagora.com"])'
+  - '[data-testid="delegation-suggestions"]:not(:has([role="option"][id$="-option-mmaudet@linagora.com"]))'
+  # Notifications « … a été ajouté(e) » / « … a été retiré(e) » : elles nomment l'adresse quand le nom manque.
+  - '[data-testid="toast"]'
+masques:
+  # Page des profils, affichée un instant après le clic sur Paramètres : identités (adresses, signature) floutées.
+  - { css: 'ul[aria-label="Identités"], ul[aria-label="Identities"]' }
+  # Adresse de Michel : champ de saisie (frappe et pastille), ligne de la suggestion, ligne du délégué, fenêtre de retrait
+  # (sa phrase la cite).
+  - { css: '[data-testid="delegation-recipient-field"] [role="group"]' }
+  - { css: '[data-testid="delegation-suggestions"] [role="option"] > div:last-child > span + span' }
+  - { css: '[data-testid="delegation-delegate-item"] .u-flex-column > span + span' }
+  - { css: '[data-testid="delegation-delegate-item"] > div:nth-child(2) > span + span' }
+  - { css: '[data-testid="delegation-remove-person"] .u-flex-column > span + span' }
+  - { css: '[role="dialog"]:has([data-testid="delegation-remove-person"]) p' }
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: parametres
+    titre: { fr: Ouvrez les paramètres, en: Open the settings }
+    voix:
+      fr: Dans Twake Mail, cliquez sur la roue dentée pour ouvrir les paramètres.
+      en: In Twake Mail, click the gear icon to open the settings.
+    action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    duree: 3
+  - id: delegation
+    titre: { fr: Choisissez « Délégation », en: Choose “Delegation” }
+    voix:
+      fr: Dans le menu de gauche, choisissez Délégation.
+      en: In the left menu, choose Delegation.
+    action: cliquer
+    cible: { role: link, name: { fr: Délégation, en: Delegation } }
+    duree: 3
+  - id: ajouter
+    titre: { fr: Ajoutez un délégué, en: Add a delegate }
+    voix:
+      fr: Dans l'onglet Mes délégués, cliquez sur Ajouter.
+      en: In the My delegates tab, click Add.
+    action: cliquer
+    cible: { css: '[data-testid="delegation-add-button"]' }
+    duree: 3
+  - id: adresse
+    titre: { fr: Choisissez le délégué, en: Choose the delegate }
+    voix:
+      fr: La personne choisie aura un accès complet à votre boîte mail. Saisissez l'adresse d'un collègue.
+      en: Type a colleague's address. This person will get full access to your mailbox.
+    action: saisir
+    cible: { css: '[data-testid="delegation-input"]' }
+    texte: mmaudet@linagora.com
+    duree: 3
+  - id: suggestion
+    titre: { fr: Choisissez le délégué, en: Choose the delegate }
+    suite: true
+    voix:
+      fr: Choisissez-le ensuite dans les suggestions.
+      en: Then pick them in the suggestions.
+    action: cliquer
+    cible: { css: '[data-testid="delegation-suggestions"] [role="option"][id$="-option-mmaudet@linagora.com"]' }
+    delai: 15
+    duree: 2
+  - id: valider
+    titre: { fr: Validez l’ajout, en: Confirm }
+    voix:
+      fr: L'adresse devient une pastille. Cliquez sur Ajouter.
+      en: The address becomes a chip. Click Add.
+    # Plan fixe : le clic referme la fenêtre, un zoom resterait sur l'espace vide qu'elle laisse.
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="delegation-add-confirm-button"]' }
+    duree: 3
+  - id: delegue
+    titre: { fr: Le délégué est ajouté, en: The new delegate }
+    voix:
+      fr: Votre collègue apparaît sous Qui a accès à ma boîte. Il reçoit un e-mail de notification.
+      en: Your colleague appears under Who has access to me. They get an email notification.
+    action: montrer
+    cible: { css: '[data-testid="delegation-delegate-item"][data-email="mmaudet@linagora.com"]' }
+    delai: 20
+    duree: 4
+  - id: retirer
+    titre: { fr: Retirez l’accès, en: Remove access }
+    voix:
+      fr: Pour lui retirer l'accès, cliquez sur la corbeille de sa ligne.
+      en: To remove their access, click the bin on their row.
+    action: cliquer
+    cible: { css: '[data-testid="delegation-delegate-item"][data-email="mmaudet@linagora.com"] [data-testid="delegation-remove-button"]' }
+    duree: 3
+  - id: confirmer
+    titre: { fr: Confirmez le retrait, en: Confirm the removal }
+    voix:
+      fr: Confirmez en cliquant sur Retirer l'accès.
+      en: Confirm by clicking Remove access.
+    # Plan fixe : le clic referme la fenêtre, un zoom resterait sur l'espace vide qu'elle laisse.
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="delegation-remove-confirm-button"]' }
+    duree: 3
+  - id: personne
+    titre: { fr: Plus personne n’a accès, en: No one has access }
+    voix:
+      fr: La page indique de nouveau Personne n'a encore accès.
+      en: The page shows No one has access yet again.
+    action: montrer
+    cible: { css: '[data-testid="delegation-delegates-empty"]' }
+    delai: 20
+    duree: 3
+# Toujours jouée : referme une fenêtre restée ouverte (ajout ou retrait). Le délégué éventuellement ajouté est retiré
+# ensuite (changements).
+remise_en_etat:
+  - action: cliquer
+    cible: { css: '[data-testid="delegation-add-cancel-button"]' }
+    si: { css: '[data-testid="delegation-add-cancel-button"]' }
+  - action: cliquer
+    cible: { css: '[data-testid="delegation-remove-cancel-button"]' }
+    si: { css: '[data-testid="delegation-remove-cancel-button"]' }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: la délégation de la boîte du compte de démo à Michel, en: the delegation of the demo mailbox to Michel }
+    defaire:
+      - { action: aller, url: https://mail-ng.linagora.com/settings/delegation }
+      - action: attendre
+        cible: { role: heading, name: { fr: Délégation, en: Delegation } }
+        delai: 30
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: '[data-testid="delegation-delegate-item"][data-email="mmaudet@linagora.com"] [data-testid="delegation-remove-button"]' }
+        si: { css: '[data-testid="delegation-delegate-item"][data-email="mmaudet@linagora.com"] [data-testid="delegation-remove-button"]' }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: '[data-testid="delegation-remove-confirm-button"]' }
+        si: { css: '[data-testid="delegation-remove-confirm-button"]' }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, urn:apache:james:params:jmap:delegation]
+        appels:
+          - [Delegate/get, { accountId: $compte, ids: null }]
+        controle: { 0.list.length: 0 }

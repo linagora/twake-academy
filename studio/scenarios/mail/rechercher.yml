@@ -1,0 +1,133 @@
+# Mail › Rechercher dans ses messages : mot-clé, puis recherche avancée (dossier de démo, pièce jointe).
+# Libellés relevés le 2026-11-28 sur mail-ng 0.18.2, compte de démo, en français puis en anglais (compte basculé).
+# Aucune modification du compte : la recherche ne s'enregistre pas. Tournée sur les mails de démo
+# (donnees/mail-boite-demo.yml) : le mot-clé « projet » / « project » trouve 4 messages de démo (aucun hors des dossiers
+# de démo, relevé JMAP du 2026-11-28), la recherche avancée n'en garde qu'un, le compte rendu de Thomas Martin et sa pièce
+# jointe.
+# Les autres dossiers, les boîtes d'équipe et les libellés sont retirés de l'affichage, comme les suggestions de la barre
+# de recherche (elles listent des contacts et des messages pendant la frappe).
+id: mail/rechercher
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Rechercher dans ses messages, en: Search your messages }
+page: { fr: /fr/modules/mail/rechercher/, en: /en/modules/mail/rechercher/ }
+apercu: resultats
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  # Suggestions de la barre de recherche (messages et contacts trouvés à chaque lettre tapée).
+  - '[data-testid="search-suggestions"]'
+  # Choix du dossier : seul le dossier de démo de la langue reste parmi les dossiers personnels ; les autres listes
+  # (boîtes d'équipe) sont retirées.
+  - fr: '[data-testid="mailbox-picker"] ul[id$="-list-personal"] li[role="option"]:not([id$="-option-60baaad0-e0b3-11f1-847b-dd7664cd431d"])'
+    en: '[data-testid="mailbox-picker"] ul[id$="-list-personal"] li[role="option"]:not([id$="-option-d57a6000-e0b7-11f1-847b-dd7664cd431d"])'
+  - '[data-testid="mailbox-picker"] [data-testid="mailbox-picker-list"]:not([id$="-list-system"]):not([id$="-list-choices"]):not([id$="-list-personal"])'
+preparation:
+  # Mail-ng affiche parfois une page d'erreur au premier chargement (« Se reconnecter ») : un clic relance la connexion.
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    absent: true
+etapes:
+  - id: mot-cle
+    titre: { fr: Saisissez un mot-clé, en: Type a keyword }
+    voix:
+      fr: Dans la barre Rechercher des messages, saisissez un mot-clé, par exemple un mot du sujet.
+      en: In the Search emails bar, type a keyword, for example a word from the subject.
+    action: saisir
+    cible: { role: combobox, name: { fr: Rechercher des messages, en: Search emails } }
+    texte: { fr: projet, en: project }
+    duree: 3
+  - id: entree
+    titre: { fr: Saisissez un mot-clé, en: Type a keyword }
+    suite: true
+    voix:
+      fr: Appuyez sur Entrée. La liste n'affiche plus que les messages trouvés.
+      en: Press Enter. The list now shows only the messages found.
+    action: touche
+    touche: Enter
+    duree: 3
+  - id: recherche-avancee
+    titre: { fr: Ouvrez la recherche avancée, en: Open advanced search }
+    voix:
+      fr: Pour affiner, cliquez sur Recherche avancée, l'icône à réglettes au bout de la barre.
+      en: To narrow it down, click Advanced search, the slider icon at the end of the bar.
+    action: cliquer
+    cible: { role: button, name: { fr: Recherche avancée, en: Advanced search } }
+    duree: 3
+  - id: dossier
+    titre: { fr: Choisissez les critères, en: Choose the criteria }
+    voix:
+      fr: Choisissez vos critères. Pour chercher dans un seul dossier, cliquez sur Dossier.
+      en: Choose your criteria. To search a single folder, click Folder.
+    action: cliquer
+    cible: { css: '[data-testid="advanced-search-folder-select"]' }
+    duree: 2
+  - id: demo-academy
+    titre: { fr: Choisissez les critères, en: Choose the criteria }
+    suite: true
+    voix:
+      fr: Choisissez-le dans la liste.
+      en: Choose it in the list.
+    action: cliquer
+    cible: { role: option, name: { fr: Démo Academy, en: Academy demo }, dans: { css: '[data-testid="mailbox-picker"]' } }
+    duree: 2
+  - id: piece-jointe
+    titre: { fr: Choisissez les critères, en: Choose the criteria }
+    suite: true
+    voix:
+      fr: Pour ne garder que les messages accompagnés d'un fichier, cochez Avec pièce jointe.
+      en: To keep only messages that come with a file, tick Has attachment.
+    action: cocher
+    cible: { role: checkbox, name: { fr: Avec pièce jointe, en: Has attachment } }
+    coche: true
+    duree: 2
+  - id: rechercher
+    titre: { fr: Lancez la recherche, en: Run the search }
+    voix:
+      fr: Cliquez sur Rechercher.
+      en: Click Search.
+    # Plan fixe : le clic referme la fenêtre, un zoom resterait sur l'espace vide qu'elle laisse.
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Rechercher, en: Search }, dans: { role: dialog, name: { fr: Recherche avancée, en: Advanced search } } }
+    duree: 2
+  - id: resultats
+    titre: { fr: Le résultat de la recherche, en: The search result }
+    voix:
+      fr: Il ne reste que le message du dossier Démo Academy qui a une pièce jointe.
+      en: One message is left, the one in the Academy demo folder that has an attachment.
+    action: montrer
+    cible: { css: '[data-testid="email-list-item"]', index: 0 }
+    duree: 3
+  - id: pastilles
+    titre: { fr: Le résultat de la recherche, en: The search result }
+    suite: true
+    voix:
+      fr: Vos critères s'affichent en pastilles. Effacer les filtres les retire tous.
+      en: Your criteria are shown as chips. Clear filter removes them all.
+    action: montrer
+    cible: { role: button, name: { fr: Effacer les filtres, en: Clear filter }, dans: { role: toolbar } }
+    duree: 3
+# Rien n'est enregistré dans le compte : la remise en état referme ce qui pourrait rester ouvert.
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: touche, touche: Escape }

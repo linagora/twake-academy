@@ -1,0 +1,112 @@
+# Mail › Transférer ses mails vers une autre adresse.
+# Libellés relevés le 2026-11-28 sur mail-ng 0.18.2, compte de démo, en français puis en anglais (compte basculé).
+# Aucun transfert n'est enregistré : l'adresse fictive camille.martin@example.com (contact de démo) est saisie, devient une
+# pastille, et la vidéo s'arrête sur le bouton « Ajouter un destinataire » sans le cliquer ; la page est ensuite rechargée,
+# ce qui abandonne la saisie. Jamais Entrée dans le champ (la suggestion surlignée serait choisie). Contrôle en lecture
+# seule par JMAP : aucune adresse de transfert avant et après la prise.
+# Les suggestions du champ listent l'annuaire de LINAGORA (vraies personnes) pendant la frappe : seules les adresses
+# fictives (example.com, .org, .net) restent affichées.
+id: mail/transfert
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Transférer ses mails vers une autre adresse, en: Forward your email to another address }
+page: { fr: /fr/modules/mail/transfert/, en: /en/modules/mail/transfert/ }
+# Écran de fin de l'ajout (curseur sur le bouton) : sur la pastille, l'infobulle native de l'adresse s'affiche à côté.
+apercu: ajouter
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  # Suggestions de contacts : chaque suggestion qui n'est pas une adresse fictive est retirée, et la liste entière tant
+  # qu'elle n'en contient aucune (l'identifiant de chaque suggestion finit par son adresse).
+  - '[data-testid="forward-suggestions"] [role="option"]:not([id$="@example.com"]):not([id$="@example.org"]):not([id$="@example.net"])'
+  - '[data-testid="forward-suggestions"]:not(:has([role="option"][id$="@example.com"], [role="option"][id$="@example.org"], [role="option"][id$="@example.net"]))'
+masques:
+  # Page des profils, affichée un instant après le clic sur Paramètres : identités (adresses, signature) floutées.
+  - { css: 'ul[aria-label="Identités"], ul[aria-label="Identities"]' }
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: parametres
+    titre: { fr: Ouvrez les paramètres, en: Open the settings }
+    voix:
+      fr: Dans Twake Mail, cliquez sur la roue dentée pour ouvrir les paramètres.
+      en: In Twake Mail, click the gear icon to open the settings.
+    action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    duree: 3
+  - id: adresse-transfert
+    titre: { fr: Choisissez « Adresse de transfert », en: Choose “Forwarding” }
+    voix:
+      fr: Dans le menu de gauche, choisissez Adresse de transfert.
+      en: In the left menu, choose Forwarding.
+    action: cliquer
+    cible: { role: link, name: { fr: Adresse de transfert, en: Forwarding } }
+    duree: 3
+  - id: destinataire
+    titre: { fr: Saisissez l’adresse, en: Enter the address }
+    voix:
+      fr: Dans le champ Ajouter un destinataire, saisissez l'adresse complète qui doit recevoir vos messages. Le champ propose les contacts qui correspondent.
+      en: In the Add a recipient field, type the full address that should receive your messages. The field suggests matching contacts.
+    action: saisir
+    cible: { role: combobox, name: { fr: Ajouter un destinataire, en: Add a recipient } }
+    texte: camille.martin@example.com
+    duree: 4
+  # Un clic hors du champ (sur le titre de la page) change l'adresse saisie en pastille, sans rien enregistrer.
+  - id: hors-du-champ
+    titre: { fr: Saisissez l’adresse, en: Enter the address }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: heading, name: { fr: Adresse de transfert, en: Forwarding } }
+    duree: 1
+  - id: pastille
+    titre: { fr: Ajoutez l’adresse, en: Add the address }
+    voix:
+      fr: L'adresse devient une pastille dans le champ. Sa croix la retire.
+      en: The address becomes a chip in the field. Its cross removes it.
+    action: montrer
+    cible: { css: '[data-testid="forward-recipient-chip"]' }
+    duree: 3
+  # Le bouton qui enregistre le transfert est montré, jamais cliqué.
+  - id: ajouter
+    titre: { fr: Ajoutez l’adresse, en: Add the address }
+    suite: true
+    voix:
+      fr: Relisez-la, puis cliquez sur Ajouter un destinataire. Chaque nouvel e-mail reçu sera aussi envoyé à cette adresse.
+      en: Check it, then click Add recipient. Every new email you receive will also be sent to this address.
+    action: montrer
+    cible: { role: button, name: { fr: Ajouter un destinataire, en: Add recipient } }
+    duree: 4
+# Toujours jouée : la page rechargée abandonne la saisie (rien n'a été enregistré), puis l'état gardé par le serveur est
+# relu (changements).
+remise_en_etat:
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    delai: 30
+changements:
+  - nom: { fr: adresse de transfert, en: forwarding address }
+    controle:
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, com:linagora:params:jmap:forward]
+        appels:
+          - [Forward/get, { accountId: $compte, ids: [singleton] }]
+        controle: { 0.list.0.forwards.length: 0 }
