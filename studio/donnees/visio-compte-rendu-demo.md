@@ -29,6 +29,12 @@ fictif (projet Horizon, Camille Martin, Julien Bernard, salle Atlas). La transcr
 inventée par la reconnaissance vocale (« Sous-titrage Société Radio-Canada ») : ne pas capturer la note de
 transcription.
 
+Rubriques du compte rendu de démo (`2026 11 28 - Résumé.docx`, type « Compte rendu », relu le 2026-11-28) : En bref,
+Participants, Personnes mentionnées, Sujets abordés, Décisions actées, Pistes et propositions non actées, Actions à
+mener, Chiffres et dates clés, Discussion, Points ouverts, Prochaine réunion. En-tête au logo de LinTO Studio, pied de
+page « LinTO — Open source ». Les noms du dossier et des fichiers sont en français (compte en français ; ils restent en
+français quand l'interface du Drive passe en anglais).
+
 Les vrais comptes rendus de Michel sont rangés au même endroit (`/_Reunions/Réunion - <AAAA MM JJ HHMM> - <code de la
 salle>/`) : ne jamais les capturer ni en citer le contenu.
 
@@ -45,3 +51,24 @@ de l'agenda.
 
 Retrait : mettre le dossier de la réunion à la corbeille du Drive et supprimer les deux rendez-vous (« Supprimer
 l'événement ») ; le document LinTO Studio, l'e-mail et les salles Visio restent.
+
+## Libellés relevés le 2026-11-28 (lecture seule, noms accessibles et textes affichés)
+
+Twake Visio (langue de Visio en français, puis en anglais) :
+
+| Écran | fr | en |
+|---|---|---|
+| Accueil › Créer une réunion | Démarrer une réunion instantanée · Créer une réunion pour une date ultérieure | Start an instant meeting · Create a meeting for a later date |
+| Fenêtre de la réunion pour plus tard | Vos informations de connexion ; bouton du lien « Copier les informations » ; « Cette réunion est permanente et peut être réutilisée. » ; « Les personnes disposant de ce lien n'ont pas besoin de votre autorisation pour rejoindre cette réunion. » | Your connection details ; Copy information ; This meeting is permanent and can be reused. ; People with this link do not need your permission to join this meeting. |
+| Barre de la réunion | Afficher l'admin · Afficher les outils de réunion · Plus d'options | Open admin · Show more tools · More Options |
+| Panneau de l'admin | Commandes de l'organisateur › Modération de la réunion ; Accès à la réunion › Type d'accès à la réunion : Ouvrir, Ouvrir aux personnes de confiance, Restreindre ; Permissions d'enregistrement | Host settings › Meeting Moderation ; Room access › Meeting access types: Open, Open to trusted people, Restricted ; Recording Permissions |
+| Transcription en cours | bandeau « Enregistrement en cours » ; Arrêter de transcrire la réunion ; après l'arrêt : « Nous finalisons votre enregistrement ! Vous recevrez un e-mail à … dès que la transcription sera prête. » | Recording in progress ; Stop transcribing the meeting |
+| Plus d'options › Paramètres | onglet Transcription › Langue de la réunion | Transcription tab › Meeting language |
+
+Twake Calendar (compte en français, puis en anglais) :
+
+| Écran | fr | en |
+|---|---|---|
+| Fenêtre Créer | « Développer » (icône, en haut) et « Plus d'options » (texte, en bas) : tous deux affichent le formulaire complet ; Ajouter une visioconférence ; Enregistrer | Expand ; More options ; Add Visio conference ; Save |
+| Ligne Visioconférence, une fois ajoutée | Rejoindre la visioconférence · Copier le lien de la réunion · Supprimer la visioconférence | Join Visio conference · Copy meeting link · Remove video conference |
+| Rendez-vous ouvert | Modifier l'événement · Supprimer l'événement · Rejoindre la visioconférence · Copier le lien de la réunion | Edit event · Delete event · Join the video conference · Copy meeting link |
