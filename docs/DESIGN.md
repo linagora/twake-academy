@@ -38,6 +38,8 @@ Couleurs de marque relevées dans la présentation officielle :
 | Chat | `chat` | `#6741D9` | `#F1EDFD` | `#D9CFFB` |
 | IA | `ia` | `#CD143B` | `#FCF3F6` | `#F8C6D1` |
 | Grist | `grist` | `#0B7285` | `#E6F4F7` | — |
+| BigBlueButton | `bigbluebutton` | `#9C36B5` | `#F8F0FC` | `#EEBEFA` |
+| Twake Notes | `notes` | `#B35C00` | `#FFF9DB` | `#FFEC99` |
 | Softphone | `softphone` | `#455269` | `#F1F3F5` | — |
 
 Centraliser dans un seul fichier de données (`src/data/modules.ts`) : clé, nom FR/EN, couleurs, icône.

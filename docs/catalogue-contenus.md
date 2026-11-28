@@ -81,11 +81,18 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Visio
 - 🎬 **Premiers pas : lancer une réunion depuis le navigateur** (prévue) ⓡ
-- 📄🎬 Compte rendu IA d'une réunion (prévue — V7) ⓡ · Animer un webinar avec sous-groupes (prévue — V7) ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN : Obtenir le compte rendu IA d'une réunion (une transcription réelle, Michel seul, micro factice : document LinTO Studio puis dossier `_Reunions` du Drive) · Planifier une réunion · Flouter ou remplacer son arrière-plan. Vidéos à tourner.
+- Les webinars avec sous-groupes ne sont pas dans Visio mais dans BigBlueButton (Michel, 2026-11-28) : voir ce module.
 
 ### Assistant IA
 - 🎬 **Premiers pas : résumer et rédiger avec l'assistant IA** (prévue) ⓡ
-- ✅ Dans Mail : rédiger un e-mail · 📄🎬 autres usages à confirmer avec la V7 (outils cités : Scribe, Assistant, Transcript, n8n — liste à faire trancher, voir la spec de la présentation) ⓡ
+- ✅ Dans Mail : rédiger un e-mail · ✅ Pages publiées le 2026-11-28 : Résumer et rédiger avec l'IA · Créer son propre assistant. Vidéos à tourner.
+
+### BigBlueButton
+- Module ajouté le 2026-11-28 (Michel : les webinars avec sous-groupes de la diapo 26 de la V7 se font avec BigBlueButton, intégré à Twake.ai ; « BBB » dans le lanceur, bbb.linagora.com). ✅ Page module et page « Animer un webinar avec sous-groupes ». 🎬 Premiers pas et webinar à tourner. Pas d'application mobile.
+
+### Twake Notes
+- Module ajouté le 2026-11-28 (oublié jusque-là ; distinct de Docs, La Suite numérique). ✅ Page module et page « Créer une note ». Notes de démo « Démo Academy » / « Academy demo » gardées dans le Drive. 🎬 Premiers pas et Créer une note à tourner. Pas d'application mobile.
 
 ### MCP
 - ✅ **Premiers pas avec MCP Twake.ai** (schéma animé, publiée le 2026-11-22, puis republiée le même jour avec « MCP » épelé dans la voix) — une commande, six serveurs, tous les grands agents, une connexion sans secret, approbation de chaque écriture et par lot (V7)
@@ -111,7 +118,7 @@ Chaque page module a désormais une section « Les fonctionnalités » / « Feat
 | Agenda | Rendez-vous complet · Plusieurs agendas · Partager et synchroniser (CalDAV, .ics) · Liens de prise de rendez-vous · Paramètres d'affichage | ✅ Premiers pas · 🎬 Gérer plusieurs agendas · 🎬 Synchroniser avec Outlook et Thunderbird · 🎬 Réserver une salle · 🎬 Créer un rendez-vous et inviter des participants · 🎬 Partager son agenda · 🎬 Créer un lien de prise de rendez-vous | 7 |
 | Space | Publier (sondage, annonce, formulaire…) · Accueil de l'espace · Inviter des membres · Créer un espace | ✅ Premiers pas · 🎬 Créer un espace projet · 🎬 Inviter un partenaire externe · 🎬 Publier une annonce ou un sondage · 🎬 Rôles et droits dans un espace | 5 |
 | Chat | Créer une conversation (groupe, fil, espace, diffusion) · Actions sur un message · Fichier du Drive et sondage · Scribe | ✅ Premiers pas · 🎬 Discuter par équipe ou projet · 🎬 Réagir, répondre et créer un thread · 🎬 Partager un fichier du Drive · 🎬 Écrire avec Scribe | 5 |
-| Visio | Créer une réunion (instantanée, planifiée) · Arrière-plans et effets · Outils de réunion (transcription, enregistrement) · Échanges pendant la réunion | ✅ Premiers pas · 🎬 Compte rendu IA d'une réunion · 🎬 Animer un webinar avec sous-groupes · 🎬 Planifier une réunion · 🎬 Flouter ou remplacer son arrière-plan (« Lancer une réunion depuis le navigateur » retirée : c'est la vidéo Premiers pas) | 5 |
+| Visio | Créer une réunion (instantanée, planifiée) · Arrière-plans et effets · Outils de réunion (transcription, enregistrement) · Échanges pendant la réunion | ✅ Premiers pas · 🎬 Compte rendu IA d'une réunion · 🎬 Planifier une réunion · 🎬 Flouter ou remplacer son arrière-plan (« Lancer une réunion depuis le navigateur » retirée : c'est la vidéo Premiers pas ; le webinar passe dans BigBlueButton) | 4 |
 | OnlyOffice | Tableur et présentations · Coédition et révision (onglet Collaboration) · Scribe (capture ajoutée dans sa section) | ✅ Premiers pas · 🎬 Coéditer un document à plusieurs · 🎬 Résumer un document avec Scribe · 🎬 Travailler sur l'ordinateur avec OnlyOffice Desktop | 4 |
 | Assistant IA | L'assistant · Créer ses propres assistants · Scribe dans les éditeurs · Transcript dans Visio | ✅ Premiers pas · 🎬 Résumer et rédiger avec l'IA · 🎬 Créer son propre assistant (la vidéo MCP passe sur la page MCP) | 3 |
 | Docs | Créer une note depuis le Drive · Partager et télécharger (.docx, .pdf) · Épingler, copier en Markdown ou HTML | ✅ Premiers pas · 🎬 Créer une note Docs depuis le Drive · 🎬 Exporter une note en .docx ou en .pdf | 3 |
