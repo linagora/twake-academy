@@ -1,0 +1,47 @@
+---
+title: Transférer ses mails vers une autre adresse
+description: Recevoir aussi chaque nouvel e-mail dans une autre boîte aux lettres, sans rien changer à votre boîte Twake Mail.
+audience: public
+sidebar:
+  order: 10
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Transférer ses mails vers une autre adresse", en: "Forward your email to another address" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : Paramètres › Adresse de transfert › **Ajouter un destinataire** · environ 1 minute.
+
+<Steps>
+
+1. Dans Twake Mail, cliquez sur **Paramètres** : la roue dentée en haut à droite de la liste des messages.
+
+   ![Le haut de la liste des messages, avec le bouton Paramètres encadré](../message-absence/01-parametres.png "Ouvrir les paramètres")
+
+2. Dans le menu de gauche, choisissez **Adresse de transfert**.
+
+   ![Le menu des paramètres, avec l’entrée Adresse de transfert encadrée](./02-adresse-transfert.png "Choisir l’adresse de transfert")
+
+3. Dans le champ **Ajouter un destinataire**, saisissez l’adresse complète qui doit recevoir vos messages. Pour en ajouter plusieurs d’un coup, collez-les dans le champ (**Collez plusieurs adresses**).
+
+   ![La page Adresse de transfert, avec le champ Ajouter un destinataire encadré ; le transfert est désactivé](./03-destinataire.png "Saisir l’adresse")
+
+4. Cliquez sur le bouton **Ajouter un destinataire**.
+
+   ![La page Adresse de transfert, avec le bouton Ajouter un destinataire encadré sous le champ](./04-ajouter.png "Ajouter l’adresse")
+
+5. L’adresse apparaît sous **Transférer à** : chaque nouvel e-mail reçu y est aussi envoyé.
+
+</Steps>
+
+:::caution[Vérifiez l’adresse]
+Tous vos nouveaux messages partiront vers cette adresse. Tapez-la en entier et relisez-la avant de cliquer sur **Ajouter un destinataire** : le champ propose aussi des contacts, et un mauvais choix enverrait votre courrier à quelqu’un d’autre.
+:::
+
+:::tip[Bon à savoir]
+Le transfert envoie une copie : vos messages restent aussi dans votre boîte Twake Mail. Pour l’arrêter, retirez l’adresse de la liste **Transférer à** [À COMPLÉTER : libellé du bouton de retrait] ; quand la liste est vide, la page indique **Le transfert est désactivé**. Pour ne faire suivre qu’une partie de vos messages, créez plutôt une [règle de tri](/fr/modules/mail/regles-tri/) qui les transfère.
+:::

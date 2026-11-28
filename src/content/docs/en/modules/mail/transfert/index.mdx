@@ -1,0 +1,47 @@
+---
+title: Forward your email to another address
+description: Also receive every new email in another mailbox, without changing anything in your Twake Mail mailbox.
+audience: public
+sidebar:
+  order: 10
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Transférer ses mails vers une autre adresse", en: "Forward your email to another address" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: Settings › Forwarding › **Add recipient** · about 1 minute.
+
+<Steps>
+
+1. In Twake Mail, click **Settings**: the gear icon at the top right of the message list.
+
+   ![The top of the message list, with the Settings button highlighted](../message-absence/01-parametres.png "Open the settings")
+
+2. In the left menu, choose **Forwarding**.
+
+   ![The settings menu, with the Forwarding entry highlighted](./02-adresse-transfert.png "Choose Forwarding")
+
+3. In the **Add a recipient** field, type the full address that should receive your messages. To add several at once, paste them into the field (**Paste several addresses**).
+
+   ![The Forwarding page, with the Add a recipient field highlighted; forwarding is off](./03-destinataire.png "Enter the address")
+
+4. Click the **Add recipient** button.
+
+   ![The Forwarding page, with the Add recipient button highlighted next to the field](./04-ajouter.png "Add the address")
+
+5. The address appears under **Forward to**: every new email you receive is also sent there.
+
+</Steps>
+
+:::caution[Check the address]
+All your new messages will go to this address. Type it in full and read it again before you click **Add recipient**: the field also suggests contacts, and a wrong choice would send your mail to someone else.
+:::
+
+:::tip[Good to know]
+Forwarding sends a copy: your messages also stay in your Twake Mail mailbox. To stop it, remove the address from the **Forward to** list [TO BE COMPLETED: label of the remove button]; when the list is empty, the page says **Forwarding is off**. To pass on only some of your messages, create a [sorting rule](/en/modules/mail/regles-tri/) that forwards them instead.
+:::

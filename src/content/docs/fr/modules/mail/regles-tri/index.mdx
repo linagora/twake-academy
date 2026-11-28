@@ -1,0 +1,53 @@
+---
+title: Configurer des règles de tri
+description: Trier automatiquement les messages entrants, par exemple ranger dans un dossier tous les messages d’un expéditeur.
+audience: public
+sidebar:
+  order: 9
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Configurer des règles de tri", en: "Set up sorting rules" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : Paramètres › Règles des messages › **Créer ma première règle** · environ 2 minutes.
+
+Une règle réunit des **conditions**, qui désignent les messages concernés, et des **actions**, que Twake Mail applique à chacun de ces messages dès son arrivée.
+
+<Steps>
+
+1. Dans Twake Mail, cliquez sur **Paramètres** : la roue dentée en haut à droite de la liste des messages.
+
+   ![Le haut de la liste des messages, avec le bouton Paramètres encadré](../message-absence/01-parametres.png "Ouvrir les paramètres")
+
+2. Dans le menu de gauche, choisissez **Règles des messages**.
+
+   ![Le menu des paramètres, avec l’entrée Règles des messages encadrée](./02-regles.png "Choisir les règles des messages")
+
+3. Cliquez sur **Créer ma première règle**. La fenêtre **Créer une nouvelle règle** s’ouvre. [À COMPLÉTER : libellé du bouton quand des règles existent déjà]
+
+4. Saisissez le **Nom de la règle**, pour la reconnaître dans la liste.
+
+   ![La fenêtre Créer une nouvelle règle, avec le champ Nom de la règle encadré](./03-nom.png "Nommer la règle")
+
+5. Sous **Conditions**, choisissez ce que la règle examine (**De** : l’expéditeur, par défaut) et comment (**Contient**), puis saisissez la **Valeur** : par exemple, l’adresse de l’expéditeur. **Ajouter une condition** en ajoute une autre ; avec **Toutes**, la règle ne s’applique que si toutes les conditions sont remplies.
+
+   ![La fenêtre Créer une nouvelle règle, avec la zone des conditions encadrée : Toutes, De, Contient et Valeur](./04-condition.png "Définir les conditions")
+
+6. Sous **Actions à effectuer**, cliquez sur **Sélectionner une action**, puis choisissez ce que fait la règle : déplacer le message vers un dossier, le marquer comme lu, comme favori ou comme indésirable, le rejeter ou le transférer. **Ajouter une action** en ajoute une autre. [À COMPLÉTER : capture de la règle remplie, sur un expéditeur fictif]
+
+   ![La fenêtre Créer une nouvelle règle, avec la liste Sélectionner une action encadrée](./05-action.png "Choisir l’action")
+
+7. Cliquez sur **Créer**. La règle s’applique aux messages qui arrivent ensuite.
+
+   ![Le bas de la fenêtre, avec le bouton Créer encadré à côté d’Annuler](./06-creer.png "Créer la règle")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Une condition peut porter sur l’expéditeur, les destinataires, le sujet ou un en-tête du message. Pour faire suivre **tous** vos messages vers une autre boîte, pas besoin de règle : utilisez [l’adresse de transfert](/fr/modules/mail/transfert/).
+:::

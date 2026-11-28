@@ -1,0 +1,53 @@
+---
+title: Set up sorting rules
+description: Sort incoming messages automatically, for example by filing every message from a sender in a folder.
+audience: public
+sidebar:
+  order: 9
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Configurer des règles de tri", en: "Set up sorting rules" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: Settings › Email Rules › create your first rule · about 2 minutes.
+
+A rule brings together **conditions**, which pick out the messages concerned, and **actions**, which Twake Mail applies to each of these messages as soon as it arrives.
+
+<Steps>
+
+1. In Twake Mail, click **Settings**: the gear icon at the top right of the message list.
+
+   ![The top of the message list, with the Settings button highlighted](../message-absence/01-parametres.png "Open the settings")
+
+2. In the left menu, choose **Email Rules**.
+
+   ![The settings menu, with the Email Rules entry highlighted](./02-regles.png "Choose Email Rules")
+
+3. Click the button that creates your first rule. The **Create a New Rule** window opens. [TO BE COMPLETED: exact button label, and the label when rules already exist]
+
+4. Enter the **Rule Name**, so you can recognize it in the list.
+
+   ![The Create a New Rule window, with the Rule Name field highlighted](./03-nom.png "Name the rule")
+
+5. Under **Condition**, choose what the rule looks at (**From**: the sender, by default) and how (**Contains**), then enter the **Value**: for example, the sender’s address. **Add a condition** adds another one; with **All**, the rule only applies when every condition is met.
+
+   ![The Create a New Rule window, with the conditions area highlighted: All, From, Contains and Value](./04-condition.png "Set the conditions")
+
+6. Under **Actions to Perform**, click **Select action**, then choose what the rule does: move the message to a folder, mark it as read, as starred or as spam, reject it or forward it. **Add an action** adds another one. [TO BE COMPLETED: screenshot of the filled-in rule, on a fictitious sender]
+
+   ![The Create a New Rule window, with the Select action list highlighted](./05-action.png "Choose the action")
+
+7. Click **Create**. The rule applies to the messages that arrive from then on.
+
+   ![The bottom of the window, with the Create button highlighted next to Cancel](./06-creer.png "Create the rule")
+
+</Steps>
+
+:::tip[Good to know]
+A condition can look at the sender, the recipients, the subject or a header of the message. To pass on **all** your messages to another mailbox, you do not need a rule: use [forwarding](/en/modules/mail/transfert/).
+:::

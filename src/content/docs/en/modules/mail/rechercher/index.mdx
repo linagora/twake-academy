@@ -1,0 +1,43 @@
+---
+title: Search your messages
+description: Find a message by keyword, then narrow the search down with advanced search (sender, period, attachment…).
+audience: public
+sidebar:
+  order: 6
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Rechercher dans ses messages", en: "Search your messages" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: **Search emails** bar › **Advanced search** · about 1 minute.
+
+<Steps>
+
+1. In the **Search emails** bar, above the message list, type a keyword: a correspondent’s name, a word from the subject or from the text. Press Enter.
+
+   ![The Search emails bar, highlighted, above the list of demo messages](./01-recherche.png "The search bar")
+
+2. To narrow it down, click **Advanced search**: the slider icon at the end of the search bar.
+
+   ![The search bar, with the Advanced search icon highlighted at its right end](./02-recherche-avancee.png "Open advanced search")
+
+3. Fill in the criteria you need: **From**, **To**, **Subject**, **Has the words**, **Doesn’t have**, **Folder** or **Label**. For a period, change **All time** in the **Date** field. To keep only messages that come with a file, tick **Has attachment**.
+
+   ![The advanced search panel, with the Date field (All time) and the Has attachment box highlighted](./03-criteres.png "Choose the criteria")
+
+4. Click **Search**. The list now shows only the messages that match your criteria.
+
+   ![The bottom of the advanced search panel, with the Search button highlighted next to Clear filter](./04-rechercher.png "Run the search")
+
+   [TO BE COMPLETED: screenshot of the results of a search limited to the demo folder]
+
+</Steps>
+
+:::tip[Good to know]
+The **Unread** and **Starred** boxes keep only unread or starred messages, and **Folder** limits the search to a single folder. **Clear filter** resets all the criteria.
+:::

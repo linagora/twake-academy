@@ -1,0 +1,43 @@
+---
+title: Rechercher des messages
+description: Retrouver un message par mot-clé, puis affiner avec la recherche avancée (expéditeur, période, pièce jointe…).
+audience: public
+sidebar:
+  order: 6
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Rechercher dans ses messages", en: "Search your messages" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : barre **Rechercher des messages** › **Recherche avancée** · environ 1 minute.
+
+<Steps>
+
+1. Dans la barre **Rechercher des messages**, en haut de la liste, saisissez un mot-clé : le nom d’un correspondant, un mot du sujet ou du texte. Appuyez sur Entrée.
+
+   ![La barre Rechercher des messages, encadrée, au-dessus de la liste des messages de démonstration](./01-recherche.png "La barre de recherche")
+
+2. Pour affiner, cliquez sur **Recherche avancée** : l’icône à réglettes, au bout de la barre de recherche.
+
+   ![La barre de recherche, avec l’icône Recherche avancée encadrée à son extrémité droite](./02-recherche-avancee.png "Ouvrir la recherche avancée")
+
+3. Renseignez les critères utiles : **De**, **À**, **Sujet**, **Contient les mots**, **Ne contient pas**, **Dossier** ou **Libellé**. Pour une période, remplacez **Tout le temps** dans le champ **Date**. Pour ne garder que les messages accompagnés d’un fichier, cochez **Avec pièce jointe**.
+
+   ![Le panneau de recherche avancée, avec le champ Date (Tout le temps) et la case Avec pièce jointe encadrés](./03-criteres.png "Choisir les critères")
+
+4. Cliquez sur **Rechercher**. La liste n’affiche plus que les messages qui correspondent à vos critères.
+
+   ![Le bas du panneau de recherche avancée, avec le bouton Rechercher encadré à côté d’Effacer les filtres](./04-rechercher.png "Lancer la recherche")
+
+   [À COMPLÉTER : capture des résultats d’une recherche limitée au dossier de démonstration]
+
+</Steps>
+
+:::tip[Bon à savoir]
+Les cases **Non lu** et **Favoris** ne gardent que les messages non lus ou marqués d’une étoile, et **Dossier** limite la recherche à un seul dossier. **Effacer les filtres** remet tous les critères à zéro.
+:::
