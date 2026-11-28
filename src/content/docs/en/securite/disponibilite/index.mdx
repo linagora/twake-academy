@@ -1,6 +1,6 @@
 ---
 title: Availability and backups
-description: Quantified service commitments, an architecture that withstands outages, deleted data you can restore and a backup workplace.
+description: Quantified service commitments in the ECS offer, an architecture that withstands outages, backups, deleted data you can restore and a backup suite.
 audience: public
 sidebar:
   order: 6
@@ -9,24 +9,23 @@ sidebar:
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Interne from '../../../../../components/Interne.astro';
 
-Twake.ai makes availability commitments, keeps the history of your files and lets you restore what was deleted by mistake.
+In the ECS offer, Twake.ai makes availability and backup commitments. Everywhere, the platform keeps the history of your files and lets you restore what was deleted by mistake.
 
 <Essentiel icones="jauge, couches, archive, sablier" colonnes={2}>
 
-- **Service commitments**: in the ECS offer, 99.8% guaranteed availability, an RPO under 15 minutes and an RTO under an hour for mail and Drive.
-- **Resilient architecture**: decoupled services, end-to-end monitoring and administrative access that holds during an SSO outage.
-- **Restoration**: restorable deleted mail, a trash and a version history in Drive.
-- **Plan B**: Twake Rescue, a backup workplace ready to switch over.
+- **Service commitments**: in the ECS offer, 99.8% guaranteed availability and, if a zone fails, an RPO under 15 minutes and an RTO under an hour for mail and Drive.
+- **Resilient architecture**: decoupled services, end-to-end monitoring and administrative access that can hold during an SSO outage.
+- **Backup and restore**: daily backups in the ECS offer, restorable deleted mail, a trash and a version history in Drive.
+- **Plan B**: Twake Rescue, a backup suite for an organization whose main suite is cut off.
 
 </Essentiel>
 
 ## Service commitments
 
-Organizations expect contractual reassurance: a service level agreement (SLA), a maximum data loss (RPO) and a recovery time (RTO). In the ECS offer, for example:
+Organizations expect contractual reassurance: a service level agreement (SLA), a maximum data loss (RPO) and a recovery time (RTO). In the ECS offer:
 
-- 99.8% guaranteed availability;
-- a maximum data loss (RPO) under 15 minutes;
-- recovery (RTO) in under an hour, for mail and Drive.
+- 99.8% guaranteed availability, measured monthly;
+- if an availability zone fails, automatic failover to another zone, with a maximum data loss (RPO) under 15 minutes and recovery (RTO) in under an hour, for mail and Drive.
 
 See [your challenges](/en/pourquoi-twake/enjeux/) and [the ECS for the public sector](/en/deployer/ecs/).
 
@@ -34,10 +33,20 @@ See [your challenges](/en/pourquoi-twake/enjeux/) and [the ECS for the public se
 
 - **Decoupled services**: services are linked by a single IAM, shared buses and cross-cutting monitoring. See the [architecture](/en/technologie/architecture/).
 - **A highly available directory**: LDAP-REST works with several LDAP servers. See [Twake IAM](/en/technologie/twake-iam/).
-- **Administrative access that holds**: when the SSO cannot be reached, Open Bastion keeps authorizations in an encrypted local cache. See [authentication and access](/en/securite/authentification/).
+- **Administrative access that can hold**: when the SSO cannot be reached, Open Bastion can keep authorizations in an encrypted local cache. See [authentication and access](/en/securite/authentification/). [TO BE COMPLETED: is Open Bastion deployed in production on the SaaS?]
 - **Observed production**: a single Grafana follows every SaaS environment, with alerts on each critical component. See [operations and monitoring](/en/deployer/exploitation-monitoring/).
 
 For SESAM-Vitale, whose mail system runs on Apache James, LINAGORA designed a resilient architecture across three sites. See [what sets us apart](/en/pourquoi-twake/ce-qui-nous-distingue/).
+
+## Backups
+
+In the ECS offer, backups follow the 3-2-1 rule: three copies of the data, on two different media, including one off-site copy that is disconnected or cannot be altered, to withstand ransomware.
+
+- **Frequency**: daily for critical data, mailboxes included, kept for at least 30 days; monthly offline backups kept for 12 months, and yearly ones kept for 2 years.
+- **Protection**: all copies are encrypted, and access to them is logged.
+- **Verification**: restore tests take place at least every quarter.
+
+Installed on premises, the suite is backed up by your organization, which also owns the continuity and recovery plans; LINAGORA provides the documentation, tools and support.
 
 ## Restoring what was deleted
 
@@ -45,20 +54,19 @@ For SESAM-Vitale, whose mail system runs on Apache James, LINAGORA designed a re
 - **Drive**: files are available on your computer and backed up on the web, and the version history is kept. See [the trash](/en/modules/drive/corbeille/) and [versions](/en/modules/drive/versions/).
 - **Spaces**: Twake Space has its own archives and trash. See [Twake Space](/en/modules/space/).
 
-## Platform backups
+## A backup suite: Twake Rescue
 
-[TO BE COMPLETED: platform backup policy (frequency, retention, storage location) and restore tests]
+Twake Rescue is a backup workplace for an organization whose main suite is cut off: by a cyber crisis, an outage, or a shutdown decided by its provider (the "kill switch"). Mail, chat and video then stay available, ready to switch over. It is not a backup for Twake.ai itself. See [for whom, and for what](/en/pourquoi-twake/pour-qui/).
 
-## A backup workplace: Twake Rescue
-
-Twake Rescue is a backup workplace, activated in a cyber crisis or when access to the main suite is cut off: mail, chat and video stay available, ready to switch over. See [for whom, and for what](/en/pourquoi-twake/pour-qui/).
+*Source for the ECS offer: LINAGORA's technical proposal for the CANUT ECS framework agreement, June 2026.*
 
 <Interne>
 
 ## ECS commitments in detail
 
-- The 99.8% means at most 86 minutes of downtime per month, measured monthly, with penalties.
-- A disaster recovery plan within 4 hours for critical services, tested for real twice a year.
+- The 99.8% means at most 86 minutes and 24 seconds of downtime per month, measured monthly, excluding planned maintenance and force majeure, with penalties (proposal, § 7.3.1).
+- Disaster recovery plan (DRP), if the main data centre is lost entirely: failover to a distant recovery site, with an RPO under 1 hour and an RTO under 4 hours for critical services; full-scale test every six months (proposal, § 7.6.4).
+- The public figures (RPO under 15 minutes, RTO under 1 hour) are those of the continuity plan, for the failure of one zone (proposal, § 7.6.3): do not present them as those of a complete disaster.
 
 ## The CNB, an example of measured availability
 

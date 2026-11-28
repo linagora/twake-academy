@@ -9,28 +9,32 @@ sidebar:
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Interne from '../../../../../components/Interne.astro';
 
-Twake.ai réunit la messagerie, l’agenda, la visio, les documents, le chat et l’IA dans un espace de travail unique, ouvert et hébergé en France. Vous choisissez le mode de déploiement selon la sensibilité de vos données.
+Twake.ai réunit la messagerie, l’agenda, la visio, les documents, le chat et l’IA dans un espace de travail unique et ouvert. En SaaS, il est hébergé en France ; installé sur site, vos données restent dans votre infrastructure. Vous choisissez le mode de déploiement selon la sensibilité de vos données.
 
 ## Trois modes de déploiement
 
 <Essentiel icones="nuage, bouclier, serveur">
 
-- **SaaS** : une offre directement consommable, opérée par LINAGORA en France, sur un hébergement certifié HDS. Vous n’avez rien à exploiter.
-- **SaaS dédié** : une instance réservée sur un cloud qualifié SecNumCloud en France, avec une infrastructure dédiée certifiée HDS. Elle convient aux données sensibles et de santé.
+- **SaaS** : une offre directement consommable, opérée par LINAGORA, avec un stockage certifié HDS. Vous n’avez rien à exploiter.
+- **Services managés** : une infrastructure dédiée, lorsque la qualification SecNumCloud est nécessaire.
 - **Sur site** : la suite est installée dans votre centre de données ou votre cloud privé, et administrée par vos équipes.
 
 </Essentiel>
 
-Un déploiement hybride est aussi possible, selon la sensibilité des populations. Les prérequis d’une installation sur site sont détaillés dans [prérequis et dépendances](/fr/deployer/prerequis/), et les hébergements de l’offre du secteur public dans [l’ECS](/fr/deployer/ecs/).
+Un déploiement hybride est aussi possible, selon la sensibilité des populations. Voir l’[architecture](/fr/technologie/architecture/) et les [prérequis et dépendances](/fr/deployer/prerequis/) d’une installation sur site.
 
-[À COMPLÉTER : hébergeurs et localisation des centres de données de l’offre SaaS]
+Dans l’offre ECS, destinée au secteur public, ces modes deviennent un SaaS mutualisé sur un hébergement certifié HDS, un SaaS dédié sur un cloud qualifié SecNumCloud en France, et une installation sur site. Les données y sont stockées exclusivement en France. Voir [l’ECS pour le secteur public](/fr/deployer/ecs/).
+
+[À COMPLÉTER : hébergeurs et localisation des centres de données du SaaS hors offre ECS]
 
 ## Les certifications de l’hébergement
 
-- **HDS (hébergement de données de santé)** : en France, tout hébergeur de données de santé à caractère personnel doit être certifié par un organisme de certification, selon un référentiel approuvé par le ministre chargé de la santé. Le SaaS de Twake.ai s’appuie sur un hébergement certifié HDS. Voir la [présentation de la certification HDS par l’Agence du numérique en santé](https://esante.gouv.fr/labels-certifications/hebergement-des-donnees-de-sante).
-- **SecNumCloud** : le référentiel de l’ANSSI qui qualifie les prestataires de services d’informatique en nuage. L’offre dédiée de Twake.ai s’appuie sur un cloud qualifié SecNumCloud. Voir la [présentation de SecNumCloud par l’ANSSI](https://cyber.gouv.fr/secnumcloud).
+La certification HDS et la qualification SecNumCloud sont celles de l’hébergeur partenaire, pas de LINAGORA.
 
-[À COMPLÉTER : autres certifications de LINAGORA ou de ses hébergeurs, avec leur périmètre]
+- **HDS (hébergement de données de santé)** : en France, tout hébergeur de données de santé à caractère personnel doit être certifié par un organisme de certification, selon un référentiel approuvé par le ministre chargé de la santé. Dans l’offre ECS, l’hébergeur principal, OVHcloud, est certifié HDS et ISO 27001. Voir la [présentation de la certification HDS par l’Agence du numérique en santé](https://esante.gouv.fr/labels-certifications/hebergement-des-donnees-de-sante).
+- **SecNumCloud** : le référentiel de l’ANSSI qui qualifie les prestataires de services d’informatique en nuage. Le SaaS dédié de l’offre ECS repose sur le cloud qualifié SecNumCloud d’un hébergeur partenaire. Voir la [présentation de SecNumCloud par l’ANSSI](https://cyber.gouv.fr/secnumcloud).
+
+Dans l’offre ECS, l’organisation interne de LINAGORA suit les principes de la norme ISO 27001 pour la gestion de la sécurité de l’information.
 
 ## Des composants maîtrisés
 
@@ -40,14 +44,27 @@ Au-delà de l’hébergement, LINAGORA garde la maîtrise des briques qu’elle 
 - **La bureautique** : la version Community d’OnlyOffice, moteur par défaut, est compilée et opérée par LINAGORA. Voir la [bureautique](/fr/modules/bureautique/).
 - **Le code** : tout est open source, ce qui permet d’auditer ce qui est déployé. Voir l’[open source de Twake.ai](/fr/technologie/open-source/).
 
+*Source pour l’offre ECS : mémoire technique de LINAGORA pour l’accord-cadre ECS de la CANUT, juin 2026.*
+
 <Interne>
 
-## Qualification SecNumCloud du SaaS de LINAGORA
+## Qualification SecNumCloud de LINAGORA : deux versions dans le mémoire
 
-D’après le mémoire technique ECS, la qualification SecNumCloud des offres SaaS de LINAGORA est engagée, avec une analyse d’écart réalisée par AlgoSecure ; l’objectif est le premier trimestre 2027. En attendant, la formulation publique reste celle de l’ECS : une instance dédiée « sur un cloud qualifié SecNumCloud ».
+Le mémoire technique ECS donne deux calendriers, à ne pas mélanger :
 
-## Ce que demandent les clients
+- **§ 8.4** : qualification SecNumCloud « niveau hébergeur » engagée pour les offres SaaS de LINAGORA, en phase de remédiation après une analyse d’écart d’AlgoSecure ; objectif au premier trimestre 2027.
+- **§ 7.1.1** : qualification engagée d’abord sur un seul composant, LinShare, sur la plateforme qualifiée SecNumCloud 3.2 d’Outscale ; premier jalon passé, visa d’homologation espéré au plus tard en avril 2027 ; ensuite, qualification de toute la plateforme Twake.ai, estimée à 6 à 12 mois. Support et MCO dans le cadre SecNumCloud au plus tard en avril 2027.
 
-La V7 range l’hébergement souverain HDS ou SecNumCloud parmi les quatre exigences des organisations qui passent à une workplace souveraine, avec l’accompagnement et le maintien en condition opérationnelle par un partenaire (diapo 19).
+En attendant, la formulation publique reste celle de l’ECS : une instance dédiée « sur un cloud qualifié SecNumCloud ».
+
+## Hébergeurs partenaires et contradiction du mémoire
+
+Le partenaire de LINAGORA dans le groupement ECS n’est pas nommé ici : le test de fuite réserve son nom à la page de l’ECS.
+
+- Le § 7.1.1 cite trois hébergeurs partenaires : OVHcloud (Gravelines, Roubaix, Strasbourg ; SecNumCloud sur certaines offres, ISO 27001, HDS, PCI-DSS ; partenaire principal), Cloud Temple (SecNumCloud sur tout son catalogue) et NumSpot (coentreprise du partenaire du groupement et d’Outscale ; qualification SecNumCloud « en cours »).
+- Le § 7.1.2.2 affirme au contraire que l’hébergement repose sur une infrastructure qualifiée SecNumCloud et HDS opérée par le partenaire du groupement, qui « détient la qualification SecNumCloud SaaS 3.2 ».
+- Le § 8.4 désigne OVHcloud comme partenaire d’hébergement principal, certifié ISO 27001 et HDS.
+
+Vérifier auprès de l’équipe ECS avant de nommer un hébergeur qualifié SecNumCloud.
 
 </Interne>

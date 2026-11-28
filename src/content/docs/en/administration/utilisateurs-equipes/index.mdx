@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
 import Schema from '../../../../../components/schema/Schema.astro';
 import Couche from '../../../../../components/schema/Couche.astro';
 import Liaisons from '../../../../../components/schema/Liaisons.astro';
@@ -18,7 +19,7 @@ Administrators manage the organization's members, their roles and their teams fr
 <Schema legende="What administrators manage from the single admin panel">
 <Couche titre="Administrators" precision="several per organization, actions logged" ton="rouge">
 
-- **Roles**: administrator or moderator
+- **Roles**: administrator, or owner, unique
 - **Levels**: distinct rights by role, for example in SaaS or on premises, for routine or rare operations
 
 </Couche>
@@ -46,9 +47,9 @@ Administrators manage the organization's members, their roles and their teams fr
 
 <Essentiel icones="utilisateurs, cadenas, oeil, couches">
 
-- **Roles**: several administrators per organization, with administrator or moderator roles.
+- **Roles**: several administrators per organization, and a single owner.
 - **Access**: granular rights on folders, chats, lists and shared passwords; dynamic per team.
-- **Traceability**: all administrator actions are logged and auditable.
+- **Traceability**: administrator actions are logged.
 - **Spaces**: creation of spaces for sharing files, passwords, team chats and lists.
 
 </Essentiel>
@@ -63,7 +64,7 @@ Each user has a role: member, administrator, or owner, unique to the organizatio
 | Administrator | Managing members, roles, the subscription and domains from the dashboard |
 | Owner | Full control, including deleting the organization; there is only one |
 
-Each member holds one role at a time. A role change takes effect immediately, without the member having to sign in again. Transferring ownership is requested from the dashboard and goes through an identity check with support.
+Each member holds one role at a time. A role change takes effect immediately: the member does not need to sign out, and the new role applies on their next page load. Transferring ownership goes through support, with an identity check.
 
 ## The lifecycle of an account
 
@@ -75,7 +76,7 @@ When creating a user, you enter the first name, last name, Twake ID (mail and ch
 
 - **Invitation**: the member activates their account from the link received by email and chooses their password. The Twake ID is unique across all apps.
 - **Blocking**: it suspends access immediately, without deleting the account or its data. A blocked member can no longer sign in or receive mail; they are not notified. Unblocking restores access at once.
-- **Deletion**: it permanently removes access and deletes the account, with no way back. Files in shared spaces remain; those in the personal Drive need to be transferred first. The owner cannot be deleted until ownership has been transferred.
+- **Deletion**: it permanently removes access and deletes the account, with no way back. Files in shared spaces remain; those in the personal Drive may need to be transferred first. The owner cannot be deleted until ownership has been transferred.
 
 </Essentiel>
 
@@ -94,3 +95,13 @@ Teams group members by department, project, location or any other group in the o
 ## Identities from a directory
 
 An organization that already has its directory and identity provider keeps them: Twake IAM federates them, and the LDAP-REST unified directory creates the accounts in Twake Mail, the calendar, Twake Drive and spaces. See [Twake IAM](/en/technologie/twake-iam/).
+
+<Interne>
+
+## The moderator role
+
+[TO BE COMPLETED: moderator role mentioned in the V7 deck, absent from the dashboard]
+
+Slide 37 of the V7 deck mentions "administrator or moderator roles". The dashboard only knows member, administrator and owner: this is what the public pages say, as decided by Michel (28 November 2026).
+
+</Interne>

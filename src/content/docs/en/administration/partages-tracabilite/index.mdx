@@ -8,12 +8,12 @@ sidebar:
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 
-Administrators create the organization's sharing spaces and set their rights, per user or per team. All their actions are logged and can be reviewed.
+Administrators create the organization's sharing spaces and set their rights, per user or per team. Their actions are logged.
 
 <Essentiel icones="dossier, couches, cle, oeil" colonnes={2}>
 
 - **Drive**: centralized management of shares and dynamic sharing groups.
-- **Spaces**: roles and rights per space, including for invited partners.
+- **Spaces**: roles and rights per space; external partners from March 2027.
 - **Secrets**: passwords shared between authorized teams.
 - **Traceability**: administrator actions, sign-ins and server access leave a record.
 
@@ -34,8 +34,8 @@ See [share a folder](/en/modules/drive/partager-dossier/) and [share a file via 
 Administrators create spaces for sharing files, passwords, team chats and lists, as well as team drives. In Twake Space, business teams create their spaces, which the organization administers and archives.
 
 - **Members**: a person or group invited to a space gets a role, **Viewer** by default; the space creator is its **Admin**.
-- **External partners**: they are invited with roles and rights specific to each space.
-- **Team mailbox**: when a space has its team mailbox, its members follow the space's admins and editors. A deleted space loses access to the mailbox at once, and the mailbox is deleted after a retention period.
+- **External partners**: from March 2027, they will be invited with roles and rights specific to each space.
+- **Team mailbox**: a Twake Mail server extension, off by default, gives a space its team mailbox. The space's admins are its managers and its editors its members. A deleted space loses access to its mailbox at once, and the mailbox is deleted 30 days later. See [mail administration](/en/administration/messagerie/).
 
 See [Twake Space](/en/modules/space/).
 
@@ -46,10 +46,10 @@ See [Twake Space](/en/modules/space/).
 
 ## Traceability
 
-- **Administrator actions**: they are all logged and auditable.
+- **Administrator actions**: they are logged.
 - **Sign-ins**: LemonLDAP::NG, Twake IAM's identity provider, logs actions.
 - **Server access**: Open Bastion can record administrators' sessions, in a store the recorded user cannot alter, and produces structured audit logs.
 - **Migrations**: a migration has its log and integrity checks, for complete traceability. See [migration tooling](/en/deployer/outillage-migration/).
-- **Export**: audit data is exported to a SIEM, and the CrowdSec dashboard integrates with it too.
+- **Export**: audit data is exported to a SIEM, and the CrowdSec dashboard integrates with it too. See [attacks and incidents](/en/securite/attaques-incidents/).
 
 [TO BE COMPLETED: where administrators review the log of their actions, retention period and export format]

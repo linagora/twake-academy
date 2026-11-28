@@ -1,6 +1,6 @@
 ---
 title: Disponibilité et sauvegardes
-description: Des engagements de service chiffrés, une architecture qui résiste aux pannes, des données supprimées que l’on peut restaurer et une workplace de secours.
+description: Des engagements de service chiffrés dans l’offre ECS, une architecture qui résiste aux pannes, des sauvegardes, des données supprimées que vous pouvez restaurer et une suite de secours.
 audience: public
 sidebar:
   order: 6
@@ -9,24 +9,23 @@ sidebar:
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Interne from '../../../../../components/Interne.astro';
 
-Twake.ai prend des engagements de disponibilité, conserve l’historique de vos fichiers et permet de restaurer ce qui a été supprimé par erreur.
+Dans l’offre ECS, Twake.ai prend des engagements de disponibilité et de sauvegarde. Partout, la plateforme conserve l’historique de vos fichiers et permet de restaurer ce qui a été supprimé par erreur.
 
 <Essentiel icones="jauge, couches, archive, sablier" colonnes={2}>
 
-- **Engagements de service** : dans l’offre ECS, une disponibilité garantie de 99,8 %, un RPO inférieur à 15 minutes et un RTO inférieur à une heure pour la messagerie et le Drive.
-- **Architecture résiliente** : des services découplés, une supervision de bout en bout et des accès d’administration qui tiennent pendant une panne du SSO.
-- **Restauration** : des mails supprimés restaurables, une corbeille et un historique des versions dans le Drive.
-- **Plan B** : Twake Rescue, une workplace de secours prête à basculer.
+- **Engagements de service** : dans l’offre ECS, une disponibilité garantie de 99,8 % et, en cas de panne d’une zone, un RPO inférieur à 15 minutes et un RTO inférieur à une heure pour la messagerie et le Drive.
+- **Architecture résiliente** : des services découplés, une supervision de bout en bout et des accès d’administration qui peuvent tenir pendant une panne du SSO.
+- **Sauvegarde et restauration** : des sauvegardes quotidiennes dans l’offre ECS, des mails supprimés restaurables, une corbeille et un historique des versions dans le Drive.
+- **Plan B** : Twake Rescue, une suite de secours pour une organisation dont la suite principale est coupée.
 
 </Essentiel>
 
 ## Des engagements de service
 
-Les organisations attendent une réassurance contractuelle : un engagement de service (SLA), une perte de données maximale (RPO) et une durée de reprise (RTO). Dans l’offre ECS par exemple :
+Les organisations attendent une réassurance contractuelle : un engagement de service (SLA), une perte de données maximale (RPO) et une durée de reprise (RTO). Dans l’offre ECS :
 
-- une disponibilité garantie de 99,8 % ;
-- une perte de données maximale (RPO) inférieure à 15 minutes ;
-- une reprise (RTO) en moins d’une heure, pour la messagerie et le Drive.
+- une disponibilité garantie de 99,8 %, mesurée chaque mois ;
+- en cas de panne d’une zone de disponibilité, une bascule automatique vers une autre zone, avec une perte de données maximale (RPO) inférieure à 15 minutes et une reprise (RTO) en moins d’une heure, pour la messagerie et le Drive.
 
 Voir [vos enjeux](/fr/pourquoi-twake/enjeux/) et [l’ECS pour le secteur public](/fr/deployer/ecs/).
 
@@ -34,10 +33,20 @@ Voir [vos enjeux](/fr/pourquoi-twake/enjeux/) et [l’ECS pour le secteur public
 
 - **Des services découplés** : les services sont reliés par un IAM unique, des bus communs et une supervision transverse. Voir l’[architecture](/fr/technologie/architecture/).
 - **Un annuaire en haute disponibilité** : LDAP-REST fonctionne avec plusieurs serveurs LDAP. Voir [Twake IAM](/fr/technologie/twake-iam/).
-- **Des accès d’administration qui tiennent** : quand le SSO est injoignable, Open Bastion garde les autorisations dans un cache local chiffré. Voir [authentification et accès](/fr/securite/authentification/).
+- **Des accès d’administration qui peuvent tenir** : quand le SSO est injoignable, Open Bastion peut garder les autorisations dans un cache local chiffré. Voir [authentification et accès](/fr/securite/authentification/). [À COMPLÉTER : Open Bastion est-il déployé en production sur le SaaS ?]
 - **Une production observée** : un seul Grafana suit tous les environnements SaaS, avec des alertes sur chaque brique critique. Voir [exploitation et monitoring](/fr/deployer/exploitation-monitoring/).
 
 Pour SESAM-Vitale, dont la messagerie repose sur Apache James, LINAGORA a défini une architecture résiliente sur trois sites. Voir [ce qui nous distingue](/fr/pourquoi-twake/ce-qui-nous-distingue/).
+
+## Les sauvegardes
+
+Dans l’offre ECS, les sauvegardes suivent la règle 3-2-1 : trois copies des données, sur deux supports différents, dont une copie hors site, déconnectée ou impossible à modifier, pour résister à un rançongiciel.
+
+- **Fréquence** : quotidienne pour les données critiques, boîtes mail comprises, avec une conservation de 30 jours au moins ; des sauvegardes mensuelles hors ligne gardées 12 mois, et annuelles gardées 2 ans.
+- **Protection** : toutes les copies sont chiffrées, et leurs accès sont tracés.
+- **Vérification** : des tests de restauration ont lieu au moins chaque trimestre.
+
+Installée sur site, la suite est sauvegardée par votre organisation, qui en porte aussi les plans de continuité et de reprise ; LINAGORA fournit la documentation, les outils et un accompagnement.
 
 ## Restaurer ce qui a été supprimé
 
@@ -45,20 +54,19 @@ Pour SESAM-Vitale, dont la messagerie repose sur Apache James, LINAGORA a défin
 - **Drive** : les fichiers sont accessibles sur votre poste et sauvegardés sur le web, et l’historique des versions est conservé. Voir [la corbeille](/fr/modules/drive/corbeille/) et [les versions](/fr/modules/drive/versions/).
 - **Espaces** : Twake Space a ses propres archives et sa corbeille. Voir [Twake Space](/fr/modules/space/).
 
-## Sauvegardes de la plateforme
+## Une suite de secours : Twake Rescue
 
-[À COMPLÉTER : politique de sauvegarde de la plateforme (fréquence, durée de conservation, lieu de stockage) et tests de restauration]
+Twake Rescue est une workplace de secours pour une organisation dont la suite principale est coupée : par une crise cyber, une panne, ou une coupure décidée par son fournisseur (le « kill switch »). Messagerie, chat et visio restent alors disponibles, prêts à basculer. Ce n’est pas le secours de Twake.ai lui-même. Voir [pour qui, et pour quoi](/fr/pourquoi-twake/pour-qui/).
 
-## Une workplace de secours : Twake Rescue
-
-Twake Rescue est une workplace de secours, activée en cas de crise cyber ou si l’accès à la suite principale est coupé : messagerie, chat et visio restent disponibles, prêts à basculer. Voir [pour qui, et pour quoi](/fr/pourquoi-twake/pour-qui/).
+*Source pour l’offre ECS : mémoire technique de LINAGORA pour l’accord-cadre ECS de la CANUT, juin 2026.*
 
 <Interne>
 
 ## Engagements de l’ECS : le détail
 
-- Les 99,8 % représentent au plus 86 minutes d’indisponibilité par mois, mesurées chaque mois, avec pénalités.
-- Un plan de reprise d’activité (PRA) en 4 heures pour les services critiques, testé en réel deux fois par an.
+- Les 99,8 % représentent au plus 86 minutes et 24 secondes d’indisponibilité par mois, mesurées chaque mois, hors maintenance planifiée et hors cas de force majeure, avec pénalités (mémoire, § 7.3.1).
+- Plan de reprise d’activité (PRA), en cas de perte complète du centre de données principal : bascule sur un site de reprise distant, avec un RPO inférieur à 1 heure et un RTO inférieur à 4 heures pour les services critiques ; test grandeur nature chaque semestre (mémoire, § 7.6.4).
+- Les chiffres publics (RPO inférieur à 15 minutes, RTO inférieur à 1 heure) sont ceux du plan de continuité, pour la panne d’une zone (mémoire, § 7.6.3) : ne pas les présenter comme ceux d’un sinistre complet.
 
 ## Le CNB, exemple de disponibilité mesurée
 

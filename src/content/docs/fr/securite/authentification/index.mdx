@@ -14,7 +14,7 @@ Tous les services de Twake.ai s’appuient sur une seule identité, fournie par 
 <Essentiel icones="cle, terminal, cadenas, robot" colonnes={2}>
 
 - **Authentification forte** : LemonLDAP::NG, le fournisseur d’identité de Twake IAM, ajoute un second facteur et des règles d’accès par application.
-- **Accès à privilèges** : Open Bastion fait décider le SSO des accès SSH et sudo des administrateurs aux serveurs.
+- **Accès à privilèges** : Open Bastion fait décider le SSO des accès des administrateurs aux serveurs.
 - **Mots de passe** : Twake Pass range et partage les mots de passe, chiffrés de bout en bout.
 - **Agents IA** : MCP Twake.ai se connecte avec votre identité, sans secret écrit dans la configuration des agents.
 
@@ -28,16 +28,20 @@ Votre organisation peut aussi garder son propre fournisseur d’identité, par e
 
 ## Accès à privilèges : Open Bastion
 
-[Open Bastion](https://github.com/linagora/open-bastion), projet open source de LINAGORA sous licence AGPL-3.0, contrôle l’accès SSH et les droits sudo sur les serveurs Linux depuis le SSO LemonLDAP::NG : plus de clés à distribuer serveur par serveur ni de fichiers sudoers à maintenir. Les règles sont définies une fois dans le portail, puis appliquées sur chaque serveur par des modules PAM et NSS.
+[Open Bastion](https://github.com/linagora/open-bastion), projet open source de LINAGORA sous licence AGPL-3.0, contrôle depuis le SSO LemonLDAP::NG l’accès des administrateurs aux serveurs Linux (SSH) et leurs droits d’administrateur (sudo) : plus de clés à distribuer serveur par serveur, ni de listes de droits à tenir à jour sur chaque machine. Les règles sont définies une fois dans le portail, puis appliquées sur chaque serveur.
 
 - **Arrivées et départs** : l’appartenance à un groupe ouvre ou retire l’accès sur tout le parc. Fermer le compte SSO d’un administrateur coupe ses accès.
 - **Changements de rôle** : quand les groupes d’une personne changent, ses anciens droits tombent et les nouveaux s’appliquent en quelques minutes.
 - **Sessions enregistrées** : en option, les sessions interactives sont enregistrées sur le bastion, dans un espace que l’utilisateur enregistré ne peut ni lire, ni modifier, ni supprimer. Si l’enregistrement est impossible, la connexion est refusée.
 - **Continuité** : un cache local chiffré garde les autorisations quand le SSO est injoignable.
 
+Quelques exceptions sont à connaître. Les comptes de service, créés localement, ne passent pas par le SSO. Un certificat SSH délivré par le portail reste valable jusqu’à sa date de fin, un an au plus par défaut, sauf s’il est révoqué. Une session déjà ouverte n’est pas coupée. Un serveur resté hors ligne garde l’autorisation en cache jusqu’à son expiration, 24 heures par défaut.
+
 Sa documentation comprend une étude de risques selon la méthode EBIOS RM, en français.
 
 Liens : [code source et documentation d’Open Bastion](https://github.com/linagora/open-bastion)
+
+[À COMPLÉTER : Open Bastion est-il déployé en production sur le SaaS ?]
 
 ## Les mots de passe : Twake Pass
 
@@ -48,12 +52,12 @@ Twake Pass est le gestionnaire de mots de passe de Twake.ai, disponible en appli
 - **Authentificateur** : Twake Pass produit les codes à usage unique (TOTP) des services en authentification à deux facteurs.
 - **Cartes et secrets** : il garde aussi vos codes PIN et remplit vos formulaires de paiement.
 
-L’extension de navigateur de Twake Pass s’appuie sur le code de Bitwarden. Liens : [code source de l’extension](https://github.com/cozy/cozy-keys-browser)
+L’extension de navigateur de Twake Pass est issue de Cozy, et fondée sur le code de Bitwarden. Lien : [code source de l’extension](https://github.com/cozy/cozy-keys-browser)
 
 ## Les autres accès
 
 - **Visio** : l’authentification passe par Twake.ai, et les invitations sont sécurisées. Voir [Twake Visio](/fr/modules/visio/).
-- **Agents IA** : MCP Twake.ai utilise OpenID Connect avec PKCE ; le jeton reste dans le trousseau du système, et chaque écriture est soumise à votre approbation. Voir [MCP](/fr/modules/mcp/).
+- **Agents IA** : MCP Twake.ai se connecte en OpenID Connect ; le jeton reste dans le trousseau du système, et chaque écriture est soumise à votre approbation. Voir [MCP](/fr/modules/mcp/).
 - **Consoles d’administration** : l’administrateur de la messagerie s’authentifie lui aussi en OpenID Connect, et ses droits sont limités à son profil. Voir l’[administration de la messagerie](/fr/administration/messagerie/).
 
 <Interne>

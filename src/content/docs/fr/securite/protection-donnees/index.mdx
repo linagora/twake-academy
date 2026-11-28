@@ -1,6 +1,6 @@
 ---
 title: Protection des données et RGPD
-description: Des données hébergées en France, un code ouvert et auditable, la réversibilité, des partages bornés et une IA sous contrôle.
+description: Des données hébergées en France en SaaS ou gardées chez vous sur site, un code ouvert et auditable, la réversibilité, des partages bornés et une IA sous contrôle.
 audience: public
 sidebar:
   order: 4
@@ -9,7 +9,7 @@ sidebar:
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Interne from '../../../../../components/Interne.astro';
 
-Twake.ai est conforme au RGPD. La plateforme garde vos données en France, sous des licences ouvertes, et vous laisse partir quand vous le souhaitez.
+Twake.ai est conforme au RGPD. En SaaS, vos données sont hébergées en France ; installé sur site, elles restent dans votre infrastructure. Le code est ouvert, et vous pouvez partir quand vous le souhaitez.
 
 <Essentiel icones="drapeau, code, migration, ia" colonnes={2}>
 
@@ -20,19 +20,24 @@ Twake.ai est conforme au RGPD. La plateforme garde vos données en France, sous 
 
 </Essentiel>
 
-## Des données hébergées en France
+## Où sont vos données
 
-Les données sont hébergées en France, selon le mode de déploiement choisi : voir [hébergement et certifications](/fr/securite/hebergement/). Pourquoi c’est important face aux lois extraterritoriales, comme le Cloud Act : voir [vos enjeux](/fr/pourquoi-twake/enjeux/).
+- **En SaaS** : les données sont hébergées en France. Voir [hébergement et certifications](/fr/securite/hebergement/).
+- **Sur site** : la suite tourne dans votre centre de données ou votre cloud privé, et vos données restent dans votre infrastructure.
 
-[À COMPLÉTER : contrat de sous-traitance au sens de l’article 28 du RGPD, liste des sous-traitants ultérieurs, délégué à la protection des données de LINAGORA]
+Dans l’offre ECS, les données sont stockées exclusivement en France : aucune réplication, sauvegarde ni transit hors de l’Union européenne, et une administration assurée par des personnels situés dans l’Union européenne. Pourquoi c’est important face aux lois extraterritoriales, comme le Cloud Act : voir [vos enjeux](/fr/pourquoi-twake/enjeux/).
+
+## Vos droits et vos données
+
+Dans l’offre ECS, LINAGORA agit comme sous-traitant au sens du RGPD. Elle fournit les outils pour exercer les droits des personnes : effacement, rectification et portabilité, par des exports structurés et lisibles. Elle s’engage aussi par contrat à ce qu’aucune donnée ne serve à des fins commerciales ou publicitaires, ni à entraîner des modèles d’IA tiers.
+
+[À COMPLÉTER : contrat de sous-traitance au sens de l’article 28 du RGPD et liste des sous-traitants ultérieurs, hors offre ECS]
 
 ## Un code ouvert et audité
 
 Le code de Twake.ai est publié sous des licences libres : chacun peut l’auditer, et il n’y a pas de composant propriétaire caché. Voir l’[open source de Twake.ai](/fr/technologie/open-source/).
 
-Twake Drive a fait l’objet de trois audits de sécurité et tests d’intrusion. Voir [Twake Drive](/fr/modules/drive/).
-
-[À COMPLÉTER : audits des autres modules, dates et prestataires]
+Twake Drive a fait l’objet de trois audits de sécurité et tests d’intrusion. Voir [Twake Drive](/fr/modules/drive/). Les engagements d’audit de l’offre ECS sont dans [attaques et incidents](/fr/securite/attaques-incidents/).
 
 ## La réversibilité
 
@@ -49,18 +54,24 @@ Pas de dépendance à un fournisseur : vous restez parce que vous pouvez partir 
 - **Les salons chiffrés restent chiffrés** : dans Twake Chat, l’aide à l’écriture Scribe est désactivée par défaut dans un salon chiffré de bout en bout. Voir [le chiffrement](/fr/securite/chiffrement/).
 - **Vous approuvez chaque écriture** : avec MCP Twake.ai, un agent lit sans délai, mais chaque brouillon, message ou modification attend votre approbation, et aucun secret n’est écrit dans sa configuration. Voir [MCP](/fr/modules/mcp/).
 
-## Les journaux restent chez vous
+## Des journaux analysés sur place
 
-CrowdSec, qui protège la plateforme contre les attaques, analyse les journaux sur place : ils ne quittent pas l’infrastructure. Voir [attaques et incidents](/fr/securite/attaques-incidents/).
+CrowdSec, qui protège la plateforme contre les attaques, analyse les journaux sur place : les journaux ne quittent pas l’infrastructure. Voir [attaques et incidents](/fr/securite/attaques-incidents/).
 
 ## À venir
 
 La prévention des fuites de données, avec des politiques DLP sur le mail, les fichiers et le chat, est prévue au second semestre 2027. Voir la [feuille de route](/fr/pourquoi-twake/feuille-de-route/).
+
+*Source pour l’offre ECS : mémoire technique de LINAGORA pour l’accord-cadre ECS de la CANUT, juin 2026.*
 
 <Interne>
 
 ## La bureautique et le RGPD
 
 D’après les notes de la diapo 50 de la V7 : Ascensio System SIA, l’éditeur d’OnlyOffice, est une société lettone, directement soumise au RGPD ; Collabora relève du Royaume-Uni, une juridiction distincte du RGPD de l’Union européenne depuis le Brexit. Les mesures prises pour OnlyOffice (hébergement sans flux sortant, télémétrie désactivée, compilation interne) sont sur la page [bureautique](/fr/modules/bureautique/), dans son bloc interne.
+
+## Délégué à la protection des données
+
+Le mémoire ECS prévoit un DPO certifié pour les sujets RGPD du marché : registres des traitements, analyses d’impact lors des mises en œuvre, coordination avec les DPO des bénéficiaires. [À COMPLÉTER : nom et contact du DPO de LINAGORA, publiables ou non]
 
 </Interne>

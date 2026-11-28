@@ -14,7 +14,7 @@ Every Twake.ai service relies on a single identity, provided by [Twake IAM](/en/
 <Essentiel icones="cle, terminal, cadenas, robot" colonnes={2}>
 
 - **Strong authentication**: LemonLDAP::NG, Twake IAM's identity provider, adds a second factor and per-application access rules.
-- **Privileged access**: Open Bastion lets the SSO decide administrators' SSH and sudo access to servers.
+- **Privileged access**: Open Bastion lets the SSO decide administrators' access to servers.
 - **Passwords**: Twake Pass stores and shares passwords, end-to-end encrypted.
 - **AI agents**: MCP Twake.ai connects with your identity, with no secret written in the agents' configuration.
 
@@ -28,16 +28,20 @@ Your organization can also keep its own identity provider, for example Entra ID 
 
 ## Privileged access: Open Bastion
 
-[Open Bastion](https://github.com/linagora/open-bastion), an open source LINAGORA project under the AGPL-3.0 licence, controls SSH access and sudo rights on Linux servers from the LemonLDAP::NG SSO: no more keys to distribute server by server, no sudoers files to maintain. Rules are defined once in the portal, then enforced on each server by PAM and NSS modules.
+[Open Bastion](https://github.com/linagora/open-bastion), an open source LINAGORA project under the AGPL-3.0 licence, controls from the LemonLDAP::NG SSO administrators' access to Linux servers (SSH) and their administrator rights (sudo): no more keys to distribute server by server, no rights lists to maintain on each machine. Rules are defined once in the portal, then enforced on each server.
 
 - **Joiners and leavers**: group membership grants or revokes access across the whole fleet. Closing an administrator's SSO account removes their access.
 - **Role changes**: when a person's groups change, their old rights drop and the new ones apply within minutes.
 - **Recorded sessions**: optionally, interactive sessions are recorded on the bastion, in a store the recorded user can neither read, alter nor delete. If recording is impossible, the login is refused.
 - **Continuity**: an encrypted local cache keeps authorizations when the SSO cannot be reached.
 
+A few exceptions are worth knowing. Service accounts, created locally, do not go through the SSO. An SSH certificate issued by the portal stays valid until its end date, one year at most by default, unless it is revoked. A session already open is not cut. A server that stays offline keeps the cached authorization until it expires, 24 hours by default.
+
 Its documentation includes a risk study following the EBIOS RM method, in French.
 
 Links: [Open Bastion source code and documentation](https://github.com/linagora/open-bastion)
+
+[TO BE COMPLETED: is Open Bastion deployed in production on the SaaS?]
 
 ## Passwords: Twake Pass
 
@@ -48,12 +52,12 @@ Twake Pass is Twake.ai's password manager, available as a web app and a mobile a
 - **Authenticator**: Twake Pass generates the one-time codes (TOTP) of services that use two-factor authentication.
 - **Cards and secrets**: it also keeps your PINs and autofills your payment forms.
 
-The Twake Pass browser extension is based on Bitwarden's code. Links: [extension source code](https://github.com/cozy/cozy-keys-browser)
+The Twake Pass browser extension comes from Cozy, and is based on Bitwarden's code. Link: [extension source code](https://github.com/cozy/cozy-keys-browser)
 
 ## Other access
 
 - **Video**: authentication goes through Twake.ai, and invitations are secure. See [Twake Visio](/en/modules/visio/).
-- **AI agents**: MCP Twake.ai uses OpenID Connect with PKCE; the token stays in the system keychain, and every write requires your approval. See [MCP](/en/modules/mcp/).
+- **AI agents**: MCP Twake.ai connects with OpenID Connect; the token stays in the system keychain, and every write requires your approval. See [MCP](/en/modules/mcp/).
 - **Admin consoles**: mail administrators also authenticate with OpenID Connect, and their rights are limited to their profile. See [mail administration](/en/administration/messagerie/).
 
 <Interne>

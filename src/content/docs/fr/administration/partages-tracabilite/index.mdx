@@ -8,12 +8,12 @@ sidebar:
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 
-Les administrateurs créent les espaces de partage de l’organisation et y règlent les droits, par utilisateur ou par équipe. Toutes leurs actions sont tracées et consultables.
+Les administrateurs créent les espaces de partage de l’organisation et y règlent les droits, par utilisateur ou par équipe. Leurs actions sont tracées.
 
 <Essentiel icones="dossier, couches, cle, oeil" colonnes={2}>
 
 - **Drive** : une administration centralisée des partages et des groupes de partage dynamiques.
-- **Espaces** : des rôles et des droits par espace, y compris pour les partenaires invités.
+- **Espaces** : des rôles et des droits par espace ; les partenaires externes à partir de mars 2027.
 - **Secrets** : des mots de passe partagés entre équipes autorisées.
 - **Traçabilité** : les actions des administrateurs, les connexions et les accès aux serveurs laissent une trace.
 
@@ -34,8 +34,8 @@ Voir [partager un dossier](/fr/modules/drive/partager-dossier/) et [partager un 
 Les administrateurs créent des espaces de partage de fichiers, de mots de passe, de chats d’équipe et de listes, ainsi que des drives d’équipe. Dans Twake Space, les métiers créent leurs espaces, que l’organisation administre et archive.
 
 - **Membres** : une personne ou un groupe invité dans un espace reçoit un rôle, **Lecteur** par défaut ; le créateur de l’espace en est **Administrateur**.
-- **Partenaires externes** : ils sont invités avec des rôles et des droits propres à chaque espace.
-- **Boîte d’équipe** : quand un espace a sa boîte d’équipe, ses membres suivent les administrateurs et les éditeurs de l’espace. Un espace supprimé perd aussitôt son accès à la boîte, qui est supprimée après un délai de conservation.
+- **Partenaires externes** : à partir de mars 2027, ils pourront être invités avec des rôles et des droits propres à chaque espace.
+- **Boîte d’équipe** : une extension du serveur de Twake Mail, désactivée par défaut, donne à un espace sa boîte d’équipe. Les administrateurs de l’espace en sont les gestionnaires et ses éditeurs les membres. Un espace supprimé perd aussitôt l’accès à sa boîte, qui est supprimée 30 jours plus tard. Voir l’[administration de la messagerie](/fr/administration/messagerie/).
 
 Voir [Twake Space](/fr/modules/space/).
 
@@ -46,7 +46,7 @@ Voir [Twake Space](/fr/modules/space/).
 
 ## La traçabilité
 
-- **Les actions des administrateurs** : elles sont toutes tracées et consultables.
+- **Les actions des administrateurs** : elles sont tracées.
 - **Les connexions** : LemonLDAP::NG, le fournisseur d’identité de Twake IAM, journalise les actions.
 - **Les accès aux serveurs** : Open Bastion peut enregistrer les sessions des administrateurs, dans un espace que l’utilisateur enregistré ne peut pas modifier, et produit des journaux d’audit structurés.
 - **Les migrations** : une migration a son journal et ses contrôles d’intégrité, pour une traçabilité complète. Voir l’[outillage de migration](/fr/deployer/outillage-migration/).

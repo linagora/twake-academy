@@ -1,6 +1,6 @@
 ---
 title: Attaques et incidents
-description: Détecter et bloquer les attaques avec CrowdSec, auditer le code, surveiller la production et répondre aux incidents selon NIS 2.
+description: Détecter et bloquer les attaques avec CrowdSec, auditer le code, surveiller la production et, dans l’offre ECS, répondre aux incidents selon NIS 2.
 audience: public
 sidebar:
   order: 5
@@ -15,33 +15,35 @@ Twake.ai se protège des attaques dès la connexion, surveille sa production en 
 <Essentiel icones="bouclier, recherche, graphique, alerte" colonnes={2}>
 
 - **Protection contre les attaques** : [CrowdSec](https://www.crowdsec.net/) détecte et bloque les comportements malveillants.
-- **Audits** : Twake Drive a passé trois audits de sécurité et tests d’intrusion ; Open Bastion publie son étude de risques.
+- **Audits et analyses de risques** : Twake Drive a passé trois audits de sécurité et tests d’intrusion ; Open Bastion publie une étude de risques.
 - **Supervision** : les briques critiques, dont le SSO et la console d’administration, sont surveillées par des alertes.
-- **Gestion des incidents** : une procédure conforme à NIS 2, de la détection à la notification.
+- **Gestion des incidents dans l’offre ECS** : une procédure conforme à NIS 2, de la détection à la notification.
 
 </Essentiel>
 
 ## Protection contre les attaques : CrowdSec
 
-CrowdSec est un moteur de sécurité open source, sous licence MIT, qui analyse les journaux et les requêtes pour reconnaître des comportements d’attaque : force brute, balayage, adresses IP malveillantes. Il les bloque et partage avec la communauté une liste d’adresses à bannir. LemonLDAP::NG et LDAP-REST disposent chacun d’une intégration CrowdSec, pour refuser une adresse malveillante dès la connexion. Son tableau de bord s’intègre à un SIEM. Voir [Twake IAM](/fr/technologie/twake-iam/).
+CrowdSec est un moteur de sécurité open source, sous licence MIT, qui analyse les journaux et les requêtes pour reconnaître des comportements d’attaque : force brute, balayage, adresses IP malveillantes. Il les bloque et partage avec la communauté une liste d’adresses à bannir. LemonLDAP::NG et LDAP-REST disposent chacun d’une intégration CrowdSec, pour refuser une adresse malveillante dès la connexion. D’après la présentation générale de Twake.ai, son tableau de bord s’intègre à un SIEM, l’outil qui centralise les événements de sécurité. Voir [Twake IAM](/fr/technologie/twake-iam/).
 
 <Illustration src={crowdsecConsole} alt="La console CrowdSec, vue Alerts Explorer : les adresses IP sources les plus actives, leur réputation (malveillante, connue, suspecte), les URL et règles du pare-feu applicatif les plus visées, puis la liste des alertes groupées par adresse IP, avec le pays, le scénario détecté (force brute SSH, faille web) et le nombre de décisions de blocage" legende="La console CrowdSec : l’explorateur d’alertes (capture de la documentation de CrowdSec)" />
 
-## Audits et tests d’intrusion
+## Audits et analyses de risques
 
 - **Twake Drive** a fait l’objet de trois audits de sécurité et tests d’intrusion.
-- **Open Bastion** publie, avec sa documentation, une étude de risques selon la méthode EBIOS RM. Voir [authentification et accès](/fr/securite/authentification/).
+- **Open Bastion** publie, avec sa documentation, une étude de risques selon la méthode EBIOS RM. C’est une analyse de risques, pas un audit, et son homologation n’est pas signée. Voir [authentification et accès](/fr/securite/authentification/).
 - **Le code** de toute la plateforme est ouvert : chacun peut l’auditer. Voir l’[open source de Twake.ai](/fr/technologie/open-source/).
 
-[À COMPLÉTER : audits et tests d’intrusion des autres modules, avec leurs dates]
+Dans l’offre ECS, LINAGORA s’engage à un test d’intrusion annuel de toute la solution par un tiers qualifié, avec un plan de correction sous 30 jours, à une recherche mensuelle des vulnérabilités connues des composants et à une analyse continue du code. Le client peut aussi faire réaliser ses propres audits.
+
+[À COMPLÉTER : audits et tests d’intrusion déjà réalisés sur les autres modules, avec leurs dates]
 
 ## Une production surveillée
 
 Les mêmes alertes de base sont déployées sur chaque environnement, et versionnées comme du code. Parmi les briques surveillées : le SSO et LDAP, l’inscription et les codes à usage unique (OTP), la console d’administration B2B, l’envoi SMTP et l’expiration des certificats SSL. Voir [exploitation et monitoring](/fr/deployer/exploitation-monitoring/).
 
-## Gestion des incidents de sécurité
+## Gestion des incidents dans l’offre ECS
 
-Une procédure de gestion des incidents, conforme à la directive NIS 2, encadre la réponse. Dans l’offre [ECS](/fr/deployer/ecs/), par exemple :
+Une procédure de gestion des incidents, conforme à la directive NIS 2, encadre la réponse. Dans l’offre [ECS](/fr/deployer/ecs/) :
 
 | Phase | Délai | Actions |
 |---|---|---|
@@ -52,3 +54,5 @@ Une procédure de gestion des incidents, conforme à la directive NIS 2, encadre
 ## À venir : SOC et SBOM
 
 De nouvelles solutions sont en préparation autour du SOC (centre opérationnel de sécurité) et de la SBOM (nomenclature des composants logiciels). Un inventaire exhaustif et versionné des composants accompagne déjà les offres, par exemple celle de l’ECS.
+
+*Source pour l’offre ECS : mémoire technique de LINAGORA pour l’accord-cadre ECS de la CANUT, juin 2026.*
