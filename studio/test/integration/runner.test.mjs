@@ -161,6 +161,29 @@ test('cocher amène l’interrupteur dans l’état voulu sans jamais l’invers
 	}
 });
 
+test('choisir prend l’option d’une liste déroulante native par son libellé, sans ouvrir la liste', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	await page.evaluate(() => {
+		const liste = document.createElement('select');
+		liste.setAttribute('aria-label', 'Action');
+		liste.innerHTML = '<option disabled selected>Sélectionner une action</option><option value="move">Déplacer le message</option><option value="read">Marquer comme lu</option>';
+		liste.addEventListener('change', () => (document.body.dataset.change = liste.value));
+		document.querySelector('main').prepend(liste);
+	});
+	s.etapes = [{ id: 'action', titre: 'Action', duree: 1, action: 'choisir', cible: { role: 'combobox', name: 'Action' }, option: 'Déplacer le message' }];
+	s.remise_en_etat = [];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		assert.equal(await page.locator('select').inputValue(), 'move');
+		assert.equal(await page.evaluate(() => document.body.dataset.change), 'move'); // l'application est prévenue
+		s.etapes[0].option = 'Inexistante';
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence }));
+	} finally {
+		await context.close();
+	}
+});
+
 test('capture.apres photographie l’écran une fois l’action faite', async () => {
 	const prendre = async (apres) => {
 		const { context, page } = await ouvrir();

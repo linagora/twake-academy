@@ -153,6 +153,13 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 				await page.mouse.click(pos.x, pos.y);
 			}
 			break;
+		case 'choisir':
+			// Liste déroulante native : un clic l'ouvrirait hors de la page (ni filmée proprement ni pilotable) ; le curseur
+			// y va, puis l'option est choisie par son libellé, avec les événements que l'application attend.
+			if (!trouve.locator) throw new Error('choisir demande une cible par rôle, texte ou css, pas un rectangle');
+			pos = await deplacer(page, pos, centre(trouve.box), fluide);
+			await trouve.locator.selectOption({ label: e.option }, { timeout });
+			break;
 		case 'vider':
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			await page.mouse.click(pos.x, pos.y);

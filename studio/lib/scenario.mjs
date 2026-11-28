@@ -9,7 +9,9 @@ import { COMPTE, SCENARIOS_DIR } from './config.mjs';
 export { LANGUES };
 // montrer : le curseur va sur la cible, sans cliquer, et le film zoome dessus (visite guidée d'un écran) ; survoler fait
 // de même (même mot que dans les aperçus). aller : la page ouvre une adresse (par défaut celle du scénario, rechargée).
-const ACTIONS = ['cliquer', 'montrer', 'survoler', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
+// choisir : le curseur va sur une liste déroulante native (<select>) et y choisit l'option de ce libellé, sans ouvrir la
+// liste (elle s'afficherait hors de la page).
+const ACTIONS = ['cliquer', 'montrer', 'survoler', 'saisir', 'vider', 'cocher', 'choisir', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
 // Gestes d'un contrôle de l'état du compte (changements[].controle) : il ne fait que regarder, il ne modifie rien.
 const ACTIONS_CONTROLE = ['cliquer', 'montrer', 'survoler', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
 const JMAP_LECTURE = /\/(get|query|changes|queryChanges)$/;
@@ -85,6 +87,7 @@ function etape(e, chemin, erreurs, filmee, anime) {
 	// absent : la cible ne doit pas être visible (ex. aucune fenêtre de rédaction restée ouverte d'un tournage précédent).
 	if (e.action === 'verifier' && e.absent !== undefined && typeof e.absent !== 'boolean') erreurs.push(`${chemin}.absent : true ou false attendu`);
 	if (e.action === 'cocher' && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
+	if (e.action === 'choisir') texte(e.option, `${chemin}.option`, erreurs);
 }
 
 function liste(value, chemin, erreurs, filmee, obligatoire, anime) {

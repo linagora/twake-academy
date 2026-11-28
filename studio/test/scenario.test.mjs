@@ -118,6 +118,15 @@ test('cocher demande une cible et coche true ou false', () => {
 	assert.ok(erreurs(base.replace(', coche: false', '')).some((e) => e.includes('coche')));
 });
 
+test('choisir demande une cible et le libellé de l’option', () => {
+	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: choisir, cible: { css: select }, option: { fr: Déplacer le message, en: Move message } }");
+	assert.deepEqual(erreurs(base), []);
+	assert.ok(erreurs(base.replace(', option: { fr: Déplacer le message, en: Move message }', '')).some((e) => e.includes('option')));
+	assert.ok(erreurs(base.replace('cible: { css: select }, ', '')).some((e) => e.includes('cible')));
+	// Un contrôle ne choisit rien : il ne fait que regarder.
+	assert.ok(erreurs(valide.replace('remise_en_etat:', 'changements:\n  - { nom: x, controle: [{ action: choisir, cible: { css: select }, option: A }] }\nremise_en_etat:')).some((e) => e.includes('un contrôle ne modifie rien')));
+});
+
 test('suite : booléen, interdit sur la première étape', () => {
 	assert.deepEqual(erreurs(valide.replace('    action: saisir\n', '    suite: true\n    action: saisir\n')), []);
 	assert.ok(erreurs(valide.replace('    action: saisir\n', '    suite: oui\n    action: saisir\n')).some((e) => e.includes('suite')));
