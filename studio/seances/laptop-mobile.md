@@ -17,7 +17,16 @@ Durée estimée : 2 h 30, divisible en deux séances (ordinateur, puis mobile).
 - **VNC** : le Partage d'écran de macOS 27 ne propose que les authentifications Apple (types 30, 33, 35, 36), pas le mot de passe VNC (type 2), alors que le fichier de mot de passe existe. Soit la case « Les utilisateurs VNC peuvent contrôler l'écran avec un mot de passe » n'est pas cochée, soit macOS 27 ne l'offre plus. `vncdo-mac` (dans `~/.local/bin`) force le type 2 dès que le Mac le propose (vncdotool choisirait sinon le type 30, qui demande le mot de passe du compte macOS : à refuser).
 - **Pilotage par SSH, sans VNC** : `screencapture -x -D 1` donne une capture native de l'écran intégré (3024 × 1964) ; `prlctl capture "Windows 11" --file …` celle de la VM (3024 × 1700) ; `cliclick` 5.1 est installé (`/opt/homebrew/bin/cliclick`) pour la souris et le clavier. Souris et clavier par SSH demandent l'autorisation « Accessibilité » pour `sshd-keygen-wrapper` (Réglages Système › Confidentialité et sécurité), le temps de la séance.
 - **VM à utiliser** : « Windows 11 » (lancée), Outlook classique présent (`C:\Program Files\Microsoft Office\root\Office16\OUTLOOK.EXE`). Commandes dans la VM : `prlctl exec "Windows 11" --current-user cmd /c …`.
-- **Simulateur iOS 27.2** : téléchargement lancé le 2026-11-28 (`xcodebuild -downloadPlatform iOS`, 8,32 Go, journal `/tmp/twake-academy-ios-runtime.log` sur le Mac).
+- **Simulateur iOS 27.2** installé le 2026-11-28 (`xcodebuild -downloadPlatform iOS`, 8,32 Go). Deux iPhone 18 Pro créés et configurés sans ouvrir Simulator (premier démarrage fait, langue et région, apparence claire) :
+  - « Twake Academy FR » `FF4DAC78-0FCF-4029-B99F-F56E3BE45520` (fr-FR, fr_FR) ;
+  - « Twake Academy EN » `A661B344-BF62-417F-BD63-58DF7368860C` (en-US, en_US).
+
+  La barre d'état ne survit pas à un redémarrage : la fixer au début de la séance, iPhone démarré.
+  ```bash
+  xcrun simctl boot <UDID> && open -a Simulator
+  xcrun simctl status_bar <UDID> override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 --operatorName ''
+  xcrun simctl io <UDID> screenshot capture.png
+  ```
 
 ## 1. À préparer avant (Michel)
 
