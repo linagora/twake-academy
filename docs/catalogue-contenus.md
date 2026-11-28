@@ -100,6 +100,10 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 ### Signature, Softphonie
 - « Bientôt disponible » : pas de vidéo avant leur disponibilité.
 
+### Sécurité et Administration
+- ✅ Publiées le 2026-11-28, pages de référence sans mode opératoire (aucun accès administrateur), FR et EN : Sécurité (hébergement et certifications, authentification et accès, chiffrement, protection des données et RGPD, attaques et incidents, disponibilité et sauvegardes) et Administration (organisation et domaines, utilisateurs et équipes, administration de la messagerie, partages et traçabilité). Sources : V7, pages du site, business.support.twake.app, dépôts publics (tmail-backend, Twake Mail Admin, WebAdmin Proxy, Open Bastion), mémoire technique ECS (faits marqués « dans l'offre ECS »). Restent `[À COMPLÉTER]` : hébergeurs du SaaS hors ECS, sous-traitance (art. 28), boîtes chiffrées dans le SaaS, Open Bastion en production, audits des autres modules, journal des actions d'administration, captures de Twake Mail Admin.
+- 📄 Pages pratiques à faire avec un compte administrateur ⓡ : créer et inviter un utilisateur, changer un rôle, bloquer ou supprimer un membre, transférer la propriété, créer une équipe ; vérifier le domaine de l'organisation, configurer le domaine de messagerie (MX, SPF, DKIM, DMARC) et celui du chat ; Twake Mail Admin (quota, alias, boîte d'équipe, salle, message d'absence pour un utilisateur, restauration de mails, profil d'administrateur de domaine) ; partages du Drive, double authentification et règles d'accès dans LemonLDAP::NG, journal des actions.
+
 ## Fonctionnalités illustrées et vidéos prévues (relevé du 2026-11-21)
 
 Chaque page module a désormais une section « Les fonctionnalités » / « Features » : 3 à 5 fonctions relevées dans l'application, chacune avec sa capture sur données de démo (`fonction-*.png`, studio `npm run apercu`, FR et EN). Les vidéos prévues sont dans le frontmatter des pages (`youtube: A_COMPLETER`, « Bientôt disponible »).
