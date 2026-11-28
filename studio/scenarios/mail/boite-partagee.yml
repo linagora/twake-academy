@@ -1,0 +1,175 @@
+# Mail › Travailler dans une boîte partagée : passer de sa boîte à une boîte d'équipe, puis revenir ; l'onglet
+# « Délégués à moi » des paramètres.
+# À tourner seulement avec le compte de démo (STUDIO_COMPTE=demo). Boîte d'équipe : celle de l'espace Space « Démo Academy »
+# de Michel (space-demo-academy@linagora.com, créée par Twake avec l'espace). Le compte de démo est ajouté comme membre de
+# l'espace le temps des prises, depuis le studio de Michel, puis retiré (accord de Michel du 2026-11-28) ; la boîte contient
+# les mails fictifs de donnees/mail-boite-equipe-demo.yml, une langue à la fois (importer fr, tourner, retirer fr,
+# importer en, tourner).
+# Libellés relevés le 2026-11-28 sur mail-ng 0.18.2, compte de démo. Aucune modification du compte pendant la prise : le
+# bouton « Quitter la boîte d'équipe » est montré, jamais cliqué. Les autres boîtes d'équipe ou déléguées éventuelles,
+# les autres dossiers et les libellés sont retirés de l'affichage.
+id: mail/boite-partagee
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Travailler dans une boîte partagée, en: Work in a shared mailbox }
+page: { fr: /fr/modules/mail/boite-partagee/, en: /en/modules/mail/boite-partagee/ }
+apercu: liste
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  # Boîtes d'équipe : seule celle de l'espace de démo reste (colonne de gauche, sélecteur de boîte, onglet « Délégués à
+  # moi ») ; les boîtes que d'autres personnes auraient déléguées au compte sont retirées.
+  - '[data-testid="team-mailboxes-section"] [role="tree"] > [data-testid="mailbox-item"]:not(:has([aria-label*="space-demo-academy"]))'
+  - '[data-testid="mailbox-switcher-item"]:not([data-mailbox="space-demo-academy@linagora.com"]):not([data-mailbox="twake-academy@linagora.com"])'
+  - '[data-testid="delegation-team-item"]:not([data-email="space-demo-academy@linagora.com"])'
+  - '[data-testid="delegation-delegated-item"]'
+  # Messages : seuls ceux du dossier de démo et de la boîte de réception de la boîte d'équipe de démo restent affichés (la
+  # boîte de réception du compte, ouverte au retour, contient des notifications réelles).
+  - fr: '[data-testid="email-list-item"]:not(:has(a[href^="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d/"])):not(:has(a[href^="/mailbox/ba8e5d50-e5cb-11f1-9fca-45d31620d3dd/"]))'
+    en: '[data-testid="email-list-item"]:not(:has(a[href^="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d/"])):not(:has(a[href^="/mailbox/ba8e5d50-e5cb-11f1-9fca-45d31620d3dd/"]))'
+masques:
+  # Page des profils, affichée un instant après le clic sur Paramètres : identités (adresses, signature) floutées.
+  - { css: 'ul[aria-label="Identités"], ul[aria-label="Identities"]' }
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  # Boîte d'équipe restée ouverte par une prise précédente : retour à la boîte du compte (bouton voisin du sélecteur).
+  - action: cliquer
+    cible: { css: '[data-testid="mailbox-switcher-button"] + button' }
+    si: { css: '[data-testid="mailbox-switcher-button"][aria-label*="space-demo-academy"]' }
+  - action: attendre
+    cible: { css: '[data-testid="mailbox-switcher-button"]' }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { css: '[data-testid="mailbox-switcher-button"][aria-label*="space-demo-academy"]' }
+    absent: true
+etapes:
+  - id: selecteur
+    titre: { fr: Changez de boîte, en: Switch mailbox }
+    voix:
+      fr: "En haut à droite de la liste des messages, cliquez sur « Vue : mes e-mails »."
+      en: At the top right of the message list, click Viewing my email.
+    # Le sous-titre reprend le libellé du bouton ; la synthèse le lit mieux avec une virgule.
+    diction:
+      fr: En haut à droite de la liste des messages, cliquez sur Vue, mes e-mails.
+      en: At the top right of the message list, click Viewing my email.
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-switcher-button"]' }
+    duree: 3
+  - id: menu
+    titre: { fr: Choisissez une boîte, en: Choose a mailbox }
+    voix:
+      fr: Le menu présente votre boîte mail, puis les boîtes d'équipe auxquelles vous avez accès.
+      en: Your mailbox comes first in the menu, then the team mailboxes you have access to.
+    action: montrer
+    cible: { role: menu }
+    duree: 3
+  - id: boite-equipe
+    titre: { fr: Choisissez une boîte, en: Choose a mailbox }
+    suite: true
+    voix:
+      fr: Choisissez la boîte à ouvrir.
+      en: Choose the mailbox to open.
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-switcher-item"][data-mailbox="space-demo-academy@linagora.com"]' }
+    # Plan fixe : le clic referme le menu, un zoom resterait sur l'espace qu'il laisse.
+    zoom: false
+    duree: 2
+  - id: liste
+    titre: { fr: Les messages de la boîte, en: The mailbox messages }
+    voix:
+      fr: La liste affiche alors les messages de cette boîte d'équipe.
+      en: The list then shows the messages of this team mailbox.
+    action: montrer
+    cible: { css: '[data-testid="email-list-item"]', index: 0 }
+    delai: 20
+    duree: 4
+  - id: rouvrir
+    titre: { fr: Revenez à votre boîte, en: Go back to your mailbox }
+    voix:
+      fr: Pour revenir à vos propres messages, rouvrez le même menu,
+      en: To go back to your own messages, open the same menu again,
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-switcher-button"]' }
+    duree: 2
+  - id: ma-boite
+    titre: { fr: Revenez à votre boîte, en: Go back to your mailbox }
+    suite: true
+    voix:
+      fr: et choisissez votre boîte, sous Votre boîte mail.
+      en: and choose your own mailbox, under Your mailbox.
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-switcher-item"][data-mailbox="twake-academy@linagora.com"]' }
+    zoom: false
+    duree: 2
+  # Retour sur le dossier de démo (la boîte de réception du compte s'ouvre d'abord, ses messages retirés de l'affichage).
+  - id: dossier-demo
+    titre: { fr: Revenez à votre boîte, en: Go back to your mailbox }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: link, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+    delai: 20
+    duree: 2
+  - id: parametres
+    titre: { fr: Les boîtes auxquelles vous avez accès, en: The mailboxes you can access }
+    voix:
+      fr: Pour voir les boîtes auxquelles vous avez accès, ouvrez les paramètres,
+      en: To see the mailboxes you can access, open the settings,
+    action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    duree: 2
+  - id: delegation
+    titre: { fr: Les boîtes auxquelles vous avez accès, en: The mailboxes you can access }
+    suite: true
+    voix:
+      fr: puis Délégation,
+      en: then Delegation,
+    action: cliquer
+    cible: { role: link, name: { fr: Délégation, en: Delegation } }
+    duree: 2
+  - id: delegues-a-moi
+    titre: { fr: Les boîtes auxquelles vous avez accès, en: The mailboxes you can access }
+    suite: true
+    voix:
+      fr: et l'onglet Délégués à moi. Il liste vos boîtes d'équipe.
+      en: and the Delegated to me tab. It lists your team mailboxes.
+    action: cliquer
+    cible: { role: tab, name: { fr: Délégués à moi, en: Delegated to me } }
+    duree: 3
+  # Le bouton qui retire l'accès est montré, jamais cliqué.
+  - id: quitter
+    titre: { fr: Les boîtes auxquelles vous avez accès, en: The mailboxes you can access }
+    suite: true
+    voix:
+      fr: Le bouton Quitter la boîte d'équipe vous en retire, à tout moment.
+      en: The Leave the team mailbox button removes your access, at any time.
+    action: montrer
+    cible: { css: '[data-testid="delegation-team-item"][data-email="space-demo-academy@linagora.com"] [data-testid="delegation-leave-team-button"]' }
+    duree: 4
+# Toujours jouée : referme le menu ou la fenêtre de confirmation éventuels, puis revient à la boîte du compte si la prise
+# s'est arrêtée dans la boîte d'équipe (rien n'est modifié dans le compte).
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: aller }
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { css: '[data-testid="mailbox-switcher-button"] + button' }
+    si: { css: '[data-testid="mailbox-switcher-button"][aria-label*="space-demo-academy"]' }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { css: '[data-testid="mailbox-switcher-button"][aria-label*="space-demo-academy"]' }
+    absent: true

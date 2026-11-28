@@ -1,6 +1,8 @@
 // studio/bin/donnees.mjs
 // npm run donnees -- importer mail-boite-demo --langue fr|en   (crée le dossier et y importe les mails fictifs)
 // npm run donnees -- retirer mail-boite-demo --langue fr|en    (supprime ces mails puis le dossier)
+// Jeu avec boite_equipe (adresse) : les mails vont dans la boîte de réception de cette boîte d'équipe, à laquelle le compte
+// doit déjà avoir accès ; le retrait n'y supprime que les mails de démo, jamais la boîte.
 // Import JMAP (Email/import) : aucun mail n'est envoyé ni reçu. Le jeton reste en mémoire, jamais affiché.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -13,7 +15,7 @@ import { suivreJmap } from '../lib/jmap.mjs';
 import { dateRelative, domaineFictif, messageDemo } from '../lib/messages-demo.mjs';
 
 const URL_MAIL = 'https://mail-ng.linagora.com/';
-const USING = ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail', 'urn:ietf:params:jmap:submission'];
+const USING_BASE = ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail', 'urn:ietf:params:jmap:submission'];
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' } } });
 const [commande, nom] = positionals;
 if (!['importer', 'retirer'].includes(commande) || !nom || !['fr', 'en'].includes(values.langue)) {
@@ -22,7 +24,10 @@ if (!['importer', 'retirer'].includes(commande) || !nom || !['fr', 'en'].include
 }
 const locale = values.langue;
 const donnees = parse(await readFile(join(STUDIO_DIR, 'donnees', `${nom}.yml`), 'utf8'));
-const dossier = donnees.dossier[locale];
+const equipe = donnees.boite_equipe;
+const dossier = equipe ? `INBOX de ${equipe}` : donnees.dossier[locale];
+// Les boîtes d'équipe ne sont listées qu'avec la capacité des boîtes partagées.
+const USING = equipe ? [...USING_BASE, 'urn:apache:james:params:jmap:mail:shares'] : USING_BASE;
 const horsDomaine = donnees.messages.filter((m) => !domaineFictif(m.de.email));
 if (horsDomaine.length) throw new Error(`Expéditeurs hors domaine réservé : ${horsDomaine.map((m) => m.de.email).join(', ')}`);
 
@@ -58,7 +63,8 @@ async function sessionJmap() {
 }
 
 const trouverDossier = async () => {
-	const [{ list }] = await jmap([['Mailbox/get', { properties: ['name', 'parentId', 'totalEmails'] }]]);
+	const [{ list }] = await jmap([['Mailbox/get', { properties: ['name', 'parentId', 'totalEmails', 'namespace', 'role'] }]]);
+	if (equipe) return list.filter((b) => b.namespace === `TeamMailbox[${equipe}]` && (b.role === 'inbox' || b.name === 'INBOX'));
 	return list.filter((b) => b.name === dossier && !b.parentId);
 };
 
@@ -73,12 +79,13 @@ try {
 	const existants = await trouverDossier();
 	if (existants.length > 1) throw new Error(`Plusieurs dossiers « ${dossier} » : à vérifier à la main.`);
 
+	if (equipe && !existants.length) throw new Error(`Boîte d'équipe ${equipe} introuvable : le compte n'y a pas accès (membre de l'espace ?).`);
 	if (commande === 'importer') {
 		if (existants[0]?.totalEmails) throw new Error(`Le dossier « ${dossier} » contient déjà ${existants[0].totalEmails} mails : retirer d'abord.`);
 		const ressource = await sessionJmap();
 		const [{ list: identites }] = await jmap([['Identity/get', {}]]);
 		const moi = identites.find((i) => i.email === ressource.username) ?? identites[0];
-		const destinataire = { nom: moi.name || ressource.username, email: moi.email };
+		const destinataire = equipe ? { nom: equipe.split('@')[0], email: equipe } : { nom: moi.name || ressource.username, email: moi.email };
 		let idDossier = existants[0]?.id;
 		if (!idDossier) {
 			const [{ created }] = await jmap([['Mailbox/set', { create: { d: { name: dossier, parentId: null } } }]]);
@@ -88,7 +95,8 @@ try {
 		const emails = {};
 		for (const [i, m] of donnees.messages.entries()) {
 			const date = dateRelative(m.il_y_a, maintenant);
-			const brut = messageDemo(m, { locale, destinataire, date, indice: i + 1 });
+			// Boîte d'équipe : identifiants de message distincts de ceux du dossier de démo personnel (fils séparés).
+			const brut = messageDemo(m, { locale, destinataire, date, indice: (equipe ? 101 : 1) + i });
 			const urlEnvoi = ressource.uploadUrl.replace('{accountId}', encodeURIComponent(session.compte));
 			const r = await page.request.post(urlEnvoi, { headers: { Authorization: session.auth, 'Content-Type': 'message/rfc822' }, data: Buffer.from(brut, 'utf8') }).catch((e) => { throw new Error(`Téléversement : ${masquer(e.message)}`); });
 			if (!r.ok()) throw new Error(`Téléversement refusé (HTTP ${r.status()})`);
@@ -109,8 +117,13 @@ try {
 			]);
 			const etrangers = list.filter((e) => !e.from?.every((f) => domaineFictif(f.email)) || Object.keys(e.mailboxIds).length > 1);
 			if (etrangers.length) throw new Error(`${etrangers.length} mails du dossier ne sont pas des mails de démo (ou sont aussi ailleurs) : retrait annulé, à vérifier à la main.`);
-			await jmap([['Email/set', { destroy: ids }], ['Mailbox/set', { destroy: [id] }]]);
-			console.log(`Dossier « ${dossier} » et ses ${ids.length} mails fictifs supprimés.`);
+			if (equipe) {
+				if (ids.length) await jmap([['Email/set', { destroy: ids }]]);
+				console.log(`${ids.length} mails fictifs supprimés de « ${dossier} » (la boîte d'équipe reste).`);
+			} else {
+				await jmap([['Email/set', { destroy: ids }], ['Mailbox/set', { destroy: [id] }]]);
+				console.log(`Dossier « ${dossier} » et ses ${ids.length} mails fictifs supprimés.`);
+			}
 		}
 	}
 } finally {

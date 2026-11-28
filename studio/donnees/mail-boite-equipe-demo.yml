@@ -1,0 +1,107 @@
+# Boîte d'équipe de démo de Twake Mail : mails fictifs importés par JMAP (Email/import) dans la boîte de réception de la
+# boîte d'équipe de l'espace Space « Démo Academy » (space-demo-academy@linagora.com, créée par Twake avec l'espace, dont
+# Michel est le seul membre permanent). Aucun mail n'est envoyé ni reçu. Expéditeurs fictifs (RFC 2606).
+# Accord de Michel le 2026-11-28 (vidéo « Travailler dans une boîte partagée »). Le compte qui importe doit être membre
+# de l'espace : le compte de démo l'est le temps des prises (ajouté puis retiré depuis le studio de Michel).
+# Une langue à la fois dans la boîte : importer fr, tourner, retirer fr, importer en, tourner. Les mails peuvent rester.
+# STUDIO_COMPTE=demo npm run donnees -- importer|retirer mail-boite-equipe-demo --langue fr|en
+# Le retrait ne supprime que des mails de démo (expéditeurs fictifs), jamais la boîte d'équipe.
+boite_equipe: space-demo-academy@linagora.com
+messages:
+  - de: { nom: Sophie Lefèvre, email: sophie.lefevre@example.org }
+    il_y_a: 1h
+    lu: false
+    sujet: { fr: Question sur la facture du projet Horizon, en: Question about the Horizon project invoice }
+    corps:
+      fr: |
+        Bonjour à toute l'équipe,
+
+        La facture du mois de novembre pour le projet Horizon ne mentionne pas le numéro de commande.
+        Pouvez-vous m'envoyer une version corrigée ?
+
+        Merci,
+        Sophie Lefèvre
+      en: |
+        Hello team,
+
+        The November invoice for the Horizon project does not show the purchase order number.
+        Could you send me a corrected version?
+
+        Thank you,
+        Sophie Lefèvre
+  - de: { nom: Karim Haddad, email: karim.haddad@example.org }
+    il_y_a: 4h
+    lu: false
+    sujet: { fr: Rendez-vous pour le lancement du projet Horizon, en: Meeting for the Horizon project launch }
+    corps:
+      fr: |
+        Bonjour,
+
+        Je souhaiterais organiser la réunion de lancement du projet Horizon la semaine prochaine.
+        Quels créneaux vous conviendraient ?
+
+        Bien cordialement,
+        Karim Haddad
+      en: |
+        Hello,
+
+        I would like to organise the Horizon project launch meeting next week.
+        Which slots would suit you?
+
+        Kind regards,
+        Karim Haddad
+  - de: { nom: Léa Moreau, email: lea.moreau@example.net }
+    il_y_a: 1j
+    lu: true
+    sujet: { fr: Inscription à l'atelier utilisateurs, en: Registration for the user workshop }
+    corps:
+      fr: |
+        Bonjour,
+
+        Je voudrais inscrire deux personnes de mon service à l'atelier utilisateurs du projet Horizon.
+        Reste-t-il des places ?
+
+        Léa Moreau
+      en: |
+        Hello,
+
+        I would like to register two people from my department for the Horizon project user workshop.
+        Are there any places left?
+
+        Léa Moreau
+  - de: { nom: Julien Bernard, email: julien.bernard@example.com }
+    il_y_a: 2j
+    lu: true
+    sujet: { fr: Maquettes du projet Horizon, en: Horizon project mock-ups }
+    corps:
+      fr: |
+        Bonjour l'équipe,
+
+        Les maquettes des nouveaux écrans du projet Horizon sont prêtes. Je vous les présente jeudi.
+
+        À bientôt,
+        Julien
+      en: |
+        Hello team,
+
+        The mock-ups of the new Horizon project screens are ready. I will present them on Thursday.
+
+        See you soon,
+        Julien
+  - de: { nom: Camille Martin, email: camille.martin@example.com }
+    il_y_a: 3j
+    lu: true
+    sujet: { fr: Merci pour la présentation de mardi, en: Thank you for Tuesday's presentation }
+    corps:
+      fr: |
+        Bonjour à tous,
+
+        Merci pour la présentation du projet Horizon mardi. Mes questions sont dans le dossier partagé du projet.
+
+        Camille
+      en: |
+        Hello everyone,
+
+        Thank you for presenting the Horizon project on Tuesday. My questions are in the project's shared folder.
+
+        Camille
