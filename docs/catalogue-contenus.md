@@ -46,13 +46,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 ### Mail
 - 🎬 **Premiers pas : prise en main de Twake Mail** (prévue) — l'écran, rédiger, répondre et transférer, rechercher (CNB diapos 4-10, vidéo « Rédiger, répondre, transférer ») ⓡ
 - ✅ Activer un message d'absence · ✅ Créer des signatures multiples · ✅ Rédiger un e-mail avec l'assistant IA
-- 📄🎬 Rechercher des messages (recherche multicritère, filtres pièces jointes et dates — CNB) ⓡ
-- 📄🎬 Organiser ses dossiers (créer, déplacer, renommer, masquer — CNB + vidéo) ⓡ
-- 📄🎬 Configurer des règles de tri (prévue — CNB + vidéo) ⓡ
-- 📄🎬 Favoris et filtres (CNB + vidéo) ⓡ
-- 📄🎬 Transférer ses mails vers une autre adresse (CNB + vidéo) ⓡ
-- 📄 Changer la langue (CNB + vidéo ; le Mail suit la langue du compte Twake) ⓡ
-- 📄🎬 Déléguer sa boîte aux lettres (prévue — V7) ⓡ · Travailler dans une boîte partagée (prévue — V7) ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Rechercher des messages · Mettre en favori et filtrer ses messages · Organiser ses dossiers · Configurer des règles de tri · Transférer ses mails vers une autre adresse · Déléguer sa boîte aux lettres (tout le parcours, délégué = compte de démo) · Travailler dans une boîte partagée · Changer la langue de Twake Mail. Vidéos à tourner : recherche, règles de tri, transfert, délégation, boîte partagée.
 
 ### Contacts
 - 🎬 **Premiers pas : découvrir Twake Contacts** ⓡ
