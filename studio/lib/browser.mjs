@@ -77,6 +77,8 @@ async function couperBulles(profileDir) {
 	const prefs = existsSync(fichier) ? JSON.parse(await readFile(fichier, 'utf8')) : {};
 	prefs.translate = { ...prefs.translate, enabled: false };
 	prefs.autofill = { ...prefs.autofill, profile_enabled: false };
+	// Correcteur orthographique coupé : ses soulignés rouges marqueraient le texte saisi pendant la prise (« Academy »).
+	prefs.browser = { ...prefs.browser, enable_spellchecking: false };
 	// Notifications refusées d'office : sans cela, Twake Space demande l'autorisation en cours de prise (bulle de
 	// Chromium « … souhaite afficher les notifications », vue dans un film du 2026-11-28).
 	prefs.profile = { ...prefs.profile, default_content_setting_values: { ...prefs.profile?.default_content_setting_values, notifications: 2 } };

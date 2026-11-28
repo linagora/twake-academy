@@ -90,6 +90,7 @@ test('traduction et saisie automatiques coupées dans le profil (leurs bulles ap
 		const prefs = JSON.parse(await lire(join(profileDir, 'Default', 'Preferences'), 'utf8'));
 		assert.equal(prefs.translate?.enabled, false);
 		assert.equal(prefs.autofill?.profile_enabled, false); // suggestions « Absent du bureau » sous les champs
+		assert.equal(prefs.browser?.enable_spellchecking, false); // soulignés rouges du correcteur sous le texte saisi
 		assert.equal(prefs.profile?.default_content_setting_values?.notifications, 2); // bulle « … souhaite afficher les notifications »
 	} finally {
 		await stopProcess(xvfb);
