@@ -67,14 +67,12 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Drive
 - 🎬 **Premiers pas : prise en main de Twake Drive** — Mon disque, ajouter des fichiers, Partagés avec moi, corbeille (CNB + vidéo) ⓡ
-- 📄🎬 Partager un dossier et y laisser déposer des documents (écriture, lien pour un interlocuteur externe — CNB diapos 9-12) ⓡ
-- 📄🎬 Partager par lien sécurisé (prévue) ⓡ
-- 📄🎬 Synchroniser ses fichiers sur l'ordinateur (prévue — Twake Desktop, captures déjà faites sur le Mac de Michel)
-- 📄 Retrouver un fichier supprimé (corbeille — CNB) ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Partager un dossier et y laisser déposer des documents · Partager un fichier par lien sécurisé · Retrouver un fichier supprimé · Retrouver une version précédente. Vidéos à tourner (sauf la corbeille, sans vidéo).
+- 📄 Synchroniser ses fichiers sur l'ordinateur (Twake Desktop) : page écrite, en brouillon jusqu'aux captures de la séance sur le Mac (écran de connexion, choix du dossier, panneau en anglais).
 
 ### OnlyOffice
 - 🎬 **Premiers pas : créer et modifier un document dans le Drive** ⓡ
-- 📄🎬 Coéditer un document à plusieurs (prévue) ⓡ · Travailler sur l'ordinateur avec OnlyOffice Desktop (page existante) ⓡ
+- ✅ Pages publiées le 2026-11-28 : Coéditer un document à plusieurs · Résumer un document avec Scribe · Travailler sur l'ordinateur avec OnlyOffice Desktop (captures Mac existantes ; la version anglaise attend la séance sur le Mac). Vidéos à tourner.
 
 ### Chat
 - 🎬 **Premiers pas : découvrir Twake Chat** ⓡ
@@ -122,7 +120,7 @@ Chaque page module a désormais une section « Les fonctionnalités » / « Feat
 
 Total : 52 vidéos de module, dont les 12 « Premiers pas », publiées sur YouTube en FR et en EN (2026-11-22) ; 40 restent à produire, en FR et en EN. S'y ajoutent les 3 vidéos des pages action de Mail et la présentation générale (publiées), et les 5 guides transverses.
 
-Non capturées faute de données de démo sûres : la recherche de Drive et de Contacts (résultats réels), la corbeille de Drive, la liste des assistants de Twake AI (un nom de client), la fenêtre de partage de Docs (adresse de Michel).
+Non capturées faute de données de démo sûres : la recherche de Drive (résultats réels), la liste des assistants de Twake AI (un nom de client), la fenêtre de partage de Docs (adresse de Michel).
 
 ## Volume
 
