@@ -1,0 +1,72 @@
+# Visio › Obtenir le compte rendu IA d'une réunion : réunion instantanée (éphémère, Michel seul) avec la webcam factice.
+# Les panneaux de transcription sont seulement montrés : « Commencer à transcrire la réunion » n'est jamais cliqué (la
+# transcription crée un document sur studio.linto.ai, auquel le studio n'a pas accès pour le supprimer ; relevé du
+# 2026-11-28). Libellés relevés le 2026-11-28. Visio suit sa propre langue : la passer en anglais avant la prise anglaise,
+# puis la remettre en français.
+id: visio/compte-rendu-ia
+url: https://mmaudet-visio.twake.linagora.com/
+titre: { fr: Obtenir le compte rendu IA d’une réunion, en: Get AI-generated meeting minutes }
+page: { fr: /fr/modules/visio/compte-rendu-ia/, en: /en/modules/visio/compte-rendu-ia/ }
+apercu: apres
+camera_factice: out/camera/webcam-visio.mjpeg
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - action: cliquer
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+  - action: cliquer
+    cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: outils
+    titre: { fr: Ouvrez les outils de réunion, en: Open the meeting tools }
+    voix:
+      fr: Pendant la réunion, ouvrez les outils de réunion.
+      en: During the meeting, open the meeting tools.
+    action: cliquer
+    cible: { role: button, name: { fr: Afficher les outils de réunion, en: Show more tools } }
+    capture: { fichier: 01-outils.png, apres: true, zone: [960, 48, 960, 1032], encadre: { role: button, name: { fr: Transcrire après la réunion, en: Transcribe after the meeting }, exact: false } }
+    duree: 3
+  - id: apres
+    titre: { fr: Transcrire après la réunion, en: Transcribe after the meeting }
+    voix:
+      fr: Choisissez Transcrire après la réunion. La transcription sera envoyée à l'organisateur.
+      en: Choose Transcribe after the meeting. The transcript will be sent to the organizer.
+    action: cliquer
+    cible: { role: button, name: { fr: Transcrire après la réunion, en: Transcribe after the meeting }, exact: false }
+    capture: { fichier: 02-transcrire-apres.png, apres: true, zone: [960, 48, 960, 1032] }
+    duree: 4
+  - id: commencer
+    titre: { fr: Lancez la transcription, en: Start the transcription }
+    voix:
+      fr: Choisissez la langue et le type de compte rendu, puis lancez la transcription.
+      en: Choose the language and the type of summary, then start the transcription.
+    # Montré, jamais cliqué. Pas de capture : le bouton reste en partie sous le bas du panneau.
+    action: montrer
+    cible: { role: button, name: { fr: Commencer à transcrire la réunion, en: Start transcribing the meeting } }
+    duree: 4
+  - id: retour
+    titre: { fr: Ou transcrivez en direct, en: Or transcribe live }
+    voix:
+      fr: Pour des sous-titres pendant la réunion, revenez aux outils et choisissez Transcrire en direct.
+      en: For captions during the meeting, go back to the tools and choose Transcribe live.
+    action: cliquer
+    cible: { role: button, name: { fr: Retour aux outils de réunion, en: Back }, exact: false }
+    duree: 2
+  - id: direct
+    titre: { fr: Ou transcrivez en direct, en: Or transcribe live }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Transcrire en direct, en: Transcribe live }, exact: false }
+    capture: { fichier: 03-transcrire-direct.png, apres: true, zone: [960, 48, 960, 1032] }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    si: { role: button, name: { fr: Quitter, en: Leave } }

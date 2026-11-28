@@ -1,0 +1,47 @@
+---
+title: Obtenir le compte rendu IA d’une réunion
+description: Faire transcrire une réunion par l’IA et en recevoir la transcription et le compte rendu à la fin.
+audience: public
+sidebar:
+  order: 1
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Compte rendu IA d’une réunion", en: "AI-generated meeting minutes" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : Afficher les outils de réunion › Transcrire après la réunion › Commencer à transcrire la réunion · environ 1 minute.
+
+<Steps>
+
+1. Pendant la réunion, cliquez sur **Afficher les outils de réunion** : le bouton aux trois formes, en bas à droite de l’écran. Le panneau **Outils de réunion** s’ouvre.
+
+   ![Une réunion de démonstration avec le panneau Outils de réunion ouvert à droite, l’entrée Transcrire après la réunion encadrée au-dessus de Transcrire en direct et Enregistrer](./01-outils.png "Les outils de réunion")
+
+2. Choisissez **Transcrire après la réunion** : la réunion est enregistrée et transcrite une fois terminée. Le panneau précise qu’un nouveau document sera créé sur studio.linto.ai et que la transcription sera envoyée à l’organisateur de la réunion.
+
+   ![Le panneau Transcrire après la réunion : document créé sur studio.linto.ai, transcription envoyée à l’organisateur, langue parlée, compte rendu à la fin de la réunion et ses types](./02-transcrire-apres.png "Transcrire après la réunion")
+
+3. Choisissez la **Langue parlée** (**Détection automatique** par défaut).
+
+4. Laissez cochée la case **Compte rendu à la fin de la réunion** et choisissez le **Type de compte rendu** : **Compte rendu**, **Points clés**, **Tableau de suivi**, **Brief commercial** ou **Note technique**. Cochez au besoin **Partager avec les participants** et **Enregistrer aussi la vidéo**.
+
+5. Cliquez sur **Commencer à transcrire la réunion**, en bas du panneau.
+
+6. [À COMPLÉTER : ce que voient les participants pendant la transcription, puis la transcription et le compte rendu reçus après la réunion.]
+
+</Steps>
+
+## Transcrire en direct
+
+**Transcrire en direct**, dans le même panneau, affiche des sous-titres pendant la réunion, dans la langue détectée automatiquement. **Traduire en** ajoute jusqu’à deux langues de traduction, et **Résumé de rattrapage** montre à chaque participant qui arrive un résumé de ce qu’il a manqué. Le compte rendu de fin de réunion se règle comme ci-dessus ; **Démarrer la transcription** lance le tout.
+
+![Le panneau Transcrire en direct : langues de traduction, résumé de rattrapage et compte rendu à la fin de la réunion](./03-transcrire-direct.png "Transcrire en direct")
+
+:::tip[Bon à savoir]
+La langue de vos réunions se règle aussi dans **Plus d’options › Paramètres**, onglet **Transcription** (**Langue de la réunion**). Dans **Commandes de l’organisateur**, la rubrique **Permissions d’enregistrement** décide qui peut lancer enregistrements et transcriptions.
+:::

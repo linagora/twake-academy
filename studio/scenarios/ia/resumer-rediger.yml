@@ -1,0 +1,98 @@
+# Assistant IA › Résumer et rédiger avec l'IA : une conversation par prise, sur un compte rendu fictif (projet Horizon des
+# données de démo), Drive retiré de la question : la réponse ne puise dans aucun fichier. La conversation est supprimée
+# après la prise (la liste des conversations, aux titres réels, est retirée de l'affichage pendant la prise ; règle
+# validée par Michel le 2026-11-21, voir premiers-pas.yml) : son titre commence par « Résume ce compte rendu » /
+# « Summarize these minutes ». Libellés relevés le 2026-11-28.
+id: ia/resumer-rediger
+url: https://mmaudet-assistant.twake.linagora.com/
+titre: { fr: Résumer et rédiger avec l’IA, en: Summarize and write with AI }
+page: { fr: /fr/modules/ia/resumer-rediger/, en: /en/modules/ia/resumer-rediger/ }
+apercu: resume
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[class*="sidebar-conversations"]'
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+    delai: 40
+  - { action: attendre, secondes: 4 }
+etapes:
+  - id: nouveau
+    titre: { fr: Ouvrez une conversation, en: Start a conversation }
+    voix:
+      fr: Dans Twake AI, cliquez sur Nouveau chat.
+      en: In Twake AI, click New chat.
+    action: cliquer
+    cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+    capture: { fichier: 01-nouveau-chat.png, zone: [0, 48, 640, 360] }
+    duree: 3
+  - id: drive
+    titre: { fr: Retirez le Drive, en: Remove the Drive }
+    voix:
+      fr: Pour travailler sur votre propre texte, retirez le Drive de la question.
+      en: To work on your own text, remove the Drive from the question.
+    zoom: false
+    # Croix de la puce « Drive » (svg « Retirer le dossier » / « Remove folder », sans rôle exploitable).
+    action: cliquer
+    cible: { rect: [783, 931, 24, 24] }
+    capture: { fichier: 02-retirer-drive.png, zone: [660, 880, 840, 200] }
+    duree: 3
+  - id: texte
+    titre: { fr: Collez votre texte, en: Paste your text }
+    voix:
+      fr: Écrivez votre demande, suivie du texte à résumer, puis appuyez sur Entrée.
+      en: Write your request, followed by the text to summarize, then press Enter.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Demander à Twake AI, en: Ask Twake AI } }
+    texte:
+      fr: "Résume ce compte rendu en trois points : Comité de pilotage du projet Horizon, 1er décembre. La migration des boîtes aux lettres est presque terminée ; les derniers comptes seront migrés le 15 décembre. La formation des référents aura lieu le 4 décembre en salle Atlas. Le budget reste dans l’enveloppe prévue. Deux applications métier doivent encore être testées avec le nouvel agenda. Prochain comité le 15 décembre."
+      en: "Summarize these minutes in three points: Horizon project steering committee, 1 December. The mailbox migration is almost complete; the last accounts will be migrated on 15 December. Training for key users will take place on 4 December in the Atlas room. The budget remains within the planned envelope. Two business applications still need to be tested with the new calendar. Next committee on 15 December."
+    capture: { fichier: 03-demande.png, apres: true, zone: [660, 760, 840, 320] }
+    duree: 4
+  - id: envoyer
+    titre: { fr: Collez votre texte, en: Paste your text }
+    suite: true
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: resume
+    titre: { fr: Le résumé, en: The summary }
+    voix:
+      fr: Twake AI résume le texte en quelques secondes.
+      en: Twake AI summarizes the text in a few seconds.
+    action: attendre
+    secondes: 25
+    capture: { fichier: 04-resume.png, apres: true, zone: [660, 48, 840, 1032] }
+    duree: 4
+  - id: rediger
+    titre: { fr: Faites-le rédiger, en: Have it write }
+    voix:
+      fr: Demandez-lui ensuite de rédiger, par exemple un e-mail à l'équipe.
+      en: Then ask it to write, for example an e-mail to the team.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Demander à Twake AI, en: Ask Twake AI } }
+    texte:
+      fr: Rédige un court e-mail à l’équipe pour annoncer la date de la formation.
+      en: Write a short e-mail to the team announcing the training date.
+    duree: 3
+  - id: envoyer-2
+    titre: { fr: Faites-le rédiger, en: Have it write }
+    suite: true
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: email
+    titre: { fr: Le texte rédigé, en: The written text }
+    voix:
+      fr: Relisez le texte proposé, puis copiez-le là où vous en avez besoin.
+      en: Review the suggested text, then copy it wherever you need it.
+    action: attendre
+    secondes: 25
+    capture: { fichier: 05-email.png, apres: true, zone: [660, 48, 840, 1032] }
+    duree: 4
+remise_en_etat: []

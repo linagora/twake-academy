@@ -1,0 +1,38 @@
+# Visio › Animer un webinar avec sous-groupes : réunion instantanée (éphémère, Michel seul) avec la webcam factice. Seules
+# les commandes de l'organisateur sont montrées, sans rien changer. Les sous-groupes n'apparaissent nulle part dans
+# l'interface relevée le 2026-11-28 (menus Plus d'options, outils, participants, commandes de l'organisateur).
+# Visio suit sa propre langue : la passer en anglais avant la prise anglaise, puis la remettre en français.
+id: visio/webinar-sous-groupes
+url: https://mmaudet-visio.twake.linagora.com/
+titre: { fr: Animer un webinar avec sous-groupes, en: Run a webinar with breakout rooms }
+page: { fr: /fr/modules/visio/webinar-sous-groupes/, en: /en/modules/visio/webinar-sous-groupes/ }
+apercu: commandes
+camera_factice: out/camera/webcam-visio.mjpeg
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - action: cliquer
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+  - action: cliquer
+    cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: commandes
+    titre: { fr: Les commandes de l’organisateur, en: Host controls }
+    voix:
+      fr: En tant qu'organisateur, ouvrez vos commandes pour modérer la réunion et en régler l'accès.
+      en: As the organizer, open your controls to moderate the meeting and set who can join.
+    action: cliquer
+    cible: { role: button, name: { fr: Afficher l'admin, en: Open admin } }
+    capture: { fichier: 01-commandes-organisateur.png, apres: true, zone: [960, 48, 960, 1032] }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    si: { role: button, name: { fr: Quitter, en: Leave } }

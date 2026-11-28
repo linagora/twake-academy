@@ -1,0 +1,83 @@
+# Visio › Flouter ou remplacer son arrière-plan : réunion instantanée (éphémère, Michel seul) avec la webcam factice
+# (donnees/visio-camera.md). Le flou léger est activé puis retiré par la remise en état, qui vérifie que les deux boutons
+# de flou sont de nouveau proposés : l'état du flou est gardé par le navigateur du studio d'une réunion à l'autre.
+# Aucune image personnelle n'est ajoutée ; les suggestions sont seulement montrées. Libellés relevés le 2026-11-28.
+# Visio suit sa propre langue (réunion › Paramètres › Général › Langue de l'application), pas celle du compte : la passer
+# en anglais avant la prise anglaise, puis la remettre en français.
+id: visio/arriere-plan
+url: https://mmaudet-visio.twake.linagora.com/
+titre: { fr: Flouter ou remplacer son arrière-plan, en: Blur or replace your background }
+page: { fr: /fr/modules/visio/arriere-plan/, en: /en/modules/visio/arriere-plan/ }
+apercu: flou
+camera_factice: out/camera/webcam-visio.mjpeg
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - action: cliquer
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+  - action: cliquer
+    cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: options
+    titre: { fr: Ouvrez les options, en: Open the options }
+    voix:
+      fr: Pendant la réunion, cliquez sur Plus d'options.
+      en: During the meeting, click More Options.
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'options, en: More Options } }
+    capture: { fichier: 01-plus-options.png, zone: [520, 900, 880, 180] }
+    duree: 3
+  - id: effets
+    titre: { fr: Arrière-plans et effets, en: Backgrounds and effects }
+    voix:
+      fr: Choisissez Arrière-plans et effets.
+      en: Choose Backgrounds and Effects.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Arrière-plans et effets, en: Backgrounds and Effects } }
+    capture: { fichier: 02-arriere-plans-effets.png, marge: 160 }
+    duree: 3
+  - id: flou
+    titre: { fr: Floutez l’arrière-plan, en: Blur your background }
+    voix:
+      fr: Choisissez l'une des deux intensités de flou. L'effet s'applique aussitôt.
+      en: Choose one of the two blur strengths. The effect applies at once.
+    action: cliquer
+    cible: { role: button, name: { fr: Flouter l'arrière-plan, en: Slightly blur your background } }
+    capture: { fichier: 03-flou.png, apres: true, zone: [0, 48, 1920, 1032] }
+    duree: 4
+  - id: images
+    titre: { fr: Ou choisissez une image, en: Or pick an image }
+    voix:
+      fr: Vous pouvez aussi remplacer l'arrière-plan par une suggestion, ou par votre propre image.
+      en: You can also replace your background with a suggestion, or with your own image.
+    action: montrer
+    cible: { role: button, name: { fr: "Remplacer votre arrière plan : Salle de réunion", en: "Replace your background: Meeting room" } }
+    capture:
+      fichier: 04-images.png
+      zone: [1520, 48, 400, 1032]
+      englobe:
+        - { role: button, name: { fr: Sélectionnez une image à utiliser comme arrière-plan, en: Select an image file to use as a personal background } }
+        - { role: button, name: { fr: "Remplacer votre arrière plan : Comptoir de café", en: "Replace your background: Coffee counter" } }
+    duree: 4
+remise_en_etat:
+  # Le bouton du flou choisi change de nom une fois actif : on retire le flou, puis on vérifie que les deux boutons
+  # d'activation sont de nouveau là.
+  - action: cliquer
+    cible: { role: button, name: { fr: Désactiver le flou, en: Disable blur } }
+    si: { role: button, name: { fr: Désactiver le flou, en: Disable blur } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Flouter l'arrière-plan, en: Slightly blur your background } }
+    si: { role: button, name: { fr: Masquer les effets (Échap), en: Hide Backgrounds and Effects (Escape) } }
+  - action: verifier
+    cible: { role: button, name: { fr: Flouter encore plus l'arrière-plan, en: Blur your background } }
+    si: { role: button, name: { fr: Masquer les effets (Échap), en: Hide Backgrounds and Effects (Escape) } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    si: { role: button, name: { fr: Quitter, en: Leave } }

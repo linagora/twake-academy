@@ -1,0 +1,47 @@
+---
+title: Create your own assistant
+description: Give an AI assistant a name, instructions and, if needed, files from your Drive, for answers suited to your work.
+audience: public
+sidebar:
+  order: 2
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Créer son propre assistant", en: "Create your own assistant" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: Assistant › Create Assistant · about 2 minutes.
+
+<Steps>
+
+1. In Twake AI, click **Assistant**, in the left pane: the list of your assistants appears. Click **Create Assistant**.
+
+   ![The Assistant menu open in the left pane of Twake AI, with the Create Assistant entry highlighted below the list of assistants](./01-creer.png "Create an assistant")
+
+2. Give your assistant a **Name**, then, under **Instructions**, describe its role and how it should answer.
+
+   ![The Create Assistant window, with the name “Academy demo” entered and the Instructions field, filled in, highlighted](./02-nom-instructions.png "Name the assistant and give it instructions")
+
+3. If you wish, add a picture with **Avatar (optional)** and, under **Knowledge Base (optional)**, files from your Drive with **From Drive**. Then click **Next**.
+
+4. Choose the AI model. **Twake**, selected by default, is the AI assistant integrated into Twake, letting you work on your data without ever letting it leave your workplace. The window also offers Google, OpenAI, Mistral AI and **Add custom provider**.
+
+   ![The second step of the Create Assistant window: the Twake model, highlighted and ticked, then Google, OpenAI, Mistral AI and Add custom provider](./03-modele.png "Choose the AI model")
+
+5. Click **Create**. Your assistant is selected at once: the home page shows its name.
+
+   ![The Twake AI home page with the title “Your Academy demo assistant” highlighted, above the shortcuts](./04-pret.png "The assistant is ready")
+
+6. The **Assistant** menu now lists your assistant: click a name to switch from one assistant to another.
+
+   ![The Assistant menu with the Academy demo assistant, highlighted and ticked, above Twake Agent and Create Assistant](./05-liste.png "The assistant in the list")
+
+</Steps>
+
+:::tip[Good to know]
+In the **Assistant** menu, hover over an assistant: the pencil (**Edit**) edits it, the bin (**Delete**) deletes it, after confirmation, for good. If you give it a knowledge base, its conversations may reveal some or all of the uploaded files.
+:::

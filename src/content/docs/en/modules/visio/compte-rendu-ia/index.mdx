@@ -1,0 +1,47 @@
+---
+title: Get AI-generated meeting minutes
+description: Have AI transcribe a meeting and receive the transcript and the minutes when it ends.
+audience: public
+sidebar:
+  order: 1
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Compte rendu IA d’une réunion", en: "AI-generated meeting minutes" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: Show more tools › Transcribe after the meeting › Start transcribing the meeting · about 1 minute.
+
+<Steps>
+
+1. During the meeting, click **Show more tools**: the button with three shapes, at the bottom right of the screen. The **More tools** panel opens.
+
+   ![A demo meeting with the More tools panel open on the right, the Transcribe after the meeting entry highlighted above Transcribe live and Record](./01-outils.png "The meeting tools")
+
+2. Choose **Transcribe after the meeting**: the meeting is recorded and transcribed once it ends. The panel states that a new document will be created on studio.linto.ai and that the transcript will be sent to the meeting organizer.
+
+   ![The Transcribe after the meeting panel: document created on studio.linto.ai, transcript sent to the organizer, spoken language, summary at the end of the meeting and its types](./02-transcrire-apres.png "Transcribe after the meeting")
+
+3. Choose the **Spoken language** (**Automatic detection** by default).
+
+4. Leave **Summary at the end of the meeting** ticked and choose the **Type of summary**: minutes, key points, action log, sales brief or technical note. If needed, tick **Share with the participants** and **Also record the video**.
+
+5. Click **Start transcribing the meeting**, at the bottom of the panel.
+
+6. [À COMPLÉTER: what participants see during the transcription, then the transcript and minutes received after the meeting.]
+
+</Steps>
+
+## Transcribe live
+
+**Transcribe live**, in the same panel, shows live captions during the meeting, in the language detected automatically. **Translate into** adds up to two translation languages, and **Catch-up summary** shows each participant who arrives a summary of what they missed. The end-of-meeting summary is set as above; **Start transcribing** starts it all.
+
+![The Transcribe live panel: translation languages, catch-up summary and summary at the end of the meeting](./03-transcrire-direct.png "Transcribe live")
+
+:::tip[Good to know]
+You can also set the language of your meetings in **More Options › Settings**, **Transcription** tab (**Meeting language**). In **Host settings**, the recording permissions decide who can start recordings and transcriptions.
+:::
