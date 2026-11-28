@@ -1,0 +1,268 @@
+# OnlyOffice › Coéditer un document à plusieurs : le compte rendu du dossier de démo du Drive
+# (donnees/drive-dossier-demo.md), ouvert dans OnlyOffice, partagé en direct avec Michel, qui le coédite.
+# Libellés relevés le 2026-11-28 sur le compte de démo (Drive, OnlyOffice 9.4).
+#
+# Accord de Michel (2026-11-28) : le compte de démo partage le document avec lui (mmaudet@linagora.com), il reçoit
+# l'e-mail de partage. Pendant la prise, le studio de Michel (sans STUDIO_COMPTE, sous son verrou, pris après celui du
+# compte de démo) lit ce nouvel e-mail par JMAP sans rien afficher de sa boîte, ouvre le lien du document (page du
+# compte de démo, rien de son Drive) et y tape un texte de démo : son curseur et son nom apparaissent dans la vidéo.
+# Lancement des deux côtés : scratchpad du lot, outils/coedition.sh (voir le rapport du lot).
+# Son adresse est floutée partout où elle s'affiche (champ, suggestions, pastille, liste des personnes) ; aucune autre
+# personne de l'annuaire n'apparaît (seule l'adresse saisie est proposée). Jamais Entrée dans le champ.
+# Changements : le partage avec Michel, arrêté après la prise (defaire) et contrôlé ; le commentaire n'est jamais ajouté
+# (Annuler) ; le suivi des modifications n'est que montré. Le texte tapé par Michel est enregistré par OnlyOffice après
+# son départ : le document est remis à l'identique après la prise (contenu d'origine réimporté, anciennes versions
+# supprimées, empreinte contrôlée), hors du scénario, faute de pouvoir attendre l'enregistrement d'OnlyOffice ici.
+id: bureautique/coediter
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966
+  en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e
+titre: { fr: Coéditer un document à plusieurs, en: Co-edit a document together }
+page: { fr: /fr/modules/bureautique/coediter/, en: /en/modules/bureautique/coediter/ }
+apercu: coauteurs
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+masques:
+  # Adresse de Michel : champ de saisie, suggestions, pastille, personnes invitées (sauf « Vous »), messages furtifs.
+  - { css: '.MuiDialog-paper:has(input[type="email"]) input.MuiAutocomplete-input' }
+  - { css: '.MuiAutocomplete-popper' }
+  - { css: '.MuiAutocomplete-tag .MuiChip-label' }
+  - { css: 'div[class*="share-dialog-members-list"] li + li .MuiListItemText-root' }
+  - { css: '.MuiSnackbar-root' }
+  # Photo de Michel (pastille à côté de « Partagé », ligne de la personne invitée) : toute pastille MUI de la page.
+  - { css: '.MuiAvatar-root' }
+preparation:
+  - { action: aller }
+  - action: attendre
+    cible: { role: tab, name: { fr: Collaboration, en: Collaboration } }
+    delai: 60
+  - action: attendre
+    cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
+    delai: 30
+  # Bulle « Nouveau » d'OnlyOffice, puis panneau de Scribe refermé s'il s'est ouvert au chargement.
+  - { action: attendre, secondes: 6 }
+  - action: cliquer
+    cible: { role: button, name: OK }
+    si: { role: button, name: OK }
+  - action: cliquer
+    cible: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+    si: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: document
+    titre: { fr: Ouvrez le document, en: Open the document }
+    voix:
+      fr: Dans Twake Drive, cliquez sur le document, et il s'ouvre dans OnlyOffice.
+      en: In Twake Drive, click the document, and it opens in OnlyOffice.
+    action: montrer
+    cible: { rect: [560, 300, 800, 240] }
+    duree: 3
+  - id: partager
+    titre: { fr: Invitez vos coauteurs, en: Invite your co-authors }
+    voix:
+      fr: Pour inviter vos coauteurs, cliquez sur Partager, en haut à droite.
+      en: To invite your co-authors, click Share at the top right.
+    action: cliquer
+    cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
+    duree: 2
+  - id: adresse
+    titre: { fr: Invitez vos coauteurs, en: Invite your co-authors }
+    suite: true
+    voix:
+      fr: Saisissez l'adresse de chaque personne dans le champ Ajouter des contacts, puis choisissez-la dans la liste.
+      en: Enter each person's address in the Add contacts field, then pick it from the list.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Inviter des utilisateurs, en: Invite users } }
+    texte: mmaudet@linagora.com
+    delai: 15
+    duree: 2
+  - id: choisir
+    titre: { fr: Invitez vos coauteurs, en: Invite your co-authors }
+    suite: true
+    action: cliquer
+    # Michel : l'option porte son adresse, ou, une fois le partage accepté une première fois, son nom et l'adresse de son
+    # instance Twake (mmaudet.twake.linagora.com) : « mmaudet » ne désigne que lui.
+    cible: { css: '[role="option"]:has-text("mmaudet")' }
+    delai: 10
+    duree: 1
+  - id: role
+    titre: { fr: Invitez vos coauteurs, en: Invite your co-authors }
+    suite: true
+    voix:
+      fr: Gardez ensuite le rôle Éditeur, et cliquez sur Partager.
+      en: Then keep the Editor role and click Share.
+    action: montrer
+    cible: { role: button, name: { fr: Éditeur, en: Editor }, dans: { role: combobox } }
+    duree: 2
+  - id: envoyer
+    titre: { fr: Invitez vos coauteurs, en: Invite your co-authors }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: '.MuiDialog-paper:has(input[type="email"]) button:has-text("Partager"):not([disabled])', en: '.MuiDialog-paper:has(input[type="email"]) button:has-text("Share"):not([disabled])' } }
+    duree: 3
+  - id: invite
+    titre: { fr: Invitez vos coauteurs, en: Invite your co-authors }
+    suite: true
+    zoom: false
+    action: attendre
+    cible: { css: 'div[class*="share-dialog-members-list"] li + li' }
+    delai: 20
+    duree: 2
+  - id: fermer
+    titre: { fr: Invitez vos coauteurs, en: Invite your co-authors }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  # Un clic dans la marge grise de l'éditeur lui rend la main (sinon le clic suivant, sur l'onglet, peut se perdre).
+  - id: editeur
+    titre: { fr: Invitez vos coauteurs, en: Invite your co-authors }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { rect: [1500, 700, 20, 20] }
+    duree: 1
+  - id: collaboration
+    titre: { fr: L’onglet Collaboration, en: The Collaboration tab }
+    voix:
+      fr: Les outils du travail à plusieurs sont dans l'onglet Collaboration.
+      en: The tools for working together are in the Collaboration tab.
+    action: cliquer
+    cible: { role: tab, name: { fr: Collaboration, en: Collaboration } }
+    duree: 3
+  - id: mode
+    titre: { fr: Le mode de co-édition, en: The co-editing mode }
+    voix:
+      fr: Le mode de co-édition règle le partage des modifications. En mode Rapide, la co-édition se fait en temps réel et tout est enregistré automatiquement. En mode Strict, le bouton Enregistrer synchronise vos modifications et celles des autres.
+      en: The co-editing mode sets how changes are shared. In Fast mode, co-editing happens in real time and all changes are saved automatically. In Strict mode, the Save button syncs the changes you and others make.
+    action: cliquer
+    cible: { role: button, name: { fr: Mode de co-édition, en: Co-editing Mode } }
+    duree: 4
+  - id: fermer-mode
+    titre: { fr: Le mode de co-édition, en: The co-editing mode }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  - id: selection
+    titre: { fr: Commentez un passage, en: Comment on a passage }
+    voix:
+      fr: Pour commenter un passage, sélectionnez-le, puis cliquez sur Ajouter un commentaire.
+      en: To comment on a passage, select it, then click Add Comment.
+    # Double clic sur le mot « Décision » / « Decision », en tête du dernier paragraphe du compte rendu.
+    action: cliquer
+    double: true
+    cible: { rect: [676, 474, 40, 14] }
+    duree: 2
+  - id: commentaire
+    titre: { fr: Commentez un passage, en: Comment on a passage }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Ajouter un commentaire, en: Add Comment } }
+    duree: 2
+  - id: texte-commentaire
+    titre: { fr: Commentez un passage, en: Comment on a passage }
+    suite: true
+    voix:
+      fr: Saisissez votre commentaire, puis cliquez sur Ajouter.
+      en: Type your comment, then click Add.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Commentaire, en: Comment } }
+    texte: { fr: Peut-on préciser la date de la première vague ?, en: Can we confirm the date of the first wave? }
+    delai: 10
+    duree: 2
+  - id: ajouter
+    titre: { fr: Commentez un passage, en: Comment on a passage }
+    suite: true
+    action: montrer
+    cible: { role: button, name: { fr: Ajouter, en: Add } }
+    duree: 2
+  # Rien n'est ajouté : le commentaire est annulé.
+  - id: annuler
+    titre: { fr: Commentez un passage, en: Comment on a passage }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel } }
+    duree: 1
+  - id: suivi
+    titre: { fr: Suivez les modifications, en: Track changes }
+    voix:
+      fr: Pour garder la trace des changements, activez Suivi des modifications, et chaque modification est marquée.
+      en: To keep track of changes, turn on Track Changes, and each change is marked.
+    action: montrer
+    # Le bouton du ruban (index 0) ; la barre d'état en a deux autres.
+    cible: { role: button, name: { fr: Suivi des modifications, en: Track Changes }, index: 0 }
+    duree: 3
+  - id: accepter
+    titre: { fr: Suivez les modifications, en: Track changes }
+    suite: true
+    voix:
+      fr: Les boutons Précédente et Suivante passent d'une modification à l'autre ; Accepter la valide, Rejeter l'annule.
+      en: The Previous and Next buttons move from one change to the next. The Accept button keeps a change, and Reject undoes it.
+    action: montrer
+    cible: { role: button, name: { fr: Accepter, en: Accept } }
+    duree: 3
+  - id: coauteurs
+    titre: { fr: Travaillez ensemble, en: Work together }
+    voix:
+      fr: Vos coauteurs ouvrent le même document, et chacun voit les modifications des autres, en temps réel.
+      en: Your co-authors open the same document, and each one sees the others' changes, in real time.
+    action: montrer
+    cible: { rect: [600, 330, 760, 230] }
+    duree: 15
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel } }
+    si: { role: button, name: { fr: Annuler, en: Cancel } }
+  - action: touche
+    touche: Escape
+  - { action: attendre, secondes: 1 }
+  - action: touche
+    touche: Escape
+changements:
+  # Le partage du document avec Michel : arrêté (Partager › bouton de la personne invitée), puis contrôlé (personne
+  # invitée). Le contrôle est joué aussi avant la prise : un partage déjà présent arrête tout, sans y toucher.
+  - nom: { fr: le partage du compte rendu de démo avec Michel, en: the sharing of the demo minutes with Michel }
+    defaire:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
+      - action: attendre
+        cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
+        delai: 60
+      - { action: attendre, secondes: 6 }
+      - action: cliquer
+        cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
+      - action: attendre
+        cible: { css: '.MuiDialog-paper:has(input[type="email"])' }
+        delai: 20
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: 'div[class*="share-dialog-members-list"] li + li button.MuiIconButton-root', index: 0 }
+        si: { css: 'div[class*="share-dialog-members-list"] li + li button.MuiIconButton-root', index: 0 }
+      - { action: attendre, secondes: 6 }
+      - action: touche
+        touche: Escape
+    controle:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
+      - action: attendre
+        cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
+        delai: 60
+      - { action: attendre, secondes: 6 }
+      - action: cliquer
+        cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
+      - action: attendre
+        cible: { css: '.MuiDialog-paper:has(input[type="email"])' }
+        delai: 20
+      - { action: attendre, secondes: 4 }
+      - action: verifier
+        cible: { css: 'div[class*="share-dialog-members-list"] li + li' }
+        absent: true
+      - action: touche
+        touche: Escape
