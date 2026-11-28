@@ -10,11 +10,14 @@ Durée estimée : 2 h 30, divisible en deux séances (ordinateur, puis mobile).
 
 - SSH vers le Mac : fonctionne (macOS 27.2.1, utilisateur `mmaudet`, alias de clé d'hôte `mac-michel`).
 - ADB à travers le tunnel : fonctionne. Le Mac a adb 37.0.1, athena 37.0.3 : même protocole (1.0.41), compatibles. Le téléphone est un **Pixel 10 Pro Fold** (Android 17) : captures sur l'écran extérieur, téléphone plié (1080 × 2364, recadré en 1080 × 2140 comme les aperçus mobiles de Mail et Drive).
-- Xcode 27.2 installé, mais **aucun simulateur iOS téléchargé** : `xcodebuild -downloadPlatform iOS` ou Xcode › Settings › Components (plusieurs Go).
-- Parallels : `prlctl` présent, deux VM Windows 11 (« Windows 11 », en veille ; « Windows 11 (1) », arrêtée). Outlook classique reste à vérifier dans l'une d'elles.
+- Xcode 27.2 installé (simulateur : voir plus bas).
+- Parallels Desktop 27.1, `prlctl` présent.
 - Thunderbird 160.0 installé.
 - Le Mac a deux écrans (Retina 3024 × 1964 et un écran externe vertical 1080 × 1920) : ouvrir les logiciels sur l'écran intégré.
-- VNC : pas encore testé (fichier de mot de passe à créer).
+- **VNC** : le Partage d'écran de macOS 27 ne propose que les authentifications Apple (types 30, 33, 35, 36), pas le mot de passe VNC (type 2), alors que le fichier de mot de passe existe. Soit la case « Les utilisateurs VNC peuvent contrôler l'écran avec un mot de passe » n'est pas cochée, soit macOS 27 ne l'offre plus. `vncdo-mac` (dans `~/.local/bin`) force le type 2 dès que le Mac le propose (vncdotool choisirait sinon le type 30, qui demande le mot de passe du compte macOS : à refuser).
+- **Pilotage par SSH, sans VNC** : `screencapture -x -D 1` donne une capture native de l'écran intégré (3024 × 1964) ; `prlctl capture "Windows 11" --file …` celle de la VM (3024 × 1700) ; `cliclick` 5.1 est installé (`/opt/homebrew/bin/cliclick`) pour la souris et le clavier. Souris et clavier par SSH demandent l'autorisation « Accessibilité » pour `sshd-keygen-wrapper` (Réglages Système › Confidentialité et sécurité), le temps de la séance.
+- **VM à utiliser** : « Windows 11 » (lancée), Outlook classique présent (`C:\Program Files\Microsoft Office\root\Office16\OUTLOOK.EXE`). Commandes dans la VM : `prlctl exec "Windows 11" --current-user cmd /c …`.
+- **Simulateur iOS 27.2** : téléchargement lancé le 2026-11-28 (`xcodebuild -downloadPlatform iOS`, 8,32 Go, journal `/tmp/twake-academy-ios-runtime.log` sur le Mac).
 
 ## 1. À préparer avant (Michel)
 
@@ -152,7 +155,7 @@ Pour chaque logiciel : le français d'abord, puis l'anglais. Pour refaire en ang
 - Supprimer le mot de passe applicatif « Twake Academy séance ».
 - Supprimer le profil Thunderbird « Twake Academy », le profil Outlook « Twake Academy » et les deux iPhone simulés (`xcrun simctl delete`). Sur le Pixel, demander à Michel s'il garde le compte Twake Sync.
 - Pixel : `adb shell am broadcast -a com.android.systemui.demo -e command exit`, débogage USB coupé.
-- Mac : retirer la clé de la séance (`sed -i '' '/athena-twake-academy-seance/d' ~/.ssh/authorized_keys`), Partage d'écran par VNC et Session à distance désactivés, tunnel fermé, autorisation « Enregistrement de l'écran » retirée si elle a été accordée.
+- Mac : retirer la clé de la séance (`sed -i '' '/athena-twake-academy-seance/d' ~/.ssh/authorized_keys`), Partage d'écran par VNC et Session à distance désactivés, tunnel fermé, autorisations « Enregistrement de l'écran » et « Accessibilité » de `sshd-keygen-wrapper` retirées si elles ont été accordées.
 - Athena : `rm ~/.config/twake-academy-studio/mac-vnc.password`, `adb kill-server`.
 
 ## 7. Après la séance
