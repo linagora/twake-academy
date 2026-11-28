@@ -16,6 +16,8 @@ import Videos from '../../../../../../components/Videos.astro';
 
 **At a glance**: Settings › Delegation › **My delegates** › **Add** · about 1 minute.
 
+## Give access to your mailbox
+
 <Steps>
 
 1. In Twake Mail, click **Settings**: the gear icon at the top right of the message list.
@@ -30,14 +32,36 @@ import Videos from '../../../../../../components/Videos.astro';
 
    ![The Delegation page, My delegates tab: “No one has access yet”, with the Add button highlighted](./03-ajouter.png "Add a delegate")
 
-4. The **Delegate access** window opens: the person you choose gets full access to your mailbox. In **Email address**, type a colleague’s address, then click **Add**.
+4. The **Delegate access** window opens: the person you choose gets full access to your mailbox. In the **Email address** field, type a colleague’s address, then pick them in the suggestions.
 
-   ![The Delegate access window, with the Email address field highlighted, above Cancel and Add](./04-adresse.png "Enter the delegate’s address")
+   ![The Delegate access window, with the address twake-academy@linagora.com typed and the “twake academy” suggestion highlighted](./04-adresse.png "Choose the delegate")
 
-5. The person you add gets an email notification. They find your mailbox in the **Delegated to me** tab of their own settings, and can switch to it from their mailbox switcher.
+5. The address becomes a chip in the field. Click **Add**.
+
+   ![The Delegate access window, with the address as a chip and the Add button highlighted next to Cancel](./05-valider.png "Confirm")
+
+6. The delegate appears under **Who has access to me**. They get an email notification and find your mailbox in the **Delegated to me** tab of their own settings.
+
+   ![The Delegation page, with the delegate “twake academy” highlighted under Who has access to me; their address is removed from the display](./06-delegue.png "The new delegate")
+
+</Steps>
+
+## Remove a delegate’s access
+
+<Steps>
+
+1. Under **Who has access to me**, click the bin on the delegate’s row (**Remove the access of** followed by their name).
+
+   ![The row of the delegate “twake academy”, with the bin highlighted](./07-retirer.png "Remove access")
+
+2. The **Remove delegate access?** window reminds you that the person will no longer be able to view or manage your inbox, and that you can add them again at any time. Click **Remove access**.
+
+   ![The Remove delegate access? window, with the Remove access button highlighted next to Cancel](./08-confirmer.png "Confirm the removal")
+
+3. The page shows **No one has access yet** again.
 
 </Steps>
 
 :::tip[Good to know]
-Only people in your organization (the same email domain as yours) can be given access: for another address, Twake Mail shows a message and the **Add** button stays greyed out. To open a mailbox delegated to you, or a team mailbox, see [Work in a shared mailbox](/en/modules/mail/boite-partagee/). [TO BE COMPLETED: removing a delegate’s access]
+Only people in your organization (the same email domain as yours) can be given access: for another address, Twake Mail shows a message and the **Add** button stays greyed out. To open a mailbox delegated to you, or a team mailbox, see [Work in a shared mailbox](/en/modules/mail/boite-partagee/).
 :::
