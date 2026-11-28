@@ -143,7 +143,8 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 			// fichiers : le clic ouvre le sélecteur de fichiers du système, servi par Playwright (rien ne s'affiche à l'écran).
 			const choix = e.fichiers ? page.waitForEvent('filechooser', { timeout }) : null;
 			choix?.catch(() => {});
-			await page.mouse.click(pos.x, pos.y);
+			if (e.double) await page.mouse.dblclick(pos.x, pos.y);
+			else await page.mouse.click(pos.x, pos.y);
 			if (choix) await (await choix).setFiles(e.fichiers.map((f) => resolve(STUDIO_DIR, f)));
 			break;
 		}

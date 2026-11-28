@@ -815,3 +815,19 @@ test('aller recharge une adresse : un contrôle lit l’état après rechargemen
 		await context.close();
 	}
 });
+
+test('cliquer double : un double clic, que la page reçoit', async () => {
+	const { context, page } = await ouvrir();
+	await page.evaluate(() => {
+		const b = [...document.querySelectorAll('button')].find((x) => x.textContent === 'Paramètres');
+		b.addEventListener('dblclick', () => (document.body.dataset.double = 'oui'));
+	});
+	const s = await scenario();
+	s.etapes = [{ id: 'ouvrir', titre: 'Ouvrir', action: 'cliquer', double: true, cible: { role: 'button', name: 'Paramètres' }, duree: 0.2 }];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.double), 'oui');
+	} finally {
+		await context.close();
+	}
+});

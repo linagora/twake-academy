@@ -157,6 +157,13 @@ test('choisir demande une cible et le libellé de l’option', () => {
 	assert.ok(erreurs(valide.replace('remise_en_etat:', 'changements:\n  - { nom: x, controle: [{ action: choisir, cible: { css: select }, option: A }] }\nremise_en_etat:')).some((e) => e.includes('un contrôle ne modifie rien')));
 });
 
+test('double : booléen, seulement avec cliquer (double clic)', () => {
+	const avec = (l) => valide.replace('etapes:\n', `preparation:\n  - ${l}\netapes:\n`);
+	assert.deepEqual(erreurs(avec('{ action: cliquer, cible: { texte: Projet Horizon }, double: true }')), []);
+	assert.ok(erreurs(avec('{ action: cliquer, cible: { texte: Projet Horizon }, double: oui }')).some((e) => e.includes('double')));
+	assert.ok(erreurs(avec('{ action: montrer, cible: { texte: Projet Horizon }, double: true }')).some((e) => e.includes('double')));
+});
+
 test('suite : booléen, interdit sur la première étape', () => {
 	assert.deepEqual(erreurs(valide.replace('    action: saisir\n', '    suite: true\n    action: saisir\n')), []);
 	assert.ok(erreurs(valide.replace('    action: saisir\n', '    suite: oui\n    action: saisir\n')).some((e) => e.includes('suite')));

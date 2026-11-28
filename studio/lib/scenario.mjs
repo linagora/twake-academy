@@ -86,6 +86,8 @@ function etape(e, chemin, erreurs, filmee, anime) {
 		return;
 	}
 	cible(e.cible, `${chemin}.cible`, erreurs);
+	// double : double clic (un dossier du Drive s'ouvre au double clic, un clic simple le sélectionne).
+	if (e.double !== undefined && (e.action !== 'cliquer' || typeof e.double !== 'boolean')) erreurs.push(`${chemin}.double : true ou false attendu, avec cliquer seulement`);
 	if (e.action === 'saisir') texte(e.texte, `${chemin}.texte`, erreurs);
 	// coller : texte saisi d'un coup (adresse dans un champ de destinataire : pas de suggestion lettre après lettre).
 	if (e.coller !== undefined && (e.action !== 'saisir' || typeof e.coller !== 'boolean')) erreurs.push(`${chemin}.coller : true ou false, seulement pour saisir`);
