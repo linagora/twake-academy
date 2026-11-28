@@ -223,6 +223,38 @@ test('une cible coupée par le bas d’un panneau qui défile y est amenée avan
 	}
 });
 
+test('un clic qui ouvre une autre page (lien vers une autre application) ne fait pas échouer la prise', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	await page.evaluate(() => {
+		const lien = document.createElement('a');
+		lien.textContent = 'Revenir au dossier';
+		lien.href = `${location.href.split('?')[0]}?dossier`;
+		document.querySelector('main').prepend(lien);
+	});
+	s.masques = [{ css: '#message' }];
+	s.etapes = [
+		{ id: 'retour', titre: 'Retour', duree: 1, action: 'cliquer', cible: { role: 'link', name: 'Revenir au dossier' } },
+		{ id: 'dossier', titre: 'Dossier', duree: 1, action: 'attendre', cible: { role: 'button', name: 'Paramètres' } },
+	];
+	s.remise_en_etat = [];
+	try {
+		for (let i = 0; i < 3; i++) {
+			await page.goto(`${page.url().split('?')[0]}`);
+			await page.evaluate(() => {
+				const lien = document.createElement('a');
+				lien.textContent = 'Revenir au dossier';
+				lien.href = `${location.href.split('?')[0]}?dossier`;
+				document.querySelector('main').prepend(lien);
+			});
+			await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+			assert.match(page.url(), /\?dossier$/);
+		}
+	} finally {
+		await context.close();
+	}
+});
+
 test('capture.apres photographie l’écran une fois l’action faite', async () => {
 	const prendre = async (apres) => {
 		const { context, page } = await ouvrir();

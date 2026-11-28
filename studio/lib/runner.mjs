@@ -90,7 +90,13 @@ export async function masquer(page, masques, timeout) {
 			for (const l of m.index === undefined ? visibles : [choisir(visibles, m)].filter(Boolean)) boxes.push(await l.boundingBox({ timeout: 500 }).catch(() => null));
 		}
 	}
-	await page.evaluate(([b, c]) => { window.__kb?.setMasks(b); window.__kb?.setSelectors(c); }, [boxes.filter(Boolean), masquesCalque(masques)]);
+	const appliquer = () => page.evaluate(([b, c]) => { window.__kb?.setMasks(b); window.__kb?.setSelectors(c); }, [boxes.filter(Boolean), masquesCalque(masques)]);
+	await appliquer().catch(async (error) => {
+		// Le geste a ouvert une autre page (lien vers une autre application) : les masques s'appliquent à la nouvelle page.
+		if (!/Execution context was destroyed|navigat/i.test(error.message)) throw error;
+		await page.waitForLoadState('domcontentloaded').catch(() => {});
+		await appliquer();
+	});
 }
 
 async function deplacer(page, from, to, fluide) {
