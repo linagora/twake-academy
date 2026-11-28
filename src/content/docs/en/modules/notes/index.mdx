@@ -1,0 +1,78 @@
+---
+title: Twake Notes
+description: Personal and collaborative notes, stored in the Twake.ai Drive alongside your other documents.
+audience: public
+module: notes
+tagline: Your personal and collaborative note-taking application.
+tags: [Notes, Drive, Markdown]
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Premiers pas avec Twake Notes", en: "Getting started with Twake Notes" }
+sidebar:
+  order: 5
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
+
+<Videos />
+
+## Key points
+
+<Essentiel icones="document, dossier, ecrans, code">
+
+- **Essential formatting**: bold, underline, links, tables…
+- **Stored in the Drive**: each note is a Drive file, filed and found with your other documents.
+- **On all your devices**: edit your notes from all your devices.
+- **Shortcuts and Markdown**: to go faster, keyboard shortcuts and Markdown input.
+
+</Essentiel>
+
+## Overview
+
+Twake Notes is the Twake.ai note-taking application: an online text editor for your personal and collaborative notes. A note is a Drive file: it goes into your folders, is shared and found like your other documents.
+
+![The “Academy demo” demo note open in Twake Notes: a section heading, a three-item list and a sentence, with the toolbar at the bottom of the page](./apercu-web.png "A note in Twake Notes")
+
+:::note[Not to be confused with Docs]
+Twake Notes is the Twake.ai note editor. [Docs](/en/modules/docs/), the collaborative editor from La Suite numérique, is another service, also integrated into the Drive.
+:::
+
+## What do you want to do?
+
+<ModuleActions module="notes" />
+
+## Features
+
+Creating a note from the Drive has its own page, above. Twake Notes also lets you:
+
+### Format text
+
+The toolbar, at the bottom of the note, sets the paragraph style (**Normal text**, **Heading 1** to **Heading 6**, with their shortcuts **Ctrl+Alt+0** to **Ctrl+Alt+6**), applies bold or italic, aligns and colors text, and creates bulleted or numbered lists. **More formatting** adds underline, strikethrough, code, subscript, superscript and clear formatting.
+
+![The Twake Notes Text styles menu open above the toolbar: Normal text and Heading 1 to 6, with their keyboard shortcuts](./fonction-styles.png "Text styles")
+
+### Insert elements
+
+The toolbar inserts an **Action item**, a **Link**, an **Image**, a **Table**, a **Code snippet**, an **Info panel** or a **Quote**. The **Insert** menu (**+**) adds a **Date**, a **Decision**, a **Divider** or a **Status**.
+
+![The Twake Notes Insert menu open above the toolbar: Date, Decision, Divider and Status](./fonction-inserer.png "The Insert menu")
+
+### Share a note
+
+**Share**, at the top right of the note, shows who has access and **Generate a link** creates a sharing link.
+
+![The Share window of the “Academy demo” note: the Who has access? section, with you as owner, and the Generate a link button](./fonction-partager.png "Share a note")
+
+### Find your notes
+
+In the Twake Notes application, **Latest Notes** lists your notes with their update date, their location in the Drive and their sharing. **Add a note** creates a new one.
+
+![The Twake Notes Latest Notes page, with the Academy demo note filed in the Academy demo folder, and the Add a note button](./fonction-recentes.png "Latest notes")
+
+## Technologies used
+
+Twake Notes is built on the free software application Cozy Notes, published by LINAGORA under the AGPL-3.0 license. The editor relies on Atlaskit, Atlassian's library. Notes are stored by the Drive server (cozy-stack, AGPL-3.0 license), which enables their real-time collaborative editing; a note's file holds its Markdown export.
+
+Links: [Twake Notes source code](https://github.com/linagora/cozy-notes) · [notes documentation in cozy-stack](https://github.com/linagora/cozy-stack/blob/master/docs/notes.md)

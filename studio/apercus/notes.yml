@@ -1,0 +1,58 @@
+# Aperçu de Twake Notes pour la page module : la note de démo ouverte (donnees/notes-demo.md), ouverte depuis la liste
+# « Notes récentes » (ouverte par son adresse directe, la note n'affiche parfois pas le bouton Partager). Les autres notes
+# de la liste sont retirées de l'affichage. Notes suit la langue du compte Twake : l'aperçu anglais la bascule, puis la
+# remet en français.
+# Vues jouées le 2026-11-28 en français (apercu-web, fonction-styles) ; la liste des notes se charge parfois mal
+# (page vide) : relancer la vue. La fenêtre Partager (fonction-partager.png) n'est pas ici : elle affiche l'adresse
+# de l'instance de Michel, retirée par un script lors de la capture du 2026-11-28.
+id: notes
+page: modules/notes
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'main [role="button"]:has(a[href*="#/folder/"]):not(:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]))'
+    en: 'main [role="button"]:has(a[href*="#/folder/"]):not(:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]))'
+vues:
+  - fichier: apercu-web.png
+    url: https://mmaudet-notes.twake.linagora.com/
+    gestes:
+      - action: attendre
+        cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]) p', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]) p' } }
+        delai: 60
+      - action: cliquer
+        cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]) p', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]) p' } }
+      - { action: attendre, cible: { css: .ProseMirror }, delai: 40 }
+      - { action: attendre, cible: { role: button, name: { fr: Partager, en: Share } }, delai: 60, facultatif: true }
+    style: '::spelling-error { text-decoration: none !important; } ::grammar-error { text-decoration: none !important; }'
+    pause: 4
+  # Fonctionnalités de la page module : menus de la barre d'outils, ouverts puis refermés (rien n'est inséré).
+  - fichier: fonction-styles.png
+    url: https://mmaudet-notes.twake.linagora.com/
+    gestes:
+      - action: attendre
+        cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]) p', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]) p' } }
+        delai: 60
+      - action: cliquer
+        cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]) p', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]) p' } }
+      - { action: attendre, cible: { css: .ProseMirror }, delai: 40 }
+      - { action: cliquer, cible: { role: button, name: Font style } }
+    zone: [400, 540, 1120, 540]
+  - fichier: fonction-inserer.png
+    url: https://mmaudet-notes.twake.linagora.com/
+    gestes:
+      - action: attendre
+        cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]) p', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]) p' } }
+        delai: 60
+      - action: cliquer
+        cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]) p', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]) p' } }
+      - { action: attendre, cible: { css: .ProseMirror }, delai: 40 }
+      - { action: cliquer, cible: { role: button, name: { fr: Insertion Insertion, en: Insert Insert } } }
+    zone: [540, 800, 960, 280]
+  - fichier: fonction-recentes.png
+    url: https://mmaudet-notes.twake.linagora.com/
+    gestes:
+      - action: attendre
+        cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"])', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"])' } }
+        delai: 40
+    zone: [0, 0, 1920, 260]

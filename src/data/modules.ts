@@ -94,6 +94,15 @@ export const MODULES: Module[] = [
 		icon: '<path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
 	},
 	{
+		key: 'bigbluebutton',
+		name: { fr: 'BigBlueButton', en: 'BigBlueButton' },
+		product: { fr: 'BigBlueButton', en: 'BigBlueButton' },
+		color: '#5C940D',
+		tint: '#F4FCE3',
+		pill: '#D8F5A2',
+		icon: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+	},
+	{
 		key: 'ia',
 		name: { fr: 'Assistant IA', en: 'AI Assistant' },
 		product: { fr: 'Twake AI', en: 'Twake AI' },
@@ -119,6 +128,15 @@ export const MODULES: Module[] = [
 		tint: '#F3F0FF',
 		pill: '#DCD2FB',
 		icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+	},
+	{
+		key: 'notes',
+		name: { fr: 'Notes', en: 'Notes' },
+		product: { fr: 'Twake Notes', en: 'Twake Notes' },
+		color: '#B35C00',
+		tint: '#FFF9DB',
+		pill: '#FFEC99',
+		icon: '<path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5Z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/>',
 	},
 	{
 		key: 'grist',

@@ -130,7 +130,7 @@ export async function envoyer(chemin, { parametres = {}, metadonnees, contenu, t
 }
 
 const SITE = 'https://twake-academy.twake.app';
-const PRODUITS = { mail: 'Twake Mail', contacts: 'Twake Contacts', drive: 'Twake Drive', agenda: 'Twake Calendar', chat: 'Twake Chat', visio: 'Twake Visio', space: 'Twake Space', bureautique: 'OnlyOffice', ia: 'Twake AI', docs: 'Docs', grist: 'Grist', mcp: { fr: 'MCP Twake.ai', en: 'Twake.ai MCP' } };
+const PRODUITS = { mail: 'Twake Mail', contacts: 'Twake Contacts', drive: 'Twake Drive', agenda: 'Twake Calendar', chat: 'Twake Chat', visio: 'Twake Visio', space: 'Twake Space', bureautique: 'OnlyOffice', ia: 'Twake AI', docs: 'Docs', grist: 'Grist', mcp: { fr: 'MCP Twake.ai', en: 'Twake.ai MCP' }, bigbluebutton: 'BigBlueButton', notes: 'Twake Notes' };
 // Nom par langue quand le site en a deux (src/data/modules.ts, « product »).
 const produitDe = (id, langue) => {
 	const p = PRODUITS[id.split('/')[0]] ?? 'Twake.ai';

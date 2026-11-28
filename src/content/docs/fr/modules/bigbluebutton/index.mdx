@@ -1,0 +1,85 @@
+---
+title: BigBlueButton
+description: Webinars, formations et classes virtuelles jusqu’à 150 participants par défaut, avec sous-groupes et partage natif de présentations.
+audience: public
+module: bigbluebutton
+tagline: Hébergez facilement des centaines de participants avec des fonctionnalités professionnelles.
+tags: [Webinars, Sous-groupes, Navigateur]
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Premiers pas avec BigBlueButton", en: "Getting started with BigBlueButton" }
+sidebar:
+  order: 5
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
+
+<Videos />
+
+## L’essentiel
+
+<Essentiel icones="utilisateurs, couches, partage, ecrans">
+
+- **150 participants** : par défaut, et des centaines dans une seule salle si besoin.
+- **Sous-groupes** : discussions ciblées ou travail collaboratif : ateliers, exercices, brainstorming.
+- **Partage natif** : présentations, documents et vidéos partagés dans l’interface, sans partage d’écran.
+- **Multiplateforme** : tous les navigateurs.
+
+</Essentiel>
+
+## Aperçu
+
+BigBlueButton est le service de webinars de Twake.ai, idéal pour les présentations publiques, les formations et les écoles. C’est un système de webconférence au code source ouvert, conçu pour l’enseignement en ligne : chacun crée ses salles et ses sessions, ou rejoint celles des autres grâce à un lien court. Dans l’accueil de Twake.ai, l’application s’appelle **BBB**.
+
+![Une réunion BigBlueButton de démonstration : la présentation « Projet Horizon » au centre, la webcam du présentateur, la discussion publique et la liste des utilisateurs à gauche](./apercu-web.png "Une réunion BigBlueButton")
+
+:::tip[Twake Visio ou BigBlueButton ?]
+Pour une réunion d’équipe, [Twake Visio](/fr/modules/visio/) suffit. Pour un webinar, une formation ou un atelier en sous-groupes, choisissez BigBlueButton.
+:::
+
+## Que voulez-vous faire ?
+
+<ModuleActions module="bigbluebutton" />
+
+## Les fonctionnalités
+
+Animer un webinar avec sous-groupes a sa page, ci-dessus. BigBlueButton permet aussi de :
+
+### Préparer ses salles
+
+**+ Nouvelle salle** crée une salle, avec son propre lien. Sur la page de la salle, **Copier** copie ce lien pour inviter les participants et **Commencer la réunion** l’ouvre. L’onglet **Documents** reçoit à l’avance la présentation à projeter, **Accès** partage la salle avec d’autres utilisateurs (**+ Partager l’accès**) et **Enregistrements** retrouve les sessions enregistrées.
+
+![La page de la salle Démo Academy : boutons Copier et Commencer la réunion, onglets Enregistrements, Documents, Accès et Paramètres, et la présentation de démonstration chargée dans Documents](./fonction-salle.png "Une salle et sa présentation")
+
+### Régler l’accès
+
+L’onglet **Paramètres** renomme la salle, génère un code d’accès pour les auditeurs ou pour les modérateurs, et règle la salle : enregistrements permis, utilisateurs authentifiés seulement, approbation d’un modérateur pour entrer, démarrage par tout utilisateur, entrée de tous en tant que modérateurs, micros coupés à l’arrivée.
+
+![L’onglet Paramètres de la salle Démo Academy : nom de la salle, codes d’accès pour les auditeurs et les modérateurs, et les six réglages des utilisateurs](./fonction-parametres.png "Les paramètres d’une salle")
+
+### Présenter et faire participer
+
+Pendant la réunion, le bouton **+** (**Actions**) charge et gère les documents de présentation, lance un sondage ou un quiz, partage une vidéo externe, active une minuterie ou un chronomètre et partage une caméra comme contenu. La présentation s’annote avec les outils du tableau blanc.
+
+![Une réunion de démonstration avec le menu Actions ouvert : Charger/Gérer les documents de présentation, Lancer un sondage/quiz, Partager une vidéo externe, Activer la minuterie/le chronomètre et Partager la caméra en tant que contenu](./fonction-actions.png "Le menu Actions")
+
+### Gérer les participants
+
+La roue dentée de la liste des utilisateurs (**Gérer les utilisateurs**) coupe les micros de tous sauf le présentateur, règle les interactions et les accès, sauvegarde les noms des participants, crée les salles pour les groupes de travail et ouvre le **Tableau de bord d’activité des participants**.
+
+![Le menu Gérer les utilisateurs d’une réunion de démonstration : silence pour tous sauf le présentateur, gestion des interactions et des accès, sauvegarde des noms, salles pour les groupes de travail et tableau de bord d’activité](./fonction-utilisateurs.png "Gérer les participants")
+
+### Répartir en sous-groupes
+
+La fenêtre **Salles pour les groupes de travail** fixe le nombre de salles et leur durée, répartit les participants (glisser-déposer, **Affecter aléatoirement**, ou libre choix de chacun) et peut garder le tableau blanc et les notes partagées de chaque salle à sa fermeture.
+
+![La fenêtre Salles pour les groupes de travail : nombre de réunions, durée en minutes, options de choix et de capture, et la répartition des participants entre les salles](./fonction-sous-groupes.png "Les salles pour les groupes de travail")
+
+## Technologies utilisées
+
+- **BigBlueButton** : classe virtuelle open source, sous licence LGPL-3.0. Audio, vidéo, présentations avec annotations au tableau blanc, discussion et partage d’écran en temps réel ; sondages, réactions, tableau blanc multi-utilisateur, notes partagées et salles de sous-groupe ; tableau de bord d’analyse de l’apprentissage pour les modérateurs ; enregistrement et relecture.
+- **Greenlight** : l’interface des salles (création, réglages, documents, enregistrements), elle aussi sous licence LGPL-3.0.
+
+Liens : [site de BigBlueButton](https://bigbluebutton.org/) · [documentation de BigBlueButton](https://docs.bigbluebutton.org/) · [créer et gérer des salles de sous-groupe](https://bigbluebutton.com/docs/help/moderator-guide/create-and-manage-breakout-rooms) · [code source de BigBlueButton](https://github.com/bigbluebutton/bigbluebutton) · [code source de Greenlight](https://github.com/bigbluebutton/greenlight)

@@ -1,0 +1,65 @@
+---
+title: Run a webinar with breakout rooms
+description: Prepare a room, present your slides, then split participants into workshops.
+audience: public
+sidebar:
+  order: 5
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Animer un webinar avec sous-groupes", en: "Run a webinar with breakout rooms" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**In short**: BBB › + New Room › Start Meeting › Manage users › Create breakout rooms · about 5 minutes.
+
+<Steps>
+
+1. From the Twake.ai home page, open **BBB** (on your first visit, click **Sign in**). Click **+ New Room**, type the **Room Name**, then click **Create Room**. The room page opens.
+
+   ![The Create New Room window, with the name “Academy demo” typed and framed, and the Close and Create Room buttons](./01-nouvelle-salle.png "Create the room")
+
+2. In the **Presentation** tab, upload your slides: they will be shown as soon as the meeting opens.
+
+   ![The Presentation tab of the Academy demo room, with “Horizon project presentation.pdf” uploaded and framed](./02-presentation.png "Upload the presentation")
+
+3. To invite participants, click **Copy Join Link**: the room link is copied. Send it by email or in a chat room.
+
+   ![The room page, with the Copy Join Link button framed, to the left of Start Meeting](./03-lien.png "Copy the invitation link")
+
+4. When the webinar starts, click **Start Meeting**.
+
+   ![The room page, with the Start Meeting button framed](./04-demarrer.png "Start the meeting")
+
+5. Choose how to join the audio: **Microphone**, to present out loud, or **Listen only**.
+
+   ![The “How would you like to join the audio?” window, with the Microphone and Listen only choices framed](./05-audio.png "Join the audio")
+
+6. Click the camera button at the bottom of the screen, check the preview, then click **Start sharing**. Your presentation is in the center, your webcam above it.
+
+   ![The Webcam settings window: camera preview, quality, brightness, and the Start sharing button framed](./06-webcam.png "Share your webcam")
+
+7. To start the workshops, click the gear of the user list (**Manage users**), then **Create breakout rooms**.
+
+   ![The Manage users menu, with the Create breakout rooms entry framed](./07-gerer.png "Create breakout rooms")
+
+8. Choose the **Number of rooms** and the **Duration (minutes)**, then assign participants: drag their name into a room, click **Randomly assign**, or check **Allow users to choose rooms**. Click **Create**.
+
+   ![The Breakout Rooms window: number of rooms, duration, options, assignment to rooms, with the “Allow users to choose rooms” box checked and the Create button framed](./08-sous-groupes.png "Assign participants")
+
+9. Participants are invited to join their room. The **Breakout Rooms** section appears in the left column, with the time remaining.
+
+   ![The left column of the meeting, with the Breakout Rooms section framed and its remaining time](./09-salles.png "The breakout rooms are open")
+
+10. To close the webinar, click the red button at the top right, then **End session for all**, and confirm.
+
+    ![The Leave button menu: Leave session, and End session for all framed](./10-fin.png "End the session")
+
+</Steps>
+
+:::tip[Good to know]
+When the chosen duration ends, the rooms close and participants return to the main meeting automatically. Breakout rooms are not recorded. See the [BigBlueButton documentation](https://bigbluebutton.com/docs/help/moderator-guide/create-and-manage-breakout-rooms).
+:::

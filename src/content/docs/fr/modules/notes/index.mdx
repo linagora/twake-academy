@@ -1,0 +1,78 @@
+---
+title: Twake Notes
+description: Des notes personnelles et collaboratives, rangées dans le Drive de Twake.ai avec vos autres documents.
+audience: public
+module: notes
+tagline: Votre application de prise de notes personnelles et collaboratives.
+tags: [Notes, Drive, Markdown]
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Premiers pas avec Twake Notes", en: "Getting started with Twake Notes" }
+sidebar:
+  order: 5
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
+
+<Videos />
+
+## L’essentiel
+
+<Essentiel icones="document, dossier, ecrans, code">
+
+- **L’essentiel de la mise en forme** : gras, souligné, liens, tableaux…
+- **Rangées dans le Drive** : chaque note est un fichier du Drive, classée et retrouvée avec vos autres documents.
+- **Sur tous vos appareils** : vos notes se modifient depuis tous vos appareils.
+- **Raccourcis et Markdown** : pour aller vite, les raccourcis clavier et la saisie au format Markdown.
+
+</Essentiel>
+
+## Aperçu
+
+Twake Notes est l’application de prise de notes de Twake.ai : un éditeur de texte en ligne pour vos notes personnelles et collaboratives. Une note est un fichier du Drive : elle se range dans vos dossiers, se partage et se retrouve comme vos autres documents.
+
+![La note de démonstration « Démo Academy » ouverte dans Twake Notes : un titre de section, une liste de trois points et une phrase, avec la barre d’outils en bas de page](./apercu-web.png "Une note dans Twake Notes")
+
+:::note[À ne pas confondre avec Docs]
+Twake Notes est l’éditeur de notes propre à Twake.ai. [Docs](/fr/modules/docs/), l’éditeur collaboratif de La Suite numérique, est un autre service, lui aussi intégré au Drive.
+:::
+
+## Que voulez-vous faire ?
+
+<ModuleActions module="notes" />
+
+## Les fonctionnalités
+
+Créer une note depuis le Drive a sa page, ci-dessus. Twake Notes permet aussi de :
+
+### Mettre en forme
+
+La barre d’outils, en bas de la note, choisit le style du paragraphe (**Texte normal**, **En-tête 1** à **En-tête 6**, avec leurs raccourcis **Ctrl+Alt+0** à **Ctrl+Alt+6**), met en gras ou en italique, aligne le texte, le colore et crée des listes à puces ou numérotées. **Plus de formatage** ajoute le soulignement, le texte barré, le code, l’indice, l’exposant et l’effacement de la mise en forme.
+
+![Le menu Styles de texte de Twake Notes ouvert au-dessus de la barre d’outils : Texte normal et En-tête 1 à 6, avec leurs raccourcis clavier](./fonction-styles.png "Les styles de texte")
+
+### Insérer des éléments
+
+La barre d’outils insère une **Tâche**, un **Lien**, une **Image**, un **Tableau**, un **Extrait de code**, un **Volet d’informations** ou une **Citation**. Le menu **Insertion** (**+**) ajoute une **Date**, une **Décision**, un **Séparateur** ou un **État**.
+
+![Le menu Insertion de Twake Notes ouvert au-dessus de la barre d’outils : Date, Décision, Séparateur et État](./fonction-inserer.png "Le menu Insertion")
+
+### Partager une note
+
+**Partager**, en haut à droite de la note, montre qui y a accès et **Générer un lien** crée un lien de partage.
+
+![La fenêtre Partager de la note « Démo Academy » : la rubrique Qui a accès ?, avec vous comme propriétaire, et le bouton Générer un lien](./fonction-partager.png "Partager une note")
+
+### Retrouver ses notes
+
+Dans l’application Twake Notes, **Notes récentes** liste vos notes avec leur date de mise à jour, leur emplacement dans le Drive et leur partage. **Ajouter une note** en crée une nouvelle.
+
+![La page Notes récentes de Twake Notes, avec la note Démo Academy rangée dans le dossier Démo Academy, et le bouton Ajouter une note](./fonction-recentes.png "Les notes récentes")
+
+## Technologies utilisées
+
+Twake Notes est construit sur l’application libre Cozy Notes, publiée par LINAGORA sous licence AGPL-3.0. L’éditeur repose sur Atlaskit, la bibliothèque d’Atlassian. Les notes sont stockées par le serveur du Drive (cozy-stack, licence AGPL-3.0), qui permet leur édition collaborative en temps réel ; le fichier d’une note contient son export au format Markdown.
+
+Liens : [code source de Twake Notes](https://github.com/linagora/cozy-notes) · [documentation des notes dans cozy-stack](https://github.com/linagora/cozy-stack/blob/master/docs/notes.md)
