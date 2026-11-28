@@ -2,7 +2,7 @@
 
 Captures que le studio ne peut pas faire sur le VPS : Thunderbird sur le Mac de Michel, Outlook classique dans Windows 11 (Parallels), le simulateur iOS de Xcode et le Pixel de Michel. Je pilote le Mac par VNC et le Pixel par ADB, à travers un tunnel SSH ouvert depuis le Mac vers athena. Michel reste devant son écran : il tape lui-même ses mots de passe et peut reprendre la main à tout moment.
 
-Pages servies : les guides `mot-de-passe-applicatif`, `synchroniser-outlook`, `synchroniser-thunderbird`, `synchroniser-android`, `synchroniser-iphone`, et la page `modules/chat/chat-sur-mobile`, en FR et en EN. À confirmer selon les rapports des agents : Twake Desktop (`modules/drive`, synchroniser sur l'ordinateur) et OnlyOffice Desktop sur le Mac.
+Pages servies : les guides `synchroniser-outlook`, `synchroniser-thunderbird`, `synchroniser-android`, `synchroniser-iphone`, et la page `modules/chat/chat-sur-mobile`, en FR et en EN. À confirmer selon les rapports des agents : Twake Desktop (`modules/drive`, synchroniser sur l'ordinateur) et OnlyOffice Desktop sur le Mac.
 
 Durée estimée : 2 h 30, divisible en deux séances (ordinateur, puis mobile).
 
@@ -69,9 +69,9 @@ Durée estimée : 2 h 30, divisible en deux séances (ordinateur, puis mobile).
 - Options pour les développeurs › Débogage USB activé. Brancher au Mac, accepter la clé (« Toujours autoriser ») : `adb devices` doit afficher `device`.
 - Ne pas déranger, batterie chargée.
 
-### Mot de passe applicatif
+### Mot de passe
 
-Prérequis de toutes les synchronisations. L'endroit où on le crée à LINAGORA est encore recherché (agent des guides). Sans lui, la séance porte sur ce qui n'en a pas besoin (écrans d'ajout de compte, fiches des stores) et la synchronisation attend.
+À LINAGORA, les logiciels se connectent avec le mot de passe LINAGORA habituel : il n'y a pas de mot de passe applicatif sur l'instance (Michel, 2026-11-28 ; le guide « Créer un mot de passe applicatif » est mis de côté). Michel le tape lui-même dans chaque logiciel ; je ne le vois ni ne le saisis. Comme ce mot de passe reste enregistré dans les profils de test, ils sont tous supprimés à la fin de la séance.
 
 ## 2. Ouvrir la séance
 
@@ -127,7 +127,7 @@ Pas de configuration automatique de la messagerie (ni SRV IMAP, ni autoconfig, n
 
 ## 4. Déroulé
 
-Pour chaque logiciel : le français d'abord, puis l'anglais. Pour refaire en anglais les écrans d'ajout de compte, on supprime le compte, on change la langue, on recommence. Michel crée au début un mot de passe applicatif « Twake Academy séance » et le tape lui-même partout. Je ne le vois ni ne le saisis.
+Pour chaque logiciel : le français d'abord, puis l'anglais. Pour refaire en anglais les écrans d'ajout de compte, on supprime le compte, on change la langue, on recommence. Michel tape lui-même son mot de passe partout.
 
 1. **Thunderbird** (profil « Twake Academy ») :
    1. menu d'ajout d'un compte existant ;
@@ -144,7 +144,7 @@ Pour chaque logiciel : le français d'abord, puis l'anglais. Pour refaire en ang
    3. onglet CalDav Synchronizer › Synchronization Profiles › Generic CalDAV/CardDAV, création du dossier d'agenda, DAV URL, Test or discover settings, synchronisation, agenda de démo visible ;
    4. même parcours pour le profil CardDAV et les contacts de démo.
 3. **Simulateur iOS**, iPhone « Academy FR » puis « Academy EN » :
-   1. Réglages › Apps › Calendrier › Comptes Calendrier › Ajouter un compte › Autre › Ajouter un compte CalDAV (`dav.linagora.com`, adresse e-mail, mot de passe applicatif), Calendriers activé, Enregistrer ;
+   1. Réglages › Apps › Calendrier › Comptes Calendrier › Ajouter un compte › Autre › Ajouter un compte CalDAV (`dav.linagora.com`, adresse e-mail, mot de passe tapé par Michel), Calendriers activé, Enregistrer ;
    2. app Calendrier avec le seul agenda de démo affiché ;
    3. Réglages › Apps › Contacts › Comptes Contacts › Ajouter un compte › Autre › Ajouter un compte CardDAV ;
    4. app Contacts avec les seuls contacts de démo.
@@ -161,7 +161,7 @@ Pour chaque logiciel : le français d'abord, puis l'anglais. Pour refaire en ang
 
 ## 6. Fermer la séance
 
-- Supprimer le mot de passe applicatif « Twake Academy séance ».
+- Le mot de passe de Michel est enregistré dans chaque profil de test : leur suppression ci-dessous n'est pas facultative.
 - Supprimer le profil Thunderbird « Twake Academy », le profil Outlook « Twake Academy » et les deux iPhone simulés (`xcrun simctl delete`). Sur le Pixel, demander à Michel s'il garde le compte Twake Sync.
 - Pixel : `adb shell am broadcast -a com.android.systemui.demo -e command exit`, débogage USB coupé.
 - Mac : retirer la clé de la séance (`sed -i '' '/athena-twake-academy-seance/d' ~/.ssh/authorized_keys`), Partage d'écran par VNC et Session à distance désactivés, tunnel fermé, autorisations « Enregistrement de l'écran » et « Accessibilité » de `sshd-keygen-wrapper` retirées si elles ont été accordées.
