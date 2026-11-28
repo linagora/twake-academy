@@ -97,9 +97,9 @@ export const MODULES: Module[] = [
 		key: 'bigbluebutton',
 		name: { fr: 'BigBlueButton', en: 'BigBlueButton' },
 		product: { fr: 'BigBlueButton', en: 'BigBlueButton' },
-		color: '#5C940D',
-		tint: '#F4FCE3',
-		pill: '#D8F5A2',
+		color: '#9C36B5',
+		tint: '#F8F0FC',
+		pill: '#EEBEFA',
 		icon: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
 	},
 	{
