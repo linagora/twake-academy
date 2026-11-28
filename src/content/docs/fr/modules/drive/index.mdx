@@ -10,14 +10,6 @@ videos:
   - youtube: nJEw5PB3lhY
     miniature: ./miniature-premiers-pas.png
     titre: { fr: "Premiers pas avec Twake Drive", en: "Getting started with Twake Drive" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Partager par lien sécurisé", en: "Share via a secure link" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Synchroniser ses fichiers sur PC", en: "Sync your files to your PC" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Partager un dossier avec des personnes", en: "Share a folder with people" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Retrouver une version précédente", en: "Restore a previous version" }
 diapos:
   - id: drive
     gabarit: module
@@ -55,6 +47,7 @@ sidebar:
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Captures from '../../../../../components/Captures.astro';
 import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
 import web from './apercu-web.png';
 import mobile from './apercu-mobile.png';
 
@@ -76,6 +69,10 @@ import mobile from './apercu-mobile.png';
 Twake Drive réunit les dossiers et documents de chacun et des équipes : une interface web rapide, une synchronisation en temps réel sur le poste de travail et des partages administrés de façon centralisée. Il a fait l’objet de trois audits de sécurité et tests d’intrusion, et compte plus de 60 000 utilisateurs B2C.
 
 <Captures web={web} mobile={mobile} legendeWeb="Client web" legendeMobile="Application mobile" alt="Twake Drive sur un dossier de démonstration" />
+
+## Que voulez-vous faire ?
+
+<ModuleActions module="drive" />
 
 ## Les fonctionnalités
 

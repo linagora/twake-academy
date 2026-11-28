@@ -1,0 +1,57 @@
+---
+title: Partager un dossier et y laisser déposer des documents
+description: Ouvrir un dossier à vos collègues ou à un interlocuteur externe, qui peut y déposer ses documents.
+audience: public
+sidebar:
+  order: 1
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Partager un dossier avec des personnes", en: "Share a folder with people" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : ouvrir le dossier › Partager › Éditeur · environ 2 minutes.
+
+<Steps>
+
+1. Dans Twake Drive, ouvrez le dossier à partager. Pour en créer un, cliquez sur **Créer**, puis sur **Dossier**.
+
+   ![Le dossier de démonstration, avec le sous-dossier Projet Horizon encadré](./01-dossier.png "Ouvrir le dossier à partager")
+
+2. En haut à droite, cliquez sur **Partager**.
+
+   ![Le dossier Projet Horizon ouvert, avec le bouton Partager encadré en haut à droite](./02-partager.png "Partager le dossier")
+
+3. Pour un collègue : saisissez son adresse dans **Ajouter des contacts**, choisissez-la dans la liste, puis vérifiez le rôle. **Éditeur** lui permet d’ajouter et de modifier des fichiers, **Lecteur** seulement de les consulter. Cliquez ensuite sur **Partager**.
+
+   ![La fenêtre de partage, avec l’adresse camille.martin@example.com saisie et proposée dans la liste, encadrées, et le rôle Éditeur](./03-inviter.png "Inviter un collègue")
+
+4. Pour un interlocuteur externe, sans compte : sous **Accès public**, cliquez sur **Restreint**, puis choisissez **Éditeur**.
+
+   ![Le menu de l’accès public ouvert sous Restreint, avec l’option Éditeur encadrée](./04-acces-public.png "Ouvrir le dossier par un lien")
+
+5. Le lien est créé : toute personne qui le reçoit peut modifier le dossier et y déposer des fichiers. Cliquez sur **Copier le lien**, puis collez-le dans un e-mail à votre interlocuteur.
+
+   ![La fenêtre de partage, avec la mention « Toute personne qui reçoit ce lien peut modifier le fichier. » et le bouton Copier le lien encadrés](./05-lien.png "Copier le lien")
+
+6. Votre interlocuteur ouvre le lien dans son navigateur : il voit le dossier et y dépose ses documents avec **Importer**.
+
+   ![Le dossier Projet Horizon tel que le voit l’interlocuteur externe, avec le bouton Importer encadré](./06-vue-externe.png "Ce que voit votre interlocuteur")
+
+</Steps>
+
+## Arrêter le partage par lien
+
+Le bouton du dossier s’appelle désormais **Partagé**. Cliquez dessus, puis, sous **Accès public**, ouvrez le menu **Éditeur** et choisissez **Désactiver le lien** : l’accès redevient restreint aux personnes invitées, et qui ouvre l’ancien lien lit « Désolé, ce lien n’est plus disponible. »
+
+![Le dossier partagé, avec le bouton Partagé encadré en haut à droite](./07-partage.png "Le bouton Partagé")
+
+![Le menu de l’accès public ouvert : Lecteur, Éditeur et Désactiver le lien, encadré](./08-arreter.png "Désactiver le lien")
+
+:::tip[Bon à savoir]
+La roue dentée **Paramètres du lien de partage** limite le lien dans le temps ou le protège par un mot de passe : voir [Partager un fichier par lien sécurisé](/fr/modules/drive/lien-securise/).
+:::

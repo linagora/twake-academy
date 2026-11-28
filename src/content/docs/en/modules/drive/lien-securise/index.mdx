@@ -1,0 +1,57 @@
+---
+title: Share a file via a secure link
+description: Send a file through a link that expires on the date you choose and only opens with a password.
+audience: public
+sidebar:
+  order: 2
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Partager par lien sécurisé", en: "Share via a secure link" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: … › Share › Public access › Sharing link settings · about 2 minutes.
+
+<Steps>
+
+1. In Twake Drive, click **…** to the right of the file, then **Share**.
+
+   ![The menu of the demo file Brand guidelines.pdf, with the Share entry highlighted](./01-partager.png "Share the file")
+
+2. Under **Public access**, click **Restricted**, then choose **Viewer**: the link is created, and anyone who receives it can view the file.
+
+   ![The public access menu open under Restricted, with the Viewer option highlighted](./02-lecteur.png "Create a view link")
+
+3. Click the gear icon, **Sharing link settings**.
+
+   ![The sharing dialog, with the link settings gear highlighted](./03-parametres.png "Open the link settings")
+
+4. Turn on **Remove access after a deadline**: the suggested **Deadline** is one month later. Change it if needed.
+
+   ![The link settings, with the deadline restriction turned on and the 12/28/2026 deadline highlighted](./04-date.png "Choose a deadline")
+
+5. Turn on **Limit access with a password**, then enter the **Password**.
+
+   ![The link settings, with the password restriction turned on and the demo password entered, highlighted](./05-mot-de-passe.png "Protect the link with a password")
+
+6. Click **Confirm**.
+
+   ![The Confirm button highlighted, below the link settings](./06-valider.png "Confirm the settings")
+
+7. Under **Public access**, the link now reads “Password-protected” with its expiry date. Click **Copy link**, then send it to the other person.
+
+   ![The sharing dialog: the link, password-protected and expiring on 28 Dec 2026, and the Copy link button highlighted](./07-copier.png "Copy the link")
+
+8. When they open the link, they enter the password, then click **Continue**, to access the file.
+
+   ![The page “Enter the password to access the link”, with the Password field and the Continue button](./08-vue-externe.png "What the other person sees")
+
+</Steps>
+
+:::tip[Good to know]
+Send the password through another channel than the link, by phone for instance. To cut access before the deadline, open **Share** again and, under **Public access**, open the **Viewer** menu then choose **Deactivate link**: see [Share a folder and let others drop documents in it](/en/modules/drive/partager-dossier/).
+:::

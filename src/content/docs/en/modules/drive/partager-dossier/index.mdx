@@ -1,0 +1,57 @@
+---
+title: Share a folder and let others drop documents in it
+description: Open a folder to your colleagues or to an external contact, who can drop their documents in it.
+audience: public
+sidebar:
+  order: 1
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Partager un dossier avec des personnes", en: "Share a folder with people" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: open the folder › Share › Editor · about 2 minutes.
+
+<Steps>
+
+1. In Twake Drive, open the folder to share. To create one, click **Create**, then **Folder**.
+
+   ![The demo folder, with the Horizon project subfolder highlighted](./01-dossier.png "Open the folder to share")
+
+2. At the top right, click **Share**.
+
+   ![The Horizon project folder open, with the Share button highlighted at the top right](./02-partager.png "Share the folder")
+
+3. For a colleague: enter their address in **Add contacts**, pick it from the list, then check the role. **Editor** lets them add and change files, **Viewer** only view them. Then click **Share**.
+
+   ![The sharing dialog, with the address camille.martin@example.com entered and suggested in the list, highlighted, and the Editor role](./03-inviter.png "Invite a colleague")
+
+4. For an external contact without an account: under **Public access**, click **Restricted**, then choose **Editor**.
+
+   ![The public access menu open under Restricted, with the Editor option highlighted](./04-acces-public.png "Open the folder through a link")
+
+5. The link is created: anyone who receives it can edit the folder and drop files in it. Click **Copy link**, then paste it into an e-mail to your contact.
+
+   ![The sharing dialog, with the line “Anyone who receives this link can edit the file.” and the Copy link button highlighted; the owner’s address is blurred](./05-lien.png "Copy the link")
+
+6. Your contact opens the link in their browser: they see the folder and drop their documents in it with **Upload**.
+
+   ![The Horizon project folder as the external contact sees it, with the Upload button highlighted](./06-vue-externe.png "What your contact sees")
+
+</Steps>
+
+## Stop sharing through the link
+
+The folder button now reads **Shared by me**. Click it, then, under **Public access**, open the **Editor** menu and choose **Deactivate link**: access is restricted again to the people you invited, and anyone who opens the old link reads “Sorry, this link is no longer available.”
+
+![The shared folder, with the Shared by me button highlighted at the top right](./07-partage.png "The Shared by me button")
+
+![The public access menu open: Viewer, Editor and Deactivate link, highlighted](./08-arreter.png "Deactivate the link")
+
+:::tip[Good to know]
+The gear icon, **Sharing link settings**, limits the link in time or protects it with a password: see [Share a file via a secure link](/en/modules/drive/lien-securise/).
+:::

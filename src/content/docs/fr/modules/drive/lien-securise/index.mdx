@@ -1,0 +1,57 @@
+---
+title: Partager un fichier par lien sécurisé
+description: Envoyer un fichier par un lien qui expire à la date choisie et ne s’ouvre qu’avec un mot de passe.
+audience: public
+sidebar:
+  order: 2
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Partager par lien sécurisé", en: "Share via a secure link" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : … › Partager › Accès public › Paramètres du lien de partage · environ 2 minutes.
+
+<Steps>
+
+1. Dans Twake Drive, cliquez sur **…** à droite du fichier, puis sur **Partager**.
+
+   ![Le menu du fichier de démonstration Charte graphique.pdf, avec l’entrée Partager encadrée](./01-partager.png "Partager le fichier")
+
+2. Sous **Accès public**, cliquez sur **Restreint**, puis choisissez **Lecteur** : le lien est créé, et toute personne qui le reçoit peut consulter le fichier.
+
+   ![Le menu de l’accès public ouvert sous Restreint, avec l’option Lecteur encadrée](./02-lecteur.png "Créer un lien en lecture")
+
+3. Cliquez sur la roue dentée **Paramètres du lien de partage**.
+
+   ![La fenêtre de partage, avec la roue dentée des paramètres du lien encadrée](./03-parametres.png "Ouvrir les paramètres du lien")
+
+4. Activez **Restreindre l’accès après une date limite** : la **Date limite** proposée tombe un mois plus tard. Modifiez-la au besoin.
+
+   ![Les paramètres du lien, avec la restriction par date activée et la date limite du 28/12/2026 encadrées](./04-date.png "Choisir une date limite")
+
+5. Activez **Limiter l’accès par un mot de passe**, puis saisissez le **Mot de passe**.
+
+   ![Les paramètres du lien, avec la restriction par mot de passe activée et le mot de passe de démonstration saisi encadrés](./05-mot-de-passe.png "Protéger le lien par un mot de passe")
+
+6. Cliquez sur **Valider**.
+
+   ![Le bouton Valider encadré, sous les paramètres du lien](./06-valider.png "Valider les paramètres")
+
+7. Sous **Accès public**, le lien est désormais « Protégé par mot de passe » et indique sa date d’expiration. Cliquez sur **Copier le lien**, puis envoyez-le à votre interlocuteur.
+
+   ![La fenêtre de partage : le lien protégé par mot de passe, qui expire le 28 déc. 2026, et le bouton Copier le lien encadré](./07-copier.png "Copier le lien")
+
+8. Votre interlocuteur ouvre le lien : il doit saisir le mot de passe, puis cliquer sur **Continuer**, pour accéder au fichier.
+
+   ![La page « Saisissez le mot de passe pour accéder aux données partagées avec vous », avec le champ Mot de passe et le bouton Continuer](./08-vue-externe.png "Ce que voit votre interlocuteur")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Envoyez le mot de passe par un autre canal que le lien, par exemple par téléphone. Pour couper l’accès avant la date limite, rouvrez **Partager** et, sous **Accès public**, ouvrez le menu **Lecteur** puis choisissez **Désactiver le lien** : voir [Partager un dossier et y laisser déposer des documents](/fr/modules/drive/partager-dossier/).
+:::

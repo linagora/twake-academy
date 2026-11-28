@@ -1,0 +1,43 @@
+---
+title: Synchroniser ses fichiers sur l’ordinateur
+description: Retrouver ses dossiers du Drive dans un dossier de l’ordinateur, tenus à jour dans les deux sens.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Synchroniser ses fichiers sur l’ordinateur", en: "Sync your files to your computer" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : installer Twake Desktop › se connecter › choisir le dossier synchronisé · environ 5 minutes.
+
+Twake Desktop est le client de synchronisation de Twake Drive : vos fichiers restent accessibles sur votre ordinateur et sont sauvegardés sur le web, en temps réel.
+
+<Steps>
+
+1. Téléchargez Twake Desktop depuis la page [twake.app/download](https://twake.app/download), rubrique **Télécharger sur ordinateur** : macOS (processeur Intel ou Apple Silicon), Windows ou GNU/Linux.
+
+2. Installez l’application, lancez-la, puis connectez-vous à votre compte Twake.ai.
+
+   [À COMPLÉTER : écran de connexion au premier lancement et adresse à saisir, avec sa capture]
+
+3. Au premier lancement, choisissez le dossier de l’ordinateur qui recevra vos fichiers. Sous GNU/Linux, c’est par défaut le dossier `Twake` de votre dossier personnel ([documentation de Twake Desktop](https://docs.cozy.io/en/cozy-desktop/usage/linux/)).
+
+   [À COMPLÉTER : capture du choix du dossier]
+
+4. Travaillez dans ce dossier comme dans n’importe quel autre : un fichier ajouté ou modifié sur l’ordinateur part vers le Drive, et ce qui change dans le Drive arrive sur l’ordinateur.
+
+5. Pour suivre la synchronisation, cliquez sur l’icône de Twake Desktop, un petit nuage dans la barre des menus. L’onglet **Récents** liste les derniers fichiers synchronisés, avec leur dossier.
+
+   ![Le panneau de Twake Desktop ouvert depuis la barre des menus, sur l’onglet Récents : les fichiers des dossiers de démonstration synchronisés il y a quelques minutes](../apercu-desktop.png "Les derniers fichiers synchronisés")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Laissez Twake Desktop ouvert en arrière-plan : vos modifications partent aussitôt vers le Drive. L’onglet **Préférences** permet de lancer l’application au démarrage de l’ordinateur ([aide de Twake Desktop](https://support.twake.app/how-to-automatically-synchronize-a-folder-with-my-twake/)). Un fichier modifié sur l’ordinateur garde ses versions précédentes dans le Drive : voir [Retrouver une version précédente](/fr/modules/drive/versions/).
+:::
