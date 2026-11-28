@@ -35,7 +35,7 @@ preparation:
     cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
     delai: 60
   - action: attendre
-    cible: { role: button, name: CM Camille Martin }
+    cible: { role: button, name: CM Camille Martin, index: 0 }
     delai: 20
   - { action: attendre, secondes: 2 }
   - action: verifier
@@ -127,7 +127,7 @@ changements:
         cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
         delai: 60
       - action: attendre
-        cible: { role: button, name: CM Camille Martin }
+        cible: { role: button, name: CM Camille Martin, index: 0 }
         delai: 20
       - action: cliquer
         cible: { role: button, name: { fr: Partager, en: Share } }
