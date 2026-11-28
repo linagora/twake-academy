@@ -55,7 +55,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Agenda
 - 🎬 **Premiers pas : prise en main de Twake Calendar** — consulter, créer un rendez-vous (CNB + vidéo) ⓡ
-- ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un rendez-vous et inviter des participants · Partager son agenda · Gérer plusieurs agendas · Créer un lien de prise de rendez-vous · Options d'affichage. Vidéos à tourner (sauf Options d'affichage, sans vidéo).
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un rendez-vous et inviter des participants · Partager son agenda · Déléguer son agenda (délégué = compte de démo, partage validé puis retiré) · Gérer plusieurs agendas · Créer un lien de prise de rendez-vous · Options d'affichage. Vidéos à tourner (sauf Options d'affichage, sans vidéo).
 - ✅ Réserver une salle : page publiée sans capture (principes et libellés de Twake Calendar 1.4.1). Les salles sont masquées sur l'instance LINAGORA : Michel a écrit à l'administrateur de Twake Calendar le 2026-11-28 ; captures et vidéo quand une salle de démo sera visible.
 - 🎬 Synchroniser avec Outlook et Thunderbird (prévue) : renvoie aux guides transverses.
 
