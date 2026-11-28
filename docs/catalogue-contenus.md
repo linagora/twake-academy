@@ -45,11 +45,13 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Mail
 - 🎬 **Premiers pas : prise en main de Twake Mail** (prévue) — l'écran, rédiger, répondre et transférer, rechercher (CNB diapos 4-10, vidéo « Rédiger, répondre, transférer ») ⓡ
+- ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Rédiger, répondre et transférer un e-mail (aucun envoi ; vidéo à tourner).
 - ✅ Activer un message d'absence · ✅ Créer des signatures multiples · ✅ Rédiger un e-mail avec l'assistant IA
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Rechercher des messages · Mettre en favori et filtrer ses messages · Organiser ses dossiers · Configurer des règles de tri · Transférer ses mails vers une autre adresse · Déléguer sa boîte aux lettres (tout le parcours, délégué = compte de démo) · Travailler dans une boîte partagée · Changer la langue de Twake Mail. Vidéos à tourner : recherche, règles de tri, transfert, délégation, boîte partagée.
 
 ### Contacts
 - 🎬 **Premiers pas : découvrir Twake Contacts** ⓡ
+- ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Partager un carnet d'adresses (partage rempli, jamais envoyé ; ce que voit la personne invitée vient du code source de Twake Contacts ; vidéo en tournage).
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un contact · Importer des contacts (vCard) · Rechercher un contact. Vidéos de « Créer » et « Importer » à tourner.
 - Synchronisation mobile et Outlook : voir les guides transverses.
 
@@ -61,6 +63,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Drive
 - 🎬 **Premiers pas : prise en main de Twake Drive** — Mon disque, ajouter des fichiers, Partagés avec moi, corbeille (CNB + vidéo) ⓡ
+- ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Importer et organiser ses fichiers (vidéo à tourner).
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Partager un dossier et y laisser déposer des documents · Partager un fichier par lien sécurisé · Retrouver un fichier supprimé · Retrouver une version précédente. Vidéos à tourner (sauf la corbeille, sans vidéo).
 - 📄 Synchroniser ses fichiers sur l'ordinateur (Twake Desktop) : page écrite, en brouillon jusqu'aux captures de la séance sur le Mac (écran de connexion, choix du dossier, panneau en anglais).
 
@@ -93,9 +96,11 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Docs
 - 🎬 **Premiers pas : créer une note Docs dans le Drive** ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur le compte de démo : Créer une note Docs depuis le Drive · Exporter une note en .docx ou en .pdf (vidéos déplacées depuis la page module, à tourner).
 
 ### Grist
 - 🎬 **Premiers pas : créer un tableur Grist dans le Drive** ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur le compte de démo : Ajouter des pages et des vues · Configurer une colonne à choix (vidéos déplacées depuis la page module, à tourner).
 
 ### Signature, Softphonie
 - « Bientôt disponible » : pas de vidéo avant leur disponibilité.
