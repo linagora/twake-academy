@@ -55,7 +55,7 @@ etapes:
       en: Write below the title. There is nothing to save, the note is saved automatically.
     action: montrer
     cible: { css: .ProseMirror }
-    delai: 40
+    delai: 90
     duree: 5
   - id: styles
     titre: { fr: Mettez en forme, en: Format your text }

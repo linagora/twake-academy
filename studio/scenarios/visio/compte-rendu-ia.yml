@@ -14,6 +14,10 @@ url: https://mmaudet-visio.twake.linagora.com/
 titre: { fr: Compte rendu IA d’une réunion, en: AI-generated meeting minutes }
 page: { fr: /fr/modules/visio/compte-rendu-ia/, en: /en/modules/visio/compte-rendu-ia/ }
 apercu: apres
+# La coquille Twake (barre du haut) suit la langue du compte : la prise anglaise la bascule puis la remet.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
 camera_factice: out/camera/webcam-visio.mjpeg
 micro_factice: out/audio/reunion-horizon-fr.wav
 masques: []

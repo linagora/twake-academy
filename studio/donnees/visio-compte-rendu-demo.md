@@ -72,3 +72,23 @@ Twake Calendar (compte en français, puis en anglais) :
 | Fenêtre Créer | « Développer » (icône, en haut) et « Plus d'options » (texte, en bas) : tous deux affichent le formulaire complet ; Ajouter une visioconférence ; Enregistrer | Expand ; More options ; Add Visio conference ; Save |
 | Ligne Visioconférence, une fois ajoutée | Rejoindre la visioconférence · Copier le lien de la réunion · Supprimer la visioconférence | Join Visio conference · Copy meeting link · Remove video conference |
 | Rendez-vous ouvert | Modifier l'événement · Supprimer l'événement · Rejoindre la visioconférence · Copier le lien de la réunion | Edit event · Delete event · Join the video conference · Copy meeting link |
+
+## Compte de démo
+
+Vidéos du 2026-11-28 (`scenarios/visio/*.yml`, `STUDIO_COMPTE=demo`).
+
+- **Langue de Visio** : anglaise à l'origine sur ce compte ; passée en français pour les prises françaises, en anglais
+  pour les anglaises (réunion › Plus d'options › Paramètres › Général), puis remise en français.
+- **Une seule transcription réelle** (consigne du 2026-11-28), faite par la prise française filmée de
+  `visio/compte-rendu-ia` le 2026-11-28 vers 21:36 (heure de Paris), réunion instantanée où le compte était seul,
+  webcam factice et micro factice (`micro_factice: out/audio/reunion-horizon-fr.wav`, le compte rendu fictif du comité
+  de pilotage du projet Horizon ci-dessus, fichier hors dépôt). Enregistrée une vingtaine de secondes, puis arrêtée.
+  Ce qui en est sorti : le document de LinTO Studio, et dans la boîte de réception du compte de démo l'e-mail
+  « Votre transcription de réunion est prête » (noreply@linagora.com, 21:37), compte rendu joint. Aucun dossier
+  `_Reunions` n'était arrivé dans le Drive du compte de démo à 22:40. Ces éléments restent (texte de démo seulement).
+- **Salles de Visio** : chaque réunion instantanée, chaque « réunion pour une date ultérieure » et chaque
+  visioconférence ajoutée à un rendez-vous crée une salle permanente, sans nom, que l'interface ne supprime pas. Les
+  salles créées par les prises sont supprimées en fin de série par l'API de Visio (`DELETE /api/v1.0/rooms/<id>/`,
+  jeton CSRF du cookie), puis la liste des salles est relue.
+- **Rendez-vous « Démo Academy » / « Academy demo »** de `visio/planifier-reunion` : dans « Mon calendrier », au
+  créneau proposé par défaut, sans participant ; supprimé à la fin de chaque prise et contrôlé absent.

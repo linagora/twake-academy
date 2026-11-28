@@ -110,7 +110,8 @@ etapes:
       en: The note is filed in the folder, with the other documents.
     action: montrer
     cible: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"]))', index: 0 }
-    delai: 40
+    # La liste du Drive peut mettre une minute à montrer la nouvelle note.
+    delai: 90
     duree: 4
 remise_en_etat:
   - { action: touche, touche: Escape }
@@ -126,6 +127,11 @@ changements:
         cible: { css: 'tbody tr', index: 0 }
         delai: 60
       - { action: attendre, secondes: 3 }
+      # La liste du Drive peut tarder à montrer la note de la prise ; aucune note si la prise s'est arrêtée avant.
+      - action: attendre
+        cible: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"]))', index: 0 }
+        delai: 60
+        facultatif: true
       - action: cliquer
         cible: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"])) button', index: 0 }
         si: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"])) button', index: 0 }

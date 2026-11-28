@@ -10,6 +10,10 @@ url: https://mmaudet-visio.twake.linagora.com/
 titre: { fr: Flouter ou remplacer son arrière-plan, en: Blur or replace your background }
 page: { fr: /fr/modules/visio/arriere-plan/, en: /en/modules/visio/arriere-plan/ }
 apercu: flou
+# La coquille Twake (barre du haut) suit la langue du compte : la prise anglaise la bascule puis la remet.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
 camera_factice: out/camera/webcam-visio.mjpeg
 masques: []
 preparation:
