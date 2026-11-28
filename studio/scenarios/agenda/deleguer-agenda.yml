@@ -29,7 +29,8 @@ retirer:
   - '.MuiAutocomplete-option:not([data-option-index="0"])'
 masques:
   # Adresse CalDAV et URL secrète (jeton) de l'agenda.
-  - { css: '[role="dialog"] input[disabled]' }
+  # La liste des droits, posée par-dessus, reste nette (sans quoi « Administrateur » était flouté en anglais).
+  - { css: '[role="dialog"] input[disabled]', sauf: '[role="listbox"]' }
   # Adresse e-mail du délégué : dans le champ de saisie, sous son nom dans la suggestion, sous son nom dans la liste.
   - { css: '[role="dialog"] input[placeholder="Commencez à saisir un nom ou un e-mail"], [role="dialog"] input[placeholder="Start typing a name or email"]' }
   - { css: '.MuiAutocomplete-option .MuiListItemText-secondary' }

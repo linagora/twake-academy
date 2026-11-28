@@ -24,7 +24,8 @@ retirer:
     en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
 masques:
   # Adresse CalDAV et URL secrète (jeton) de l'agenda : floutées dès leur première image.
-  - { css: '[role="dialog"] input[disabled]' }
+  # La liste des droits, posée par-dessus, reste nette (sans quoi « Administrateur » était flouté en anglais).
+  - { css: '[role="dialog"] input[disabled]', sauf: '[role="listbox"]' }
 preparation:
   - { action: aller }
   - action: attendre
