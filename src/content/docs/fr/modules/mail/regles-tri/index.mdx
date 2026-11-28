@@ -16,7 +16,7 @@ import Videos from '../../../../../../components/Videos.astro';
 
 **En bref** : Paramètres › Règles des messages › **Créer ma première règle** · environ 2 minutes.
 
-Une règle réunit des **conditions**, qui désignent les messages concernés, et des **actions**, que Twake Mail applique à chacun de ces messages dès son arrivée.
+Une règle réunit des **conditions**, qui désignent les messages concernés, et des **actions**, que Twake Mail applique à chacun de ces messages à son arrivée.
 
 <Steps>
 
@@ -28,26 +28,32 @@ Une règle réunit des **conditions**, qui désignent les messages concernés, e
 
    ![Le menu des paramètres, avec l’entrée Règles des messages encadrée](./02-regles.png "Choisir les règles des messages")
 
-3. Cliquez sur **Créer ma première règle**. La fenêtre **Créer une nouvelle règle** s’ouvre. [À COMPLÉTER : libellé du bouton quand des règles existent déjà]
+3. Cliquez sur **Créer ma première règle** (ou sur **Ajouter une règle** si vous en avez déjà). La fenêtre **Créer une nouvelle règle** s’ouvre.
+
+   ![La page Règles des messages : « Aucune règle n’est configurée », avec le bouton Créer ma première règle encadré](./03-creer.png "Créer une règle")
 
 4. Saisissez le **Nom de la règle**, pour la reconnaître dans la liste.
 
-   ![La fenêtre Créer une nouvelle règle, avec le champ Nom de la règle encadré](./03-nom.png "Nommer la règle")
+   ![La fenêtre Créer une nouvelle règle, avec le nom « Démo Academy – Lettre d’information » saisi et encadré](./04-nom.png "Nommer la règle")
 
-5. Sous **Conditions**, choisissez ce que la règle examine (**De** : l’expéditeur, par défaut) et comment (**Contient**), puis saisissez la **Valeur** : par exemple, l’adresse de l’expéditeur. **Ajouter une condition** en ajoute une autre ; avec **Toutes**, la règle ne s’applique que si toutes les conditions sont remplies.
+5. Sous **Conditions**, choisissez ce que la règle examine (**De**, **À**, **Cc**, **Destinataire**, **Sujet** ou **En-tête**) et comment (**Contient**, **Ne contient pas**, **Exactement égal** ou **Pas exactement égal**), puis saisissez la **Valeur** : ici, l’adresse d’un expéditeur. **Ajouter une condition** en ajoute une autre ; choisissez alors si **Toutes** les conditions doivent être remplies, ou **Au moins une**.
 
-   ![La fenêtre Créer une nouvelle règle, avec la zone des conditions encadrée : Toutes, De, Contient et Valeur](./04-condition.png "Définir les conditions")
+   ![La zone des conditions encadrée : De, Contient, et la valeur newsletter@academy.example](./05-condition.png "Définir la condition")
 
-6. Sous **Actions à effectuer**, cliquez sur **Sélectionner une action**, puis choisissez ce que fait la règle : déplacer le message vers un dossier, le marquer comme lu, comme favori ou comme indésirable, le rejeter ou le transférer. **Ajouter une action** en ajoute une autre. [À COMPLÉTER : capture de la règle remplie, sur un expéditeur fictif]
+6. Sous **Actions à effectuer**, choisissez l’action dans la liste : **Déplacer le message**, **Marquer comme lu**, **Favori**, **Rejet**, **Marquer comme indésirable** ou **Transférer à**. Pour **Déplacer le message**, choisissez ensuite le dossier d’arrivée dans **Vers le dossier** ; un champ **Rechercher** filtre la liste des dossiers. **Ajouter une action** en ajoute une autre.
 
-   ![La fenêtre Créer une nouvelle règle, avec la liste Sélectionner une action encadrée](./05-action.png "Choisir l’action")
+   ![La zone des actions encadrée : Déplacer le message, vers le dossier Démo Academy](./06-action.png "Choisir l’action")
 
-7. Cliquez sur **Créer**. La règle s’applique aux messages qui arrivent ensuite.
+7. Cliquez sur **Créer**.
 
-   ![Le bas de la fenêtre, avec le bouton Créer encadré à côté d’Annuler](./06-creer.png "Créer la règle")
+   ![Le bas de la fenêtre, avec le bouton Créer encadré à côté d’Annuler](./07-creer.png "Créer la règle")
+
+8. La règle apparaît dans la liste, avec sa condition, et s’applique aux messages qui arrivent ensuite. Les boutons de sa ligne permettent de la **Modifier** (le crayon), de la **Supprimer** (la corbeille) ou de changer sa place dans la liste (**Monter**, **Descendre**).
+
+   ![La page Règles des messages, avec la règle « Démo Academy – Lettre d’information » encadrée, sa condition et ses boutons](./08-regle.png "La règle créée")
 
 </Steps>
 
 :::tip[Bon à savoir]
-Une condition peut porter sur l’expéditeur, les destinataires, le sujet ou un en-tête du message. Pour faire suivre **tous** vos messages vers une autre boîte, pas besoin de règle : utilisez [l’adresse de transfert](/fr/modules/mail/transfert/).
+Le menu d’actions d’un dossier, dans la colonne de gauche, propose aussi **Créer un filtre**. Pour faire suivre **tous** vos messages vers une autre boîte, pas besoin de règle : utilisez [l’adresse de transfert](/fr/modules/mail/transfert/).
 :::

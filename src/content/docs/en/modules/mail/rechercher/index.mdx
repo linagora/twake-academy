@@ -1,6 +1,6 @@
 ---
 title: Search your messages
-description: Find a message by keyword, then narrow the search down with advanced search (sender, period, attachment…).
+description: Find a message by keyword, then narrow the search down with advanced search (sender, folder, period, attachment…).
 audience: public
 sidebar:
   order: 6
@@ -26,18 +26,20 @@ import Videos from '../../../../../../components/Videos.astro';
 
    ![The search bar, with the Advanced search icon highlighted at its right end](./02-recherche-avancee.png "Open advanced search")
 
-3. Fill in the criteria you need: **From**, **To**, **Subject**, **Has the words**, **Doesn’t have**, **Folder** or **Label**. For a period, change **All time** in the **Date** field. To keep only messages that come with a file, tick **Has attachment**.
+3. Fill in the criteria you need: **From**, **To**, **Subject**, **Has the words**, **Doesn’t have**, **Label**, or a period in **Date** (**All time** by default). To search a single folder, click **Folder** and choose it; a **Search** field filters the list of folders. To keep only messages that come with a file, tick **Has attachment**.
 
-   ![The advanced search panel, with the Date field (All time) and the Has attachment box highlighted](./03-criteres.png "Choose the criteria")
+   ![The advanced search panel, with the Academy demo folder chosen in Folder and the Has attachment box ticked, both highlighted](./03-criteres.png "Choose the criteria")
 
-4. Click **Search**. The list now shows only the messages that match your criteria.
+4. Click **Search**.
 
    ![The bottom of the advanced search panel, with the Search button highlighted next to Clear filter](./04-rechercher.png "Run the search")
 
-   [TO BE COMPLETED: screenshot of the results of a search limited to the demo folder]
+5. The list now shows only the messages that match your criteria: here, the only message in the Academy demo folder that has an attachment. The criteria are shown as chips below the search bar: click a chip to change it, its cross to remove it, or **Clear filter** to remove them all.
+
+   ![The search result, highlighted: a single message, the notes from the user workshop sent by Thomas Martin; above it, the criteria chips, including Academy demo and Has attachment](./05-resultats.png "The search result")
 
 </Steps>
 
 :::tip[Good to know]
-The **Unread** and **Starred** boxes keep only unread or starred messages, and **Folder** limits the search to a single folder. **Clear filter** resets all the criteria.
+The search covers all your messages, whatever folder is open. The **Unread** and **Starred** boxes keep only unread or starred messages. To leave the results, click the **Back to the mailbox** arrow, to the left of the chips.
 :::

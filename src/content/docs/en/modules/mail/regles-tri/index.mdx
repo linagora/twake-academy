@@ -14,9 +14,9 @@ import Videos from '../../../../../../components/Videos.astro';
 
 <Videos />
 
-**At a glance**: Settings › Email Rules › create your first rule · about 2 minutes.
+**At a glance**: Settings › Email Rules › **Create your first rule** · about 2 minutes.
 
-A rule brings together **conditions**, which pick out the messages concerned, and **actions**, which Twake Mail applies to each of these messages as soon as it arrives.
+A rule brings together **conditions**, which pick out the messages concerned, and **actions**, which Twake Mail applies to each of these messages when it arrives.
 
 <Steps>
 
@@ -28,26 +28,32 @@ A rule brings together **conditions**, which pick out the messages concerned, an
 
    ![The settings menu, with the Email Rules entry highlighted](./02-regles.png "Choose Email Rules")
 
-3. Click the button that creates your first rule. The **Create a New Rule** window opens. [TO BE COMPLETED: exact button label, and the label when rules already exist]
+3. Click **Create your first rule** (or **Add a rule** if you already have some). The **Create a New Rule** window opens.
+
+   ![The Email Rules page: “No Rules Configured”, with the Create your first rule button highlighted](./03-creer.png "Create a rule")
 
 4. Enter the **Rule Name**, so you can recognize it in the list.
 
-   ![The Create a New Rule window, with the Rule Name field highlighted](./03-nom.png "Name the rule")
+   ![The Create a New Rule window, with the name “Academy demo – Newsletter” entered and highlighted](./04-nom.png "Name the rule")
 
-5. Under **Condition**, choose what the rule looks at (**From**: the sender, by default) and how (**Contains**), then enter the **Value**: for example, the sender’s address. **Add a condition** adds another one; with **All**, the rule only applies when every condition is met.
+5. Under **Condition**, choose what the rule looks at (**From**, **To**, **Cc**, **Recipient**, **Subject** or **Header**) and how (**Contains**, **Not contains**, **Exactly equals** or **Not exactly equals**), then enter the **Value**: here, a sender’s address. **Add a condition** adds another one; then choose whether **All** the conditions must be met, or **Any** of them.
 
-   ![The Create a New Rule window, with the conditions area highlighted: All, From, Contains and Value](./04-condition.png "Set the conditions")
+   ![The conditions area highlighted: From, Contains, and the value newsletter@academy.example](./05-condition.png "Set the condition")
 
-6. Under **Actions to Perform**, click **Select action**, then choose what the rule does: move the message to a folder, mark it as read, as starred or as spam, reject it or forward it. **Add an action** adds another one. [TO BE COMPLETED: screenshot of the filled-in rule, on a fictitious sender]
+6. Under **Actions to Perform**, choose the action in the list: **Move message**, **Mark as seen**, **Star it**, **Reject it**, **Mark as spam** or **Forward to**. For **Move message**, then pick the destination folder in **To folder**; a **Search** field filters the list of folders. **Add an action** adds another one.
 
-   ![The Create a New Rule window, with the Select action list highlighted](./05-action.png "Choose the action")
+   ![The actions area highlighted: Move message, to the Academy demo folder](./06-action.png "Choose the action")
 
-7. Click **Create**. The rule applies to the messages that arrive from then on.
+7. Click **Create**.
 
-   ![The bottom of the window, with the Create button highlighted next to Cancel](./06-creer.png "Create the rule")
+   ![The bottom of the window, with the Create button highlighted next to Cancel](./07-creer.png "Create the rule")
+
+8. The rule appears in the list, with its condition, and applies to the messages that arrive from then on. The buttons on its row let you **Edit** it (the pencil), **Delete** it (the bin) or move it up or down the list.
+
+   ![The Email Rules page, with the “Academy demo – Newsletter” rule highlighted, with its condition and its buttons](./08-regle.png "The new rule")
 
 </Steps>
 
 :::tip[Good to know]
-A condition can look at the sender, the recipients, the subject or a header of the message. To pass on **all** your messages to another mailbox, you do not need a rule: use [forwarding](/en/modules/mail/transfert/).
+A folder’s actions menu, in the left column, also offers **Create filter**. To pass on **all** your messages to another mailbox, you do not need a rule: use [forwarding](/en/modules/mail/transfert/).
 :::

@@ -8,11 +8,11 @@ sidebar:
 
 import { Steps } from '@astrojs/starlight/components';
 
-**At a glance**: **Folders** › **New folder** · a folder’s actions button · Settings › **Folder visibility** · about 2 minutes.
+**At a glance**: **Folders** › **New folder** · a folder’s actions menu · Settings › **Folder visibility** · about 2 minutes.
 
 Your folders are in the left column, under **Folders** › **Personal folders**, after the inbox and the usual folders (Sent, Drafts, Trash…).
 
-## Create a folder and file messages in it
+## Create a folder
 
 <Steps>
 
@@ -20,38 +20,60 @@ Your folders are in the left column, under **Folders** › **Personal folders**,
 
    ![The bottom of the left column, with the New folder icon (+) highlighted to the right of Folders, above the Academy demo folder](./01-nouveau-dossier.png "Create a folder")
 
-2. Give the folder a name, then confirm: it appears under **Personal folders**. [TO BE COMPLETED: labels of the creation window (name, parent folder, confirm button) and screenshot, with an “Academy demo …” folder]
+2. In the **Create a New Folder** window, enter the **Folder Name**. By default, the folder is created at the top level (**All folders**); to put it inside another folder, choose that folder in **Select the folder location**. Click **Create folder**.
 
-3. To file a message, hover over it in the list, click **Move message**, then choose the folder.
+   ![The Create a New Folder window, with the name “Academy demo – Projects” entered and the All folders location, both highlighted](./02-nom.png "Name the folder")
 
-</Steps>
+3. To create a folder directly inside another one, hover over the latter, click the actions button that appears on its right, then **New subfolder**.
 
-## Rename, move or hide a folder
+   ![The actions menu of the Academy demo folder, with the New subfolder entry highlighted](./03-sous-dossier.png "Create a subfolder")
 
-<Steps>
+4. The new folder appears in the left column. To file a message in it, hover over the message in the list, click **Move message**, then choose the folder.
 
-1. Hover over the folder in the left column, then click its actions button (**Actions on** followed by the folder name).
-
-2. Choose the action in the menu. [TO BE COMPLETED: exact menu labels (rename, move, hide, delete…) and screenshot on an “Academy demo …” folder]
-
-3. A hidden folder disappears from the left column. To show it again, click **Show hidden folders**: the crossed-out eye icon, to the right of **Folders**.
-
-   ![The bottom of the left column, with the Show hidden folders icon (crossed-out eye) highlighted to the right of Folders](./02-dossiers-masques.png "Show hidden folders")
+   ![The “Academy demo – Projects” subfolder, highlighted, below the Academy demo folder](./04-dossier-cree.png "The new folder")
 
 </Steps>
 
-## Choose which folders are shown
+## Rename, move or delete a folder
 
 <Steps>
 
-1. In Twake Mail, click **Settings** (the gear icon at the top right of the message list), then **Folder visibility** in the left menu.
+1. Hover over the folder in the left column, then click the actions button that appears on its right. The menu offers, among others, **New subfolder**, **Move folder**, **Move folder content**, **Rename folder**, **Hide folder** and **Delete folder**.
 
-   ![The settings menu, with the Folder visibility entry highlighted](./03-affichage-dossiers.png "Open folder visibility")
+   ![The actions menu of the “Academy demo – Projects” folder, highlighted](./05-actions.png "A folder’s actions menu")
 
-2. The page lists your folders, your personal folders and your team mailboxes. Next to each folder, a button shows whether it is visible or hidden: click it to switch. [TO BE COMPLETED: exact button labels, and screenshot with real folders removed from the display]
+2. To rename it, choose **Rename folder**, change the name, then click **Rename**.
+
+   ![The Rename folder window, with the Folder Name field highlighted](./06-renommer.png "Rename a folder")
+
+3. To file it somewhere else, choose **Move folder**, then the destination folder.
+
+</Steps>
+
+:::caution[Deleting a folder]
+**Delete folder** also deletes its subfolders and all the messages it contains, and they cannot be recovered. Empty it or move its content (**Move folder content**) before you delete it.
+:::
+
+## Hide or show a folder
+
+<Steps>
+
+1. In the folder’s actions menu, choose **Hide folder**: it disappears from the left column.
+
+2. To see it again, click **Show hidden folders**: the crossed-out eye icon, to the right of **Folders**. A second click hides them again.
+
+   ![The bottom of the left column, with the Show hidden folders icon (crossed-out eye) highlighted to the right of Folders](./07-dossiers-masques.png "Show hidden folders")
+
+3. To choose all at once which folders are shown, click **Settings** (the gear icon at the top right of the message list), then **Folder visibility**.
+
+   ![The settings menu, with the Folder visibility entry highlighted](./08-affichage-menu.png "Open folder visibility")
+
+4. The page lists your folders, your personal folders and your team mailboxes. Next to each folder, click **Visible** to hide it, or **Hidden** to show it again.
+
+   ![The Folder visibility page: the system folders, Always visible, then the Academy demo folder, Visible, and its “Academy demo – Projects” subfolder, Hidden, highlighted](./09-affichage.png "Choose which folders are shown")
 
 </Steps>
 
 :::tip[Good to know]
-The inbox, sent items, drafts, trash and the other system folders always stay visible: only your own folders and team mailboxes can be hidden. When you have many folders, **Search for folders** (the magnifying glass to the right of **Folders**) finds a folder by its name.
+The inbox, sent items, drafts, trash and the other system folders are **Always visible**: only your own folders and team mailboxes can be hidden. When you have many folders, **Search for folders** (the magnifying glass to the right of **Folders**) finds a folder by its name.
 :::

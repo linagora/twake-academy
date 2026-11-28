@@ -8,11 +8,11 @@ sidebar:
 
 import { Steps } from '@astrojs/starlight/components';
 
-**En bref** : **Dossiers** › **Nouveau dossier** · bouton d’actions d’un dossier · Paramètres › **Affichage des dossiers** · environ 2 minutes.
+**En bref** : **Dossiers** › **Nouveau dossier** · menu d’actions d’un dossier · Paramètres › **Affichage des dossiers** · environ 2 minutes.
 
 Vos dossiers se trouvent dans la colonne de gauche, sous **Dossiers** › **Dossiers personnels**, après la boîte de réception et les dossiers habituels (Envoyés, Brouillons, Corbeille…).
 
-## Créer un dossier et y classer des messages
+## Créer un dossier
 
 <Steps>
 
@@ -20,35 +20,57 @@ Vos dossiers se trouvent dans la colonne de gauche, sous **Dossiers** › **Doss
 
    ![Le bas de la colonne de gauche, avec l’icône Nouveau dossier (+) encadrée à droite de Dossiers, au-dessus du dossier Démo Academy](./01-nouveau-dossier.png "Créer un dossier")
 
-2. Donnez un nom au dossier, puis validez : il apparaît sous **Dossiers personnels**. [À COMPLÉTER : libellés de la fenêtre de création (nom, dossier parent, bouton de validation) et capture, avec un dossier « Démo Academy … »]
+2. Dans la fenêtre **Créer un nouveau dossier**, saisissez le **Nom du dossier**. Par défaut, il est créé au premier niveau (**Tous les dossiers**) ; pour le ranger dans un autre dossier, choisissez-le dans **Sélectionnez l’emplacement du dossier**. Cliquez sur **Créer le dossier**.
 
-3. Pour ranger un message, survolez-le dans la liste, cliquez sur **Déplacer le message**, puis choisissez le dossier.
+   ![La fenêtre Créer un nouveau dossier, avec le nom « Démo Academy – Projets » saisi et l’emplacement Tous les dossiers, tous deux encadrés](./02-nom.png "Nommer le dossier")
 
-</Steps>
+3. Pour créer directement un dossier à l’intérieur d’un autre, survolez ce dernier, cliquez sur le bouton d’actions qui apparaît à sa droite, puis sur **Nouveau sous-dossier**.
 
-## Renommer, déplacer ou masquer un dossier
+   ![Le menu d’actions du dossier Démo Academy, avec l’entrée Nouveau sous-dossier encadrée](./03-sous-dossier.png "Créer un sous-dossier")
 
-<Steps>
+4. Le nouveau dossier apparaît dans la colonne de gauche. Pour y ranger un message, survolez le message dans la liste, cliquez sur **Déplacer le message**, puis choisissez le dossier.
 
-1. Survolez le dossier dans la colonne de gauche, puis cliquez sur son bouton d’actions (**Actions sur** suivi du nom du dossier).
-
-2. Choisissez l’action dans le menu. [À COMPLÉTER : libellés exacts du menu (renommer, déplacer, masquer, supprimer…) et capture sur un dossier « Démo Academy … »]
-
-3. Un dossier masqué disparaît de la colonne de gauche. Pour l’afficher de nouveau, cliquez sur **Afficher les dossiers masqués** : l’icône de l’œil barré, à droite de **Dossiers**.
-
-   ![Le bas de la colonne de gauche, avec l’icône Afficher les dossiers masqués (œil barré) encadrée à droite de Dossiers](./02-dossiers-masques.png "Afficher les dossiers masqués")
+   ![Le sous-dossier « Démo Academy – Projets », encadré, sous le dossier Démo Academy](./04-dossier-cree.png "Le dossier créé")
 
 </Steps>
 
-## Choisir les dossiers affichés
+## Renommer, déplacer ou supprimer un dossier
 
 <Steps>
 
-1. Dans Twake Mail, cliquez sur **Paramètres** (la roue dentée en haut à droite de la liste des messages), puis, dans le menu de gauche, sur **Affichage des dossiers**.
+1. Survolez le dossier dans la colonne de gauche, puis cliquez sur le bouton d’actions qui apparaît à sa droite. Le menu propose notamment **Nouveau sous-dossier**, **Déplacer le dossier**, **Déplacer le contenu du dossier**, **Renommer le dossier**, **Cacher le dossier** et **Supprimer le dossier**.
 
-   ![Le menu des paramètres, avec l’entrée Affichage des dossiers encadrée](./03-affichage-dossiers.png "Ouvrir l’affichage des dossiers")
+   ![Le menu d’actions du dossier « Démo Academy – Projets », encadré](./05-actions.png "Le menu d’actions d’un dossier")
 
-2. La page liste vos dossiers, vos dossiers personnels et vos boîtes aux lettres d’équipe. À côté de chaque dossier, cliquez sur **Visible** pour le masquer, ou sur **Masqué** pour l’afficher de nouveau. [À COMPLÉTER : capture, dossiers réels retirés de l’affichage]
+2. Pour le renommer, choisissez **Renommer le dossier**, modifiez le nom, puis cliquez sur **Renommer**.
+
+   ![La fenêtre Renommer le dossier, avec le champ Nom du dossier encadré](./06-renommer.png "Renommer un dossier")
+
+3. Pour le ranger ailleurs, choisissez **Déplacer le dossier**, puis le dossier d’arrivée.
+
+</Steps>
+
+:::caution[Supprimer un dossier]
+**Supprimer le dossier** efface aussi ses sous-dossiers et tous les messages qu’il contient, sans possibilité de les récupérer. Videz-le ou déplacez son contenu (**Déplacer le contenu du dossier**) avant de le supprimer.
+:::
+
+## Masquer ou réafficher un dossier
+
+<Steps>
+
+1. Dans le menu d’actions du dossier, choisissez **Cacher le dossier** : il disparaît de la colonne de gauche.
+
+2. Pour le revoir, cliquez sur **Afficher les dossiers masqués** : l’icône de l’œil barré, à droite de **Dossiers**. Un second clic les cache de nouveau.
+
+   ![Le bas de la colonne de gauche, avec l’icône Afficher les dossiers masqués (œil barré) encadrée à droite de Dossiers](./07-dossiers-masques.png "Afficher les dossiers masqués")
+
+3. Pour choisir d’un coup les dossiers affichés, cliquez sur **Paramètres** (la roue dentée en haut à droite de la liste des messages), puis sur **Affichage des dossiers**.
+
+   ![Le menu des paramètres, avec l’entrée Affichage des dossiers encadrée](./08-affichage-menu.png "Ouvrir l’affichage des dossiers")
+
+4. La page liste vos dossiers, vos dossiers personnels et vos boîtes aux lettres d’équipe. À côté de chaque dossier, cliquez sur **Visible** pour le masquer, ou sur **Masqué** pour l’afficher de nouveau.
+
+   ![La page Affichage des dossiers : les dossiers du système, Toujours visible, puis le dossier Démo Academy, Visible, et son sous-dossier « Démo Academy – Projets », Masqué, encadré](./09-affichage.png "Choisir les dossiers affichés")
 
 </Steps>
 

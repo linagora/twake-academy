@@ -1,6 +1,6 @@
 ---
 title: Rechercher des messages
-description: Retrouver un message par mot-clé, puis affiner avec la recherche avancée (expéditeur, période, pièce jointe…).
+description: Retrouver un message par mot-clé, puis affiner avec la recherche avancée (expéditeur, dossier, période, pièce jointe…).
 audience: public
 sidebar:
   order: 6
@@ -26,18 +26,20 @@ import Videos from '../../../../../../components/Videos.astro';
 
    ![La barre de recherche, avec l’icône Recherche avancée encadrée à son extrémité droite](./02-recherche-avancee.png "Ouvrir la recherche avancée")
 
-3. Renseignez les critères utiles : **De**, **À**, **Sujet**, **Contient les mots**, **Ne contient pas**, **Dossier** ou **Libellé**. Pour une période, remplacez **Tout le temps** dans le champ **Date**. Pour ne garder que les messages accompagnés d’un fichier, cochez **Avec pièce jointe**.
+3. Renseignez les critères utiles : **De**, **À**, **Sujet**, **Contient les mots**, **Ne contient pas**, **Libellé**, ou une période dans **Date** (par défaut **Tout le temps**). Pour chercher dans un seul dossier, cliquez sur **Dossier** et choisissez-le ; un champ **Rechercher** filtre la liste des dossiers. Pour ne garder que les messages accompagnés d’un fichier, cochez **Avec pièce jointe**.
 
-   ![Le panneau de recherche avancée, avec le champ Date (Tout le temps) et la case Avec pièce jointe encadrés](./03-criteres.png "Choisir les critères")
+   ![Le panneau de recherche avancée, avec le dossier Démo Academy choisi dans Dossier et la case Avec pièce jointe cochée, tous deux encadrés](./03-criteres.png "Choisir les critères")
 
-4. Cliquez sur **Rechercher**. La liste n’affiche plus que les messages qui correspondent à vos critères.
+4. Cliquez sur **Rechercher**.
 
    ![Le bas du panneau de recherche avancée, avec le bouton Rechercher encadré à côté d’Effacer les filtres](./04-rechercher.png "Lancer la recherche")
 
-   [À COMPLÉTER : capture des résultats d’une recherche limitée au dossier de démonstration]
+5. La liste n’affiche plus que les messages qui correspondent à vos critères : ici, le seul message du dossier Démo Academy qui a une pièce jointe. Les critères s’affichent en pastilles sous la barre de recherche : cliquez sur une pastille pour la modifier, sur sa croix pour la retirer, ou sur **Effacer les filtres** pour tout retirer.
+
+   ![Le résultat de la recherche, encadré : un seul message, le compte rendu de l’atelier utilisateurs envoyé par Thomas Martin ; au-dessus, les pastilles des critères, dont Démo Academy et Avec pièce jointe](./05-resultats.png "Le résultat de la recherche")
 
 </Steps>
 
 :::tip[Bon à savoir]
-Les cases **Non lu** et **Favoris** ne gardent que les messages non lus ou marqués d’une étoile, et **Dossier** limite la recherche à un seul dossier. **Effacer les filtres** remet tous les critères à zéro.
+La recherche porte sur tous vos messages (**Tous les messages**), quel que soit le dossier ouvert. Les cases **Non lu** et **Favoris** ne gardent que les messages non lus ou marqués d’une étoile. Pour quitter les résultats, cliquez sur la flèche **Retour à la boîte**, à gauche des pastilles.
 :::

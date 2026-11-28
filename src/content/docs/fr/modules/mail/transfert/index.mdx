@@ -26,22 +26,22 @@ import Videos from '../../../../../../components/Videos.astro';
 
    ![Le menu des paramètres, avec l’entrée Adresse de transfert encadrée](./02-adresse-transfert.png "Choisir l’adresse de transfert")
 
-3. Dans le champ **Ajouter un destinataire**, saisissez l’adresse complète qui doit recevoir vos messages. Pour en ajouter plusieurs d’un coup, collez-les dans le champ (**Collez plusieurs adresses**).
+3. Dans le champ **Ajouter un destinataire**, saisissez l’adresse complète qui doit recevoir vos messages. Le champ propose les contacts qui correspondent. Pour ajouter plusieurs adresses d’un coup, collez-les dans le champ (**Collez plusieurs adresses**).
 
-   ![La page Adresse de transfert, avec le champ Ajouter un destinataire encadré ; le transfert est désactivé](./03-destinataire.png "Saisir l’adresse")
+   ![La page Adresse de transfert, avec l’adresse camille.martin@example.com saisie dans le champ encadré ; le contact correspondant est proposé dessous](./03-destinataire.png "Saisir l’adresse")
 
-4. Cliquez sur le bouton **Ajouter un destinataire**.
+4. L’adresse saisie devient une pastille dans le champ (sa croix la retire). Cliquez sur le bouton **Ajouter un destinataire**.
 
-   ![La page Adresse de transfert, avec le bouton Ajouter un destinataire encadré sous le champ](./04-ajouter.png "Ajouter l’adresse")
+   ![La page Adresse de transfert, avec l’adresse en pastille dans le champ et le bouton Ajouter un destinataire encadré](./04-ajouter.png "Ajouter l’adresse")
 
 5. L’adresse apparaît sous **Transférer à** : chaque nouvel e-mail reçu y est aussi envoyé.
 
 </Steps>
 
 :::caution[Vérifiez l’adresse]
-Tous vos nouveaux messages partiront vers cette adresse. Tapez-la en entier et relisez-la avant de cliquer sur **Ajouter un destinataire** : le champ propose aussi des contacts, et un mauvais choix enverrait votre courrier à quelqu’un d’autre.
+Tous vos nouveaux messages partiront vers cette adresse. Tapez-la en entier et relisez-la avant de cliquer sur **Ajouter un destinataire** : un contact proposé par erreur recevrait votre courrier.
 :::
 
 :::tip[Bon à savoir]
-Le transfert envoie une copie : vos messages restent aussi dans votre boîte Twake Mail. Pour l’arrêter, retirez l’adresse de la liste **Transférer à** [À COMPLÉTER : libellé du bouton de retrait] ; quand la liste est vide, la page indique **Le transfert est désactivé**. Pour ne faire suivre qu’une partie de vos messages, créez plutôt une [règle de tri](/fr/modules/mail/regles-tri/) qui les transfère.
+Le transfert envoie une copie : vos messages restent aussi dans votre boîte Twake Mail. Pour l’arrêter, retirez l’adresse de la liste **Transférer à** [À COMPLÉTER : libellé du bouton de retrait] ; quand la liste est vide, la page indique **Le transfert est désactivé**. Pour ne faire suivre qu’une partie de vos messages, créez plutôt une [règle de tri](/fr/modules/mail/regles-tri/) avec l’action **Transférer à**.
 :::
