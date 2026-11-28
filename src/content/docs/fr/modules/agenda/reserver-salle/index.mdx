@@ -9,16 +9,38 @@ videos:
     titre: { fr: "Réserver une salle", en: "Book a room" }
 ---
 
+import { Steps } from '@astrojs/starlight/components';
 import Videos from '../../../../../../components/Videos.astro';
 
 <Videos />
 
-Dans Twake Calendar, les salles de réunion sont des **ressources** : chacune a son propre agenda, qui montre quand elle est occupée, et peut avoir un administrateur.
+{/* Pas de capture : elles viendront quand l'instance des captures affichera les ressources.
+    Libellés de Twake Calendar 1.4.1 ; à partir de la 1.4.2, la fenêtre « Parcourir d'autres calendriers » du volet
+    Ressources s'intitule « Parcourir les ressources » et sa recherche « Rechercher par nom ». */}
 
-{/* Relevé du 2026-11-28 : les ressources sont masquées sur calendar-ng.linagora.com, l'instance des captures (option HIDE_RESOURCES de .env.js) :
-    ni volet « Ressources » ni champ « Ressource » dans le rendez-vous. Le code de Twake Calendar 1.4.1 prévoit,
-    quand elles sont activées : champ « Ressource » du formulaire complet (« Ajouter une ressource »), recherche
-    « Rechercher par nom », alerte « Cette ressource est déjà réservée » ; volet « Ressources », bouton « Ajouter une
-    ressource » et fenêtre « Parcourir les ressources ». À vérifier et à capturer sur une instance qui a des salles. */}
+**En bref** : **Créer** › **Plus d’options** › **Ressource** › **Enregistrer** · environ 2 minutes.
 
-[À COMPLÉTER : étapes et captures de la réservation d’une salle, sur une instance où des salles sont déclarées]
+Dans Twake Calendar, les salles de réunion sont des **ressources** :
+
+- les salles sont déclarées par l’administrateur de votre organisation, dans la console d’administration (**Domaines** › votre domaine › **Ressources de calendrier**) ; un utilisateur ne peut pas en créer ;
+- chaque salle a son propre agenda, qui montre quand elle est occupée ;
+- une salle sans administrateur accepte la réservation d’elle-même ;
+- une salle qui a un administrateur attend son accord : il reçoit la demande par e-mail, et l’organisateur reçoit sa réponse par e-mail.
+
+<Steps>
+
+1. Créez votre rendez-vous avec **Créer**, puis cliquez sur **Plus d’options** pour afficher le formulaire complet (voir [Créer un rendez-vous et inviter des participants](/fr/modules/agenda/creer-rendez-vous/)).
+
+2. Dans le champ **Ressource**, commencez à saisir le nom de la salle (**Rechercher par nom**), puis choisissez-la dans la liste.
+
+3. Vérifiez qu’elle est libre : si le créneau est déjà pris, l’alerte **Cette ressource est déjà réservée** s’affiche à côté de la salle. Choisissez alors un autre créneau ou une autre salle.
+
+4. Cliquez sur **Enregistrer**. La réservation est acceptée d’office si la salle n’a pas d’administrateur ; sinon, vous recevez par e-mail la réponse de son administrateur.
+
+</Steps>
+
+Pour voir l’occupation d’une salle avant de réserver, affichez son agenda : dans le volet de gauche, à droite de **Ressources**, cliquez sur **+** (**Ajouter une ressource**). Dans la fenêtre **Parcourir d’autres calendriers**, commencez à saisir le nom de la salle, choisissez-la, puis cliquez sur **Ajouter**. Son agenda s’affiche à côté des vôtres.
+
+:::tip[Bon à savoir]
+Si le volet **Ressources** ou le champ **Ressource** n’apparaît pas, l’administrateur de votre organisation n’a pas encore déclaré ou activé les salles.
+:::
