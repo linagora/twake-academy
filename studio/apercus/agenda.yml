@@ -10,18 +10,21 @@ retirer:
   # Infobulle de la flèche « Semaine suivante », restée affichée sous le curseur.
   - '[role="tooltip"]'
   - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
-  - fr: 'li:has(label[aria-label="Academy demo"])'
-    en: 'li:has(label[aria-label="Démo Academy"])'
-  # Agenda personnel de test, retiré de l'affichage (aucune case n'est décochée).
-  - 'li:has(label[aria-label="Studio - Villa"])'
+  # Mes calendriers : seuls l'agenda principal de Michel et l'agenda de démo de la langue restent affichés. Tout autre
+  # agenda personnel (« Studio - Villa », agenda de démo de l'autre langue, agenda ajouté plus tard) est retiré de
+  # l'affichage, aucune case n'est décochée. Le 2026-11-28, « Studio - Villa » apparaissait encore sur apercu-web.png.
+  - fr: '[role="region"][aria-labelledby="Mes calendriers-header"] li:not(:has(label[aria-label="Michel-Marie MAUDET"])):not(:has(label[aria-label="Démo Academy"]))'
+    en: '[role="region"][aria-labelledby="My calendars-header"] li:not(:has(label[aria-label="Michel-Marie MAUDET"])):not(:has(label[aria-label="Academy demo"]))'
   - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
     en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
 vues:
   - fichier: apercu-web.png
     url: https://calendar-ng.linagora.com/calendar
+    # La semaine de démo est celle du 30 novembre 2026 : un clic sur « Semaine suivante » depuis la semaine du
+    # 23 novembre (relevé du 2026-11-28 ; deux clics depuis celle du 16 novembre). L'attente du rendez-vous de démo
+    # refuse la capture si la semaine affichée n'est pas la bonne.
     gestes:
-      - { action: cliquer, cible: { role: button, name: { fr: Semaine suivante, en: Next week } }, delai: 40 }
-      - { action: attendre, cible: { role: button, name: { fr: Aujourd'hui, en: Today } } }
+      - { action: attendre, cible: { role: button, name: { fr: Aujourd'hui, en: Today } }, delai: 40 }
       - { action: cliquer, cible: { role: button, name: { fr: Semaine suivante, en: Next week } } }
       - { action: attendre, cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }, delai: 20 }
     pause: 3

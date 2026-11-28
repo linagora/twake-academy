@@ -22,10 +22,10 @@ import Videos from '../../../../../../components/Videos.astro';
 
 In Twake Calendar, meeting rooms are **resources**:
 
-- rooms are declared by your organization’s administrator, in the administration console (**Domains** › your domain › **Calendar Resources**); users cannot create them;
+- rooms are declared by your organization’s administrator, in the administration console ([Twake Mail Admin](https://github.com/linagora/twake-mail-admin): **Domains** › your domain › **Calendar Resources**); users cannot create them;
 - each room has its own calendar, which shows when it is booked;
-- a room without an administrator accepts the booking by itself;
-- a room with an administrator waits for their approval: they receive the request by email, and the organizer receives their answer by email.
+- a room without an administrator accepts the booking by itself ([decision log of the Twake Calendar server](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/decisions.md));
+- a room with an administrator waits for their approval: they receive the request by email, and the organizer receives their answer by email ([list of emails sent](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)).
 
 <Steps>
 
@@ -35,12 +35,12 @@ In Twake Calendar, meeting rooms are **resources**:
 
 3. Check that it is free: if the slot is already taken, the **This resource is already booked** alert appears next to the room. Then choose another slot or another room.
 
-4. Click **Save**. The booking is accepted at once if the room has no administrator; otherwise, you receive its administrator’s answer by email.
+4. Click **Save**. The booking is accepted at once if the room has no administrator; otherwise, you receive its administrator’s answer by email ([list of emails sent](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)).
 
 </Steps>
 
 To see when a room is booked before you book it, show its calendar: in the left pane, to the right of **Resources**, click **+** (**Add resource**). In the **Browse other calendars** window, start typing the room’s name, pick it, then click **Add**. Its calendar appears next to yours.
 
 :::tip[Good to know]
-If the **Resources** pane or the **Resource** field does not appear, your organization’s administrator has not declared or enabled rooms yet.
+If the **Resources** pane does not appear, rooms are not offered on your platform yet: contact your administrator.
 :::

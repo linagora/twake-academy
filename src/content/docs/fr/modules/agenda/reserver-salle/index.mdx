@@ -22,10 +22,10 @@ import Videos from '../../../../../../components/Videos.astro';
 
 Dans Twake Calendar, les salles de réunion sont des **ressources** :
 
-- les salles sont déclarées par l’administrateur de votre organisation, dans la console d’administration (**Domaines** › votre domaine › **Ressources de calendrier**) ; un utilisateur ne peut pas en créer ;
+- les salles sont déclarées par l’administrateur de votre organisation, dans la console d’administration ([Twake Mail Admin](https://github.com/linagora/twake-mail-admin) : **Domaines** › votre domaine › **Ressources de calendrier**) ; un utilisateur ne peut pas en créer ;
 - chaque salle a son propre agenda, qui montre quand elle est occupée ;
-- une salle sans administrateur accepte la réservation d’elle-même ;
-- une salle qui a un administrateur attend son accord : il reçoit la demande par e-mail, et l’organisateur reçoit sa réponse par e-mail.
+- une salle sans administrateur accepte la réservation d’elle-même ([journal des décisions du serveur de Twake Calendar](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/decisions.md)) ;
+- une salle qui a un administrateur attend son accord : il reçoit la demande par e-mail, et l’organisateur reçoit sa réponse par e-mail ([liste des e-mails envoyés](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)).
 
 <Steps>
 
@@ -35,12 +35,12 @@ Dans Twake Calendar, les salles de réunion sont des **ressources** :
 
 3. Vérifiez qu’elle est libre : si le créneau est déjà pris, l’alerte **Cette ressource est déjà réservée** s’affiche à côté de la salle. Choisissez alors un autre créneau ou une autre salle.
 
-4. Cliquez sur **Enregistrer**. La réservation est acceptée d’office si la salle n’a pas d’administrateur ; sinon, vous recevez par e-mail la réponse de son administrateur.
+4. Cliquez sur **Enregistrer**. La réservation est acceptée d’office si la salle n’a pas d’administrateur ; sinon, vous recevez par e-mail la réponse de son administrateur ([liste des e-mails envoyés](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)).
 
 </Steps>
 
 Pour voir l’occupation d’une salle avant de réserver, affichez son agenda : dans le volet de gauche, à droite de **Ressources**, cliquez sur **+** (**Ajouter une ressource**). Dans la fenêtre **Parcourir d’autres calendriers**, commencez à saisir le nom de la salle, choisissez-la, puis cliquez sur **Ajouter**. Son agenda s’affiche à côté des vôtres.
 
 :::tip[Bon à savoir]
-Si le volet **Ressources** ou le champ **Ressource** n’apparaît pas, l’administrateur de votre organisation n’a pas encore déclaré ou activé les salles.
+Si le volet **Ressources** n’apparaît pas, les salles ne sont pas encore proposées sur votre plateforme : adressez-vous à votre administrateur.
 :::
