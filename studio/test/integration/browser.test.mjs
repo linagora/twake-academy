@@ -59,6 +59,27 @@ test('les cookies de session (SSO) survivent à la fermeture du navigateur grâc
 	}
 });
 
+test('une page qui demande les notifications est refusée sans bulle (Twake Space le demande en cours de prise)', async () => {
+	const { createServer } = await import('node:http');
+	const server = createServer((req, res) => res.end('<!doctype html><title>notifications</title>'));
+	await new Promise((r) => server.listen(0, '127.0.0.1', r));
+	const xvfb = await startXvfb({ display: ':96' });
+	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
+	try {
+		const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':96', profileDir });
+		try {
+			// Sans le réglage, la demande resterait en attente de la bulle : la course la ferait échouer.
+			const reponse = await page.evaluate(() => Promise.race([Notification.requestPermission(), new Promise((r) => setTimeout(() => r('bulle ouverte'), 3000))]));
+			assert.equal(reponse, 'denied');
+		} finally {
+			await context.close();
+		}
+	} finally {
+		await stopProcess(xvfb);
+		server.close();
+	}
+});
+
 test('traduction et saisie automatiques coupées dans le profil (leurs bulles apparaîtraient dans les vidéos)', async () => {
 	const { readFile: lire } = await import('node:fs/promises');
 	const xvfb = await startXvfb({ display: ':96' });
@@ -69,6 +90,7 @@ test('traduction et saisie automatiques coupées dans le profil (leurs bulles ap
 		const prefs = JSON.parse(await lire(join(profileDir, 'Default', 'Preferences'), 'utf8'));
 		assert.equal(prefs.translate?.enabled, false);
 		assert.equal(prefs.autofill?.profile_enabled, false); // suggestions « Absent du bureau » sous les champs
+		assert.equal(prefs.profile?.default_content_setting_values?.notifications, 2); // bulle « … souhaite afficher les notifications »
 	} finally {
 		await stopProcess(xvfb);
 	}
