@@ -11,7 +11,11 @@ Durée estimée : 2 h 30, divisible en deux séances (ordinateur, puis mobile).
 ### Mac
 
 - **Partage d'écran par VNC** : Réglages Système › Général › Partage › Partage d'écran › (i) › activer « Les utilisateurs VNC peuvent contrôler l'écran avec un mot de passe ». Mot de passe propre à la séance, désactivé à la fin.
-- **Session à distance (SSH), facultatif mais recommandé** : Réglages Système › Général › Partage › Session à distance, pour la durée de la séance. Avec SSH, je fais les captures du simulateur iOS (`xcrun simctl io … screenshot`) et de la machine virtuelle (`prlctl capture`) à leur pleine résolution, au lieu de les prendre à travers l'image VNC.
+- **Session à distance (SSH)**, accord de Michel du 2026-11-28 pour la durée de la séance : Réglages Système › Général › Partage › Session à distance, accès limité à son utilisateur, sans « accès complet au disque pour les utilisateurs distants ». Avec SSH, je fais les captures du simulateur iOS (`xcrun simctl io … screenshot`) et de la machine virtuelle (`prlctl capture`) à leur pleine résolution, au lieu de les prendre à travers l'image VNC. Connexion par une clé propre à la séance (`~/.ssh/twake-academy-mac` sur athena), acceptée seulement à travers le tunnel (`from="127.0.0.1,::1"`). Michel l'ajoute avant la séance :
+  ```bash
+  echo 'from="127.0.0.1,::1",no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAO+/b+x/VX1GcxWA2jK6RbI7Ye8Flg/EKCr5y58O5If athena-twake-academy-seance' >> ~/.ssh/authorized_keys
+  ```
+  Une capture d'écran du Mac par SSH (`screencapture`) demande l'autorisation « Enregistrement de l'écran » : macOS l'affiche à l'écran la première fois, Michel l'accorde ou on passe par VNC.
 - **Écran propre** : Concentration « Ne pas déranger », Messages, Mail, Slack et le client Twake Chat fermés, rien de personnel sur le bureau. Une résolution fixe pour toute la séance (Réglages Système › Moniteurs, la valeur par défaut).
 - **ADB à jour** : `brew install --cask android-platform-tools` (ou `brew upgrade`). Sa version doit être celle d'athena (37.0.3) : sinon le client d'athena arrête le serveur ADB du Mac et tente d'en démarrer un autre. Vérifier avec `adb version`.
 
@@ -53,9 +57,11 @@ Sur le Mac, dans un onglet de Terminal :
 
 ```bash
 adb start-server
-ssh -N -R 5902:localhost:5900 -R 5037:localhost:5037 mmaudet@athena
-# avec SSH : ajouter -R 2222:localhost:22 ; avec le VNC de la VM : -R 5905:localhost:5905
+ssh -N -R 5902:localhost:5900 -R 5037:localhost:5037 -R 2222:localhost:22 mmaudet@athena
+# avec le VNC de la VM : ajouter -R 5905:localhost:5905
 ```
+
+Depuis athena, le Mac répond alors en SSH : `ssh -p 2222 -i ~/.ssh/twake-academy-mac <utilisateur du Mac>@localhost`.
 
 Le mot de passe VNC passe par un fichier sur athena, jamais par le chat. Dans sa propre session SSH :
 
@@ -136,7 +142,7 @@ Pour chaque logiciel : le français d'abord, puis l'anglais. Pour refaire en ang
 - Supprimer le mot de passe applicatif « Twake Academy séance ».
 - Supprimer le profil Thunderbird « Twake Academy », le profil Outlook « Twake Academy » et les deux iPhone simulés (`xcrun simctl delete`). Sur le Pixel, demander à Michel s'il garde le compte Twake Sync.
 - Pixel : `adb shell am broadcast -a com.android.systemui.demo -e command exit`, débogage USB coupé.
-- Mac : Partage d'écran par VNC et Session à distance désactivés, tunnel fermé.
+- Mac : retirer la clé de la séance (`sed -i '' '/athena-twake-academy-seance/d' ~/.ssh/authorized_keys`), Partage d'écran par VNC et Session à distance désactivés, tunnel fermé, autorisation « Enregistrement de l'écran » retirée si elle a été accordée.
 - Athena : `rm ~/.config/twake-academy-studio/mac-vnc.password`, `adb kill-server`.
 
 ## 7. Après la séance
