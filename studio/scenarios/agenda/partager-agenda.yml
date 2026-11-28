@@ -76,6 +76,13 @@ etapes:
     action: cliquer
     cible: { role: option, name: { fr: Voir tous les événements, en: View all events }, exact: false }
     duree: 2
+  # La liste des droits se referme en animation : un clic trop tôt dans le champ est perdu.
+  - id: pause-droit
+    titre: { fr: Choisissez le droit, en: Choose the right }
+    suite: true
+    action: attendre
+    secondes: 1
+    duree: 0.5
   - id: personne
     titre: { fr: Ajoutez une personne, en: Add a person }
     voix:

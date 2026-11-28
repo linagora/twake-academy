@@ -11,7 +11,7 @@ id: contacts/importer-contacts
 url: https://contacts.linagora.com/
 titre: { fr: Importer des contacts, en: Import contacts }
 page: { fr: /fr/modules/contacts/importer-contacts/, en: /en/modules/contacts/importer-contacts/ }
-apercu: importation
+apercu: resultat
 langue_compte:
   url: https://mmaudet-settings.twake.linagora.com/#/profile
   libelles: { fr: Français, en: English }
@@ -51,35 +51,26 @@ etapes:
     titre: { fr: Cliquez sur Importer, en: Click Import }
     suite: true
     voix:
-      fr: Cliquez ensuite sur le bouton Importer, en haut à droite.
-      en: Then click Import, at the top right.
-    # La synthèse faisait entendre « un porteur ».
+      fr: Cliquez ensuite sur le bouton Importer, en haut à droite, et choisissez votre fichier vCard.
+      en: Then click Import, at the top right, and choose your vCard file.
+    # La synthèse faisait entendre « un porteur » pour « Importer ».
     diction:
-      fr: Cliquez ensuite sur le bouton Importé, en haut à droite.
-      en: Then click Import, at the top right.
+      fr: Cliquez ensuite sur le bouton Importé, en haut à droite, et choisissez votre fichier vé-carde.
+      en: Then click Import, at the top right, and choose your vee-card file.
     action: montrer
     cible: { role: button, name: { fr: Importer, en: Import } }
     duree: 2
+  # L'import est rapide : le message « Importation en cours » ne reste que quelques secondes, et le contact importé
+  # apparaît aussitôt. Plan fixe (tout l'écran) pendant que la voix parle du message, juste après le clic.
   - id: fichier
-    titre: { fr: Choisissez votre fichier, en: Choose your file }
-    voix:
-      fr: Choisissez votre fichier vCard, exporté depuis votre ancienne messagerie ou votre téléphone.
-      en: Choose your vCard file, exported from your previous email service or your phone.
-    diction:
-      fr: Choisissez votre fichier vé-carde, exporté depuis votre ancienne messagerie ou votre téléphone.
-      en: Choose your vee-card file, exported from your previous email service or your phone.
-    action: cliquer
-    cible: { role: button, name: { fr: Importer, en: Import } }
-    fichiers: [donnees/contacts-import-demo.vcf]
-    duree: 3
-  - id: importation
     titre: { fr: L’importation démarre, en: The import starts }
     voix:
       fr: L'importation démarre. Vous recevrez un e-mail lorsqu'elle sera terminée.
       en: The import starts. You will receive an email when it is complete.
-    action: montrer
-    cible: { texte: { fr: Importation en cours. Vous recevrez un email lorsque ce sera terminé., en: "Import in progress. You'll receive an email when it's complete." } }
-    delai: 20
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Importer, en: Import } }
+    fichiers: [donnees/contacts-import-demo.vcf]
     duree: 3
   - id: resultat
     titre: { fr: Les contacts importés, en: The imported contacts }
@@ -103,7 +94,33 @@ changements:
         facultatif: true
       - { action: attendre, secondes: 2 }
       - action: cliquer
-        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")' } }
+        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")' }, index: 0 }
+        si: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")', index: 0 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog, name: { fr: 'Supprimer ce contact ?', en: 'Delete this contact?' } } }
+        si: { role: dialog, name: { fr: 'Supprimer ce contact ?', en: 'Delete this contact?' } }
+      - { action: attendre, secondes: 3 }
+      # Seconde passe, page rechargée : suppression coupée par un changement de réseau, ou doublon d'une prise refaite.
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: Réessayer }
+        si: { role: button, name: Réessayer }
+      - action: cliquer
+        cible: { role: button, name: Retry }
+        si: { role: button, name: Retry }
+      - action: cliquer
+        cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 60
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin }
+        delai: 20
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")' }, index: 0 }
         si: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")', index: 0 }
       - action: cliquer
         cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
