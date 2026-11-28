@@ -1,0 +1,57 @@
+---
+title: Ajouter des pages et des vues
+description: Présenter les mêmes données autrement, en fiches, en graphique ou en formulaire, sans les recopier.
+audience: public
+sidebar:
+  order: 5
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Ajouter des pages et des vues", en: "Add pages and widgets" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : Ajouter › Ajouter une page, puis Ajouter › Ajouter une vue à la page · environ 2 minutes.
+
+<Steps>
+
+1. Dans le document Grist, cliquez sur **Ajouter**, en haut à gauche.
+
+   ![Un document Grist de démonstration, avec le bouton Ajouter encadré en haut à gauche](./01-ajouter.png "Ouvrir le menu Ajouter")
+
+2. Choisissez **Ajouter une page**.
+
+   ![Le menu Ajouter, avec l’entrée Ajouter une page encadrée](./02-ajouter-page.png "Ajouter une page")
+
+3. Dans **Choisir la vue**, choisissez la présentation, ici **Liste de fiches**. Dans **Choisir les données source**, choisissez la table à afficher, ici **Suivi**, puis cliquez sur **Ajouter une page**.
+
+   ![Le choix de la vue et des données, avec Liste de fiches et la table Suivi sélectionnées dans le cadre](./03-choisir.png "Choisir la vue et les données")
+
+4. La nouvelle page apparaît dans la liste, à gauche, sous le nom **New page**. Pour la renommer, cliquez sur son menu **…**, puis sur **Renommer**.
+
+   ![La nouvelle page New page dans la liste, avec son menu ouvert et l’entrée Renommer encadrée](./04-renommer.png "Renommer la page")
+
+5. Saisissez le nom de la page, ici « Démo Academy », puis appuyez sur Entrée. La page affiche les fiches de la table.
+
+   ![La page Démo Academy encadrée dans la liste des pages, avec les fiches de la table Suivi](./05-page.png "La nouvelle page")
+
+6. Pour ajouter une seconde vue sur la même page, cliquez sur **Ajouter**, puis sur **Ajouter une vue à la page**.
+
+   ![Le menu Ajouter, avec l’entrée Ajouter une vue à la page encadrée](./06-ajouter-vue.png "Ajouter une vue à la page")
+
+7. Choisissez la vue, ici **Fiche**, et les données, ici **Suivi**, puis cliquez sur **Ajouter à la Page**.
+
+   ![Le choix de la vue, avec Fiche et la table Suivi sélectionnées et le bouton Ajouter à la Page encadré](./07-vue.png "Choisir la nouvelle vue")
+
+8. La page affiche désormais les deux vues côte à côte : la liste de fiches à gauche, la fiche à droite.
+
+   ![La page Démo Academy avec la liste de fiches et la fiche côte à côte](./08-resultat.png "Deux vues sur la même page")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Une page n’est qu’une présentation des données. Supprimer une page, par son menu **…** › **Supprimer**, ne supprime pas les données de la table quand elles restent affichées dans une autre page.
+:::

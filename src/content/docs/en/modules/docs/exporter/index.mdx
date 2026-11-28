@@ -1,0 +1,37 @@
+---
+title: Export a note as .docx or .pdf
+description: Send or archive a Docs note as a Word or PDF file.
+audience: public
+sidebar:
+  order: 6
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Exporter une note en .docx ou en .pdf", en: "Export a note as .docx or .pdf" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: Docs › download icon › Format › Download · about 1 minute.
+
+<Steps>
+
+1. Open the note in Docs, then click the download icon, the down arrow to the right of **Share**.
+
+   ![A demo note open in Docs, with the download icon framed to the right of Share](./01-telecharger.png "Open the Download dialog")
+
+2. The **Download** dialog opens. In **Format**, choose **Docx** for a Word document, or keep **PDF**, the format offered. Leave **Template** on **Empty template**.
+
+   ![The Download dialog, with the Format list open and the Docx option framed](./02-format.png "Choose the format")
+
+3. Click **Download**. Your browser saves the file, named after the note’s title.
+
+   ![The completed Download dialog, empty template and Docx format, with the Download button framed](./03-telecharger.png "Download the file")
+
+</Steps>
+
+:::tip[Good to know]
+To reuse a note’s text in another tool without a file, open the note’s **…** menu, then choose **Copy as Markdown** or **Copy as HTML**.
+:::
