@@ -56,16 +56,13 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Contacts
 - 🎬 **Premiers pas : découvrir Twake Contacts** ⓡ
-- 📄🎬 Créer un contact (CNB + vidéo) ⓡ · Importer des contacts (vCard — dépôt public) ⓡ · Rechercher un contact ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un contact · Importer des contacts (vCard) · Rechercher un contact. Vidéos de « Créer » et « Importer » à tourner.
 - Synchronisation mobile et Outlook : voir les guides transverses.
 
 ### Agenda
 - 🎬 **Premiers pas : prise en main de Twake Calendar** — consulter, créer un rendez-vous (CNB + vidéo) ⓡ
-- 📄🎬 Créer un rendez-vous et inviter des participants (CNB + vidéo) ⓡ
-- 📄🎬 Partager ou déléguer son agenda (CNB + vidéo) ⓡ
-- 📄🎬 Gérer plusieurs agendas (prévue — CNB « Gestion des calendriers ») ⓡ
-- 📄🎬 Réserver une salle (prévue — V7) ⓡ
-- 📄 Options d'affichage (jours non ouvrés… — CNB) ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un rendez-vous et inviter des participants · Partager son agenda · Gérer plusieurs agendas · Créer un lien de prise de rendez-vous · Options d'affichage. Vidéos à tourner (sauf Options d'affichage, sans vidéo).
+- ✅ Réserver une salle : page publiée sans capture (principes et libellés de Twake Calendar 1.4.1). Les salles sont masquées sur l'instance LINAGORA : Michel a écrit à l'administrateur de Twake Calendar le 2026-11-28 ; captures et vidéo quand une salle de démo sera visible.
 - 🎬 Synchroniser avec Outlook et Thunderbird (prévue) : renvoie aux guides transverses.
 
 ### Drive
