@@ -1,0 +1,45 @@
+---
+title: Partager ou déléguer son agenda
+description: Donner à un collègue l’accès à votre agenda, pour le consulter ou pour gérer vos rendez-vous à votre place.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Partager son agenda", en: "Share your calendar" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : menu de l’agenda › **Partager** › **Accès** · environ 1 minute.
+
+<Steps>
+
+1. Dans le volet de gauche, ouvrez le menu de l’agenda à partager, à droite de son nom, puis choisissez **Partager**.
+
+   ![Le volet des agendas, avec le menu d’un agenda de démonstration ouvert et l’entrée Partager](../fonction-agendas.png "Le menu d’un agenda")
+
+2. La fenêtre s’ouvre sur l’onglet **Accès**. Sous **Accorder des droits d’accès**, choisissez d’abord le droit à accorder, dans la liste à droite du champ :
+
+   - **Voir tous les événements** : voit les événements, sans pouvoir les modifier ;
+   - **Éditeur** : peut aussi créer, modifier et supprimer des événements ;
+   - **Administrateur** : peut aussi partager l’agenda et modifier ses paramètres.
+
+   Pour déléguer la gestion de votre agenda, choisissez **Éditeur** ou **Administrateur**.
+
+   ![L’onglet Accès d’un agenda de démonstration : le champ Accorder des droits d’accès, avec le droit Voir tous les événements à sa droite, puis l’accès CalDAV, l’URL secrète et l’export ; les adresses sont masquées](../fonction-partager.png "L’onglet Accès")
+
+3. Dans **Commencez à saisir un nom ou un e-mail**, tapez le nom de votre collègue, puis choisissez-le dans la liste. Il s’ajoute sous le champ, avec son droit, que vous pouvez encore changer.
+
+   [À COMPLÉTER : capture]
+
+4. Cliquez sur **Enregistrer**. Le message **Partage mis à jour** confirme le partage. Votre collègue retrouve votre agenda dans ses **Calendriers partagés**.
+
+</Steps>
+
+:::tip[Bon à savoir]
+Seul le propriétaire d’un agenda peut voir ses événements privés, même avec un droit d’éditeur ou d’administrateur. Quand votre délégué crée un rendez-vous dans votre agenda, sa fenêtre de création s’intitule **Créer dans l’agenda de …**, avec votre nom.
+:::

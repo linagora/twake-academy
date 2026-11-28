@@ -11,23 +11,14 @@ videos:
     miniature: ./miniature-premiers-pas.png
     titre: { fr: "Premiers pas avec Twake Calendar", en: "Getting started with Twake Calendar" }
   - youtube: A_COMPLETER
-    titre: { fr: "Gérer plusieurs agendas", en: "Manage several calendars" }
-  - youtube: A_COMPLETER
     titre: { fr: "Synchroniser avec Outlook et Thunderbird", en: "Sync with Outlook and Thunderbird" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Réserver une salle", en: "Book a room" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Créer un rendez-vous et inviter des participants", en: "Create an event and invite attendees" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Partager son agenda", en: "Share your calendar" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Créer un lien de prise de rendez-vous", en: "Create a booking link" }
 sidebar:
   order: 6
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
 
 <Videos />
 
@@ -44,6 +35,10 @@ import Videos from '../../../../../components/Videos.astro';
 ## Overview
 
 ![Twake Calendar in week view, on a demo calendar: five fictitious events from 30 November to 4 December](./apercu-web.png "Twake Calendar, week view, on a demo calendar")
+
+## What would you like to do?
+
+<ModuleActions module="agenda" />
 
 ## Features
 

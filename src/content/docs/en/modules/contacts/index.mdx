@@ -11,17 +11,14 @@ videos:
     miniature: ./miniature-premiers-pas.png
     titre: { fr: "Premiers pas avec Twake Contacts", en: "Getting started with Twake Contacts" }
   - youtube: A_COMPLETER
-    titre: { fr: "Créer un contact", en: "Create a contact" }
-  - youtube: A_COMPLETER
     titre: { fr: "Partager un carnet d’adresses", en: "Share an address book" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Importer des contacts", en: "Import contacts" }
 sidebar:
   order: 3
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
 
 <Videos />
 
@@ -43,6 +40,10 @@ Twake Contacts is the Twake.ai contact management app. It shares its technical b
 ![Twake Contacts on a demo address book: five fictitious contacts, with their email address and phone number](./apercu-web.png "Twake Contacts, web client, on a demo address book")
 
 [TO BE COMPLETED: screenshot of the mobile app]
+
+## What would you like to do?
+
+<ModuleActions module="contacts" />
 
 ## Features
 

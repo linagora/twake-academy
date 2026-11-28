@@ -1,0 +1,39 @@
+---
+title: Importer des contacts
+description: Reprendre en une fois les contacts d’une autre messagerie ou d’un téléphone, grâce à un fichier vCard.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Importer des contacts", en: "Import contacts" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : carnet d’adresses › **Importer** · environ 1 minute.
+
+Twake Contacts importe les fichiers **vCard** (extension `.vcf`), le format d’échange de contacts que proposent la plupart des messageries et des téléphones. Exportez d’abord vos contacts dans ce format depuis votre ancien outil.
+
+<Steps>
+
+1. Dans Twake Contacts, ouvrez le carnet d’adresses qui recevra les contacts.
+
+2. Cliquez sur **Importer**, en haut à droite.
+
+   ![Un carnet d’adresses de démonstration ouvert, avec les boutons Partager et Importer en haut à droite](../apercu-web.png "Le bouton Importer")
+
+3. Choisissez votre fichier `.vcf`, puis validez. Le message « Importation en cours. Vous recevrez un email lorsque ce sera terminé. » s’affiche.
+
+   [À COMPLÉTER : capture]
+
+4. À la fin de l’import, vous recevez un e-mail récapitulatif, et les contacts apparaissent dans le carnet d’adresses.
+
+</Steps>
+
+:::tip[Bon à savoir]
+Le bouton **Importer** n’apparaît que dans les carnets d’adresses où vous pouvez ajouter des contacts. Pour l’opération inverse, le menu d’un carnet propose **Exporter**.
+:::
