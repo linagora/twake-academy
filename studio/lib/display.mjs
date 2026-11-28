@@ -44,10 +44,17 @@ export async function startXvfb({ display = DISPLAY, screen = SCREEN } = {}) {
 	// detached : son propre groupe de processus. Un Ctrl+C (envoyé à tout le groupe du terminal) tuerait sinon l'écran,
 	// et avec lui le navigateur, avant que la remise en état du compte ait pu s'exécuter.
 	const proc = spawn('Xvfb', [display, '-auth', auth, '-screen', '0', `${w}x${h}x24`, '-nolisten', 'tcp'], { stdio: 'ignore', detached: true });
-	await waitFor(
-		async () => (await run('xdotool', ['getdisplaygeometry'], { env: displayEnv(display) })).stdout.trim() === `${w} ${h}`,
-		`Xvfb ${display}`
-	);
+	try {
+		await waitFor(
+			async () => (await run('xdotool', ['getdisplaygeometry'], { env: displayEnv(display) })).stdout.trim() === `${w} ${h}`,
+			`Xvfb ${display}`
+		);
+	} catch (error) {
+		// Écran détaché qui ne répond pas (disque plein, par exemple) : arrêté, sinon il garderait son verrou
+		// (/tmp/.X<n>-lock) et toutes les commandes suivantes du compte refuseraient de démarrer.
+		await stopProcess(proc);
+		throw error;
+	}
 	return proc;
 }
 
