@@ -170,6 +170,11 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'deployer' } }],
 				},
 				{
+					label: 'Questions fréquentes',
+					translations: { en: 'Frequently asked questions' },
+					items: [{ autogenerate: { directory: 'faq' } }],
+				},
+				{
 					label: 'Interne',
 					translations: { en: 'Internal' },
 					items: [

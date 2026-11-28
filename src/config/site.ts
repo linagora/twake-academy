@@ -98,6 +98,7 @@ export const FOOTER: { key: FooterKey; links: ({ key: FooterKey } & ({ path: str
 			{ key: 'features', path: 'modules' },
 			{ key: 'videos', path: 'videos' },
 			{ key: 'news', path: 'nouveautes' },
+			{ key: 'faq', path: 'faq' },
 		],
 	},
 	{
