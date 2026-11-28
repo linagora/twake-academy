@@ -70,9 +70,9 @@ export const APPLICATIONS = [
 	{ nom: 'Chat', url: 'https://chat-ng.linagora.com/' },
 	{ nom: 'Visio', url: 'https://mmaudet-visio.twake.linagora.com/' },
 	{ nom: 'Assistant IA', url: 'https://mmaudet-assistant.twake.linagora.com/' },
-	{ nom: 'Docs', url: 'https://mmaudet-docs.twake.linagora.com/', connexion: { role: 'button', nom: 'Commencer à écrire|Start writing' } },
-	{ nom: 'Grist', url: 'https://mmaudet-grist.twake.linagora.com/', connexion: { role: 'link', nom: '^(Se connecter|Sign in)$' } },
-	{ nom: 'BigBlueButton', url: 'https://bbb.linagora.com/rooms', connexion: { role: 'button', nom: "^(S'identifier|Sign in)$" } },
+	{ nom: 'Docs', url: 'https://mmaudet-docs.twake.linagora.com/', connexion: { role: 'button', nom: 'Commencer à écrire|Start writing' }, consentement: /\bdocs\b/i },
+	{ nom: 'Grist', url: 'https://mmaudet-grist.twake.linagora.com/', connexion: { role: 'link', nom: '^(Se connecter|Sign in)$' }, consentement: /\bgrist\b/i },
+	{ nom: 'BigBlueButton', url: 'https://bbb.linagora.com/rooms', connexion: { role: 'button', nom: "^(S'identifier|Sign in)$" }, consentement: /\b(bbb|bigbluebutton)\b/i },
 	{ nom: 'Notes', url: 'https://mmaudet-notes.twake.linagora.com/' },
 	{ nom: 'Paramètres', url: 'https://mmaudet-settings.twake.linagora.com/#/profile' },
 ];
@@ -129,6 +129,7 @@ export function adapterAuCompte(valeur, compte, comptes = COMPTES) {
 	const liste = remplacements(compte, comptes);
 	const adapter = (v) => {
 		if (typeof v === 'string') return liste.reduce((t, [motif, vers]) => t.replaceAll(motif, vers), v);
+		if (v instanceof RegExp) return v;
 		if (Array.isArray(v)) return v.map(adapter);
 		if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, adapter(x)]));
 		return v;

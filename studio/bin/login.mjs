@@ -26,9 +26,10 @@ async function visibleDansCadres(page, { role, nom }) {
 /**
  * Connexion propre à une application (Docs, Grist, BigBlueButton) : son bouton de connexion, puis le SSO dans la page
  * ou dans un cadre. La première fois, le SSO demande le consentement (« L'application voudrait : … ») : accepté pour
- * le compte de démo, qui n'a pas d'autre usage. Rien d'autre n'est cliqué.
+ * le compte de démo, qui n'a pas d'autre usage, seulement si la page nomme l'application attendue (`consentement`) ;
+ * tout autre consentement est refusé et arrête la connexion. Rien d'autre n'est cliqué.
  */
-async function connecterApplication(page, connexion) {
+async function connecterApplication(page, { nom, connexion, consentement }) {
 	const bouton = await visibleDansCadres(page, connexion);
 	if (!bouton) return 'déjà connectée';
 	await bouton.click();
@@ -37,7 +38,11 @@ async function connecterApplication(page, connexion) {
 		const sso = page.frames().filter((cadre) => surLeSso(cadre.url()));
 		for (const cadre of sso) {
 			const accepter = cadre.getByRole('button', { name: /Accepter|Accept/ }).first();
-			if (await accepter.isVisible().catch(() => false)) await accepter.click();
+			if (await accepter.isVisible().catch(() => false)) {
+				const texte = await cadre.locator('body').innerText().catch(() => '');
+				if (!consentement?.test(texte)) throw new Error(`consentement SSO inattendu pour ${nom} : refusé, à vérifier à la main`);
+				await accepter.click();
+			}
 			else if (await cadre.locator('input[name="password"]').isVisible().catch(() => false)) await seConnecter(cadre, await lireIdentifiants());
 		}
 		if (!sso.length && !(await visibleDansCadres(page, connexion))) return 'connectée';
@@ -56,7 +61,7 @@ if (RECONNEXION) {
 			try {
 				await naviguer(page, application.url);
 				await ensureSession(page, application.url, { timeout: 30000 });
-				const etat = application.connexion ? ` (${await page.waitForTimeout(5000).then(() => connecterApplication(page, application.connexion))})` : '';
+				const etat = application.connexion ? ` (${await page.waitForTimeout(5000).then(() => connecterApplication(page, application))})` : '';
 				console.log(`  ${application.nom} : ${application.url} ouverte${etat}`);
 			} catch (error) {
 				if (error instanceof SessionExpiree) throw error;
