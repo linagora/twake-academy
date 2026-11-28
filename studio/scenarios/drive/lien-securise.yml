@@ -21,6 +21,8 @@ retirer:
   - 'main > div[class*="banners-"]'
 masques: []
 preparation:
+  # Le contrôle de l'état de départ a ouvert le dossier par une autre adresse : retour à celle du scénario.
+  - { action: aller }
   # Les partages se chargent après la liste : le bouton Partager du dossier reste grisé jusque-là, et l'entrée
   # Partager du menu d'un fichier n'apparaît qu'ensuite.
   - action: attendre
@@ -36,7 +38,7 @@ etapes:
       fr: Dans Twake Drive, cliquez sur les trois points à droite du fichier, puis sur Partager.
       en: In Twake Drive, click the three dots to the right of the file, then Share.
     action: cliquer
-    cible: { css: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button' }
+    cible: { css: { fr: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button', en: 'tr:has(a[href*="01a1fdb6-02c0-7635-af26-a1e1a83cebb3"]) button' } }
     duree: 2
   - id: partager
     titre: { fr: Partagez le fichier, en: Share the file }
@@ -169,13 +171,14 @@ remise_en_etat:
 changements:
   - nom: { fr: le lien de partage de « Charte graphique.pdf », en: the sharing link of “Brand guidelines.pdf” }
     defaire:
-      - { action: aller }
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
       - action: attendre
         cible: { css: '[data-test-id="share-button"]:not([disabled])' }
         delai: 40
       - { action: attendre, secondes: 3 }
       - action: cliquer
-        cible: { css: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button' }
+        cible: { css: { fr: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button', en: 'tr:has(a[href*="01a1fdb6-02c0-7635-af26-a1e1a83cebb3"]) button' } }
       - action: cliquer
         cible: { role: menuitem, name: { fr: Partager, en: Share } }
         delai: 15
@@ -194,13 +197,14 @@ changements:
       - action: touche
         touche: Escape
     controle:
-      - { action: aller }
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
       - action: attendre
         cible: { css: '[data-test-id="share-button"]:not([disabled])' }
         delai: 40
       - { action: attendre, secondes: 3 }
       - action: cliquer
-        cible: { css: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button' }
+        cible: { css: { fr: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button', en: 'tr:has(a[href*="01a1fdb6-02c0-7635-af26-a1e1a83cebb3"]) button' } }
       - action: cliquer
         cible: { role: menuitem, name: { fr: Partager, en: Share } }
         delai: 15

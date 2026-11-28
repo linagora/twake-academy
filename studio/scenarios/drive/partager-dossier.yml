@@ -37,12 +37,20 @@ etapes:
     voix:
       fr: Dans Twake Drive, ouvrez le dossier à partager, ici Projet Horizon. Pour en créer un, cliquez sur Créer, puis sur Dossier.
       en: In Twake Drive, open the folder to share, here Horizon project. To create one, click Create, then Folder.
-    # Un clic simple sélectionne la ligne : le dossier s'ouvre au double clic, sur son nom.
+    # Le curseur montre le dossier pendant la phrase, puis l'ouvre : un clic simple sélectionne la ligne, le dossier
+    # s'ouvre au double clic, sur son nom.
+    action: montrer
+    cible:
+      css: { fr: 'tr a[href="#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6"] span.MuiTypography-root', en: 'tr a[href="#/folder/390f665f0d9a32efbc6029472fd1343c"] span.MuiTypography-root' }
+    duree: 3
+  - id: ouvrir
+    titre: { fr: Ouvrez le dossier à partager, en: Open the folder to share }
+    suite: true
     action: cliquer
     double: true
     cible:
       css: { fr: 'tr a[href="#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6"] span.MuiTypography-root', en: 'tr a[href="#/folder/390f665f0d9a32efbc6029472fd1343c"] span.MuiTypography-root' }
-    duree: 3
+    duree: 2
   - id: partager
     titre: { fr: Partagez le dossier, en: Share the folder }
     voix:
@@ -184,13 +192,15 @@ remise_en_etat:
   - action: touche
     touche: Escape
   - { action: attendre, secondes: 1 }
+# Défaire et contrôles ouvrent Projet Horizon par une adresse avec « ?studio » : la page est chargée à neuf (un simple
+# changement d'ancre garderait un Drive mal chargé, bouton Partager grisé, après une coupure réseau).
 changements:
   # Le lien public du dossier : désactivé s'il reste, puis contrôlé (bouton « Partager », pas « Partagé », et accès
   # restreint dans la fenêtre de partage).
   - nom: { fr: le lien de partage du dossier « Projet Horizon », en: the sharing link of the “Horizon project” folder }
     defaire:
       - action: aller
-        url: { fr: 'https://mmaudet-drive.twake.linagora.com/#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/#/folder/390f665f0d9a32efbc6029472fd1343c' }
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/390f665f0d9a32efbc6029472fd1343c' }
       - action: attendre
         cible: { css: '[data-test-id="share-button"]:not([disabled])' }
         delai: 40
@@ -216,7 +226,7 @@ changements:
         touche: Escape
     controle:
       - action: aller
-        url: { fr: 'https://mmaudet-drive.twake.linagora.com/#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/#/folder/390f665f0d9a32efbc6029472fd1343c' }
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/390f665f0d9a32efbc6029472fd1343c' }
       - action: attendre
         cible: { css: '[data-test-id="share-button"]:not([disabled])' }
         delai: 40
@@ -241,7 +251,7 @@ changements:
   - nom: { fr: le partage de « Projet Horizon » avec camille.martin@example.com, en: the sharing of “Horizon project” with camille.martin@example.com }
     controle:
       - action: aller
-        url: { fr: 'https://mmaudet-drive.twake.linagora.com/#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/#/folder/390f665f0d9a32efbc6029472fd1343c' }
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/390f665f0d9a32efbc6029472fd1343c' }
       - action: attendre
         cible: { css: '[data-test-id="share-button"]:not([disabled])' }
         delai: 40

@@ -131,6 +131,8 @@ changements:
         cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: { fr: 'li:has-text("Résume le texte.")', en: 'li:has-text("Summarize the text.")' } }, index: 0 }
       # Le menu monte du bas du panneau : on attend qu'il soit en place avant de viser Supprimer.
       - { action: attendre, secondes: 1.5 }
+      # Menu de la conversation (Renommer, Supprimer). L'onglet Collaboration d'OnlyOffice a aussi un bouton Supprimer :
+      # il reste masqué, l'onglet Accueil étant ouvert.
       - action: cliquer
         cible: { role: button, name: { fr: Supprimer, en: Delete } }
         delai: 10
@@ -144,7 +146,8 @@ changements:
         cible: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
         si: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
     controle:
-      - { action: aller }
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
       - action: attendre
         cible: { role: tab, name: { fr: Collaboration, en: Collaboration } }
         delai: 60
