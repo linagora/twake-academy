@@ -1,0 +1,8 @@
+BEGIN:VCARD
+VERSION:3.0
+UID:academy-demo-import-1@example.com
+FN:Claire Dubois
+N:Dubois;Claire;;;
+EMAIL;TYPE=WORK:claire.dubois@example.com
+TEL;TYPE=WORK:01 99 00 01 07
+END:VCARD

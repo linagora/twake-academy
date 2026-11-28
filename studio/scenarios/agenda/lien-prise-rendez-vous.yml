@@ -1,0 +1,172 @@
+# Agenda › Créer un lien de prise de rendez-vous.
+# Libellés relevés le 2026-11-28 sur https://calendar-ng.linagora.com/ (compte de démo, FR ; EN repris des captures du
+# même jour sur le compte de Michel). Tourné sur le compte de démo (STUDIO_COMPTE=demo).
+# La prise crée le lien « Démo Academy – Rendez-vous » / « Academy demo – Meetings » (ne prévient personne ; personne
+# ne le reçoit), copie son adresse dans le presse-papiers, puis le supprime (menu du lien › Supprimer) et contrôle qu'il
+# n'existe plus.
+id: agenda/lien-prise-rendez-vous
+url: https://calendar-ng.linagora.com/calendar
+titre: { fr: Créer un lien de prise de rendez-vous, en: Create a booking link }
+page: { fr: /fr/modules/agenda/lien-prise-rendez-vous/, en: /en/modules/agenda/lien-prise-rendez-vous/ }
+apercu: horaires
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  # Agendas partagés, autres agendas, agendas d'équipe : noms de collègues. Les liens de réservation restent affichés.
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]):not([aria-labelledby="Liens de réservation-header"]):not([aria-labelledby="Booking links-header"]) li'
+  - fr: 'li:has(label[aria-label="Academy demo"])'
+    en: 'li:has(label[aria-label="Démo Academy"])'
+  - 'li:has(label[aria-label="Studio - Villa"])'
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+masques: []
+preparation:
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+  - action: cliquer
+    cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+  - action: attendre
+    cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: ajouter
+    titre: { fr: Créez un lien, en: Create a link }
+    voix:
+      fr: Dans le volet de gauche, à droite de Liens de réservation, cliquez sur Plus.
+      en: In the left pane, to the right of Booking links, click Plus.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer un planning de rendez-vous, en: Create appointment schedule } }
+    duree: 3
+  - id: nom
+    titre: { fr: Nommez le planning, en: Name the schedule }
+    voix:
+      fr: Saisissez le nom du planning.
+      en: Enter the schedule name.
+    # La synthèse lisait « planigne ».
+    diction:
+      fr: Saisissez le nom du planing.
+      en: Enter the schedule name.
+    action: saisir
+    cible: { role: textbox, name: { fr: Nom du planning, en: Schedule name } }
+    texte: { fr: Démo Academy – Rendez-vous, en: Academy demo – Meetings }
+    duree: 2
+  - id: duree
+    titre: { fr: Nommez le planning, en: Name the schedule }
+    suite: true
+    voix:
+      fr: Choisissez ensuite la durée des rendez-vous, ici une heure.
+      en: Then choose the length of the meetings, here one hour.
+    action: cliquer
+    cible: { role: combobox, name: { fr: Choisir un créneau, en: Choose time slot } }
+    duree: 1.5
+  - id: une-heure
+    titre: { fr: Nommez le planning, en: Name the schedule }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: 1 heure, en: 1 hour } }
+    duree: 1.5
+  - id: horaires
+    titre: { fr: Définissez les horaires, en: Set the hours }
+    voix:
+      fr: Sous Définir les horaires réguliers, activez les jours où vous recevez et indiquez vos horaires.
+      en: In the Set regular hours section, turn on the days when you take meetings and enter your hours.
+    action: montrer
+    cible: { role: textbox, name: { fr: Heure du début, en: Start Time }, dans: { role: dialog }, index: 0 }
+    duree: 3
+  - id: creneau
+    titre: { fr: Définissez les horaires, en: Set the hours }
+    suite: true
+    voix:
+      fr: Le bouton Plus ajoute une autre plage dans la même journée.
+      en: The Plus button adds another range on the same day.
+    action: montrer
+    cible: { role: button, name: { fr: Ajouter un créneau, en: Add slot }, dans: { role: dialog }, index: 0 }
+    duree: 2
+  - id: copier-tous
+    titre: { fr: Définissez les horaires, en: Set the hours }
+    suite: true
+    voix:
+      fr: Le bouton Copier pour tous reprend ces horaires pour les autres jours.
+      en: The Copy to all button copies these hours to the other days.
+    action: montrer
+    cible: { role: button, name: { fr: Copier pour tous, en: Copy to all }, dans: { role: dialog }, index: 0 }
+    duree: 2
+  - id: options
+    titre: { fr: Couleur et options, en: Color and options }
+    voix:
+      fr: "Choisissez une couleur. Plus d'options règle aussi le rendez-vous réservé : participants, lieu, agenda et notification."
+      en: "Choose a color. More options also sets up the booked meeting: participants, location, calendar and notification."
+    action: montrer
+    cible: { role: button, name: { fr: Plus d'options, en: More options }, dans: { role: dialog } }
+    duree: 4
+  - id: enregistrer
+    titre: { fr: Enregistrez le lien, en: Save the link }
+    voix:
+      fr: Cliquez sur Enregistrer. Le lien apparaît sous Liens de réservation.
+      en: Click Save. The link appears under Booking links.
+    diction:
+      fr: Cliquez sur Enregistré. Le lien apparaît sous Liens de réservation.
+      en: Click Save. The link appears under Booking links.
+    action: cliquer
+    cible: { role: button, name: { fr: Enregistrer, en: Save }, dans: { role: dialog } }
+    duree: 2
+  - id: resultat
+    titre: { fr: Enregistrez le lien, en: Save the link }
+    suite: true
+    action: survoler
+    cible: { css: { fr: 'li:has-text("Démo Academy – Rendez-vous")', en: 'li:has-text("Academy demo – Meetings")' } }
+    delai: 20
+    duree: 2
+  - id: copier
+    titre: { fr: Copiez le lien, en: Copy the link }
+    voix:
+      fr: À droite de son nom, cliquez sur l'icône Copier le lien de réservation, puis envoyez ce lien à vos interlocuteurs.
+      en: To the right of its name, click the Copy booking link icon, then send this link to the people you want to meet.
+    action: cliquer
+    cible: { role: button, name: { fr: Copier le lien de réservation, en: Copy booking link }, dans: { css: { fr: 'li:has-text("Démo Academy – Rendez-vous")', en: 'li:has-text("Academy demo – Meetings")' } } }
+    duree: 5
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Abandonner, en: Discard } }
+    si: { role: button, name: { fr: Abandonner, en: Discard } }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+changements:
+  - nom: { fr: le lien « Démo Academy – Rendez-vous », en: the “Academy demo – Meetings” link }
+    defaire:
+      - action: survoler
+        cible: { css: { fr: 'li:has-text("Démo Academy – Rendez-vous")', en: 'li:has-text("Academy demo – Meetings")' } }
+        si: { css: { fr: 'li:has-text("Démo Academy – Rendez-vous")', en: 'li:has-text("Academy demo – Meetings")' } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'options, en: More options }, dans: { css: { fr: 'li:has-text("Démo Academy – Rendez-vous")', en: 'li:has-text("Academy demo – Meetings")' } } }
+        si: { css: { fr: 'li:has-text("Démo Academy – Rendez-vous")', en: 'li:has-text("Academy demo – Meetings")' } }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+        delai: 40
+      - { action: attendre, secondes: 4 }
+      - action: verifier
+        cible: { css: 'li:has-text("Démo Academy – Rendez-vous"), li:has-text("Academy demo – Meetings")' }
+        absent: true

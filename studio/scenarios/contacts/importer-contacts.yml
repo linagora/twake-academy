@@ -1,0 +1,151 @@
+# Contacts › Importer des contacts.
+# Libellés relevés le 2026-11-28 sur https://contacts.linagora.com/ (compte de démo, FR ; EN repris des captures du même
+# jour sur le compte de Michel). Tourné sur le compte de démo (STUDIO_COMPTE=demo).
+# La prise importe dans le carnet de démo le fichier donnees/contacts-import-demo.vcf (un contact fictif, Claire Dubois,
+# claire.dubois@example.com), servi au sélecteur de fichiers par le studio : rien du disque ne s'affiche. Le contact
+# importé est ensuite supprimé (Plus d'actions › Supprimer, confirmé) et le contrôle vérifie qu'il n'existe plus.
+# L'import envoie un e-mail récapitulatif au compte de démo lui-même (personne d'autre n'est prévenu) : il est supprimé
+# par JMAP après la prise (expéditeur no-reply@linagora.com, sujet du modèle import-contacts du side-service de Twake
+# Calendar, en français ou en anglais), et le contrôle vérifie qu'il n'en reste aucun.
+id: contacts/importer-contacts
+url: https://contacts.linagora.com/
+titre: { fr: Importer des contacts, en: Import contacts }
+page: { fr: /fr/modules/contacts/importer-contacts/, en: /en/modules/contacts/importer-contacts/ }
+apercu: importation
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  - 'li:has(> div[role="button"] > [aria-label="OBM bis"])'
+  - fr: 'li:has(> div[role="button"] > [aria-label="Academy demo"])'
+    en: 'li:has(> div[role="button"] > [aria-label="Démo Academy"])'
+masques: []
+preparation:
+  # Le contrôle de l'état de départ finit dans Twake Mail : retour à Twake Contacts.
+  - { action: aller }
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: button, name: Réessayer }
+    si: { role: button, name: Réessayer }
+  - action: cliquer
+    cible: { role: button, name: Retry }
+    si: { role: button, name: Retry }
+  - action: cliquer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 60
+  - action: attendre
+    cible: { role: button, name: CM Camille Martin }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: carnet
+    titre: { fr: Cliquez sur Importer, en: Click Import }
+    voix:
+      fr: Dans Twake Contacts, ouvrez le carnet d'adresses qui recevra les contacts.
+      en: In Twake Contacts, open the address book that will receive the contacts.
+    action: montrer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    duree: 2
+  - id: bouton
+    titre: { fr: Cliquez sur Importer, en: Click Import }
+    suite: true
+    voix:
+      fr: Cliquez ensuite sur le bouton Importer, en haut à droite.
+      en: Then click Import, at the top right.
+    # La synthèse faisait entendre « un porteur ».
+    diction:
+      fr: Cliquez ensuite sur le bouton Importé, en haut à droite.
+      en: Then click Import, at the top right.
+    action: montrer
+    cible: { role: button, name: { fr: Importer, en: Import } }
+    duree: 2
+  - id: fichier
+    titre: { fr: Choisissez votre fichier, en: Choose your file }
+    voix:
+      fr: Choisissez votre fichier vCard, exporté depuis votre ancienne messagerie ou votre téléphone.
+      en: Choose your vCard file, exported from your previous email service or your phone.
+    diction:
+      fr: Choisissez votre fichier vé-carde, exporté depuis votre ancienne messagerie ou votre téléphone.
+      en: Choose your vee-card file, exported from your previous email service or your phone.
+    action: cliquer
+    cible: { role: button, name: { fr: Importer, en: Import } }
+    fichiers: [donnees/contacts-import-demo.vcf]
+    duree: 3
+  - id: importation
+    titre: { fr: L’importation démarre, en: The import starts }
+    voix:
+      fr: L'importation démarre. Vous recevrez un e-mail lorsqu'elle sera terminée.
+      en: The import starts. You will receive an email when it is complete.
+    action: montrer
+    cible: { texte: { fr: Importation en cours. Vous recevrez un email lorsque ce sera terminé., en: "Import in progress. You'll receive an email when it's complete." } }
+    delai: 20
+    duree: 3
+  - id: resultat
+    titre: { fr: Les contacts importés, en: The imported contacts }
+    voix:
+      fr: Les contacts importés apparaissent dans le carnet d'adresses.
+      en: The imported contacts appear in the address book.
+    action: montrer
+    cible: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")', index: 0 }
+    delai: 120
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: le contact importé « Claire Dubois », en: the imported “Claire Dubois” contact }
+    defaire:
+      # L'import peut finir après la prise : on lui laisse le temps d'arriver avant de le supprimer.
+      - action: attendre
+        cible: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")', index: 0 }
+        delai: 120
+        facultatif: true
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")' } }
+        si: { css: '[role="row"]:has-text("Claire Dubois"), tr:has-text("Claire Dubois")', index: 0 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog, name: { fr: 'Supprimer ce contact ?', en: 'Delete this contact?' } } }
+        si: { role: dialog, name: { fr: 'Supprimer ce contact ?', en: 'Delete this contact?' } }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: Réessayer }
+        si: { role: button, name: Réessayer }
+      - action: cliquer
+        cible: { role: button, name: Retry }
+        si: { role: button, name: Retry }
+      - action: cliquer
+        cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 60
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin }
+        delai: 20
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { texte: Claire Dubois, exact: false }
+        absent: true
+  - nom: { fr: l’e-mail « Rapport d'importation de contacts » reçu par le compte, en: the “Contacts import reporting” email received by the account }
+    defaire:
+      - { action: aller, url: https://mail-ng.linagora.com/ }
+      # Le rapport part à la fin de l'import ; la session JMAP est relevée sur les requêtes de Twake Mail.
+      - { action: attendre, secondes: 10 }
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/query, { accountId: $compte, filter: { operator: AND, conditions: [{ from: no-reply@linagora.com }, { operator: OR, conditions: [{ subject: "Rapport d'importation de contacts" }, { subject: Contacts import reporting }] }] } }]
+          - [Email/set, { accountId: $compte, '#destroy': { resultOf: '0', name: Email/query, path: /ids } }]
+    controle:
+      - { action: aller, url: https://mail-ng.linagora.com/ }
+      - { action: attendre, secondes: 5 }
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/query, { accountId: $compte, filter: { operator: AND, conditions: [{ from: no-reply@linagora.com }, { operator: OR, conditions: [{ subject: "Rapport d'importation de contacts" }, { subject: Contacts import reporting }] }] } }]
+        controle: { 0.ids.length: 0 }

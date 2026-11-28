@@ -26,3 +26,9 @@ Créés le 2026-11-28 dans le compte de démo, par l'interface de Twake Contacts
 contacts dans chacun (« Nouveau carnet d'adresses », puis « Créer » : prénom, nom, carnet, téléphone, e-mail,
 « Enregistrer »). Comme pour Michel, « Mes contacts » liste l'annuaire de LINAGORA (vraies personnes) : à retirer de
 l'affichage. Recréer : les mêmes gestes, sous le verrou du compte de démo.
+
+## Fichier d'import
+
+`contacts-import-demo.vcf` : un contact fictif (Claire Dubois, claire.dubois@example.com, 01 99 00 01 07), importé dans
+le carnet de démo par le scénario `contacts/importer-contacts`, puis supprimé après la prise, avec l'e-mail récapitulatif
+que l'import envoie au compte lui-même.

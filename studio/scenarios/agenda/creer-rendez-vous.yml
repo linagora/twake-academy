@@ -1,0 +1,196 @@
+# Agenda › Créer un rendez-vous et inviter des participants.
+# Libellés relevés le 2026-11-28 sur https://calendar-ng.linagora.com/ (compte de démo, FR ; EN repris des captures du
+# même jour sur le compte de Michel). Tourné sur le compte de démo (STUDIO_COMPTE=demo).
+# Aucune invitation ne part : la participante est un contact fictif (camille.martin@example.com, carnet de démo), et le
+# rendez-vous n'est jamais enregistré. La vidéo s'arrête sur le bouton Enregistrer, montré sans clic ; la remise en état
+# ferme la fenêtre sans rien garder (« Abandonner »). Le contrôle vérifie qu'aucun rendez-vous « Revue du projet Horizon »
+# n'existe dans l'agenda de démo, avant et après la prise.
+# L'adresse est collée d'un coup (coller) : la recherche ne porte que sur l'adresse complète, aucune vraie personne de
+# l'annuaire n'est suggérée lettre après lettre.
+id: agenda/creer-rendez-vous
+url: https://calendar-ng.linagora.com/calendar
+titre: { fr: Créer un rendez-vous et inviter des participants, en: Create an event and invite attendees }
+page: { fr: /fr/modules/agenda/creer-rendez-vous/, en: /en/modules/agenda/creer-rendez-vous/ }
+apercu: options
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  # Agendas partagés, autres agendas, agendas d'équipe : noms de collègues.
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
+  # Agenda de démo de l'autre langue, agenda « Studio - Villa » (compte de Michel).
+  - fr: 'li:has(label[aria-label="Academy demo"])'
+    en: 'li:has(label[aria-label="Démo Academy"])'
+  - 'li:has(label[aria-label="Studio - Villa"])'
+  # Tout rendez-vous qui n'appartient pas à l'agenda de démo de la langue.
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+masques: []
+preparation:
+  # Page rechargée : le contrôle de l'état de départ a pu changer de semaine.
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+  # Semaine des rendez-vous de démo (30 novembre 2026).
+  - action: cliquer
+    cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+  - action: attendre
+    cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: creer
+    titre: { fr: Cliquez sur Créer, en: Click Create }
+    voix:
+      fr: Dans Twake Calendar, cliquez sur Créer, en haut à gauche.
+      en: In Twake Calendar, click Create, at the top left.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
+    duree: 3
+  - id: titre
+    titre: { fr: Donnez un titre, en: Give it a title }
+    voix:
+      fr: Saisissez le titre du rendez-vous.
+      en: Enter the event's title.
+    action: saisir
+    cible: { role: textbox, name: { fr: Titre, en: Title }, dans: { role: dialog } }
+    texte: { fr: Revue du projet Horizon, en: Horizon project review }
+    duree: 3
+  - id: participants
+    titre: { fr: Invitez des participants, en: Invite attendees }
+    voix:
+      fr: Dans Ajouter des participants, saisissez le nom ou l'adresse e-mail de chaque personne.
+      en: In Add participants, type each person's name or email address.
+    action: saisir
+    coller: true
+    cible: { role: combobox, name: { fr: Commencez à saisir un nom ou un e-mail, en: Start typing a name or email } }
+    texte: camille.martin@example.com
+    duree: 2
+  - id: choisir
+    titre: { fr: Invitez des participants, en: Invite attendees }
+    suite: true
+    voix:
+      fr: Choisissez-la dans la liste.
+      en: Then pick them from the list.
+    action: cliquer
+    cible: { role: option, name: CM Camille Martin camille.martin@example.com }
+    delai: 15
+    duree: 2
+  - id: visio
+    titre: { fr: Ajoutez une visio, en: Add a video meeting }
+    voix:
+      fr: Pour une réunion à distance, ajoutez une visioconférence. Son lien rejoint le rendez-vous.
+      en: For a remote meeting, add a Twake Visio conference. Its link is added to the event.
+    action: montrer
+    cible: { role: button, name: { fr: Ajouter une visioconférence, en: Add Visio conference }, exact: false }
+    duree: 3
+  - id: options
+    titre: { fr: Plus d’options, en: More options }
+    voix:
+      fr: Cliquez sur Plus d'options pour afficher le formulaire complet.
+      en: Click More options to show the full form.
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'options, en: More options } }
+    duree: 3
+  - id: debut
+    titre: { fr: Réglez les heures et l’agenda, en: Set the times and the calendar }
+    voix:
+      fr: Réglez les heures de début et de fin.
+      en: Now set the start and end times.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Heure du début, en: Start Time } }
+    texte: '1400'
+    duree: 1.5
+  - id: debut-tab
+    titre: { fr: Réglez les heures et l’agenda, en: Set the times and the calendar }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Tab
+    duree: 0.5
+  - id: fin
+    titre: { fr: Réglez les heures et l’agenda, en: Set the times and the calendar }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Heure de la fin, en: End Time } }
+    texte: '1500'
+    duree: 1.5
+  - id: fin-tab
+    titre: { fr: Réglez les heures et l’agenda, en: Set the times and the calendar }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Tab
+    duree: 0.5
+  - id: calendrier
+    titre: { fr: Réglez les heures et l’agenda, en: Set the times and the calendar }
+    voix:
+      fr: Dans le champ Calendrier, choisissez l'agenda où ranger le rendez-vous.
+      en: In the Calendar field, choose the calendar the event goes into.
+    suite: true
+    action: cliquer
+    cible: { role: combobox, name: { fr: Calendrier, en: Calendar } }
+    duree: 2
+  - id: agenda-demo
+    titre: { fr: Réglez les heures et l’agenda, en: Set the times and the calendar }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: Démo Academy, en: Academy demo } }
+    duree: 2
+  - id: enregistrer
+    titre: { fr: Enregistrez, en: Save }
+    voix:
+      fr: Cliquez enfin sur Enregistrer. Le rendez-vous s'affiche dans votre agenda, et chaque participant reçoit une invitation par e-mail.
+      en: Click Save. The event appears in your calendar, and each participant receives an invitation by email.
+    diction:
+      fr: Cliquez enfin sur Enregistré. Le rendez-vous s'affiche dans votre agenda, et chaque participant reçoit une invitation par e-mail.
+      en: Click Save. The event appears in your calendar, and each participant receives an invitation by email.
+    # Montré sans clic : aucune invitation ne part.
+    action: montrer
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+    duree: 4
+# Toujours jouée : la fenêtre est fermée sans rien enregistrer.
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Abandonner, en: Discard } }
+    si: { role: button, name: { fr: Abandonner, en: Discard } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog } }
+    si: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Abandonner, en: Discard } }
+    si: { role: button, name: { fr: Abandonner, en: Discard } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+    absent: true
+changements:
+  - nom: { fr: le rendez-vous « Revue du projet Horizon », en: the “Horizon project review” event }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+        delai: 40
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      - action: attendre
+        cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }
+        delai: 20
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Revue du projet Horizon")', en: '.fc-event:has-text("Horizon project review")' } }
+        absent: true

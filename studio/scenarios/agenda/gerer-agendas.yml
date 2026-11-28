@@ -1,0 +1,144 @@
+# Agenda › Gérer plusieurs agendas.
+# Libellés relevés le 2026-11-28 sur https://calendar-ng.linagora.com/ (compte de démo, FR ; EN repris des captures du
+# même jour sur le compte de Michel). Tourné sur le compte de démo (STUDIO_COMPTE=demo).
+# La prise crée l'agenda « Démo Academy – Projets » / « Academy demo – Projects » (ne prévient personne), puis le
+# supprime (menu de l'agenda › Supprimer, confirmé) et contrôle qu'il n'existe plus. Aucune case d'agenda n'est cochée
+# ni décochée (après un clic sur la case de l'agenda principal, l'application ignore le clic suivant sur un autre agenda).
+id: agenda/gerer-agendas
+url: https://calendar-ng.linagora.com/calendar
+titre: { fr: Gérer plusieurs agendas, en: Manage several calendars }
+page: { fr: /fr/modules/agenda/gerer-agendas/, en: /en/modules/agenda/gerer-agendas/ }
+apercu: resultat
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  # Agendas partagés, autres agendas, agendas d'équipe : noms de collègues.
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
+  # Agenda de démo de l'autre langue, agenda « Studio - Villa » (compte de Michel).
+  - fr: 'li:has(label[aria-label="Academy demo"])'
+    en: 'li:has(label[aria-label="Démo Academy"])'
+  - 'li:has(label[aria-label="Studio - Villa"])'
+  # Tout rendez-vous qui n'appartient pas à l'agenda de démo de la langue.
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+masques: []
+preparation:
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+  # Semaine des rendez-vous de démo (30 novembre 2026).
+  - action: cliquer
+    cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+  - action: attendre
+    cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: ajouter
+    titre: { fr: Ajoutez un agenda, en: Add a calendar }
+    voix:
+      fr: Dans le volet de gauche, à droite de Mes calendriers, cliquez sur Plus.
+      en: In the left pane, to the right of My calendars, click Plus.
+    # La synthèse lisait « Messe calendriers ».
+    diction:
+      fr: Dans le volet de gauche, à droite de mes calendriers, cliquez sur plus.
+      en: In the left pane, to the right of My calendars, click Plus.
+    action: cliquer
+    cible: { role: button, name: { fr: Ajouter un nouveau calendrier personnel, en: Add a new personal calendar } }
+    duree: 3
+  - id: nom
+    titre: { fr: Nommez l’agenda, en: Name the calendar }
+    voix:
+      fr: Saisissez le nom du calendrier. Vous pouvez aussi ajouter une description.
+      en: Enter the calendar name. You can also add a description.
+    action: saisir
+    cible: { role: textbox, name: { fr: Nom, en: Name }, dans: { role: dialog } }
+    texte: { fr: Démo Academy – Projets, en: Academy demo – Projects }
+    duree: 3
+  - id: couleur
+    titre: { fr: Choisissez la couleur et la visibilité, en: Choose the color and visibility }
+    voix:
+      fr: Choisissez sa couleur. Ses rendez-vous s'afficheront dans cette couleur.
+      en: Choose its color. Its events will be shown in this color.
+    action: cliquer
+    cible: { role: radio, name: { fr: 'Sélectionner la couleur #FAE3CE', en: 'Select color #FAE3CE' } }
+    duree: 2
+  - id: visibilite
+    titre: { fr: Choisissez la couleur et la visibilité, en: Choose the color and visibility }
+    suite: true
+    voix:
+      fr: Puis choisissez qui verra les nouveaux événements, tous ou vous seul.
+      en: Then choose who will see new events, everyone or only you.
+    action: montrer
+    cible: { role: group, name: { fr: 'Les nouveaux événements créés seront visibles par :', en: 'New events created will be visible to:' } }
+    duree: 2
+  - id: creer
+    titre: { fr: Créez l’agenda, en: Create the calendar }
+    voix:
+      fr: Cliquez sur Créer.
+      en: Click Create.
+    # Sans le R final (comme « Sauvegarder », retour de Michel) : la vidéo faisait entendre « Créaire ».
+    diction:
+      fr: Cliquez sur Créé.
+      en: Click Create.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer, en: Create }, dans: { role: dialog } }
+    duree: 2
+  - id: resultat
+    titre: { fr: Le nouvel agenda, en: The new calendar }
+    voix:
+      fr: Le nouvel agenda apparaît sous Mes calendriers. Cochez ou décochez sa case pour afficher ou masquer ses rendez-vous.
+      en: The new calendar appears under My calendars. Tick or untick its box to show or hide its events.
+    action: montrer
+    cible: { css: { fr: 'li:has(label[aria-label="Démo Academy – Projets"])', en: 'li:has(label[aria-label="Academy demo – Projects"])' } }
+    delai: 20
+    duree: 4
+  - id: menu
+    titre: { fr: Le menu d’un agenda, en: A calendar’s menu }
+    voix:
+      fr: "Pour le modifier, ouvrez son menu, à droite de son nom : masquer, modifier, partager, imprimer ou supprimer."
+      en: "To change it, open its menu, to the right of its name: hide, modify, share, print or delete."
+    action: cliquer
+    cible: { css: { fr: 'li:has(label[aria-label="Démo Academy – Projets"]) button.MoreBtn', en: 'li:has(label[aria-label="Academy demo – Projects"]) button.MoreBtn' } }
+    duree: 5
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+changements:
+  - nom: { fr: l’agenda « Démo Academy – Projets », en: the “Academy demo – Projects” calendar }
+    defaire:
+      - action: cliquer
+        cible: { css: { fr: 'li:has(label[aria-label="Démo Academy – Projets"]) button.MoreBtn', en: 'li:has(label[aria-label="Academy demo – Projects"]) button.MoreBtn' } }
+        si: { css: { fr: 'li:has(label[aria-label="Démo Academy – Projets"])', en: 'li:has(label[aria-label="Academy demo – Projects"])' } }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - { action: attendre, secondes: 1 }
+      # Confirmation : seulement dans une fenêtre qui nomme l'agenda de la prise.
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { css: { fr: '[role="dialog"]:has-text("Démo Academy – Projets")', en: '[role="dialog"]:has-text("Academy demo – Projects")' } } }
+        si: { css: { fr: '[role="dialog"]:has-text("Démo Academy – Projets")', en: '[role="dialog"]:has-text("Academy demo – Projects")' } }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { css: { fr: 'label[aria-label="Démo Academy"]', en: 'label[aria-label="Academy demo"]' } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: 'label[aria-label="Démo Academy – Projets"], label[aria-label="Academy demo – Projects"]' }
+        absent: true

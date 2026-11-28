@@ -1,0 +1,142 @@
+# Contacts › Partager un carnet d'adresses (vidéo de la page du module Contacts, section « Partager un carnet
+# d'adresses »).
+# Libellés relevés le 2026-11-28 sur https://contacts.linagora.com/ (compte de démo, FR ; EN tirés des fichiers de
+# traduction de Twake Contacts, common/src/locales/en.json). Tourné sur le compte de démo (STUDIO_COMPTE=demo).
+# Partage jamais validé : l'adresse d'un contact fictif (camille.martin@example.com) est saisie, collée d'un coup (aucune
+# vraie personne de l'annuaire n'est suggérée lettre après lettre), et le bouton Envoyer est montré sans clic. La
+# recherche ne trouve que les personnes de l'organisation : sa fenêtre « Aucun contact trouvé » est retirée de
+# l'affichage. La découvrabilité est montrée sans être activée. La remise en état ferme la fenêtre ; le contrôle rouvre le
+# partage du carnet de démo et vérifie que personne n'y est invité et que la découvrabilité est coupée.
+id: contacts/partager-carnet
+url: https://contacts.linagora.com/
+titre: { fr: Partager un carnet d’adresses, en: Share an address book }
+page: { fr: /fr/modules/contacts/, en: /en/modules/contacts/ }
+apercu: role
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  - 'li:has(> div[role="button"] > [aria-label="OBM bis"])'
+  - fr: 'li:has(> div[role="button"] > [aria-label="Academy demo"])'
+    en: 'li:has(> div[role="button"] > [aria-label="Démo Academy"])'
+  # « Aucun contact trouvé » sous l'adresse fictive.
+  - '.MuiAutocomplete-popper:has(.MuiAutocomplete-noOptions)'
+masques: []
+preparation:
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: button, name: Réessayer }
+    si: { role: button, name: Réessayer }
+  - action: cliquer
+    cible: { role: button, name: Retry }
+    si: { role: button, name: Retry }
+  - action: cliquer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 60
+  - action: attendre
+    cible: { role: button, name: CM Camille Martin }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+etapes:
+  - id: carnet
+    titre: { fr: Ouvrez le partage, en: Open sharing }
+    voix:
+      fr: Dans Twake Contacts, ouvrez le carnet d'adresses à partager.
+      en: In Twake Contacts, open the address book you want to share.
+    action: montrer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    duree: 2
+  - id: partager
+    titre: { fr: Ouvrez le partage, en: Open sharing }
+    suite: true
+    voix:
+      fr: Cliquez ensuite sur Partager, en haut à droite.
+      en: Then click Share, at the top right.
+    action: cliquer
+    cible: { role: button, name: { fr: Partager, en: Share } }
+    duree: 2
+  - id: role
+    titre: { fr: Choisissez le rôle, en: Choose the role }
+    voix:
+      fr: "Choisissez d'abord le rôle des personnes invitées : lecteur, par défaut, ou éditeur, qui peut aussi modifier les contacts."
+      en: "First choose the role of the people you invite: viewer, by default, or editor, who can also change the contacts."
+    action: cliquer
+    cible: { role: button, name: { fr: Rôle, en: Role }, dans: { role: dialog } }
+    delai: 15
+    duree: 3
+  - id: lecteur
+    titre: { fr: Choisissez le rôle, en: Choose the role }
+    suite: true
+    action: cliquer
+    cible: { role: menuitemradio, name: { fr: Lecteur, en: Viewer } }
+    duree: 1.5
+  - id: personne
+    titre: { fr: Invitez des personnes, en: Invite people }
+    voix:
+      fr: Sous Inviter des personnes, saisissez le nom ou l'adresse e-mail d'un collègue de votre organisation, puis choisissez-le dans la liste.
+      en: Under Invite people, type the name or email address of a colleague from your organization, then pick them from the list.
+    action: saisir
+    coller: true
+    cible: { role: combobox, name: { fr: Inviter des personnes, en: Invite people } }
+    texte: camille.martin@example.com
+    duree: 3
+  - id: envoyer
+    titre: { fr: Invitez des personnes, en: Invite people }
+    suite: true
+    voix:
+      fr: Cliquez sur Envoyer. Votre collègue retrouve ce carnet parmi ses carnets partagés.
+      en: Click Send. Your colleague finds this address book among their shared address books.
+    # Montré sans clic : le partage n'est jamais validé.
+    action: montrer
+    cible: { role: button, name: { fr: Envoyer, en: Send }, dans: { role: dialog } }
+    duree: 3
+  - id: decouvrabilite
+    titre: { fr: La découvrabilité, en: Discovery }
+    voix:
+      fr: Enfin, la découvrabilité permet aux autres de trouver ce carnet par la recherche, et de l'ajouter.
+      en: Finally, discovery lets others find this address book through search, and add it.
+    action: montrer
+    cible: { role: switch, name: { fr: Activer/désactiver la découverte publique, en: Toggle public discovery } }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog } }
+    si: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog } }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+changements:
+  - nom: { fr: un partage du carnet « Démo Academy », en: a share of the “Academy demo” address book }
+    controle:
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: Réessayer }
+        si: { role: button, name: Réessayer }
+      - action: cliquer
+        cible: { role: button, name: Retry }
+        si: { role: button, name: Retry }
+      - action: cliquer
+        cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 60
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin }
+        delai: 20
+      - action: cliquer
+        cible: { role: button, name: { fr: Partager, en: Share } }
+      - { action: attendre, secondes: 3 }
+      # Personne d'invité, découvrabilité coupée.
+      - action: verifier
+        cible: { texte: { fr: Personne n'a encore été ajouté, en: No one has been added yet } }
+      - action: verifier
+        cible: { role: switch, name: { fr: Activer/désactiver la découverte publique, en: Toggle public discovery } }
+        coche: false
+      - action: cliquer
+        cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog } }

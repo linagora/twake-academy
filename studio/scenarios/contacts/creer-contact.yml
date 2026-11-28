@@ -1,0 +1,186 @@
+# Contacts › Créer un contact.
+# Libellés relevés le 2026-11-28 sur https://contacts.linagora.com/ (compte de démo, FR ; EN repris des captures du même
+# jour sur le compte de Michel). Tourné sur le compte de démo (STUDIO_COMPTE=demo).
+# La prise crée le contact fictif « Thomas Martin » (thomas.martin@example.org, 01 99 00 01 06) dans le carnet de démo
+# (ne prévient personne), puis le supprime (Plus d'actions › Supprimer, confirmé) et contrôle qu'il n'existe plus.
+# Le carnet de démo est ouvert avant le film : « Mes contacts » et l'annuaire du domaine (vraies personnes) ne sont
+# jamais ouverts ; l'autre carnet de démo est retiré de l'affichage.
+id: contacts/creer-contact
+url: https://contacts.linagora.com/
+titre: { fr: Créer un contact, en: Create a contact }
+page: { fr: /fr/modules/contacts/creer-contact/, en: /en/modules/contacts/creer-contact/ }
+apercu: nom
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  - 'li:has(> div[role="button"] > [aria-label="OBM bis"])'
+  - fr: 'li:has(> div[role="button"] > [aria-label="Academy demo"])'
+    en: 'li:has(> div[role="button"] > [aria-label="Démo Academy"])'
+masques: []
+preparation:
+  # Contacts affiche parfois une page d'erreur au premier chargement (« Réessayer », en français même en anglais).
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: button, name: Réessayer }
+    si: { role: button, name: Réessayer }
+  - action: cliquer
+    cible: { role: button, name: Retry }
+    si: { role: button, name: Retry }
+  - action: cliquer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 60
+  - action: attendre
+    cible: { role: button, name: CM Camille Martin }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: carnet
+    titre: { fr: Cliquez sur Créer, en: Click Create }
+    voix:
+      fr: Dans Twake Contacts, ouvrez le carnet d'adresses où ranger le contact.
+      en: In Twake Contacts, open the address book the contact should go into.
+    action: montrer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    duree: 2
+  - id: creer
+    titre: { fr: Cliquez sur Créer, en: Click Create }
+    suite: true
+    voix:
+      fr: Cliquez ensuite sur Créer, en haut à gauche.
+      en: Then click Create, at the top left.
+    action: cliquer
+    cible: { role: link, name: { fr: Créer, en: Create } }
+    duree: 2
+  - id: prenom
+    titre: { fr: Saisissez le nom, en: Enter the name }
+    voix:
+      fr: Saisissez le prénom et le nom. L'un des deux suffit.
+      en: Enter the first name and the last name. Either one is enough.
+    action: saisir
+    cible: { role: textbox, name: { fr: Prénom, en: First name } }
+    texte: Thomas
+    duree: 1.5
+  - id: nom
+    titre: { fr: Saisissez le nom, en: Enter the name }
+    suite: true
+    action: saisir
+    cible: { role: textbox, name: { fr: Nom, en: Last name } }
+    texte: Martin
+    duree: 1.5
+  - id: carnet-choisi
+    titre: { fr: Saisissez le nom, en: Enter the name }
+    suite: true
+    voix:
+      fr: Le carnet d'adresses que vous aviez ouvert est déjà choisi.
+      en: The address book you opened is already selected.
+    action: montrer
+    cible: { role: combobox, name: { fr: Carnet d'adresses, en: Address book } }
+    duree: 2
+  - id: telephone
+    titre: { fr: Saisissez les coordonnées, en: Enter the contact details }
+    voix:
+      fr: Renseignez le téléphone, l'e-mail, l'identifiant Matrix et l'adresse.
+      en: Fill in the phone, email, Matrix id and address.
+    action: saisir
+    cible: { role: textbox, name: { fr: Téléphone, en: Phone } }
+    texte: 01 99 00 01 06
+    duree: 2
+  - id: email
+    titre: { fr: Saisissez les coordonnées, en: Enter the contact details }
+    suite: true
+    action: saisir
+    cible: { role: textbox, name: { fr: E-mail, en: Email } }
+    texte: thomas.martin@example.org
+    duree: 2
+  - id: label
+    titre: { fr: Saisissez les coordonnées, en: Enter the contact details }
+    suite: true
+    voix:
+      fr: "La liste Label en précise le type : mobile, travail, domicile ou autre."
+      en: "The Label list sets its type: mobile, work, home or other."
+    action: montrer
+    cible: { role: combobox, name: { fr: Type de téléphone, en: Phone type } }
+    duree: 2
+  - id: ajouter
+    titre: { fr: Ajoutez un champ, en: Add a field }
+    voix:
+      fr: Pour un deuxième numéro, une autre adresse e-mail ou une autre adresse, cliquez sur Ajouter.
+      en: For a second number, another email address or another address, click Add.
+    action: cliquer
+    cible: { role: button, name: { fr: Ajouter, en: Add } }
+    duree: 3
+  - id: fermer-menu
+    titre: { fr: Ajoutez un champ, en: Add a field }
+    suite: true
+    action: touche
+    touche: Escape
+    duree: 0.5
+  # Le menu se referme en animation : un clic trop tôt sur Enregistrer est perdu.
+  - id: pause
+    titre: { fr: Ajoutez un champ, en: Add a field }
+    suite: true
+    action: attendre
+    secondes: 1
+    duree: 0.5
+  - id: enregistrer
+    titre: { fr: Enregistrez, en: Save }
+    voix:
+      fr: Cliquez sur Enregistrer, en haut à droite du formulaire.
+      en: Click Save, at the top right of the form.
+    diction:
+      fr: Cliquez sur Enregistré, en haut à droite du formulaire.
+      en: Click Save, at the top right of the form.
+    action: cliquer
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+    duree: 2
+  - id: resultat
+    titre: { fr: Le nouveau contact, en: The new contact }
+    voix:
+      fr: Le contact apparaît dans le carnet d'adresses.
+      en: The contact appears in the address book.
+    action: montrer
+    cible: { css: '[role="row"]:has-text("Thomas Martin"), tr:has-text("Thomas Martin")', index: 0 }
+    delai: 20
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  # Formulaire resté ouvert (prise arrêtée avant l'enregistrement) : quitté sans rien garder.
+  - action: cliquer
+    cible: { role: link, name: { fr: Retour, en: Back } }
+    si: { role: button, name: { fr: Enregistrer, en: Save } }
+  - { action: attendre, secondes: 2 }
+changements:
+  - nom: { fr: le contact « Thomas Martin », en: the “Thomas Martin” contact }
+    defaire:
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: '[role="row"]:has-text("Thomas Martin"), tr:has-text("Thomas Martin")', index: 0 } }
+        si: { css: '[role="row"]:has-text("Thomas Martin"), tr:has-text("Thomas Martin")', index: 0 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog, name: { fr: 'Supprimer ce contact ?', en: 'Delete this contact?' } } }
+        si: { role: dialog, name: { fr: 'Supprimer ce contact ?', en: 'Delete this contact?' } }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: Réessayer }
+        si: { role: button, name: Réessayer }
+      - action: cliquer
+        cible: { role: button, name: Retry }
+        si: { role: button, name: Retry }
+      - action: cliquer
+        cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 60
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin }
+        delai: 20
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { texte: Thomas Martin, exact: false }
+        absent: true

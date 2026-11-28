@@ -1,0 +1,132 @@
+# Agenda › Partager son agenda.
+# Libellés relevés le 2026-11-28 sur https://calendar-ng.linagora.com/ (compte de démo, FR ; EN repris des captures du
+# même jour sur le compte de Michel). Tourné sur le compte de démo (STUDIO_COMPTE=demo).
+# Partage nominatif jamais validé : l'adresse d'un contact fictif (camille.martin@example.com) est saisie, collée d'un
+# coup (aucune vraie personne de l'annuaire n'est suggérée lettre après lettre), et le bouton Enregistrer est montré
+# sans clic. La remise en état ferme la fenêtre par Annuler ; le contrôle rouvre le partage de l'agenda de démo et
+# vérifie que personne n'y a de droit, avant et après la prise.
+# Les adresses CalDAV et secrète (jeton) de l'onglet Accès sont floutées à chaque image.
+id: agenda/partager-agenda
+url: https://calendar-ng.linagora.com/calendar
+titre: { fr: Partager son agenda, en: Share your calendar }
+page: { fr: /fr/modules/agenda/partager-agenda/, en: /en/modules/agenda/partager-agenda/ }
+apercu: personne
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
+  - fr: 'li:has(label[aria-label="Academy demo"])'
+    en: 'li:has(label[aria-label="Démo Academy"])'
+  - 'li:has(label[aria-label="Studio - Villa"])'
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+masques:
+  # Adresse CalDAV et URL secrète (jeton) de l'agenda : floutées dès leur première image.
+  - { css: '[role="dialog"] input[disabled]' }
+preparation:
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+  - action: cliquer
+    cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+  - action: attendre
+    cible: { texte: { fr: Formation Twake.ai, en: Twake.ai training } }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: menu
+    titre: { fr: Partagez l’agenda, en: Share the calendar }
+    voix:
+      fr: Dans le volet de gauche, ouvrez le menu de l'agenda à partager, à droite de son nom,
+      en: In the left pane, open the menu of the calendar you want to share, to the right of its name,
+    action: cliquer
+    cible: { css: { fr: 'li:has(label[aria-label="Démo Academy"]) button.MoreBtn', en: 'li:has(label[aria-label="Academy demo"]) button.MoreBtn' } }
+    duree: 2
+  - id: partager
+    titre: { fr: Partagez l’agenda, en: Share the calendar }
+    suite: true
+    voix:
+      fr: puis choisissez Partager.
+      en: then choose Share.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Partager, en: Share } }
+    duree: 2
+  - id: droits
+    titre: { fr: Choisissez le droit, en: Choose the right }
+    voix:
+      fr: "La fenêtre s'ouvre sur l'onglet Accès. Choisissez d'abord le droit à accorder : voir tous les événements, éditeur, ou administrateur."
+      en: "The window opens on the Access tab. First choose the right to grant: view all events, editor, or administrator."
+    action: cliquer
+    cible: { role: combobox, name: { fr: Droit d'accès à accorder, en: Access right to grant } }
+    delai: 15
+    duree: 3
+  - id: voir-tout
+    titre: { fr: Choisissez le droit, en: Choose the right }
+    suite: true
+    voix:
+      fr: Pour un simple partage, gardez Voir tous les événements.
+      en: For a plain share, keep View all events.
+    action: cliquer
+    cible: { role: option, name: { fr: Voir tous les événements, en: View all events }, exact: false }
+    duree: 2
+  - id: personne
+    titre: { fr: Ajoutez une personne, en: Add a person }
+    voix:
+      fr: Saisissez ensuite le nom ou l'adresse e-mail d'un collègue de votre organisation, puis choisissez-le dans la liste.
+      en: Then type the name or email address of a colleague from your organization, and pick them from the list.
+    action: saisir
+    coller: true
+    cible: { role: combobox, name: { fr: Commencez à saisir un nom ou un e-mail, en: Start typing a name or email } }
+    texte: camille.martin@example.com
+    duree: 3
+  - id: enregistrer
+    titre: { fr: Enregistrez, en: Save }
+    voix:
+      fr: Votre collègue s'ajoute sous le champ, avec son droit. Cliquez sur Enregistrer. Il en est prévenu par e-mail, et retrouve votre agenda dans ses calendriers partagés.
+      en: Your colleague is added below the field, with their right. Click Save. They are notified by email, and find your calendar in their shared calendars.
+    diction:
+      fr: Votre collègue s'ajoute sous le champ, avec son droit. Cliquez sur Enregistré. Il en est prévenu par e-mail, et retrouve votre agenda dans ses calendriers partagés.
+      en: Your colleague is added below the field, with their right. Click Save. They are notified by email, and find your calendar in their shared calendars.
+    # Montré sans clic : le partage n'est jamais validé.
+    action: montrer
+    cible: { role: button, name: { fr: Enregistrer, en: Save }, dans: { role: dialog } }
+    duree: 5
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+changements:
+  - nom: { fr: un partage de l’agenda « Démo Academy », en: a share of the “Academy demo” calendar }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { css: { fr: 'li:has(label[aria-label="Démo Academy"]) button.MoreBtn', en: 'li:has(label[aria-label="Academy demo"]) button.MoreBtn' } }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: { fr: 'li:has(label[aria-label="Démo Academy"]) button.MoreBtn', en: 'li:has(label[aria-label="Academy demo"]) button.MoreBtn' } }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Partager, en: Share } }
+      - action: attendre
+        cible: { role: tab, name: { fr: Accès, en: Access } }
+      - { action: attendre, secondes: 3 }
+      # Le propriétaire seul : aucune personne n'a de droit sur l'agenda.
+      - action: attendre
+        cible: { role: combobox, name: { fr: Droit d'accès à accorder, en: Access right to grant } }
+      - action: verifier
+        cible: { css: "[role=\"dialog\"] [aria-label^=\"Droit d'accès de \"], [role=\"dialog\"] [aria-label^=\"Droit d’accès de \"], [role=\"dialog\"] [aria-label^=\"Access right of \"], [role=\"dialog\"] button[aria-label^=\"Retirer \"], [role=\"dialog\"] button[aria-label^=\"Remove \"]" }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
