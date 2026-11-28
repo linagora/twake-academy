@@ -26,6 +26,17 @@ masques:
   # Page des profils, affichée un instant après le clic sur Paramètres : seules les identités (adresses, signature) sont floutées.
   # Masque CSS, suivi dans la page à chaque image : la liste apparaît d'un coup après le chargement.
   - { css: 'ul[aria-label="Identités"], ul[aria-label="Identities"]' }
+preparation:
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version, vue sur le compte de démo le 2026-11-28) : elle rend
+  # la boîte inerte. Fermée par son seul bouton, désignée sans libellé (son lien vers les nouveautés dans Twake Chat),
+  # en français comme en anglais.
+  - { action: attendre, secondes: 2 }
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    delai: 20
 etapes:
   - id: parametres
     titre: { fr: Ouvrez les paramètres, en: Open the settings }
@@ -62,7 +73,8 @@ etapes:
       en: For the start, click Pick a time, then enter the first day of your absence.
     zoom: false # saisie en plan fixe (retour de Michel)
     action: cliquer
-    cible: { role: button, name: { fr: Choisir une date, en: Pick a time }, dans: { role: group, name: { fr: "Début :", en: "Starts:" } } }
+    # mail-ng 0.18.2 (relevé du 2026-11-28, compte de démo) : le choix de la date est un onglet, mêmes libellés.
+    cible: { role: tab, name: { fr: Choisir une date, en: Pick a time }, dans: { role: tablist, name: { fr: "Début :", en: "Starts:" } } }
     duree: 2
   - id: date-debut
     titre: { fr: Date de début, en: Start date }
@@ -80,7 +92,7 @@ etapes:
       en: Do the same for the end, with the day you are back.
     zoom: false # saisie en plan fixe (retour de Michel)
     action: cliquer
-    cible: { role: button, name: { fr: Choisir une date, en: Pick a time }, dans: { role: group, name: { fr: "Fin :", en: "Ends:" } } }
+    cible: { role: tab, name: { fr: Choisir une date, en: Pick a time }, dans: { role: tablist, name: { fr: "Fin :", en: "Ends:" } } }
     duree: 2
   - id: date-fin
     titre: { fr: Date de fin, en: End date }
@@ -149,3 +161,13 @@ remise_en_etat:
       - [VacationResponse/set, { accountId: $compte, update: { singleton: { isEnabled: false, subject: null, textBody: null, htmlBody: null } } }]
       - [VacationResponse/get, { accountId: $compte, ids: [singleton] }]
     controle: { 1.list.0.isEnabled: false }
+# Ce que la prise change dans le compte, contrôlé en lecture seule par JMAP : avant la prise (une réponse automatique
+# déjà active, peut-être une vraie, arrête tout sans y toucher), après la remise en état, et par --verifier-seulement.
+changements:
+  - nom: { fr: réponse automatique, en: vacation responder }
+    controle:
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:vacationresponse]
+        appels:
+          - [VacationResponse/get, { accountId: $compte, ids: [singleton] }]
+        controle: { 0.list.0.isEnabled: false }

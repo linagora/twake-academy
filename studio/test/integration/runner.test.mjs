@@ -9,6 +9,7 @@ import { startXvfb, stopProcess } from '../../lib/display.mjs';
 import { openBrowser } from '../../lib/browser.mjs';
 import { OVERLAY_SCRIPT } from '../../lib/overlay.mjs';
 import { parseScenario } from '../../lib/scenario.mjs';
+import { LangueIncorrecte, verifierLangue } from '../../lib/langue.mjs';
 import { RemiseEnEtatError, runScenario } from '../../lib/runner.mjs';
 
 const fixtures = join(import.meta.dirname, '..', 'fixtures');
@@ -554,6 +555,143 @@ test('masque CSS « sauf » : la zone d’une fenêtre posée par-dessus reste n
 		assert.match(clip, /evenodd/, 'avec fenêtre : la zone de la fenêtre est découpée du flou');
 		assert.match(clip, /100px 50px/, 'trou placé à la position de la fenêtre, relative au masque');
 		await fin;
+	} finally {
+		await context.close();
+	}
+});
+
+test('cible CSS : dans et index désignent un élément parmi plusieurs, une cible ambiguë demande un index', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes = [
+		{ id: 'groupe', titre: 'Groupe', action: 'cliquer', cible: { css: 'button', dans: { role: 'group', name: 'Deux' } }, duree: 0.2 },
+		{ id: 'dernier', titre: 'Dernier', action: 'survoler', cible: { texte: 'Doublon', index: -1 }, duree: 0.2 },
+		{ id: 'ouvrir', titre: 'Ouvrir', action: 'cliquer', cible: { css: 'main > button', index: 0 }, duree: 0.2 },
+		{ id: 'activer', titre: 'Activer', action: 'cocher', coche: true, cible: { css: 'input[role="switch"]', dans: { css: '#panneau' } }, duree: 0.2 },
+	];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.deux), 'oui');
+		assert.equal(await page.evaluate(() => document.body.dataset.remise), 'oui', 'panneau ouvert par la cible CSS indexée, puis remise en état');
+		s.etapes = [{ id: 'ambigu', titre: 'Ambigu', action: 'cliquer', cible: { css: 'button:has-text("Doublon")' }, duree: 0.2 }];
+		s.remise_en_etat = [];
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence }), /Cible ambiguë : 2 éléments css « button:has-text\("Doublon"\) » \(préciser dans: ou index:\)/);
+	} finally {
+		await context.close();
+	}
+});
+
+test('garde-fou de langue : vérifié avant le premier geste, avant chaque capture, au début et à la fin du film', async () => {
+	const moments = async (mode) => {
+		const { context, page } = await ouvrir();
+		const vus = [];
+		const recorder = { actif: false, async start() { this.actif = true; return performance.now(); }, async stop() { this.actif = false; } };
+		try {
+			await runScenario({ page, scenario: await scenario(), locale: 'fr', mode, recorder, captureDir: await mkdtemp(join(tmpdir(), 'kb-captures-')), timeout: 2000, log: silence, verifierLangue: async (m) => vus.push(m) });
+			return vus;
+		} finally {
+			await context.close();
+		}
+	};
+	assert.deepEqual(await moments('captures'), ['avant le premier geste', 'avant 01-ouvrir.png', 'avant 02-enregistrer.png']);
+	assert.deepEqual(await moments('repetition'), ['avant le premier geste', 'avant 01-ouvrir.png', 'avant 02-enregistrer.png']);
+	assert.deepEqual(await moments('film'), ['avant le premier geste', 'avant le film', 'à la fin du film']);
+});
+
+test('garde-fou de langue : une page dans une autre langue arrête la prise avant toute capture', async () => {
+	const { context, page } = await ouvrir();
+	const captureDir = await mkdtemp(join(tmpdir(), 'kb-captures-'));
+	const s = await scenario();
+	s.remise_en_etat = [];
+	// La page de test (lang="fr") tient lieu d'application reconnue.
+	const applications = [{ nom: 'Fixture', hote: /^$/, lang: true, temoins: [{ fr: { role: 'button', name: 'Paramètres' }, en: { role: 'button', name: 'Settings' } }] }];
+	try {
+		await assert.rejects(
+			runScenario({ page, scenario: s, locale: 'en', mode: 'captures', captureDir, timeout: 1000, log: silence, verifierLangue: (moment) => verifierLangue(page, { voulue: 'en', applications, attente: 1000, pause: 50, moment }) }),
+			(e) => e instanceof LangueIncorrecte && /prise en anglais, avant le premier geste, mais Fixture affiche français \(témoin button « Paramètres », attribut lang « fr »\)/.test(e.message)
+		);
+		assert.equal(await page.locator('#panneau').isHidden(), true, 'aucun geste joué');
+		await assert.rejects(readFile(join(captureDir, '01-ouvrir.png')), /ENOENT/);
+	} finally {
+		await context.close();
+	}
+});
+
+// Changement de la prise : l'enregistrement de l'interrupteur activé (body[data-enregistre="true"]), défait en
+// désactivant puis en enregistrant de nouveau.
+const changement = (extra = {}) => ({
+	nom: 'enregistrement activé',
+	defaire: [{ action: 'cliquer', cible: { role: 'button', name: 'Désactiver' } }, { action: 'cliquer', cible: { role: 'button', name: 'Enregistrer' } }],
+	controle: [{ action: 'verifier', absent: true, cible: { css: 'body[data-enregistre="true"]' } }],
+	...extra,
+});
+
+test('changements : défaits après la remise en état puis contrôlés', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.remise_en_etat = [];
+	s.changements = [changement()];
+	const journal = [];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: (m) => journal.push(m) });
+		assert.equal(await page.evaluate(() => document.body.dataset.enregistre), 'false');
+		assert.ok(journal.includes('  remis : enregistrement activé (contrôlé)'), journal.join('\n'));
+	} finally {
+		await context.close();
+	}
+});
+
+test('changements : un reste d’une prise précédente arrête la prise, sans être défait (code 2)', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.remise_en_etat = [];
+	s.changements = [changement()];
+	try {
+		await page.evaluate(() => (document.body.dataset.enregistre = 'true'));
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence }), (e) => {
+			assert.ok(e instanceof RemiseEnEtatError);
+			assert.equal(e.restes.length, 1);
+			assert.equal(e.restes[0].quoi, 'enregistrement activé');
+			assert.match(e.restes[0].detail, /déjà présent avant la prise.*non défait : .*changements\[0\]\.controle\[0\].*ne devrait pas être affiché/);
+			assert.match(e.cause.message, /État de départ du compte inattendu : enregistrement activé/);
+			return true;
+		});
+		assert.equal(await page.locator('#panneau').isHidden(), true, 'aucun geste de la prise');
+		assert.equal(await page.evaluate(() => document.body.dataset.remise), undefined, 'rien de défait');
+	} finally {
+		await context.close();
+	}
+});
+
+test('changements : ce qui reste après la remise en état est nommé, avec le geste de la remise en échec', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.changements = [changement({ defaire: [] })];
+	// Remise en état qui échoue : les changements ne sont plus défaits (écran inconnu), seulement contrôlés.
+	s.remise_en_etat = [{ action: 'cliquer', cible: { role: 'button', name: 'Fermer' } }];
+	try {
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 500, log: silence }), (e) => {
+			assert.ok(e instanceof RemiseEnEtatError);
+			assert.deepEqual(e.restes.map((r) => r.quoi), ['remise_en_etat[0] (cliquer button « Fermer »)', 'enregistrement activé']);
+			assert.match(e.restes[0].detail, /Cible introuvable : button « Fermer »/);
+			assert.match(e.restes[1].detail, /encore présent après la remise en état/);
+			assert.match(e.message, /REMISE EN ÉTAT ÉCHOUÉE[\s\S]*- enregistrement activé : encore présent/);
+			return true;
+		});
+	} finally {
+		await context.close();
+	}
+});
+
+test('aller recharge une adresse : un contrôle lit l’état après rechargement', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.remise_en_etat = [];
+	// Sans defaire : l'état de la page (non gardé par un serveur) disparaît au rechargement.
+	s.changements = [changement({ defaire: [], controle: [{ action: 'aller', url }, { action: 'attendre', cible: { role: 'button', name: 'Paramètres' } }, ...changement().controle] })];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.enregistre), undefined);
 	} finally {
 		await context.close();
 	}

@@ -13,7 +13,8 @@ Lis d'abord `studio/README.md` (commandes, options du scénario, relecture). Exe
 - **Accord préalable** : présenter au responsable éditorial la liste exacte des modifications que le scénario fera sur le compte, et attendre son accord avant le premier tournage.
 - **Aucun envoi** : jamais de mail envoyé ni de destinataire saisi à l'écran. Scénario Mail : `garde_envoi: true`.
 - **Aucune donnée réelle à l'image** : masques sur toute zone qui pourrait en montrer (liste des messages, dossiers, identités, contacts). Préférer les masques CSS (`css`), suivis à chaque image. Utiliser les données de démo (`npm run donnees`) plutôt qu'un contenu réel.
-- **Remise en état** : le scénario ramène toujours le compte à son état de départ et le vérifie (`remise_en_etat`, `verifier`). Code de sortie 2 du tournage : vérifier le compte à la main avant toute autre chose.
+- **Remise en état** : le scénario ramène toujours le compte à son état de départ et le vérifie (`remise_en_etat`, `verifier`) ; ce qu'il crée ou change est déclaré dans `changements` (défait, puis contrôlé en lecture seule). Code de sortie 2 du tournage : la sortie liste ce qui n'a pas été remis, vérifier le compte à la main avant toute autre chose. `npm run tournage -- <id> --langue fr --verifier-seulement` relit l'état du compte sans rien tourner.
+- **Langue** : le tournage et `apercu` vérifient la langue affichée avant le premier geste et avant chaque capture ; code 4 : l'application n'affiche pas la langue de la prise (Visio, Docs et BigBlueButton ont leur propre langue, à régler à la main).
 - **Secrets** : rien de `~/.config/twake-academy-studio/` ne s'affiche ni ne se commite. Les fichiers d'`out/` (dont `echec.png`) peuvent contenir des données réelles : ne jamais les commiter.
 - Dans les commandes enchaînées, `set -o pipefail` : un `| tail` masque sinon un échec.
 

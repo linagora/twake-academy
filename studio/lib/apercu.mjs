@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { adapterAuCompte } from './compte.mjs';
 import { COMPTE, SCREEN, STUDIO_DIR } from './config.mjs';
-import { LANGUES, ScenarioError } from './scenario.mjs';
+import { LANGUES, validerCible } from './cible.mjs';
+import { ScenarioError } from './scenario.mjs';
 
 export { ScenarioError };
 
@@ -22,6 +23,11 @@ export function parseApercu(source) {
 	if (a.retirer !== undefined && !(Array.isArray(a.retirer) && a.retirer.every(selecteur))) erreurs.push('retirer : liste de sélecteurs CSS attendue (chacun texte ou { fr, en })');
 	if (a.langue_compte !== undefined && !/^https:\/\//.test(a.langue_compte?.url ?? '')) erreurs.push('langue_compte.url : adresse https attendue');
 	if (a.camera_factice !== undefined && !(typeof a.camera_factice === 'string' && /\.(mjpeg|y4m)$/.test(a.camera_factice))) erreurs.push('camera_factice : fichier .mjpeg ou .y4m attendu');
+	// langue_temoins : libellés témoins de la langue en plus de ceux de l'application, comme dans un scénario.
+	if (a.langue_temoins !== undefined) {
+		if (!Array.isArray(a.langue_temoins) || !a.langue_temoins.length) erreurs.push('langue_temoins : liste de { fr: cible, en: cible } attendue');
+		else a.langue_temoins.forEach((t, i) => LANGUES.filter((l) => t?.[l] !== undefined).forEach((l) => validerCible(t[l], `langue_temoins[${i}].${l}`, erreurs, { rect: false })));
+	}
 	if (!Array.isArray(a.vues) || !a.vues.length) erreurs.push('vues : au moins une vue');
 	const vues = (Array.isArray(a.vues) ? a.vues : []).map((v, i) => {
 		const chemin = `vues[${i}]`;
@@ -41,7 +47,7 @@ export function parseApercu(source) {
 				if (!GESTES.includes(g?.action)) erreurs.push(`${chemin}.gestes[${j}].action : ${GESTES.join(' ou ')} attendu`);
 				if (g?.action === 'touche') {
 					if (typeof g.touche !== 'string' || !g.touche) erreurs.push(`${chemin}.gestes[${j}].touche : nom de touche attendu (Escape…)`);
-				} else if (!(g?.cible && typeof g.cible === 'object' && (g.cible.role || g.cible.texte || g.cible.css))) erreurs.push(`${chemin}.gestes[${j}].cible : { role, name }, { texte } ou { css } attendu`);
+				} else validerCible(g?.cible, `${chemin}.gestes[${j}].cible`, erreurs, { rect: false }); // même syntaxe que le tournage (dans, index)
 				if (g?.action === 'saisir' && !(typeof g.texte === 'string' || (g.texte && LANGUES.every((l) => typeof g.texte[l] === 'string')))) erreurs.push(`${chemin}.gestes[${j}].texte : texte attendu (ou { fr, en })`);
 				// facultatif : geste ignoré si sa cible n'apparaît pas (une bulle « Nouveau » affichée une seule fois).
 				if (g?.facultatif !== undefined && typeof g.facultatif !== 'boolean') erreurs.push(`${chemin}.gestes[${j}].facultatif : true ou false attendu`);
@@ -57,7 +63,7 @@ export function parseApercu(source) {
 	const fichiers = vues.map((v) => v.fichier);
 	for (const f of new Set(fichiers.filter((f, i) => fichiers.indexOf(f) !== i))) erreurs.push(`vues : fichier « ${f} » en double`);
 	if (erreurs.length) throw new ScenarioError(erreurs);
-	return { ...a, retirer: a.retirer ?? [], vues };
+	return { ...a, retirer: a.retirer ?? [], langue_temoins: a.langue_temoins ?? [], vues };
 }
 
 /** Feuille de style qui retire les éléments désignés de l'affichage. */

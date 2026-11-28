@@ -10,6 +10,7 @@ test('masquer ignore une zone retirée de la page entre sa détection et la mesu
 	const page = {
 		getByRole: (role) => ({ all: async () => (role === 'region' ? [partie] : [restee]) }),
 		evaluate: async (_, [boxes]) => (poses = boxes),
+		frames: () => [page], // la page est son propre cadre principal
 	};
 	const debut = Date.now();
 	await masquer(page, [{ role: 'region', name: 'Profils' }, { role: 'table', name: 'Messages' }]);

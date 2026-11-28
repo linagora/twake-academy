@@ -203,6 +203,55 @@ test('masque CSS : sauf facultatif, sélecteur non vide', () => {
 	assert.ok(erreurs(valide.replace('  - { rect: [0, 0, 100, 100] }', '  - { css: "li", sauf: "" }')).some((e) => e.includes('sauf')));
 });
 
+test('aller : adresse https (ou { fr, en }) facultative, celle du scénario par défaut', () => {
+	const avec = (l) => valide.replace('  - { action: cliquer, cible: { texte: Désactiver } }', l);
+	assert.deepEqual(erreurs(avec('  - { action: aller }')), []);
+	assert.deepEqual(erreurs(avec('  - { action: aller, url: { fr: "https://exemple.test/fr", en: "https://exemple.test/en" } }')), []);
+	assert.ok(erreurs(avec('  - { action: aller, url: exemple.test }')).some((e) => e.includes('remise_en_etat[0].url')));
+});
+
+const avecChangements = (bloc) => `${valide}changements:\n${bloc}`;
+
+test('changements : nom, defaire facultatif, controle obligatoire', () => {
+	const s = parseScenario(
+		avecChangements(`  - nom: { fr: l’assistant « Démo Academy », en: the “Academy demo” assistant }
+    defaire:
+      - { action: cliquer, cible: { role: button, name: Supprimer }, si: { role: button, name: Supprimer } }
+    controle:
+      - { action: aller }
+      - { action: cliquer, cible: { texte: Assistant } }
+      - { action: verifier, absent: true, cible: { css: '[aria-label$="Démo Academy"]' } }
+      - { action: jmap, using: [urn:ietf:params:jmap:core], appels: [[VacationResponse/get, { accountId: $compte }]], controle: { 0.list.0.isEnabled: false } }
+  - nom: réglage
+    controle: [{ action: verifier, cible: { role: switch, name: Activer }, coche: false }]
+`)
+	);
+	assert.equal(s.changements.length, 2);
+	assert.deepEqual(s.changements[1].defaire, []);
+	assert.equal(localiser(s, 'en').changements[0].nom, 'the “Academy demo” assistant');
+	assert.deepEqual(parseScenario(valide).changements, []);
+});
+
+test('changements : un contrôle ne modifie rien', () => {
+	const e = (bloc) => erreurs(avecChangements(`${bloc}\n`));
+	assert.ok(e('  - { nom: x, controle: [] }').some((m) => m.includes('changements[0].controle : au moins un geste')));
+	assert.ok(e('  - { nom: x }').some((m) => m.includes('changements[0].controle')));
+	assert.ok(e('  - { controle: [{ action: touche, touche: Escape }] }').some((m) => m.includes('changements[0].nom')));
+	assert.ok(e('  - { nom: x, controle: [{ action: saisir, texte: a, cible: { css: input } }] }').some((m) => m.includes('un contrôle ne modifie rien')));
+	assert.ok(e('  - { nom: x, controle: [{ action: cocher, coche: false, cible: { css: input } }] }').some((m) => m.includes('un contrôle ne modifie rien')));
+	assert.ok(e('  - { nom: x, controle: [{ action: jmap, using: [a], appels: [[VacationResponse/set, {}]] }] }').some((m) => m.includes('lecture seulement')));
+	assert.ok(erreurs(`${valide}changements: []\n`).some((m) => m.includes('changements : liste')));
+});
+
+test('langue_temoins : { fr: cible, en: cible }, un côté peut manquer, pas de rectangle', () => {
+	const avec = (bloc) => erreurs(`${valide}langue_temoins:\n${bloc}\n`);
+	assert.deepEqual(avec('  - { fr: { role: button, name: Rédiger }, en: { css: "[aria-label=Compose]" } }\n  - { en: { role: tab, name: Rooms } }'), []);
+	assert.ok(avec('  - { fr: { rect: [0, 0, 1, 1] } }').some((m) => m.includes('langue_temoins[0].fr')));
+	assert.ok(avec('  - { de: { css: a } }').some((m) => m.includes('langue_temoins[0]')));
+	// Localiser le scénario réduirait les témoins à une langue : le tournage les lit dans le scénario brut.
+	assert.deepEqual(parseScenario(`${valide}langue_temoins:\n  - { fr: { css: a }, en: { css: b } }\n`).langue_temoins, [{ fr: { css: 'a' }, en: { css: 'b' } }]);
+});
+
 test('capture.encadre : cible de l’encadré rouge, distincte de la cible du geste', () => {
 	assert.deepEqual(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, encadre: { texte: Nom } }')), []);
 	assert.ok(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, encadre: { nimporte: 1 } }')).some((e) => e.includes('encadre')));

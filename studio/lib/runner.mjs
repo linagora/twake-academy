@@ -1,36 +1,41 @@
 // Joue un scénario dans la page : répétition (sans sortie), captures (PNG recadrés) ou film (repères pour le montage).
-// La remise en état s'exécute toujours, même après un échec ou un abandon.
+// La remise en état s'exécute toujours, même après un échec ou un abandon ; les changements déclarés (changements) sont
+// ensuite défaits puis contrôlés, et tout ce qui n'a pas été remis est nommé dans RemiseEnEtatError.
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { ensureSession, naviguer } from './browser.mjs';
+import { choisir, decrire, localiserCible } from './cible.mjs';
 import { SCREEN } from './config.mjs';
 import { captureClip, centre, cursorPath, moveDuration, rectToBox } from './geometry.mjs';
 import { appelerJmap, garderEnvoi, garderReponseAutomatique, suivreJmap } from './jmap.mjs';
 import { localiser } from './scenario.mjs';
 
+/**
+ * Le compte n'est pas revenu à son état de départ. restes : [{ quoi, detail }], un par chose non remise (geste de la
+ * remise en état en échec, changement encore présent, langue du compte), pour le dire précisément.
+ */
 export class RemiseEnEtatError extends Error {
-	constructor(cause, premiere) {
-		super(`REMISE EN ÉTAT ÉCHOUÉE : vérifiez le compte à la main. ${cause.message}`, { cause: premiere ?? cause });
-		this.remise = cause;
+	constructor(restes, premiere) {
+		const liste = Array.isArray(restes) ? restes : [{ quoi: 'remise en état', detail: restes.message }];
+		super(`REMISE EN ÉTAT ÉCHOUÉE : vérifiez le compte à la main.\n${liste.map((r) => `    - ${r.quoi} : ${r.detail}`).join('\n')}`, { cause: premiere ?? liste[0]?.erreur });
+		this.restes = liste;
 	}
 }
 
+/** Une vérification (verifier, controle JMAP) a constaté un état inattendu : ce n'est pas une cible introuvable. */
+export class VerificationEchouee extends Error {}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const secondes = () => performance.now() / 1000;
+const premiereLigne = (error) => String(error?.message ?? error).split('\n')[0];
 
 // Les applications ouvertes dans la coquille Twake (Visio, Docs, Grist…) s'affichent dans un cadre (iframe) :
-// la cible est cherchée dans la page et dans chacun de ses cadres.
-function localiserDans(cadre, cible) {
-	const exact = cible.exact ?? true;
-	// « dans » délimite la recherche à un conteneur : deux boutons « Choisir une date », l'un dans « Début : », l'autre dans « Fin : ».
-	const racine = cible.dans ? cadre.getByRole(cible.dans.role, { name: cible.dans.name, exact: true }) : cadre;
-	return cible.role ? racine.getByRole(cible.role, { name: cible.name, exact }) : racine.getByText(cible.texte, { exact });
-}
-
+// la cible est cherchée dans la page, puis dans chacun de ses cadres ; on garde le premier qui en montre.
 async function visiblesDans(page, cible) {
 	for (const cadre of page.frames()) {
 		const visibles = [];
-		for (const l of await localiserDans(cadre, cible).all().catch(() => [])) if (await l.isVisible().catch(() => false)) visibles.push(l);
+		for (const l of await localiserCible(cadre, cible).all().catch(() => [])) if (await l.isVisible().catch(() => false)) visibles.push(l);
 		if (visibles.length) return visibles;
 	}
 	return [];
@@ -38,43 +43,47 @@ async function visiblesDans(page, cible) {
 
 async function trouver(page, cible, timeout) {
 	if (cible.rect) return { box: rectToBox(cible.rect) };
-	const nom = (cible.role ? `${cible.role} « ${cible.name} »` : `texte « ${cible.texte} »`) + (cible.dans ? ` dans ${cible.dans.role} « ${cible.dans.name} »` : '');
 	const fin = Date.now() + timeout;
 	let visibles = await visiblesDans(page, cible);
-	while (!visibles.length) {
-		if (Date.now() > fin) throw new Error(`Cible introuvable : ${nom}`);
+	let element = choisir(visibles, cible);
+	while (!element) {
+		// Plusieurs éléments sans index : le scénario doit préciser lequel (attendre n'y changerait rien).
+		if (cible.index === undefined && visibles.length > 1) throw new Error(`Cible ambiguë : ${visibles.length} éléments ${decrire(cible)} (préciser dans: ou index:)`);
+		if (Date.now() > fin) throw new Error(`Cible introuvable : ${decrire(cible)}${cible.index !== undefined && visibles.length ? ` (${visibles.length} élément(s) visible(s))` : ''}`);
 		await sleep(250);
 		visibles = await visiblesDans(page, cible);
+		element = choisir(visibles, cible);
 	}
-	if (visibles.length > 1) throw new Error(`Cible ambiguë : ${visibles.length} éléments ${nom}`);
 	// Cible plus bas dans une longue liste : on la fait défiler au centre de l'écran, pour que ce qui
 	// l'entoure reste visible (sans effet si elle est déjà entièrement à l'écran).
-	await visibles[0].evaluate((el) => {
+	await element.evaluate((el) => {
 		const r = el.getBoundingClientRect();
 		if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' });
 	}).catch(() => {});
-	return { locator: visibles[0], box: await visibles[0].boundingBox() };
+	return { locator: element, box: await element.boundingBox() };
 }
 
 /** La cible est-elle affichée maintenant (sans attendre) ? */
 async function visible(page, cible) {
 	if (cible.rect) return true; // un rectangle est toujours « affiché »
-	return (await visiblesDans(page, cible)).length > 0;
+	const visibles = await visiblesDans(page, cible);
+	return cible.index === undefined ? visibles.length > 0 : choisir(visibles, cible) !== null;
 }
+
+/** Masques css suivis par le calque dans la page, image par image (sans dans ni index : ceux-là, le studio les mesure). */
+export const masquesCalque = (masques) => masques.filter((m) => m.css !== undefined && m.dans === undefined && m.index === undefined).map((m) => (m.sauf ? { css: m.css, sauf: m.sauf } : m.css));
 
 export async function masquer(page, masques, timeout) {
 	const boxes = [];
 	for (const m of masques) {
-		if (m.css) continue; // suivi dans la page par le calque, image par image
 		if (m.rect) boxes.push(rectToBox(m.rect));
-		else {
-			const loc = m.role ? page.getByRole(m.role, { name: m.name, exact: m.exact ?? true }) : page.getByText(m.texte, { exact: m.exact ?? true });
+		else if (m.css === undefined || m.dans !== undefined || m.index !== undefined) {
+			const visibles = await visiblesDans(page, m);
 			// Une zone peut quitter la page entre sa détection et sa mesure : on l'ignore au lieu d'attendre 30 s.
-			for (const l of await loc.all()) if (await l.isVisible()) boxes.push(await l.boundingBox({ timeout: 500 }).catch(() => null));
+			for (const l of m.index === undefined ? visibles : [choisir(visibles, m)].filter(Boolean)) boxes.push(await l.boundingBox({ timeout: 500 }).catch(() => null));
 		}
 	}
-	const css = masques.filter((m) => m.css).map((m) => (m.sauf ? { css: m.css, sauf: m.sauf } : m.css));
-	await page.evaluate(([b, c]) => { window.__kb?.setMasks(b); window.__kb?.setSelectors(c); }, [boxes.filter(Boolean), css]);
+	await page.evaluate(([b, c]) => { window.__kb?.setMasks(b); window.__kb?.setSelectors(c); }, [boxes.filter(Boolean), masquesCalque(masques)]);
 }
 
 async function deplacer(page, from, to, fluide) {
@@ -91,14 +100,26 @@ async function deplacer(page, from, to, fluide) {
 	return to;
 }
 
-async function executer(page, e, { timeout, fluide, position, jmap }) {
+async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 	if (e.action === 'jmap') {
-		await appelerJmap(page, jmap, e);
+		// La session JMAP est relevée sur les requêtes de l'application : on lui laisse le temps d'en faire une.
+		for (const fin = Date.now() + timeout; !(jmap?.url && jmap?.compte) && Date.now() < fin; ) await sleep(250);
+		try {
+			await appelerJmap(page, jmap ?? {}, e);
+		} catch (error) {
+			throw /^Contrôle JMAP/.test(error.message) ? new VerificationEchouee(error.message) : error;
+		}
+		return { position };
+	}
+	if (e.action === 'aller') {
+		const adresse = e.url ?? url;
+		await naviguer(page, adresse);
+		await ensureSession(page, adresse);
 		return { position };
 	}
 	if (e.si && !(await visible(page, e.si))) return { position };
 	if (e.action === 'verifier' && e.absent) {
-		if (await visible(page, e.cible)) throw new Error(`Vérification échouée : ${e.cible.role ? `${e.cible.role} « ${e.cible.name} »` : `texte « ${e.cible.texte} »`} ne devrait pas être affiché`);
+		if (await visible(page, e.cible)) throw new VerificationEchouee(`Vérification échouée : ${decrire(e.cible)} ne devrait pas être affiché`);
 		return { position };
 	}
 	const trouve = e.cible ? await trouver(page, e.cible, e.delai ? e.delai * 1000 : timeout) : undefined;
@@ -109,6 +130,7 @@ async function executer(page, e, { timeout, fluide, position, jmap }) {
 			await page.mouse.click(pos.x, pos.y);
 			break;
 		case 'montrer':
+		case 'survoler':
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			break;
 		case 'saisir':
@@ -125,7 +147,7 @@ async function executer(page, e, { timeout, fluide, position, jmap }) {
 			break;
 		case 'cocher':
 			// Ne clique que si l'état diffère : une remise en état jouée avant l'activation ne doit pas activer.
-			if (!trouve.locator) throw new Error('cocher demande une cible par rôle ou par texte, pas un rectangle');
+			if (!trouve.locator) throw new Error('cocher demande une cible par rôle, texte ou css, pas un rectangle');
 			if ((await trouve.locator.isChecked()) !== e.coche) {
 				pos = await deplacer(page, pos, centre(trouve.box), fluide);
 				await page.mouse.click(pos.x, pos.y);
@@ -144,31 +166,90 @@ async function executer(page, e, { timeout, fluide, position, jmap }) {
 			if (!trouve) await sleep(e.secondes * 1000);
 			break;
 		case 'verifier':
-			if (!trouve.locator) throw new Error('verifier demande une cible par rôle ou par texte, pas un rectangle');
+			if (!trouve.locator) throw new Error('verifier demande une cible par rôle, texte ou css, pas un rectangle');
 			if (e.coche !== undefined && (await trouve.locator.isChecked()) !== e.coche)
-				throw new Error(`Vérification échouée : ${e.cible.name ?? e.cible.texte} devrait être ${e.coche ? 'activé' : 'désactivé'}`);
+				throw new VerificationEchouee(`Vérification échouée : ${decrire(e.cible)} devrait être ${e.coche ? 'activé' : 'désactivé'}`);
 			break;
 	}
 	return { box: trouve?.box, position: pos };
 }
 
-export async function runScenario({ page, scenario, locale, mode, recorder, durees = {}, captureDir, signal, timeout = 10000, log = console.log, surEchec }) {
+const nomGeste = (e) => `${e.action}${e.cible ? ` ${decrire(e.cible)}` : e.touche ? ` ${e.touche}` : e.url ? ` ${e.url}` : ''}`;
+
+/** Gestes joués à la suite ; un geste facultatif en échec est noté et la suite continue. Rend la position du curseur. */
+async function jouer(page, gestes, ctx, { chemin, log }) {
+	let { position } = ctx;
+	for (const [i, e] of gestes.entries()) {
+		try {
+			({ position } = await executer(page, e, { ...ctx, position, fluide: false }));
+		} catch (error) {
+			if (!e.facultatif) {
+				error.geste = `${chemin}[${i}] (${nomGeste(e)})`;
+				throw error;
+			}
+			log(`  ${chemin} : étape facultative en échec (${premiereLigne(error)}), on continue`);
+		}
+	}
+	return position;
+}
+
+/**
+ * Contrôle de chaque changement déclaré, en lecture seule : [{ changement, ok, verifie, detail }]. verifie : false
+ * quand le contrôle n'a pas pu aller jusqu'au bout (cible introuvable) — l'état reste inconnu.
+ */
+export async function controlerChangements({ page, scenario, locale, timeout = 10000, log = console.log, jmap = suivreJmap(page), changements }) {
+	const s = localiser(scenario, locale);
+	const resultats = [];
+	for (const [i, c] of (changements ?? s.changements).entries()) {
+		try {
+			await jouer(page, c.controle, { timeout, jmap, url: s.url, position: { x: SCREEN.width / 2, y: SCREEN.height / 2 } }, { chemin: `changements[${i}].controle`, log });
+			resultats.push({ changement: c, ok: true, verifie: true });
+		} catch (error) {
+			resultats.push({ changement: c, ok: false, verifie: error instanceof VerificationEchouee, detail: `${error.geste ? `${error.geste} : ` : ''}${premiereLigne(error)}`, erreur: error });
+		}
+	}
+	return resultats;
+}
+
+/**
+ * verifierLangue(moment) : garde-fou de la langue de l'interface (lib/langue.mjs), appelé avant le premier geste, avant
+ * chaque capture (et aux mêmes étapes en répétition), au début et à la fin du film ; il lève une erreur si la langue
+ * affichée n'est pas celle de la prise. Sans lui (tests sur des pages locales), rien n'est vérifié.
+ */
+// jmap : session JMAP suivie depuis l'ouverture du navigateur (le tournage la passe, pour que le contrôle de l'état de
+// départ puisse lire le compte avant le premier geste) ; sinon suivie à partir d'ici.
+export async function runScenario({ page, scenario, locale, mode, recorder, durees = {}, captureDir, signal, timeout = 10000, log = console.log, surEchec, verifierLangue, jmap = suivreJmap(page) }) {
 	const s = localiser(scenario, locale);
 	const fluide = mode === 'film';
 	const reperes = { scenario: s.id, locale, ecran: SCREEN, etapes: [] };
-	const jmap = suivreJmap(page);
+	const ctx = { timeout, jmap, url: s.url };
 	const gardes = [s.garde_reponse_automatique && (await garderReponseAutomatique(page)), s.garde_envoi && (await garderEnvoi(page))].filter(Boolean);
 	const garde = gardes.length ? { verifier: () => gardes.forEach((g) => g.verifier()), retirer: () => Promise.all(gardes.map((g) => g.retirer())) } : undefined;
 	let position = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 	let premiere;
+	// Ce qui n'a pas été remis, dit précisément (code 2 du tournage).
+	const restes = [];
+	// Un geste des étapes a été joué : le compte a pu changer, les changements sont à défaire.
+	let commence = false;
+	// Changements trouvés avant la prise (reste d'une prise précédente) : jamais défaits par celle-ci.
+	const dejaLa = new Set();
 	// Les zones floutées suivent la page pendant tout le scénario : un contenu réel qui apparaît
 	// après un geste (page des profils, nouvelle liste) est flouté sans attendre la fin de l'étape.
 	let suivre = false;
 	let suivi;
 	try {
+		await verifierLangue?.('avant le premier geste');
+		// État de départ : chaque changement que la prise va faire doit être absent du compte.
+		for (const r of await controlerChangements({ page, scenario, locale, timeout, log, jmap, changements: s.changements })) {
+			if (r.ok) continue;
+			if (!r.verifie) throw new Error(`Contrôle de l'état de départ impossible (${r.changement.nom}) : ${r.detail}`);
+			dejaLa.add(r.changement);
+			restes.push({ quoi: r.changement.nom, detail: `déjà présent avant la prise (reste d'une prise précédente ?), non défait : ${r.detail}`, erreur: r.erreur });
+		}
+		if (dejaLa.size) throw new Error(`État de départ du compte inattendu : ${[...dejaLa].map((c) => c.nom).join(', ')}. Prise refusée.`);
 		for (const e of s.preparation) {
 			signal?.throwIfAborted();
-			({ position } = await executer(page, e, { timeout, fluide: false, position }));
+			({ position } = await executer(page, e, { ...ctx, fluide: false, position }));
 		}
 		await masquer(page, s.masques, timeout);
 		suivre = true;
@@ -180,6 +261,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 		})();
 		if (mode === 'captures') await mkdir(captureDir, { recursive: true });
 		if (mode === 'film') {
+			await verifierLangue?.('avant le film');
 			// Pré-roulement : l'écran virtuel affiche l'état de Chromium avec un léger retard ; on laisse le flou
 			// se dessiner avant la première image filmée (sinon la page fraîchement chargée apparaît en clair).
 			await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -215,17 +297,24 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 				await sharp(png).png({ compressionLevel: 9 }).toFile(join(captureDir, e.capture.fichier));
 				await page.evaluate(() => { window.__kb?.highlight(null); window.__kb?.cursor(true); });
 			};
-			const photographier = mode === 'captures' && e.capture;
+			// Capture (ou, en répétition, l'endroit où elle serait prise) : la langue est vérifiée juste avant l'image.
+			const image = mode !== 'film' && e.capture
+				? async () => {
+						await verifierLangue?.(`avant ${e.capture.fichier}`);
+						if (mode === 'captures') await capturer();
+					}
+				: null;
 			// capture.apres : l'image montre le résultat du geste (champ rempli, interrupteur activé).
-			if (photographier && !e.capture.apres) await capturer();
-			const r = await executer(page, e, { timeout, fluide, position });
+			if (image && !e.capture.apres) await image();
+			commence = true;
+			const r = await executer(page, e, { ...ctx, fluide, position });
 			recorder?.verifier?.(); // enregistrement planté : inutile de continuer la prise
 			garde?.verifier();
 			position = r.position;
 			await masquer(page, s.masques, timeout);
-			if (photographier && e.capture.apres) {
+			if (image && e.capture.apres) {
 				await sleep(400);
-				await capturer();
+				await image();
 			}
 			if (mode === 'film') {
 				const minimum = Math.max(e.duree, (durees[e.id] ?? 0) + 0.6);
@@ -234,6 +323,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 			} else await sleep(mode === 'captures' ? 400 : 150);
 			reperes.etapes.push({ id: e.id, numero, zoom: e.zoom, titre: e.titre, voix: e.voix, debut, fin: secondes() - t0, cible: r.box });
 		}
+		if (mode === 'film') await verifierLangue?.('à la fin du film');
 		garde?.verifier();
 	} catch (error) {
 		premiere = error;
@@ -250,19 +340,30 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 			}
 		}
 	}
+	let remiseFaite = true;
 	try {
-		for (const e of s.remise_en_etat) {
-			try {
-				({ position } = await executer(page, e, { timeout, fluide: false, position, jmap }));
-			} catch (error) {
-				if (!e.facultatif) throw error;
-				log(`  remise : étape facultative en échec (${error.message.split('\n')[0]}), on continue`);
-			}
-		}
+		position = await jouer(page, s.remise_en_etat, { ...ctx, position }, { chemin: 'remise_en_etat', log });
 	} catch (error) {
-		throw new RemiseEnEtatError(error, premiere);
+		remiseFaite = false;
+		restes.push({ quoi: error.geste ?? 'remise_en_etat', detail: premiereLigne(error), erreur: error });
+	}
+	// Changements de la prise : défaits (seulement si la remise en état a abouti : sinon l'écran est dans un état
+	// inconnu et l'on ne clique plus), puis contrôlés dans tous les cas.
+	const aControler = commence ? s.changements.filter((c) => !dejaLa.has(c)) : [];
+	for (const [i, c] of aControler.entries()) {
+		if (!remiseFaite || !c.defaire.length) continue;
+		try {
+			position = await jouer(page, c.defaire, { ...ctx, position }, { chemin: `changements[${i}].defaire`, log });
+		} catch (error) {
+			log(`  ${c.nom} : défaire en échec (${error.geste ?? ''} ${premiereLigne(error)}), le contrôle dira ce qui reste`);
+		}
+	}
+	for (const r of await controlerChangements({ page, scenario, locale, timeout, log, jmap, changements: aControler })) {
+		if (r.ok) log(`  remis : ${r.changement.nom} (contrôlé)`);
+		else restes.push({ quoi: r.changement.nom, detail: r.verifie ? `encore présent après la remise en état (${r.detail})` : `contrôle impossible, état inconnu (${r.detail})`, erreur: r.erreur });
 	}
 	await garde?.retirer();
+	if (restes.length) throw new RemiseEnEtatError(restes, premiere);
 	if (premiere) throw premiere;
 	return reperes;
 }

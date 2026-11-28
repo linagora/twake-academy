@@ -40,8 +40,9 @@ Toutes depuis `studio/`.
 | `npm run secrets` | Copie la clé Gradium et les voix depuis OpenBao (voir Secrets) |
 | `npm run login` | Ouvre le navigateur sur l'écran virtuel, accessible en VNC, pour se connecter au SSO. Compte de démo : connexion par script, sans VNC (voir « Compte de démo ») |
 | `npm run explorer -- <url> --langue fr [--clic "role:Nom"]… [--sortie nom]` | Lecture seule : capture et arbre d'accessibilité après chaque clic, dans `out/exploration/` |
-| `npm run apercu -- <module> --langue fr\|en [--vue fichier.png]… [--sortie dossier]` | Aperçus produit de la page module et de sa diapo (`apercus/<module>.yml`), dont les captures de la section « Fonctionnalités » (`fonction-*.png`) : captures plein écran ou recadrées (`zone`), sans cadre ni flou, enregistrées à côté de la page (ou dans `--sortie`, pour un essai). Les données réelles sont retirées de l'affichage (`retirer`, commun ou propre à une vue, sélecteurs CSS, texte ou `{ fr, en }` ; `style` pour vider un champ qui contient un jeton) et la vue montre des données de démo. Gestes : `cliquer` (`force` si un calque recouvre la cible), `attendre`, `survoler`, `saisir` (champ de recherche seulement), `touche` ; cible par rôle, texte ou `css`. Chaque vue part d'une page neuve. Lecture seule ; langue du compte remise en français à la fin |
-| `npm run tournage -- <module/action> --langue fr\|en --mode repetition\|captures\|film [--voix]` | Joue le scénario : répétition, captures (dans le dossier de la page) ou film (`out/<module>/<action>/<langue>/rush.mp4` et `reperes.json`) |
+| `npm run apercu -- <module> --langue fr\|en [--vue fichier.png]… [--sortie dossier]` | Aperçus produit de la page module et de sa diapo (`apercus/<module>.yml`), dont les captures de la section « Fonctionnalités » (`fonction-*.png`) : captures plein écran ou recadrées (`zone`), sans cadre ni flou, enregistrées à côté de la page (ou dans `--sortie`, pour un essai). Les données réelles sont retirées de l'affichage (`retirer`, commun ou propre à une vue, sélecteurs CSS, texte ou `{ fr, en }` ; `style` pour vider un champ qui contient un jeton) et la vue montre des données de démo. Gestes : `cliquer` (`force` si un calque recouvre la cible), `attendre`, `survoler`, `saisir` (champ de recherche seulement), `touche` ; cible par rôle, texte ou `css`, avec `dans` et `index` (même syntaxe que le tournage, voir « Cibles »). Chaque vue part d'une page neuve. Garde-fou de langue comme le tournage (code `4`). Lecture seule ; langue du compte remise en français à la fin |
+| `npm run tournage -- <module/action> --langue fr\|en --mode repetition\|captures\|film [--voix]` | Joue le scénario : répétition, captures (dans le dossier de la page) ou film (`out/<module>/<action>/<langue>/rush.mp4` et `reperes.json`). La langue de l'interface est vérifiée avant le premier geste, avant chaque capture et autour du film (voir « Garde-fou de langue ») |
+| `npm run tournage -- <module/action> --langue fr\|en --verifier-seulement` | Relit l'état du compte sans rien tourner : langue du compte au repos (français), langue affichée par l'application et chaque entrée de `changements` (contrôle en lecture seule). En anglais, la langue du compte est basculée le temps de la lecture, puis remise. Code `0` si tout est dans l'état de départ, `2` sinon (la liste dit quoi) |
 | `npm run voix -- generer <module/action> --langue fr\|en` | Synthétise les phrases du scénario (`voix/`, `voix.json` avec les durées) |
 | `npm run voix -- essai --langue fr --texte "…"` · `definir --langue en --voix <id>` · `cloner <wav> --langue fr` | Essai d'une voix, choix ou clonage |
 | `npm run youtube -- login` · `chaine` · `videos` · `playlist <module> --langue fr\|en` · `publier <module/action> --langue fr\|en --video <id>` · `visibilite --video <id> --visibilite private` | Chaîne YouTube @twakeai par l'API : connexion (adresse à ouvrir, puis `--retour "<adresse copiée>"`), vérification, liste des vidéos, et pour une vidéo téléversée à la main : titre, description, langue, sous-titres, miniature et playlist du module (« Twake Mail — Tutoriels » / « Tutorials »). Les envois de vidéos par l'API restent privés tant que le projet Google n'est pas audité ; `visibilite` ne change que la visibilité (50 unités de quota) |
@@ -51,7 +52,15 @@ Toutes depuis `studio/`.
 | `npm run donnees -- importer\|retirer <nom> --langue fr\|en` | Données de démo (`donnees/<nom>.yml`) : par exemple `mail-boite-demo`, un dossier de mails fictifs importés par JMAP, sans aucun envoi. Le retrait vérifie que le dossier ne contient que des mails de démo |
 | `npm test` · `npm run test:integration` | Tests unitaires · tests avec écran virtuel et navigateur |
 
-Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a été faite) ; **`2` remise en état échouée, ou langue du compte non remise : vérifier le compte à la main** ; `3` session expirée (relancer `npm run login` ; compte de démo : la reconnexion automatique a échoué).
+Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a été faite) ; **`2` compte non remis en état : vérifier le compte à la main** ; `3` session expirée (relancer `npm run login` ; compte de démo : la reconnexion automatique a échoué) ; `4` langue de l'interface incorrecte, même après la remise de la langue du compte : prise arrêtée avant l'image fautive, remise en état faite.
+
+Avec le code 2, la fin de la sortie nomme chaque chose non remise : langue du compte, élément de `changements` encore présent (ou déjà présent avant la prise), geste de la remise en état en échec.
+
+```text
+!!! COMPTE DEMO NON REMIS EN ÉTAT : vérifiez-le à la main avant toute autre commande.
+    - langue du compte : toujours en « English » : remettez « Français » à la main (https://twakeacademy-settings.twake.linagora.com/#/profile). …
+    - réponse automatique : encore présent après la remise en état (changements[0].controle[0] (jmap) : Contrôle JMAP : 0.list.0.isEnabled vaut true, attendu false)
+```
 
 ### Se connecter (`npm run login`)
 
@@ -75,7 +84,7 @@ STUDIO_COMPTE=demo flock ~/.cache/twake-academy-studio-demo.lock npm run apercu 
 - **`STUDIO_COMPTE=demo npm run login`** : se connecte par script, ouvre chaque application une fois et dit lesquelles s'ouvrent ; clique aussi la connexion propre à Docs, Grist et BigBlueButton et accepte, la première fois, le consentement du SSO (« L'application voudrait : … »). Grist ne garde pas sa session d'un lancement à l'autre : un scénario Grist commence par « Se connecter ».
 - **Mêmes scénarios, mêmes aperçus** : les fichiers restent écrits avec les adresses et les données de Michel. Au chargement, `adapterAuCompte` (`lib/compte.mjs`) réécrit l'hôte de l'instance (`mmaudet-drive.twake.linagora.com` → `twakeacademy-drive.twake.linagora.com`, de même pour settings, visio, docs, grist, notes, assistant) et les identifiants des données de démo (dossier du Drive, agenda, salon, document…), d'après les tables `DONNEES_MICHEL` et `DONNEES_DEMO` (mêmes clés). Les applications communes (mail-ng, calendar-ng, contacts, chat-ng, space, bbb) gardent leur adresse. Une nouvelle donnée de démo s'ajoute dans les deux tables. `npm run explorer` accepte aussi une adresse de l'instance de Michel.
 - **Données** : les jeux de `donnees/` existent dans le compte de démo, sauf Space (section « Compte de démo » de chaque fichier).
-- **Différences à l'image** : nom affiché « twakeacademy » (Paramètres), « twake academy » (Chat, Grist, identité de Mail), « twake-academy » (Space) ; avatar « T » ou « TA ». Le carnet « Mes contacts » liste l'annuaire de LINAGORA (vraies personnes) : à retirer de l'affichage comme pour Michel. Un sélecteur qui nomme l'agenda principal de Michel (« Michel-Marie MAUDET ») masque celui du compte de démo (« Mon calendrier »). Langue du compte : français, remise en français après une prise anglaise comme pour Michel ; Visio a sa propre langue, en anglais sur ce compte.
+- **Différences à l'image** : nom affiché « twakeacademy » (Paramètres), « twake academy » (Chat, Grist, identité de Mail), « twake-academy » (Space) ; avatar « T » ou « TA ». Le carnet « Mes contacts » liste l'annuaire de LINAGORA (vraies personnes) : à retirer de l'affichage comme pour Michel. Un sélecteur qui nomme l'agenda principal de Michel (« Michel-Marie MAUDET ») masque celui du compte de démo (« Mon calendrier »). Langue du compte : français, remise en français après une prise anglaise comme pour Michel ; Visio a sa propre langue, en anglais sur ce compte (le garde-fou de langue refuse donc une prise Visio française tant qu'elle n'est pas réglée). Twake AI : l'assistant par défaut s'appelle « Twake Assistant » (menu en `menuitem`), pas « Twake Agent » : `ia/creer-assistant` est à adapter avant d'y être tourné. Mail affiche une fois par version la fenêtre « Du nouveau dans Twake Mail », qui rend la boîte inerte : la fermer en préparation (voir « Cibles »).
 - **Sans accès** : Twake Space répond 403 à ce compte (« Vos espaces n'ont pas pu être chargés »).
 
 ## Écrire un scénario
@@ -87,12 +96,56 @@ Un fichier YAML par action : `scenarios/<module>/<action>.yml`. Exemple complet 
 3. **Écrire le scénario** :
    - `url`, `titre` et `page` (FR/EN) ; `apercu` (étape dont l'écran ouvre la vidéo) ; `langue_compte` si l'application suit la langue du compte ;
    - `masques` : toute donnée réelle visible, par rôle et nom, par rectangle, ou par sélecteur CSS (`css`) pour un contenu qui apparaît d'un coup (suivi à chaque image) ;
-   - `etapes` : un geste par étape (`cliquer`, `saisir`, `vider`, `cocher`, `touche`, `attendre`, `verifier`), avec `titre` et `voix` en FR et EN. Options : `capture` (`fichier`, `zone`, `marge`, `apres`, `englobe` : cadre autour de plusieurs cibles), `suite: true` (geste rattaché à l'étape précédente, même numéro), `zoom: false` (plan fixe), `diction` (orthographe pour la synthèse vocale), `duree` minimale ; cible délimitée par `dans: { role, name }` ;
+   - `etapes` : un geste par étape (`cliquer` ; `montrer` ou `survoler`, le curseur va sur la cible sans cliquer ; `saisir`, `vider`, `cocher`, `touche`, `attendre`, `verifier` ; `aller`, qui ouvre une adresse ou, sans `url`, recharge celle du scénario), avec `titre` et `voix` en FR et EN. Options : `capture` (`fichier`, `zone`, `marge`, `apres`, `englobe` : cadre autour de plusieurs cibles, `encadre` : élément entouré de rouge), `suite: true` (geste rattaché à l'étape précédente, même numéro), `zoom: false` (plan fixe), `diction` (orthographe pour la synthèse vocale), `duree` minimale ; cibles décrites dans « Cibles » ;
    - `preparation` : gestes joués avant toute capture et avant le début du film (ouvrir le dossier de démo, vérifier l'écran). `verifier` avec `absent: true` refuse de tourner si une cible est affichée (une fenêtre de rédaction restée ouverte, par exemple) ;
    - options d'un geste : `delai` (attente maximale de la cible, en secondes, par exemple pour une génération par l'IA) et `si` (le geste n'est joué que si cette cible est affichée, utile dans la remise en état) ;
    - `garde_envoi: true` : tout envoi de mail est bloqué avant le serveur et fait échouer la prise ;
-   - `remise_en_etat` : jouée **toujours**, même après un échec. Elle ramène le compte à son état de départ et le vérifie (`verifier`). `cocher` ne clique que si l'état diffère, pour qu'une remise jouée trop tôt n'active rien. `jmap` permet un appel JMAP avec la session de la page (`$compte` = identifiant du compte).
-4. **Répéter** (`--mode repetition`), puis contrôler l'état du compte avec `npm run explorer`.
+   - `remise_en_etat` : jouée **toujours**, même après un échec. Elle ramène le compte à son état de départ et le vérifie (`verifier`). `cocher` ne clique que si l'état diffère, pour qu'une remise jouée trop tôt n'active rien. `jmap` permet un appel JMAP avec la session de la page (`$compte` = identifiant du compte) ;
+   - `changements` : ce que la prise crée ou change dans le compte, défait puis contrôlé (voir « Créer, montrer, supprimer ») ;
+   - `langue_temoins` (rare) : libellés témoins de la langue pour un écran où ni l'attribut `lang` ni les témoins de l'application n'apparaissent, `{ fr: cible, en: cible }` (voir « Garde-fou de langue »).
+4. **Répéter** (`--mode repetition`), puis relire l'état du compte avec `--verifier-seulement`.
+
+### Cibles
+
+Même syntaxe dans les scénarios et les aperçus (`lib/cible.mjs`) : un sélecteur relevé pour l'un se recopie dans l'autre. Toute cible (geste, `si`, `capture.encadre`, `englobe`, masque, contrôle) est l'une de :
+
+| Cible | Désigne |
+|---|---|
+| `{ role: button, name: Créer }` | rôle et nom accessibles (`exact: false` pour un nom partiel ; sans `name`, tout élément de ce rôle) |
+| `{ texte: Démo Academy }` | texte affiché |
+| `{ css: 'tr:has-text("Thomas Martin")' }` | sélecteur CSS (syntaxe Playwright : `:has()`, `:has-text()`…), pour un élément sans nom accessible |
+| `{ rect: [x, y, largeur, hauteur] }` | rectangle de l'écran (tournage seulement) |
+
+Sauf pour `rect`, deux options : `dans: <cible>` délimite la recherche à un conteneur (une fenêtre, une ligne de tableau) ; `index: n` choisit le n-ième élément **visible** quand plusieurs correspondent (`0` le premier, `-1` le dernier). Sans `index`, le tournage refuse une cible ambiguë (« préciser dans: ou index: ») ; l'aperçu prend le premier élément trouvé, comme avant. Chaque texte peut être donné par langue (`{ fr, en }`). La cible est cherchée dans la page, puis dans ses cadres (Visio, Docs, Grist). Un masque `{ css }` sans `dans` ni `index` est suivi par le calque à chaque image ; avec l'un des deux, il est mesuré par le studio comme un masque par rôle.
+
+```yaml
+# Fenêtre « Du nouveau dans Twake Mail » : son seul bouton, désigné sans libellé, en français comme en anglais.
+- action: cliquer
+  cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+  si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+# Bouton « Plus d'actions » de la ligne du contact de démo.
+- action: cliquer
+  cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: '[role="row"]:has-text("Thomas Martin")' } }
+```
+
+### Créer, montrer, supprimer (`changements`)
+
+Un scénario qui crée un élément (assistant, contact, rendez-vous, règle) ou change un réglage le déclare dans `changements`, une entrée par élément :
+
+- `nom` : ce que le code 2 nommera s'il n'est pas remis (« l'assistant « Démo Academy » ») ;
+- `defaire` (facultatif) : gestes qui le suppriment, joués après `remise_en_etat` si la prise a commencé ses étapes, avec `si` pour ne rien faire quand l'élément n'existe pas. Si la remise en état a échoué, rien n'est défait (écran dans un état inconnu) : seul le contrôle est joué ;
+- `controle` : gestes en **lecture seule** qui constatent l'état de départ, typiquement `verifier` avec `absent: true`. Gestes admis : `cliquer` (ouvrir un menu), `montrer`, `survoler`, `touche`, `attendre`, `aller`, `verifier`, `jmap` en `…/get` ou `…/query` seulement. Il se suffit à lui-même : il part de l'écran où il est joué (page qui vient de s'ouvrir, ou fin de la remise en état), au besoin après un `aller` qui recharge la page pour lire l'état gardé par le serveur.
+
+Le contrôle est joué **avant la prise** (un élément déjà présent, reste d'une prise précédente ou vrai élément du même nom, arrête tout sans y toucher : code 2), **après la remise en état** (élément encore présent : code 2, nommé) et par `--verifier-seulement`. Exemple : `scenarios/mail/message-absence.yml` (réponse automatique, contrôlée par JMAP).
+
+### Garde-fou de langue
+
+Une prise française tournée sur un compte resté en anglais après une série anglaise ne passe plus. Le studio vérifie que l'application affiche la langue de la prise **avant le premier geste**, **avant chaque capture** (aux mêmes étapes en répétition), **au début et à la fin du film**, et dans `apercu` avant le premier geste et avant chaque image.
+
+- **Indices** (`LANGUES_APPLICATIONS`, `lib/langue.mjs`), par application reconnue à l'hôte de la page ou de son cadre : l'attribut `lang` du document quand il suit la langue affichée (Mail, Drive, Agenda, Contacts, Space, Chat, Twake AI, Notes, Paramètres, cadre de Visio), et des libellés témoins propres à chaque langue (« Rédiger » / « Compose », « Créer » / « Create »…). Un témoin visible d'une seule langue l'emporte sur l'attribut ; avant le premier geste, le studio attend quelques secondes qu'un témoin s'affiche. Docs, Grist et BigBlueButton n'ont pas d'attribut `lang` : seuls leurs témoins comptent. Relevés du 2026-11-28 sur le compte de démo.
+- **Avant le premier geste**, si la langue n'est pas la bonne, le studio remet la langue du compte (`langue_compte` du scénario, sinon les paramètres Twake du compte piloté), recharge la page et revérifie. Si l'écart persiste : code `4`, prise arrêtée. Une application qui a sa propre langue n'est pas réglée par le compte : Visio (réunion › Plus d'options › Paramètres › Général › Langue de l'application), Docs (son profil), BigBlueButton (profil Greenlight). L'écart est alors signalé avec l'endroit où la régler, à la main.
+- **Pendant la prise**, un écart arrête la prise avant l'image (code `4`, remise en état faite). Un écran sans aucun indice est signalé une fois (« non vérifiable, relire les images ») sans arrêter la prise.
+- Le journal dit chaque vérification : `langue vérifiée avant 03-activer.png : français`.
 
 ## Produire une page action
 

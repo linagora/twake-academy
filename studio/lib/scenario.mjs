@@ -2,12 +2,17 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { LANGUES, rect, texte, validerCible } from './cible.mjs';
 import { adapterAuCompte } from './compte.mjs';
 import { COMPTE, SCENARIOS_DIR } from './config.mjs';
 
-export const LANGUES = ['fr', 'en'];
-// montrer : le curseur va sur la cible, sans cliquer, et le film zoome dessus (visite guidée d'un écran).
-const ACTIONS = ['cliquer', 'montrer', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier', 'jmap'];
+export { LANGUES };
+// montrer : le curseur va sur la cible, sans cliquer, et le film zoome dessus (visite guidée d'un écran) ; survoler fait
+// de même (même mot que dans les aperçus). aller : la page ouvre une adresse (par défaut celle du scénario, rechargée).
+const ACTIONS = ['cliquer', 'montrer', 'survoler', 'saisir', 'vider', 'cocher', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
+// Gestes d'un contrôle de l'état du compte (changements[].controle) : il ne fait que regarder, il ne modifie rien.
+const ACTIONS_CONTROLE = ['cliquer', 'montrer', 'survoler', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
+const JMAP_LECTURE = /\/(get|query|changes|queryChanges)$/;
 const ID = /^[a-z0-9-]+$/;
 const FICHIER = /^\d{2}-[a-z0-9-]+\.png$/;
 
@@ -18,29 +23,8 @@ export class ScenarioError extends Error {
 	}
 }
 
-function texte(value, chemin, erreurs) {
-	if (typeof value === 'string' && value.trim()) return;
-	if (value && typeof value === 'object') {
-		// En YAML, { fr: Relisez, puis envoyez, en: … } donne une clé « puis envoyez » : texte coupé à la virgule.
-		const enTrop = Object.keys(value).filter((k) => !LANGUES.includes(k));
-		if (enTrop.length) erreurs.push(`${chemin} : clé inattendue « ${enTrop.join(', ')} » (virgule dans un texte ? le mettre entre guillemets)`);
-		for (const l of LANGUES) if (typeof value[l] !== 'string' || !value[l].trim()) erreurs.push(`${chemin}.${l} : texte manquant`);
-		return;
-	}
-	erreurs.push(`${chemin} : texte manquant`);
-}
-
-function rect(value, chemin, erreurs) {
-	if (!Array.isArray(value) || value.length !== 4 || !value.every(Number.isFinite)) erreurs.push(`${chemin} : [x, y, largeur, hauteur] attendu`);
-}
-
-function cible(value, chemin, erreurs) {
-	if (!value || typeof value !== 'object') return erreurs.push(`${chemin} : cible manquante`);
-	if ('rect' in value) return rect(value.rect, `${chemin}.rect`, erreurs);
-	if ('role' in value) return texte(value.name, `${chemin}.name`, erreurs);
-	if ('texte' in value) return texte(value.texte, `${chemin}.texte`, erreurs);
-	erreurs.push(`${chemin} : { role, name }, { texte } ou { rect } attendu`);
-}
+const cible = (value, chemin, erreurs) => validerCible(value, chemin, erreurs);
+const adresse = (u) => typeof u === 'string' && /^(https|file):\/\//.test(u);
 
 function etape(e, chemin, erreurs, filmee, anime) {
 	if (!e || typeof e !== 'object') return erreurs.push(`${chemin} : étape attendue`);
@@ -89,6 +73,10 @@ function etape(e, chemin, erreurs, filmee, anime) {
 	}
 	if (e.action === 'touche') {
 		if (typeof e.touche !== 'string' || !e.touche) erreurs.push(`${chemin}.touche : touche attendue (ex. Enter)`);
+		return;
+	}
+	if (e.action === 'aller') {
+		if (e.url !== undefined) parLangue(e.url, `${chemin}.url`, (v, c) => adresse(v) || erreurs.push(`${c} : adresse https attendue (ou { fr, en } ; sans url, celle du scénario)`));
 		return;
 	}
 	cible(e.cible, `${chemin}.cible`, erreurs);
@@ -163,6 +151,36 @@ function enregistrement(s, erreurs) {
 	});
 }
 
+// changements : ce que la prise crée ou change dans le compte (un assistant, un contact, un réglage). Pour chacun :
+// nom (dit ce qui n'a pas été remis), defaire (gestes joués après la remise en état, si la prise a commencé) et controle
+// (gestes en lecture seule qui vérifient que le compte est revenu à son état de départ ; joué avant la prise, après la
+// remise en état et par --verifier-seulement).
+function valChangements(value, erreurs) {
+	if (value === undefined) return [];
+	if (!Array.isArray(value) || !value.length) {
+		erreurs.push('changements : liste de { nom, defaire, controle } attendue');
+		return [];
+	}
+	value.forEach((c, i) => {
+		const chemin = `changements[${i}]`;
+		if (!c || typeof c !== 'object') return erreurs.push(`${chemin} : { nom, defaire, controle } attendu`);
+		texte(c.nom, `${chemin}.nom`, erreurs);
+		const defaire = liste(c.defaire, `${chemin}.defaire`, erreurs, false, false);
+		defaire.forEach((e, j) => {
+			if (e?.facultatif !== undefined && typeof e.facultatif !== 'boolean') erreurs.push(`${chemin}.defaire[${j}].facultatif : true ou false attendu`);
+		});
+		const controle = liste(c.controle, `${chemin}.controle`, erreurs, false, true);
+		if (Array.isArray(c.controle) && !c.controle.length) erreurs.push(`${chemin}.controle : au moins un geste`);
+		controle.forEach((e, j) => {
+			const ce = `${chemin}.controle[${j}]`;
+			if (e?.action && !ACTIONS_CONTROLE.includes(e.action)) erreurs.push(`${ce}.action : un contrôle ne modifie rien (${ACTIONS_CONTROLE.join(', ')})`);
+			if (e?.action === 'jmap' && Array.isArray(e.appels) && !e.appels.every((a) => JMAP_LECTURE.test(a?.[0] ?? ''))) erreurs.push(`${ce}.appels : lecture seulement (…/get, …/query, …/changes)`);
+			if (e?.controle !== undefined && (typeof e.controle !== 'object' || Array.isArray(e.controle) || e.controle === null)) erreurs.push(`${ce}.controle : { chemin: valeur } attendu`);
+		});
+	});
+	return value.map((c) => ({ ...c, defaire: c?.defaire ?? [] }));
+}
+
 export function parseScenario(source) {
 	const s = parse(source) ?? {};
 	const erreurs = [];
@@ -176,7 +194,7 @@ export function parseScenario(source) {
 	if (anime && !(typeof s.animation === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(s.animation))) erreurs.push('animation : « module/action » attendu');
 	if (anime && enregistre) erreurs.push('animation ou enregistrement, pas les deux');
 	const sorte = anime ? 'animation' : 'enregistrement';
-	if (sansTournage && (s.url !== undefined || s.preparation !== undefined || s.remise_en_etat !== undefined)) erreurs.push(`${sorte} : ni url, ni preparation, ni remise_en_etat (rien n'est filmé)`);
+	if (sansTournage && ['url', 'preparation', 'remise_en_etat', 'changements'].some((k) => s[k] !== undefined)) erreurs.push(`${sorte} : ni url, ni preparation, ni remise_en_etat, ni changements (rien n'est filmé)`);
 	if (enregistre) enregistrement(s, erreurs);
 	if (anime) plans(s, erreurs);
 	else if (Array.isArray(s.etapes) && s.etapes.some((e) => e?.plans !== undefined)) erreurs.push('plans : seulement dans une animation');
@@ -185,17 +203,19 @@ export function parseScenario(source) {
 	if (s.service !== undefined) texte(s.service, 'service', erreurs);
 	if (s.numeros !== undefined && typeof s.numeros !== 'boolean') erreurs.push('numeros : true ou false attendu');
 	const adresses = s.url && typeof s.url === 'object' ? LANGUES.map((l) => s.url[l]) : [s.url];
-	if (!sansTournage && !adresses.every((u) => typeof u === 'string' && /^(https|file):\/\//.test(u))) erreurs.push('url : adresse https attendue (ou { fr, en })');
+	if (!sansTournage && !adresses.every(adresse)) erreurs.push('url : adresse https attendue (ou { fr, en })');
 	texte(s.titre, 'titre', erreurs);
 	// resume : première phrase de la description YouTube, à la place de la phrase type (démonstration, par exemple).
 	if (s.resume !== undefined) texte(s.resume, 'resume', erreurs);
 	for (const l of LANGUES) if (typeof s.page?.[l] !== 'string' || !s.page[l].startsWith(`/${l}/`)) erreurs.push(`page.${l} : chemin « /${l}/… » attendu`);
 	// { css } : masque recalculé dans la page à chaque image (contenu qui apparaît d'un coup, comme la liste des identités).
 	// sauf : la zone des éléments désignés (une fenêtre posée par-dessus) est découpée du flou.
+	// Un masque css avec dans ou index est mesuré par le studio, comme un masque par rôle (toutes les 200 ms).
 	(s.masques ?? []).forEach((m, i) => {
-		if (!(m && typeof m === 'object' && 'css' in m)) return cible(m, `masques[${i}]`, erreurs);
-		texte(m.css, `masques[${i}].css`, erreurs);
-		if (m.sauf !== undefined) texte(m.sauf, `masques[${i}].sauf`, erreurs);
+		cible(m, `masques[${i}]`, erreurs);
+		if (m?.sauf === undefined) return;
+		if (!(m.css !== undefined && m.dans === undefined && m.index === undefined)) erreurs.push(`masques[${i}].sauf : seulement pour un masque { css } sans dans ni index`);
+		texte(m.sauf, `masques[${i}].sauf`, erreurs);
 	});
 	// retirer : sélecteurs CSS des éléments réels retirés de l'affichage pendant tout le tournage (autres dossiers, salons…).
 	if (s.retirer !== undefined && !(Array.isArray(s.retirer) && s.retirer.every((r, i) => (texte(r, `retirer[${i}]`, erreurs), true)))) erreurs.push('retirer : liste de sélecteurs CSS attendue (chacun texte ou { fr, en })');
@@ -220,6 +240,17 @@ export function parseScenario(source) {
 	// Un par langue ({ fr, en }) quand les prises diffèrent (démonstration enregistrée deux fois).
 	if (s.apercu !== undefined) parLangue(s.apercu, 'apercu', (v, c) => ids.includes(v) || erreurs.push(`${c} : identifiant d'étape attendu (« ${v} » inconnu)`));
 	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, !sansTournage);
+	const changements = valChangements(s.changements, erreurs);
+	// langue_temoins : libellés témoins de la langue, en plus de ceux de l'application (lib/langue.mjs), pour un écran
+	// qui n'en montre aucun ; chacun { fr: cible, en: cible } (un côté peut manquer).
+	if (s.langue_temoins !== undefined) {
+		if (!Array.isArray(s.langue_temoins) || !s.langue_temoins.length) erreurs.push('langue_temoins : liste de { fr: cible, en: cible } attendue');
+		else s.langue_temoins.forEach((t, i) => {
+			const cotes = LANGUES.filter((l) => t?.[l] !== undefined);
+			if (!cotes.length || Object.keys(t).some((k) => !LANGUES.includes(k))) return erreurs.push(`langue_temoins[${i}] : { fr: cible, en: cible } attendu`);
+			for (const l of cotes) validerCible(t[l], `langue_temoins[${i}].${l}`, erreurs, { rect: false });
+		});
+	}
 	// facultatif : un échec est noté et la remise continue ; controle : valeurs attendues dans la réponse JMAP.
 	remise.forEach((e, i) => {
 		if (e?.facultatif !== undefined && typeof e.facultatif !== 'boolean') erreurs.push(`remise_en_etat[${i}].facultatif : true ou false attendu`);
@@ -229,6 +260,8 @@ export function parseScenario(source) {
 	return {
 		...s,
 		masques: s.masques ?? [],
+		changements,
+		langue_temoins: s.langue_temoins ?? [],
 		retirer: s.retirer ?? [],
 		preparation,
 		etapes: etapes.map((e) => ({ duree: 2, ...e })),

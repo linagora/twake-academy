@@ -9,6 +9,8 @@ page: { fr: /fr/modules/module/action/, en: /en/modules/module/action/ }
 # Étape dont l'écran ouvre la vidéo.
 apercu: resultat
 # Si l'application suit la langue du compte Twake (Mail, par exemple) : le tournage anglais la bascule puis la remet.
+# Dans tous les cas, le studio vérifie la langue affichée avant le premier geste et avant chaque capture (README,
+# « Garde-fou de langue »).
 # langue_compte:
 #   url: https://<compte>-settings.twake.linagora.com/#/profile
 #   libelles: { fr: Français, en: English }
@@ -17,11 +19,14 @@ apercu: resultat
 masques:
   # Toute donnée réelle visible : par rôle et nom, par rectangle, ou par sélecteur CSS (suivi à chaque image).
   - { role: navigation, name: { fr: Navigation, en: Navigation } }
+  # - { css: 'ul[aria-label="Identités"], ul[aria-label="Identities"]' }
 preparation:
   # Gestes joués avant toute capture et avant le film (ouvrir le dossier de démo, vérifier l'écran).
   - action: attendre
     cible: { role: heading, name: { fr: Accueil, en: Home } }
 etapes:
+  # Cible : { role, name }, { texte }, { css } ou { rect }, avec dans: <cible> (conteneur) et index: n (n-ième élément
+  # visible, 0 le premier, -1 le dernier). Même syntaxe que les aperçus (studio/README.md, « Cibles »).
   - id: ouvrir
     titre: { fr: Ouvrez le menu, en: Open the menu }
     voix:
@@ -31,19 +36,49 @@ etapes:
     cible: { role: button, name: { fr: Menu, en: Menu } }
     capture: { fichier: 01-ouvrir.png }
     duree: 3
+  - id: creer
+    titre: { fr: Créez l’élément, en: Create the item }
+    voix:
+      fr: Cliquez sur Créer.
+      en: Click Create.
+    action: cliquer
+    # Élément sans nom accessible : sélecteur CSS, délimité par sa fenêtre.
+    cible: { css: 'button[type="submit"]', dans: { role: dialog, name: { fr: Nouvel élément, en: New item } } }
+    capture: { fichier: 02-creer.png }
+    duree: 3
   - id: resultat
     titre: { fr: C’est fait, en: Done }
     voix:
-      fr: Le menu est ouvert.
-      en: The menu is open.
+      fr: L’élément apparaît dans la liste.
+      en: The item appears in the list.
     action: attendre
-    cible: { role: menu, name: { fr: Menu, en: Menu } }
-    capture: { fichier: 02-resultat.png }
+    cible: { css: { fr: '[role="row"]:has-text("Démo Academy")', en: '[role="row"]:has-text("Academy demo")' }, index: 0 }
+    capture: { fichier: 03-resultat.png }
     duree: 3
 remise_en_etat:
-  # Jouée toujours, même après un échec : ramène le compte à son état de départ, puis le vérifie.
+  # Jouée toujours, même après un échec : referme ce que la prise a pu laisser ouvert.
   - action: touche
     touche: Escape
   - action: verifier
     cible: { role: menu, name: { fr: Menu, en: Menu } }
     absent: true
+# Ce que la prise crée ou change dans le compte. Le contrôle (lecture seule) est joué avant la prise (un élément déjà
+# présent arrête tout, sans y toucher), après remise_en_etat et defaire, et par « --verifier-seulement ». Un élément qui
+# reste est nommé à la fin de la sortie (code 2).
+changements:
+  - nom: { fr: l’élément « Démo Academy », en: the “Academy demo” item }
+    defaire:
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { css: { fr: '[role="row"]:has-text("Démo Academy")', en: '[role="row"]:has-text("Academy demo")' } } }
+        si: { css: { fr: '[role="row"]:has-text("Démo Academy")', en: '[role="row"]:has-text("Academy demo")' } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+    controle:
+      # Page rechargée : l'état lu est celui gardé par le serveur.
+      - { action: aller }
+      - action: attendre
+        cible: { role: heading, name: { fr: Accueil, en: Home } }
+      - action: verifier
+        cible: { css: { fr: '[role="row"]:has-text("Démo Academy")', en: '[role="row"]:has-text("Academy demo")' } }
+        absent: true
