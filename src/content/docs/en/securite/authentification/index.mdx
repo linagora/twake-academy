@@ -1,0 +1,65 @@
+---
+title: Authentication and access
+description: A single identity for every service, strong authentication, administrative access driven by the SSO and an encrypted password manager.
+audience: public
+sidebar:
+  order: 2
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
+
+Every Twake.ai service relies on a single identity, provided by [Twake IAM](/en/technologie/twake-iam/). You sign in once, and the same access rules apply everywhere.
+
+<Essentiel icones="cle, terminal, cadenas, robot" colonnes={2}>
+
+- **Strong authentication**: LemonLDAP::NG, Twake IAM's identity provider, adds a second factor and per-application access rules.
+- **Privileged access**: Open Bastion lets the SSO decide administrators' SSH and sudo access to servers.
+- **Passwords**: Twake Pass stores and shares passwords, end-to-end encrypted.
+- **AI agents**: MCP Twake.ai connects with your identity, with no secret written in the agents' configuration.
+
+</Essentiel>
+
+## Strong authentication and access control
+
+[LemonLDAP::NG](https://www.lemonldap-ng.org/) is the identity provider all services see. It provides strong authentication (TOTP, WebAuthn, code by email or SMS, passkeys), sessions and global logout, and per-application access rules that can combine groups, attributes, IP address, country or time of day. Actions are logged.
+
+Your organization can also keep its own identity provider, for example Entra ID or Active Directory: Twake.ai connects to it and federates identities. See [Twake IAM](/en/technologie/twake-iam/) and [API authentication](/en/technologie/api/#authentication).
+
+## Privileged access: Open Bastion
+
+[Open Bastion](https://github.com/linagora/open-bastion), an open source LINAGORA project under the AGPL-3.0 licence, controls SSH access and sudo rights on Linux servers from the LemonLDAP::NG SSO: no more keys to distribute server by server, no sudoers files to maintain. Rules are defined once in the portal, then enforced on each server by PAM and NSS modules.
+
+- **Joiners and leavers**: group membership grants or revokes access across the whole fleet. Closing an administrator's SSO account removes their access.
+- **Role changes**: when a person's groups change, their old rights drop and the new ones apply within minutes.
+- **Recorded sessions**: optionally, interactive sessions are recorded on the bastion, in a store the recorded user can neither read, alter nor delete. If recording is impossible, the login is refused.
+- **Continuity**: an encrypted local cache keeps authorizations when the SSO cannot be reached.
+
+Its documentation includes a risk study following the EBIOS RM method, in French.
+
+Links: [Open Bastion source code and documentation](https://github.com/linagora/open-bastion)
+
+## Passwords: Twake Pass
+
+Twake Pass is Twake.ai's password manager, available as a web app and a mobile app, whatever your browser or smartphone.
+
+- **End-to-end encryption**: encryption happens on the client side, and no data can be decrypted except by the user.
+- **Sharing**: secrets are shared securely between authorized teams.
+- **Authenticator**: Twake Pass generates the one-time codes (TOTP) of services that use two-factor authentication.
+- **Cards and secrets**: it also keeps your PINs and autofills your payment forms.
+
+The Twake Pass browser extension is based on Bitwarden's code. Links: [extension source code](https://github.com/cozy/cozy-keys-browser)
+
+## Other access
+
+- **Video**: authentication goes through Twake.ai, and invitations are secure. See [Twake Visio](/en/modules/visio/).
+- **AI agents**: MCP Twake.ai uses OpenID Connect with PKCE; the token stays in the system keychain, and every write requires your approval. See [MCP](/en/modules/mcp/).
+- **Admin consoles**: mail administrators also authenticate with OpenID Connect, and their rights are limited to their profile. See [mail administration](/en/administration/messagerie/).
+
+<Interne>
+
+## A V7 figure to source
+
+The Twake Pass slide states that "95% of data breaches start with a compromised password". The V7 deck does not give the origin of this figure: find it before quoting it in public.
+
+</Interne>

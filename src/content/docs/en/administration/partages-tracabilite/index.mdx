@@ -1,0 +1,55 @@
+---
+title: Sharing and traceability
+description: Fine-grained rights on folders, spaces, calendars and shared secrets, and a record of what administrators do.
+audience: public
+sidebar:
+  order: 4
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+Administrators create the organization's sharing spaces and set their rights, per user or per team. All their actions are logged and can be reviewed.
+
+<Essentiel icones="dossier, couches, cle, oeil" colonnes={2}>
+
+- **Drive**: centralized management of shares and dynamic sharing groups.
+- **Spaces**: roles and rights per space, including for invited partners.
+- **Secrets**: passwords shared between authorized teams.
+- **Traceability**: administrator actions, sign-ins and server access leave a record.
+
+</Essentiel>
+
+## Drive sharing
+
+Twake Drive centrally manages shares and groups: named shares, link sharing, passwords, expiry periods. Sharing groups are dynamic, and rights can be granted per team.
+
+- **Roles**: a share grants the **Editor** role, which lets people add and change files, or **Viewer**, which only lets them view files.
+- **Links**: a link is restricted by default; it can require a password and expire on a date you choose.
+- **Notes and tables**: Docs notes and Grist bases are Drive files, shared with the folder rights already in place.
+
+See [share a folder](/en/modules/drive/partager-dossier/) and [share a file via a secure link](/en/modules/drive/lien-securise/).
+
+## Spaces
+
+Administrators create spaces for sharing files, passwords, team chats and lists, as well as team drives. In Twake Space, business teams create their spaces, which the organization administers and archives.
+
+- **Members**: a person or group invited to a space gets a role, **Viewer** by default; the space creator is its **Admin**.
+- **External partners**: they are invited with roles and rights specific to each space.
+- **Team mailbox**: when a space has its team mailbox, its members follow the space's admins and editors. A deleted space loses access to the mailbox at once, and the mailbox is deleted after a retention period.
+
+See [Twake Space](/en/modules/space/).
+
+## Calendars and secrets
+
+- **Calendars**: a calendar is delegated with the **Editor** or **Administrator** right; resource calendars have optional administrators. See [delegate your calendar](/en/modules/agenda/deleguer-agenda/).
+- **Passwords**: Twake Pass shares secrets, end-to-end encrypted, between authorized teams. See [authentication and access](/en/securite/authentification/).
+
+## Traceability
+
+- **Administrator actions**: they are all logged and auditable.
+- **Sign-ins**: LemonLDAP::NG, Twake IAM's identity provider, logs actions.
+- **Server access**: Open Bastion can record administrators' sessions, in a store the recorded user cannot alter, and produces structured audit logs.
+- **Migrations**: a migration has its log and integrity checks, for complete traceability. See [migration tooling](/en/deployer/outillage-migration/).
+- **Export**: audit data is exported to a SIEM, and the CrowdSec dashboard integrates with it too.
+
+[TO BE COMPLETED: where administrators review the log of their actions, retention period and export format]

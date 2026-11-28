@@ -8,97 +8,18 @@ sidebar:
 ---
 
 import Essentiel from '../../../../components/Essentiel.astro';
-import Schema from '../../../../components/schema/Schema.astro';
-import Couche from '../../../../components/schema/Couche.astro';
-import Liaisons from '../../../../components/schema/Liaisons.astro';
 
 Un panneau d’administration unique permet aux administrateurs d’une organisation de piloter ses membres, leurs droits, les espaces de travail, la messagerie et les domaines. Toutes les actions des administrateurs sont tracées et consultables.
 
-## Le tableau de bord d’administration
+Cette rubrique décrit ce que la plateforme permet d’administrer, et avec quels outils.
 
-Les propriétaires et les administrateurs ouvrent le tableau de bord depuis l’icône **Business** de leur workplace ; les autres membres ne la voient pas. Il réunit l’organisation, les utilisateurs, les équipes, la facturation et la configuration du chat et de la messagerie. Les captures ci-dessous montrent l’interface en anglais, sur des données de démonstration.
+<Essentiel icones="batiment, utilisateurs, courrier, partage" colonnes={2}>
 
-![Le tableau de bord, rubrique Organization : le bandeau qui invite à configurer le domaine, le nom de l’organisation, et les applications activées pour les membres (Drive, Chat, Mail, Notes, Visio, Calendar)](./01-organisation.png "Le tableau de bord : l’organisation et les applications proposées aux membres")
-
-Le nom de l’organisation, la vérification de son domaine (un enregistrement TXT à poser chez le bureau d’enregistrement, jusqu’à 48 heures de propagation) et les applications proposées aux membres. Le domaine de messagerie se configure avec les enregistrements MX, SPF, DKIM et DMARC.
-
-Documentation complète du tableau de bord, en anglais : [business.support.twake.app](https://business.support.twake.app/).
-
-## Les utilisateurs et leurs rôles
-
-<Schema legende="Ce que pilotent les administrateurs depuis le panneau d’administration unique">
-<Couche titre="Administrateurs" precision="plusieurs par organisation, actions tracées" ton="rouge">
-
-- **Rôles** : administrateur ou modérateur
-- **Niveaux** : droits distincts selon les rôles, par exemple en SaaS ou sur site, pour les opérations courantes ou rares
-
-</Couche>
-<Liaisons>
-
-- un panneau d’administration unique
-
-</Liaisons>
-<Couche titre="Organisation" precision="membres, équipes et espaces">
-
-- **Membres et équipes** : rôles et droits fins, dynamiques par équipe
-- **Espaces** : drives d’équipe, chats d’équipe, listes, mots de passe partagés
-- **Partages** : partages nominatifs ou par lien, mots de passe, durée de validité
-
-</Couche>
-<Couche titre="Messagerie, agendas et domaines">
-
-- **Domaines** : quotas, alias, boîtes d’équipe, limitation de débit
-- **Utilisateurs** : restauration de la corbeille, quotas, délégations, messages d’absence
-- **Ressources** : agendas de ressources, avec des administrateurs de ressources optionnels
-- **Monitoring** : indicateurs et métriques, purges, certificats à recharger
-
-</Couche>
-</Schema>
-
-<Essentiel icones="utilisateurs, cadenas, oeil, couches">
-
-- **Rôles** : plusieurs administrateurs par organisation, avec des rôles d’administrateur ou de modérateur.
-- **Accès** : des droits fins sur les dossiers, les chats, les listes et les mots de passe partagés ; dynamiques par équipe.
-- **Traçabilité** : toutes les actions des administrateurs sont tracées et consultables.
-- **Espaces** : création d’espaces de partage de fichiers, de mots de passe, de chats d’équipe et de listes.
+- **[Organisation et domaines](/fr/administration/organisation-domaines/)** : le tableau de bord, l’abonnement, et les domaines de l’organisation, de sa messagerie et de son chat.
+- **[Utilisateurs et équipes](/fr/administration/utilisateurs-equipes/)** : les rôles, le cycle de vie des comptes et les équipes.
+- **[Administration de la messagerie](/fr/administration/messagerie/)** : domaines, quotas, alias, boîtes d’équipe, corbeille et niveaux d’administrateurs.
+- **[Partages et traçabilité](/fr/administration/partages-tracabilite/)** : les droits sur les dossiers, les espaces et les secrets partagés, et la trace des actions.
 
 </Essentiel>
 
-![La liste des utilisateurs, avec leur nom, leur adresse et leur rôle ; le menu d’une ligne est ouvert : Edit, Send invitation, Block, Assign an Admin, Transfer ownership, Delete](./02-utilisateurs.png "La liste des utilisateurs et les actions sur chacun")
-
-Chaque utilisateur a un rôle : membre, administrateur, ou propriétaire, unique pour l’organisation. Depuis la liste, on modifie un utilisateur, on lui renvoie son invitation, on le bloque, on le nomme administrateur ou on le supprime.
-
-![Le formulaire Create a user : prénom, nom, identifiant Twake mail / Chat, rôle, téléphone et adresse e-mail](./03-creer-utilisateur.png "La création d’un utilisateur")
-
-À la création, on saisit le prénom, le nom, l’identifiant Twake (adresse de mail et de chat) et le rôle. Le nouveau membre reçoit une invitation valable sept jours et reste « invité » jusqu’à l’activation de son compte. L’identifiant Twake ne peut plus être modifié ensuite.
-
-## Les équipes
-
-![La liste des équipes (Marketing, Product, Design) avec leurs membres ; le menu d’une équipe est ouvert : Edit, Add members, Delete](./04-equipes.png "La liste des équipes")
-
-![La fenêtre Edit team : le nom de l’équipe, sa couleur choisie dans une palette, et le champ pour ajouter des membres](./05-modifier-equipe.png "La modification d’une équipe : nom, couleur et membres")
-
-Une équipe a un nom, une couleur et des membres choisis parmi les utilisateurs actifs. On l’édite depuis la liste ou depuis sa page, et on peut aussi affecter un utilisateur à une équipe depuis sa fiche.
-
-## Administration avancée de la messagerie
-
-Les administrateurs pilotent finement la messagerie, le calendrier et les domaines : quotas globaux et individuels ; blocages et corbeille à double fond ; délégations, boîtes mail d’équipe et renvois ; messages d’absence pour des utilisateurs dans l’incapacité de le faire.
-
-<Essentiel icones="globe, engrenage, graphique, liste">
-
-- **Paramètres de domaine** : quotas, alias, boîtes d’équipe, limitation de débit…
-- **Actions utilisateur** : restauration de la corbeille, quota, délégations, messages d’absence…
-- **Monitoring** : indicateurs et métriques ; opérations comme les purges ou les certificats à recharger.
-- **Niveaux d’administration** : des droits distincts selon les rôles, par exemple en SaaS ou sur site, pour les opérations courantes ou rares.
-
-</Essentiel>
-
-## Dans les modules
-
-<Essentiel icones="dossier, calendrier, cle">
-
-- **[Drive](/fr/modules/drive/)** : administration centralisée des partages et des groupes de partage dynamiques : partages nominatifs, partages par lien, mots de passe, durée de validité.
-- **[Agenda](/fr/modules/agenda/)** : agendas de ressources, avec des administrateurs de ressources optionnels.
-- **[Twake IAM](/fr/technologie/twake-iam/)** : la fédération d’identité de Twake.ai offre une interface d’identité unique et stable pour tous les services.
-
-</Essentiel>
+Documentation complète du tableau de bord, en anglais : [business.support.twake.app](https://business.support.twake.app/). La sécurité de la plateforme est décrite dans la rubrique [Sécurité](/fr/securite/).

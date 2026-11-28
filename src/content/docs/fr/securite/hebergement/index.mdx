@@ -1,0 +1,53 @@
+---
+title: Hébergement et certifications
+description: Où vivent vos données, selon le mode de déploiement choisi, et les certifications qui encadrent l’hébergement.
+audience: public
+sidebar:
+  order: 1
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
+
+Twake.ai réunit la messagerie, l’agenda, la visio, les documents, le chat et l’IA dans un espace de travail unique, ouvert et hébergé en France. Vous choisissez le mode de déploiement selon la sensibilité de vos données.
+
+## Trois modes de déploiement
+
+<Essentiel icones="nuage, bouclier, serveur">
+
+- **SaaS** : une offre directement consommable, opérée par LINAGORA en France, sur un hébergement certifié HDS. Vous n’avez rien à exploiter.
+- **SaaS dédié** : une instance réservée sur un cloud qualifié SecNumCloud en France, avec une infrastructure dédiée certifiée HDS. Elle convient aux données sensibles et de santé.
+- **Sur site** : la suite est installée dans votre centre de données ou votre cloud privé, et administrée par vos équipes.
+
+</Essentiel>
+
+Un déploiement hybride est aussi possible, selon la sensibilité des populations. Les prérequis d’une installation sur site sont détaillés dans [prérequis et dépendances](/fr/deployer/prerequis/), et les hébergements de l’offre du secteur public dans [l’ECS](/fr/deployer/ecs/).
+
+[À COMPLÉTER : hébergeurs et localisation des centres de données de l’offre SaaS]
+
+## Les certifications de l’hébergement
+
+- **HDS (hébergement de données de santé)** : en France, tout hébergeur de données de santé à caractère personnel doit être certifié par un organisme de certification, selon un référentiel approuvé par le ministre chargé de la santé. Le SaaS de Twake.ai s’appuie sur un hébergement certifié HDS. Voir la [présentation de la certification HDS par l’Agence du numérique en santé](https://esante.gouv.fr/labels-certifications/hebergement-des-donnees-de-sante).
+- **SecNumCloud** : le référentiel de l’ANSSI qui qualifie les prestataires de services d’informatique en nuage. L’offre dédiée de Twake.ai s’appuie sur un cloud qualifié SecNumCloud. Voir la [présentation de SecNumCloud par l’ANSSI](https://cyber.gouv.fr/secnumcloud).
+
+[À COMPLÉTER : autres certifications de LINAGORA ou de ses hébergeurs, avec leur périmètre]
+
+## Des composants maîtrisés
+
+Au-delà de l’hébergement, LINAGORA garde la maîtrise des briques qu’elle déploie :
+
+- **L’IA** : les modèles sont ouverts et hébergés en France. Voir [l’assistant IA](/fr/modules/ia/).
+- **La bureautique** : la version Community d’OnlyOffice, moteur par défaut, est compilée et opérée par LINAGORA. Voir la [bureautique](/fr/modules/bureautique/).
+- **Le code** : tout est open source, ce qui permet d’auditer ce qui est déployé. Voir l’[open source de Twake.ai](/fr/technologie/open-source/).
+
+<Interne>
+
+## Qualification SecNumCloud du SaaS de LINAGORA
+
+D’après le mémoire technique ECS, la qualification SecNumCloud des offres SaaS de LINAGORA est engagée, avec une analyse d’écart réalisée par AlgoSecure ; l’objectif est le premier trimestre 2027. En attendant, la formulation publique reste celle de l’ECS : une instance dédiée « sur un cloud qualifié SecNumCloud ».
+
+## Ce que demandent les clients
+
+La V7 range l’hébergement souverain HDS ou SecNumCloud parmi les quatre exigences des organisations qui passent à une workplace souveraine, avec l’accompagnement et le maintien en condition opérationnelle par un partenaire (diapo 19).
+
+</Interne>

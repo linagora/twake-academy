@@ -1,0 +1,55 @@
+---
+title: Partages et traçabilité
+description: Des droits fins sur les dossiers, les espaces, les agendas et les secrets partagés, et la trace de ce que font les administrateurs.
+audience: public
+sidebar:
+  order: 4
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+Les administrateurs créent les espaces de partage de l’organisation et y règlent les droits, par utilisateur ou par équipe. Toutes leurs actions sont tracées et consultables.
+
+<Essentiel icones="dossier, couches, cle, oeil" colonnes={2}>
+
+- **Drive** : une administration centralisée des partages et des groupes de partage dynamiques.
+- **Espaces** : des rôles et des droits par espace, y compris pour les partenaires invités.
+- **Secrets** : des mots de passe partagés entre équipes autorisées.
+- **Traçabilité** : les actions des administrateurs, les connexions et les accès aux serveurs laissent une trace.
+
+</Essentiel>
+
+## Les partages du Drive
+
+Twake Drive administre de façon centralisée les partages et les groupes : partages nominatifs, partages par lien, mots de passe, durée de validité. Les groupes de partage sont dynamiques, et les droits peuvent être donnés par équipe.
+
+- **Rôles** : un partage donne le rôle **Éditeur**, qui permet d’ajouter et de modifier des fichiers, ou **Lecteur**, qui permet seulement de les consulter.
+- **Liens** : un lien est restreint par défaut ; il peut exiger un mot de passe et expirer à une date choisie.
+- **Notes et tableaux** : les notes Docs et les bases Grist sont des fichiers du Drive, partagés avec les droits des dossiers déjà en place.
+
+Voir [partager un dossier](/fr/modules/drive/partager-dossier/) et [partager un fichier par lien sécurisé](/fr/modules/drive/lien-securise/).
+
+## Les espaces
+
+Les administrateurs créent des espaces de partage de fichiers, de mots de passe, de chats d’équipe et de listes, ainsi que des drives d’équipe. Dans Twake Space, les métiers créent leurs espaces, que l’organisation administre et archive.
+
+- **Membres** : une personne ou un groupe invité dans un espace reçoit un rôle, **Lecteur** par défaut ; le créateur de l’espace en est **Administrateur**.
+- **Partenaires externes** : ils sont invités avec des rôles et des droits propres à chaque espace.
+- **Boîte d’équipe** : quand un espace a sa boîte d’équipe, ses membres suivent les administrateurs et les éditeurs de l’espace. Un espace supprimé perd aussitôt son accès à la boîte, qui est supprimée après un délai de conservation.
+
+Voir [Twake Space](/fr/modules/space/).
+
+## Les agendas et les secrets
+
+- **Agendas** : un agenda se délègue avec le droit **Éditeur** ou **Administrateur** ; les agendas de ressources ont des administrateurs optionnels. Voir [déléguer son agenda](/fr/modules/agenda/deleguer-agenda/).
+- **Mots de passe** : Twake Pass partage les secrets, chiffrés de bout en bout, entre équipes autorisées. Voir [authentification et accès](/fr/securite/authentification/).
+
+## La traçabilité
+
+- **Les actions des administrateurs** : elles sont toutes tracées et consultables.
+- **Les connexions** : LemonLDAP::NG, le fournisseur d’identité de Twake IAM, journalise les actions.
+- **Les accès aux serveurs** : Open Bastion peut enregistrer les sessions des administrateurs, dans un espace que l’utilisateur enregistré ne peut pas modifier, et produit des journaux d’audit structurés.
+- **Les migrations** : une migration a son journal et ses contrôles d’intégrité, pour une traçabilité complète. Voir l’[outillage de migration](/fr/deployer/outillage-migration/).
+- **L’export** : l’audit s’exporte vers un SIEM, et le tableau de bord de CrowdSec s’y intègre aussi. Voir [attaques et incidents](/fr/securite/attaques-incidents/).
+
+[À COMPLÉTER : où l’administrateur consulte le journal de ses actions, durée de conservation et format d’export]

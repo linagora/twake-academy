@@ -1,0 +1,62 @@
+---
+title: Encryption
+description: Encrypted streams, end-to-end encryption in Twake Chat and Twake Pass, and encrypted mailboxes that only their owner can read.
+audience: public
+sidebar:
+  order: 3
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+Twake.ai encrypts your exchanges at several levels: in transit, and end to end for chat and passwords. The mail server also offers encrypted mailboxes.
+
+<Essentiel icones="reseau, message, cle, courrier">
+
+- **In transit**: video streams are encrypted with TLS/HTTPS.
+- **Chat**: Twake Chat encrypts rooms end to end, with the Matrix protocol.
+- **Passwords**: Twake Pass encrypts on the client side; only the user can decrypt.
+- **Mail**: an encrypted mailbox keeps messages in OpenPGP; the server cannot read them.
+
+</Essentiel>
+
+## In transit
+
+Twake Visio streams are encrypted with TLS/HTTPS. SSL certificate expiry is one of the components monitored in production: see [operations and monitoring](/en/deployer/exploitation-monitoring/).
+
+[TO BE COMPLETED: TLS protocols and versions accepted by each service]
+
+## End to end: Twake Chat
+
+[Twake Chat](/en/modules/chat/) is built on the open, federated [Matrix](https://matrix.org/) protocol. In an end-to-end encrypted room, only members can read the messages, and you do not have to deal with the technical constraints.
+
+- **Keys stay on your devices**: Matrix encryption relies on the Olm and Megolm algorithms; each device's private keys stay on the device.
+- **Files too**: servers cannot read files shared in an encrypted room.
+- **A final choice**: once turned on in a room, encryption cannot be turned off. An encrypted group cannot be public.
+- **AI stays out by default**: in an encrypted room, the Scribe writing help is off. If a member turns it on, the draft they rewrite leaves the encryption and goes to your organization's AI. See [write with Scribe](/en/modules/chat/ecrire-avec-scribe/).
+
+Link: [end-to-end encryption in the Matrix documentation](https://matrix.org/docs/matrix-concepts/end-to-end-encryption/)
+
+## On the client side: Twake Pass
+
+Twake Pass encrypts passwords, codes and secrets on the user's device: no data can be decrypted except by the user. See [authentication and access](/en/securite/authentification/).
+
+## In the mailbox: encrypted mailboxes
+
+The Twake Mail server, built on Apache James, offers encrypted mailboxes: messages are stored encrypted in the OpenPGP format ([RFC 4880](https://www.rfc-editor.org/rfc/rfc4880), [RFC 3156](https://www.rfc-editor.org/rfc/rfc3156)), with the user's public key. Once stored, a message can no longer be decrypted by the server: only the holder of the private key can read it.
+
+- **Activation**: an administrator turns the feature on in the server, then the user uploads their public key. Users manage their own keys: a lost private key makes the messages unreadable.
+- **Limits**: a message is processed in clear before being stored; headers (sender, recipients, subject) are not encrypted; search is limited to headers.
+
+Link: [encrypted mailbox documentation](https://github.com/linagora/tmail-backend/blob/master/docs/modules/ROOT/pages/tmail-backend/features/encrypted-mailbox.adoc)
+
+[TO BE COMPLETED: availability of encrypted mailboxes in the SaaS offer and in the Twake Mail apps]
+
+## Platform secrets
+
+The services' passwords, keys and certificates are kept in a secrets vault, [Vault](https://www.vaultproject.io/). See the [architecture](/en/technologie/architecture/).
+
+[TO BE COMPLETED: encryption at rest of storage (files, mail, databases, backups)]
+
+## Coming next
+
+Protecting documents and mail with data-centric security and Zero Trust is planned for the second half of 2027. See the [roadmap](/en/pourquoi-twake/feuille-de-route/).

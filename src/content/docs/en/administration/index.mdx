@@ -8,97 +8,18 @@ sidebar:
 ---
 
 import Essentiel from '../../../../components/Essentiel.astro';
-import Schema from '../../../../components/schema/Schema.astro';
-import Couche from '../../../../components/schema/Couche.astro';
-import Liaisons from '../../../../components/schema/Liaisons.astro';
 
 A single admin panel lets an organization's administrators manage its members, their rights, workspaces, mail and domains. Every administrator action is logged and can be reviewed.
 
-## The administration dashboard
+This section describes what the platform lets you administer, and with which tools.
 
-Owners and administrators open the dashboard from the **Business** icon in their workplace; other members do not see it. It brings together the organization, users, teams, billing, and chat and mail configuration. The screenshots below show the interface on demo data.
+<Essentiel icones="batiment, utilisateurs, courrier, partage" colonnes={2}>
 
-![The dashboard, Organization section: the banner prompting to configure the domain, the organization name, and the apps enabled for members (Drive, Chat, Mail, Notes, Visio, Calendar)](./01-organisation.png "The dashboard: the organization and the apps offered to members")
-
-The organization name, verification of its domain (a TXT record to add at the registrar, up to 48 hours to propagate) and the apps offered to members. The mail domain is configured with MX, SPF, DKIM and DMARC records.
-
-Full dashboard documentation: [business.support.twake.app](https://business.support.twake.app/).
-
-## Users and their roles
-
-<Schema legende="What administrators manage from the single admin panel">
-<Couche titre="Administrators" precision="several per organization, actions logged" ton="rouge">
-
-- **Roles**: administrator or moderator
-- **Levels**: distinct rights by role, for example in SaaS or on premises, for routine or rare operations
-
-</Couche>
-<Liaisons>
-
-- a single admin panel
-
-</Liaisons>
-<Couche titre="Organization" precision="members, teams and spaces">
-
-- **Members and teams**: roles and fine-grained rights, dynamic per team
-- **Spaces**: team drives, team chats, lists, shared passwords
-- **Sharing**: named or link shares, passwords, expiry dates
-
-</Couche>
-<Couche titre="Mail, calendars and domains">
-
-- **Domains**: quotas, aliases, team mailboxes, rate limiting
-- **Users**: trash restore, quotas, delegations, out-of-office messages
-- **Resources**: resource calendars, with optional resource administrators
-- **Monitoring**: indicators and metrics, purges, certificates to reload
-
-</Couche>
-</Schema>
-
-<Essentiel icones="utilisateurs, cadenas, oeil, couches">
-
-- **Roles**: several administrators per organization, with administrator or moderator roles.
-- **Access**: granular rights on folders, chats, lists and shared passwords; dynamic per team.
-- **Traceability**: all administrator actions are logged and auditable.
-- **Spaces**: creation of spaces for sharing files, passwords, team chats and lists.
+- **[Organization and domains](/en/administration/organisation-domaines/)**: the dashboard, the subscription, and the domains of the organization, its mail and its chat.
+- **[Users and teams](/en/administration/utilisateurs-equipes/)**: roles, the account lifecycle and teams.
+- **[Mail administration](/en/administration/messagerie/)**: domains, quotas, aliases, team mailboxes, trash and admin levels.
+- **[Sharing and traceability](/en/administration/partages-tracabilite/)**: rights on folders, spaces and shared secrets, and the record of actions.
 
 </Essentiel>
 
-![The user list, with name, address and role; a row menu is open: Edit, Send invitation, Block, Assign an Admin, Transfer ownership, Delete](./02-utilisateurs.png "The user list and the actions on each user")
-
-Each user has a role: member, administrator, or owner, unique to the organization. From the list, you edit a user, resend their invitation, block them, make them an administrator or delete them.
-
-![The Create a user form: first name, last name, Twake mail / Chat ID, role, phone and email address](./03-creer-utilisateur.png "Creating a user")
-
-When creating a user, you enter the first name, last name, Twake ID (mail and chat address) and role. The new member receives an invitation valid for seven days and stays "invited" until they activate their account. The Twake ID cannot be changed afterwards.
-
-## Teams
-
-![The team list (Marketing, Product, Design) with their members; a team menu is open: Edit, Add members, Delete](./04-equipes.png "The team list")
-
-![The Edit team window: the team name, its colour picked from a palette, and the field to add members](./05-modifier-equipe.png "Editing a team: name, colour and members")
-
-A team has a name, a colour and members picked from active users. You edit it from the list or from its page, and you can also assign a user to a team from their profile.
-
-## Advanced mail administration
-
-Administrators have fine-grained control over mail, calendar and domains: global and individual quotas; blocks and double-bottom trash; delegations, team mailboxes and forwarding; out-of-office messages for users unable to set them.
-
-<Essentiel icones="globe, engrenage, graphique, liste">
-
-- **Domain settings**: quotas, aliases, team mailboxes, rate limiting…
-- **User actions**: trash restoration, quota, delegations, out-of-office messages…
-- **Monitoring**: indicators and metrics; operations such as purges or certificates to reload.
-- **Admin levels**: distinct rights by role, for example SaaS or on-premises, for routine or rare operations.
-
-</Essentiel>
-
-## In the modules
-
-<Essentiel icones="dossier, calendrier, cle">
-
-- **[Drive](/en/modules/drive/)**: centralized management of shares and dynamic sharing groups: named shares, link shares, passwords, expiry dates.
-- **[Calendar](/en/modules/agenda/)**: resource calendars, with optional resource administrators.
-- **[Twake IAM](/en/technologie/twake-iam/)**: Twake.ai's identity federation offers a single, stable identity interface for all services.
-
-</Essentiel>
+Full dashboard documentation: [business.support.twake.app](https://business.support.twake.app/). The platform's security is described in the [Security](/en/securite/) section.

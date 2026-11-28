@@ -1,0 +1,67 @@
+---
+title: Disponibilité et sauvegardes
+description: Des engagements de service chiffrés, une architecture qui résiste aux pannes, des données supprimées que l’on peut restaurer et une workplace de secours.
+audience: public
+sidebar:
+  order: 6
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
+
+Twake.ai prend des engagements de disponibilité, conserve l’historique de vos fichiers et permet de restaurer ce qui a été supprimé par erreur.
+
+<Essentiel icones="jauge, couches, archive, sablier" colonnes={2}>
+
+- **Engagements de service** : dans l’offre ECS, une disponibilité garantie de 99,8 %, un RPO inférieur à 15 minutes et un RTO inférieur à une heure pour la messagerie et le Drive.
+- **Architecture résiliente** : des services découplés, une supervision de bout en bout et des accès d’administration qui tiennent pendant une panne du SSO.
+- **Restauration** : des mails supprimés restaurables, une corbeille et un historique des versions dans le Drive.
+- **Plan B** : Twake Rescue, une workplace de secours prête à basculer.
+
+</Essentiel>
+
+## Des engagements de service
+
+Les organisations attendent une réassurance contractuelle : un engagement de service (SLA), une perte de données maximale (RPO) et une durée de reprise (RTO). Dans l’offre ECS par exemple :
+
+- une disponibilité garantie de 99,8 % ;
+- une perte de données maximale (RPO) inférieure à 15 minutes ;
+- une reprise (RTO) en moins d’une heure, pour la messagerie et le Drive.
+
+Voir [vos enjeux](/fr/pourquoi-twake/enjeux/) et [l’ECS pour le secteur public](/fr/deployer/ecs/).
+
+## Une architecture qui résiste
+
+- **Des services découplés** : les services sont reliés par un IAM unique, des bus communs et une supervision transverse. Voir l’[architecture](/fr/technologie/architecture/).
+- **Un annuaire en haute disponibilité** : LDAP-REST fonctionne avec plusieurs serveurs LDAP. Voir [Twake IAM](/fr/technologie/twake-iam/).
+- **Des accès d’administration qui tiennent** : quand le SSO est injoignable, Open Bastion garde les autorisations dans un cache local chiffré. Voir [authentification et accès](/fr/securite/authentification/).
+- **Une production observée** : un seul Grafana suit tous les environnements SaaS, avec des alertes sur chaque brique critique. Voir [exploitation et monitoring](/fr/deployer/exploitation-monitoring/).
+
+Pour SESAM-Vitale, dont la messagerie repose sur Apache James, LINAGORA a défini une architecture résiliente sur trois sites. Voir [ce qui nous distingue](/fr/pourquoi-twake/ce-qui-nous-distingue/).
+
+## Restaurer ce qui a été supprimé
+
+- **Mail** : la corbeille à double fond permet de restaurer un message supprimé. L’utilisateur indique des critères pour retrouver les messages à récupérer : lire un contenu supprimé reste difficile pour un attaquant. Les administrateurs peuvent aussi restaurer la corbeille d’un utilisateur. Voir [Twake Mail](/fr/modules/mail/).
+- **Drive** : les fichiers sont accessibles sur votre poste et sauvegardés sur le web, et l’historique des versions est conservé. Voir [la corbeille](/fr/modules/drive/corbeille/) et [les versions](/fr/modules/drive/versions/).
+- **Espaces** : Twake Space a ses propres archives et sa corbeille. Voir [Twake Space](/fr/modules/space/).
+
+## Sauvegardes de la plateforme
+
+[À COMPLÉTER : politique de sauvegarde de la plateforme (fréquence, durée de conservation, lieu de stockage) et tests de restauration]
+
+## Une workplace de secours : Twake Rescue
+
+Twake Rescue est une workplace de secours, activée en cas de crise cyber ou si l’accès à la suite principale est coupé : messagerie, chat et visio restent disponibles, prêts à basculer. Voir [pour qui, et pour quoi](/fr/pourquoi-twake/pour-qui/).
+
+<Interne>
+
+## Engagements de l’ECS : le détail
+
+- Les 99,8 % représentent au plus 86 minutes d’indisponibilité par mois, mesurées chaque mois, avec pénalités.
+- Un plan de reprise d’activité (PRA) en 4 heures pour les services critiques, testé en réel deux fois par an.
+
+## Le CNB, exemple de disponibilité mesurée
+
+Pour le Conseil national des barreaux, l’engagement de service est de 99,8 % de disponibilité de la messagerie. Le relevé de janvier 2025 à mars 2026 (diapo 13 de la V7) montre deux mois sous l’engagement, en mars et en septembre, à cause d’incidents d’OVH sur les stockages objets : 6 heures d’indisponibilité le 14 mars, 2 h 30 le 2 septembre.
+
+</Interne>

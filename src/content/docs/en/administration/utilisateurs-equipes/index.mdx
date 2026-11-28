@@ -1,0 +1,96 @@
+---
+title: Users and teams
+description: Member roles, the lifecycle of an account from invitation to deletion, and the organization's teams.
+audience: public
+sidebar:
+  order: 2
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Schema from '../../../../../components/schema/Schema.astro';
+import Couche from '../../../../../components/schema/Couche.astro';
+import Liaisons from '../../../../../components/schema/Liaisons.astro';
+
+Administrators manage the organization's members, their roles and their teams from the administration dashboard. The screenshots show the interface on demo data.
+
+## Users and their roles
+
+<Schema legende="What administrators manage from the single admin panel">
+<Couche titre="Administrators" precision="several per organization, actions logged" ton="rouge">
+
+- **Roles**: administrator or moderator
+- **Levels**: distinct rights by role, for example in SaaS or on premises, for routine or rare operations
+
+</Couche>
+<Liaisons>
+
+- a single admin panel
+
+</Liaisons>
+<Couche titre="Organization" precision="members, teams and spaces">
+
+- **Members and teams**: roles and fine-grained rights, dynamic per team
+- **Spaces**: team drives, team chats, lists, shared passwords
+- **Sharing**: named or link shares, passwords, expiry dates
+
+</Couche>
+<Couche titre="Mail, calendars and domains">
+
+- **Domains**: quotas, aliases, team mailboxes, rate limiting
+- **Users**: trash restore, quotas, delegations, out-of-office messages
+- **Resources**: resource calendars, with optional resource administrators
+- **Monitoring**: indicators and metrics, purges, certificates to reload
+
+</Couche>
+</Schema>
+
+<Essentiel icones="utilisateurs, cadenas, oeil, couches">
+
+- **Roles**: several administrators per organization, with administrator or moderator roles.
+- **Access**: granular rights on folders, chats, lists and shared passwords; dynamic per team.
+- **Traceability**: all administrator actions are logged and auditable.
+- **Spaces**: creation of spaces for sharing files, passwords, team chats and lists.
+
+</Essentiel>
+
+![The user list, with name, address and role; a row menu is open: Edit, Send invitation, Block, Assign an Admin, Transfer ownership, Delete](./02-utilisateurs.png "The user list and the actions on each user")
+
+Each user has a role: member, administrator, or owner, unique to the organization. From the list, you edit a user, resend their invitation, block them, make them an administrator or delete them.
+
+| Role | What it allows |
+|---|---|
+| Member | Using the Twake.ai apps, without access to the administration dashboard |
+| Administrator | Managing members, roles, the subscription and domains from the dashboard |
+| Owner | Full control, including deleting the organization; there is only one |
+
+Each member holds one role at a time. A role change takes effect immediately, without the member having to sign in again. Transferring ownership is requested from the dashboard and goes through an identity check with support.
+
+## The lifecycle of an account
+
+![The Create a user form: first name, last name, Twake mail / Chat ID, role, phone and email address](./03-creer-utilisateur.png "Creating a user")
+
+When creating a user, you enter the first name, last name, Twake ID (mail and chat address) and role. The new member receives an invitation valid for seven days and stays "invited" until they activate their account. The Twake ID cannot be changed afterwards.
+
+<Essentiel icones="courrier, cadenas, alerte">
+
+- **Invitation**: the member activates their account from the link received by email and chooses their password. The Twake ID is unique across all apps.
+- **Blocking**: it suspends access immediately, without deleting the account or its data. A blocked member can no longer sign in or receive mail; they are not notified. Unblocking restores access at once.
+- **Deletion**: it permanently removes access and deletes the account, with no way back. Files in shared spaces remain; those in the personal Drive need to be transferred first. The owner cannot be deleted until ownership has been transferred.
+
+</Essentiel>
+
+To suspend access without losing anything, block the member rather than delete them.
+
+## Teams
+
+![The team list (Marketing, Product, Design) with their members; a team menu is open: Edit, Add members, Delete](./04-equipes.png "The team list")
+
+![The Edit team window: the team name, its colour picked from a palette, and the field to add members](./05-modifier-equipe.png "Editing a team: name, colour and members")
+
+A team has a name, a colour and members picked from active users. You edit it from the list or from its page, and you can also assign a user to a team from their profile.
+
+Teams group members by department, project, location or any other group in the organization. A member can belong to several teams. Removing a member from a team does not affect their account; deleting a team is permanent.
+
+## Identities from a directory
+
+An organization that already has its directory and identity provider keeps them: Twake IAM federates them, and the LDAP-REST unified directory creates the accounts in Twake Mail, the calendar, Twake Drive and spaces. See [Twake IAM](/en/technologie/twake-iam/).

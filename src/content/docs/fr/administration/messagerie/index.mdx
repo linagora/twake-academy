@@ -1,0 +1,69 @@
+---
+title: Administration de la messagerie
+description: Domaines, quotas, alias, boîtes d’équipe, corbeille et ressources d’agenda, administrés finement, avec des droits d’administration par profil.
+audience: public
+sidebar:
+  order: 3
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+Les administrateurs pilotent finement la messagerie, le calendrier et les domaines : quotas globaux et individuels ; blocages et corbeille à double fond ; délégations, boîtes mail d’équipe et renvois ; messages d’absence pour des utilisateurs dans l’incapacité de le faire.
+
+<Essentiel icones="globe, engrenage, graphique, liste">
+
+- **Paramètres de domaine** : quotas, alias, boîtes d’équipe, limitation de débit…
+- **Actions utilisateur** : restauration de la corbeille, quota, délégations, messages d’absence…
+- **Monitoring** : indicateurs et métriques ; opérations comme les purges ou les certificats à recharger.
+- **Niveaux d’administration** : des droits distincts selon les rôles, par exemple en SaaS ou sur site, pour les opérations courantes ou rares.
+
+</Essentiel>
+
+## La console Twake Mail Admin
+
+[Twake Mail Admin](https://github.com/linagora/twake-mail-admin) est la console des exploitants de Twake Mail et de Twake Calendar, sous licence AGPL-3.0. Elle s’appuie sur l’API d’administration d’[Apache James](https://james.apache.org/), le serveur de Twake Mail, et sert à vérifier rapidement l’état des systèmes, puis à corriger si besoin.
+
+- **Utilisateurs** : boîtes aux lettres, quotas, alias et message d’absence de chaque utilisateur ; renommage, ou suppression de toutes ses données.
+- **Domaines** : modèles de signature, correspondances d’adresses et quotas du domaine. Les salles et autres ressources d’agenda se déclarent aussi par domaine.
+- **Boîtes d’équipe et listes de diffusion** : avec, pour les boîtes d’équipe, le coffre des messages supprimés.
+- **Agenda** : les agendas, carnets d’adresses et liens de prise de rendez-vous de chaque utilisateur.
+- **Opérations** : l’état de santé des services et des tâches qui portent sur toute la plateforme.
+
+La console couvre deux périmètres : toute la plateforme, ou un seul domaine. Elle ne fait pas l’administration fonctionnelle des comptes, confiée à LinID, ni l’affichage des journaux et des métriques, confié à Loki, Prometheus et Grafana.
+
+## Des droits d’administration par profil
+
+Devant l’API d’administration d’Apache James, un composant de LINAGORA, [WebAdmin Proxy](https://github.com/linagora/webadmin-proxy) (AGPL-3.0), authentifie chaque administrateur en OpenID Connect et vérifie chaque demande avant de la transmettre.
+
+<Essentiel icones="cle, filtre, utilisateurs">
+
+- **Une identité par administrateur** : chaque administrateur se connecte par le fournisseur d’identité, par exemple LemonLDAP::NG ; quand le fournisseur ferme une session, le proxy refuse aussitôt ses jetons.
+- **Des droits par profil** : chaque profil dit quelles pages, quelles sections et quelles actions sont permises. Une personne du support peut, par exemple, remettre à zéro le message d’absence d’un utilisateur sans pouvoir supprimer sa boîte.
+- **Un domaine, et un seul** : un administrateur de domaine ne gère que les utilisateurs et les alias de son propre domaine.
+
+</Essentiel>
+
+Les rôles types sont le super-administrateur, qui gère toute l’instance ; l’administrateur de domaine ; et un service d’approvisionnement, qui crée des utilisateurs sans toucher aux quotas ni aux tâches. Un éditeur de profils, livré avec la console, construit un profil à partir de questions simples et vérifie, page par page, ce qu’un profil existant permet.
+
+## Les fonctions de Twake Mail
+
+Le serveur de Twake Mail adapte et enrichit Apache James. Plusieurs de ses extensions se règlent côté administration :
+
+- **Boîtes d’équipe** : une adresse dédiée à l’équipe ; chaque membre lit les messages reçus, les traite et répond avec l’adresse de l’équipe. Chaque espace de Twake Space peut avoir sa boîte d’équipe, dont les membres suivent les administrateurs et les éditeurs de l’espace. Voir [travailler dans une boîte partagée](/fr/modules/mail/boite-partagee/).
+- **Limitation de débit** : l’administrateur définit des plans de limitation d’envoi et les applique aux utilisateurs.
+- **Restauration des mails supprimés** : un message supprimé par erreur se retrouve à partir de critères ; voir [disponibilité et sauvegardes](/fr/securite/disponibilite/).
+- **Boîtes chiffrées** : activées par un administrateur ; voir [le chiffrement](/fr/securite/chiffrement/).
+
+Côté utilisateur, la délégation, le transfert et le message d’absence se règlent dans Twake Mail : voir [Twake Mail](/fr/modules/mail/).
+
+Lien : [fonctions avancées du serveur de Twake Mail](https://github.com/linagora/tmail-backend/blob/master/docs/modules/ROOT/pages/tmail-backend/features/index.adoc)
+
+## Les ressources d’agenda
+
+Les agendas de ressources, comme les salles, ont des administrateurs de ressources optionnels. Une salle sans administrateur accepte la réservation d’elle-même ; une salle qui a un administrateur attend son accord. Voir [réserver une salle](/fr/modules/agenda/reserver-salle/).
+
+## La supervision
+
+La messagerie fournit des indicateurs et des métriques. WebAdmin Proxy publie aussi ses propres métriques au format Prometheus. La supervision de la production est décrite dans [exploitation et monitoring](/fr/deployer/exploitation-monitoring/).
+
+[À COMPLÉTER : captures de Twake Mail Admin sur des données de démonstration]

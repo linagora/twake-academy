@@ -1,0 +1,67 @@
+---
+title: Availability and backups
+description: Quantified service commitments, an architecture that withstands outages, deleted data you can restore and a backup workplace.
+audience: public
+sidebar:
+  order: 6
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
+
+Twake.ai makes availability commitments, keeps the history of your files and lets you restore what was deleted by mistake.
+
+<Essentiel icones="jauge, couches, archive, sablier" colonnes={2}>
+
+- **Service commitments**: in the ECS offer, 99.8% guaranteed availability, an RPO under 15 minutes and an RTO under an hour for mail and Drive.
+- **Resilient architecture**: decoupled services, end-to-end monitoring and administrative access that holds during an SSO outage.
+- **Restoration**: restorable deleted mail, a trash and a version history in Drive.
+- **Plan B**: Twake Rescue, a backup workplace ready to switch over.
+
+</Essentiel>
+
+## Service commitments
+
+Organizations expect contractual reassurance: a service level agreement (SLA), a maximum data loss (RPO) and a recovery time (RTO). In the ECS offer, for example:
+
+- 99.8% guaranteed availability;
+- a maximum data loss (RPO) under 15 minutes;
+- recovery (RTO) in under an hour, for mail and Drive.
+
+See [your challenges](/en/pourquoi-twake/enjeux/) and [the ECS for the public sector](/en/deployer/ecs/).
+
+## An architecture that holds
+
+- **Decoupled services**: services are linked by a single IAM, shared buses and cross-cutting monitoring. See the [architecture](/en/technologie/architecture/).
+- **A highly available directory**: LDAP-REST works with several LDAP servers. See [Twake IAM](/en/technologie/twake-iam/).
+- **Administrative access that holds**: when the SSO cannot be reached, Open Bastion keeps authorizations in an encrypted local cache. See [authentication and access](/en/securite/authentification/).
+- **Observed production**: a single Grafana follows every SaaS environment, with alerts on each critical component. See [operations and monitoring](/en/deployer/exploitation-monitoring/).
+
+For SESAM-Vitale, whose mail system runs on Apache James, LINAGORA designed a resilient architecture across three sites. See [what sets us apart](/en/pourquoi-twake/ce-qui-nous-distingue/).
+
+## Restoring what was deleted
+
+- **Mail**: the double-bottom trash lets you restore a deleted message. The user gives criteria to find the messages to recover: reading deleted content remains hard for an attacker. Administrators can also restore a user's trash. See [Twake Mail](/en/modules/mail/).
+- **Drive**: files are available on your computer and backed up on the web, and the version history is kept. See [the trash](/en/modules/drive/corbeille/) and [versions](/en/modules/drive/versions/).
+- **Spaces**: Twake Space has its own archives and trash. See [Twake Space](/en/modules/space/).
+
+## Platform backups
+
+[TO BE COMPLETED: platform backup policy (frequency, retention, storage location) and restore tests]
+
+## A backup workplace: Twake Rescue
+
+Twake Rescue is a backup workplace, activated in a cyber crisis or when access to the main suite is cut off: mail, chat and video stay available, ready to switch over. See [for whom, and for what](/en/pourquoi-twake/pour-qui/).
+
+<Interne>
+
+## ECS commitments in detail
+
+- The 99.8% means at most 86 minutes of downtime per month, measured monthly, with penalties.
+- A disaster recovery plan within 4 hours for critical services, tested for real twice a year.
+
+## The CNB, an example of measured availability
+
+For the National Council of Bars (CNB), the service commitment is 99.8% mail availability. The January 2025 to March 2026 record (slide 13 of the V7 deck) shows two months below the commitment, in March and September, because of OVH object storage incidents: a 6-hour outage on 14 March and 2.5 hours on 2 September.
+
+</Interne>

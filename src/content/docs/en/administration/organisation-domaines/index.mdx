@@ -1,0 +1,57 @@
+---
+title: Organization and domains
+description: The administration dashboard, the organization's subscription and the domains that give mail and chat their addresses.
+audience: public
+sidebar:
+  order: 1
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+A Twake.ai organization is a workspace dedicated to your company, tied to your domain name. Its owners and administrators manage it from the administration dashboard.
+
+## The administration dashboard
+
+Owners and administrators open the dashboard from the **Business** icon in their workplace; other members do not see it. It brings together the organization, users, teams, billing, and chat and mail configuration. The screenshots show the interface on demo data.
+
+![The dashboard, Organization section: the banner prompting to configure the domain, the organization name, and the apps enabled for members (Drive, Chat, Mail, Notes, Visio, Calendar)](./01-organisation.png "The dashboard: the organization and the apps offered to members")
+
+The organization name, verification of its domain and the apps offered to members.
+
+Full dashboard documentation: [business.support.twake.app](https://business.support.twake.app/).
+
+## The organization and its subscription
+
+<Essentiel icones="batiment, euro, alerte">
+
+- **A dedicated account**: the organization is created from a personal Twake account. Its owner creates a professional account there, separate from their personal account and tied to this organization only.
+- **An active subscription**: it is required to add members and configure the domain. An organization cannot stay on Twake without an active subscription.
+- **Permanent deletion**: only the owner can delete the organization. Everything goes, with no way back: member accounts, files, mail and chat history. Members' personal Twake accounts are kept.
+
+</Essentiel>
+
+Cancelling the subscription also deletes the organization and all its data. Before a deletion, the documentation recommends notifying members and exporting the data to keep.
+
+## The organization's domain
+
+Your company's domain (for example `yourcompany.com`) is the foundation of the organization: it gives members their mail addresses and chat IDs.
+
+- **Prior verification**: the domain is verified with a TXT record added at your registrar. Propagation can take up to 48 hours.
+- **What it unlocks**: adding members, then configuring the mail and chat domains.
+- **A fixed domain**: once verified, the domain cannot be changed from the interface; this goes through support.
+
+## The mail domain
+
+Configuring a mail domain gives every member an organization address. The mail domain is configured with MX, SPF, DKIM and DMARC records.
+
+Once the domain is verified, Twake Mail is opened to all members, including existing ones, and the Mail app appears on their home page. This domain is optional: it can be configured later.
+
+## The chat domain
+
+Configuring a chat sub-domain sets up a Matrix messaging server dedicated to the organization. Members' Matrix IDs use this sub-domain. As Twake Chat relies on the open, federated Matrix protocol, this server talks with other Matrix services.
+
+Once the domain is verified, Twake Chat is opened to all members and the Chat app appears on their home page. This domain is optional too.
+
+## Several organizations on one platform
+
+The platform manages the lifecycle of several organizations: customizable interface, domains and visual identity, and different offerings for different audiences, with specific services, at scale. Each organization can keep its own identity provider and directory: see [Twake IAM](/en/technologie/twake-iam/).

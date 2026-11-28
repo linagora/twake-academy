@@ -1,0 +1,96 @@
+---
+title: Utilisateurs et équipes
+description: Les rôles des membres, le cycle de vie d’un compte, de l’invitation à la suppression, et les équipes de l’organisation.
+audience: public
+sidebar:
+  order: 2
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Schema from '../../../../../components/schema/Schema.astro';
+import Couche from '../../../../../components/schema/Couche.astro';
+import Liaisons from '../../../../../components/schema/Liaisons.astro';
+
+Les administrateurs gèrent les membres de l’organisation, leurs rôles et leurs équipes depuis le tableau de bord d’administration. Les captures montrent l’interface en anglais, sur des données de démonstration.
+
+## Les utilisateurs et leurs rôles
+
+<Schema legende="Ce que pilotent les administrateurs depuis le panneau d’administration unique">
+<Couche titre="Administrateurs" precision="plusieurs par organisation, actions tracées" ton="rouge">
+
+- **Rôles** : administrateur ou modérateur
+- **Niveaux** : droits distincts selon les rôles, par exemple en SaaS ou sur site, pour les opérations courantes ou rares
+
+</Couche>
+<Liaisons>
+
+- un panneau d’administration unique
+
+</Liaisons>
+<Couche titre="Organisation" precision="membres, équipes et espaces">
+
+- **Membres et équipes** : rôles et droits fins, dynamiques par équipe
+- **Espaces** : drives d’équipe, chats d’équipe, listes, mots de passe partagés
+- **Partages** : partages nominatifs ou par lien, mots de passe, durée de validité
+
+</Couche>
+<Couche titre="Messagerie, agendas et domaines">
+
+- **Domaines** : quotas, alias, boîtes d’équipe, limitation de débit
+- **Utilisateurs** : restauration de la corbeille, quotas, délégations, messages d’absence
+- **Ressources** : agendas de ressources, avec des administrateurs de ressources optionnels
+- **Monitoring** : indicateurs et métriques, purges, certificats à recharger
+
+</Couche>
+</Schema>
+
+<Essentiel icones="utilisateurs, cadenas, oeil, couches">
+
+- **Rôles** : plusieurs administrateurs par organisation, avec des rôles d’administrateur ou de modérateur.
+- **Accès** : des droits fins sur les dossiers, les chats, les listes et les mots de passe partagés ; dynamiques par équipe.
+- **Traçabilité** : toutes les actions des administrateurs sont tracées et consultables.
+- **Espaces** : création d’espaces de partage de fichiers, de mots de passe, de chats d’équipe et de listes.
+
+</Essentiel>
+
+![La liste des utilisateurs, avec leur nom, leur adresse et leur rôle ; le menu d’une ligne est ouvert : Edit, Send invitation, Block, Assign an Admin, Transfer ownership, Delete](./02-utilisateurs.png "La liste des utilisateurs et les actions sur chacun")
+
+Chaque utilisateur a un rôle : membre, administrateur, ou propriétaire, unique pour l’organisation. Depuis la liste, on modifie un utilisateur, on lui renvoie son invitation, on le bloque, on le nomme administrateur ou on le supprime.
+
+| Rôle | Ce qu’il permet |
+|---|---|
+| Membre | Utiliser les applications de Twake.ai, sans accès au tableau de bord d’administration |
+| Administrateur | Gérer les membres, les rôles, l’abonnement et les domaines depuis le tableau de bord |
+| Propriétaire | Tout contrôler, y compris la suppression de l’organisation ; il n’y en a qu’un |
+
+Chaque membre a un seul rôle à la fois. Un changement de rôle prend effet tout de suite, sans que le membre ait à se reconnecter. Le transfert de la propriété se demande depuis le tableau de bord et passe par une vérification d’identité auprès du support.
+
+## Le cycle de vie d’un compte
+
+![Le formulaire Create a user : prénom, nom, identifiant Twake mail / Chat, rôle, téléphone et adresse e-mail](./03-creer-utilisateur.png "La création d’un utilisateur")
+
+À la création, on saisit le prénom, le nom, l’identifiant Twake (adresse de mail et de chat) et le rôle. Le nouveau membre reçoit une invitation valable sept jours et reste « invité » jusqu’à l’activation de son compte. L’identifiant Twake ne peut plus être modifié ensuite.
+
+<Essentiel icones="courrier, cadenas, alerte">
+
+- **Invitation** : le membre active son compte depuis le lien reçu par e-mail et choisit son mot de passe. L’identifiant Twake est unique dans toutes les applications.
+- **Blocage** : il suspend l’accès tout de suite, sans supprimer le compte ni ses données. Le membre bloqué ne se connecte plus et ne reçoit plus de mails ; il n’est pas prévenu. Le déblocage rétablit l’accès aussitôt.
+- **Suppression** : elle retire définitivement l’accès et supprime le compte, sans retour possible. Les fichiers des espaces partagés restent ; ceux du Drive personnel sont à transférer avant. Le propriétaire ne peut pas être supprimé tant que la propriété n’a pas été transférée.
+
+</Essentiel>
+
+Pour suspendre un accès sans rien perdre, bloquez le membre plutôt que de le supprimer.
+
+## Les équipes
+
+![La liste des équipes (Marketing, Product, Design) avec leurs membres ; le menu d’une équipe est ouvert : Edit, Add members, Delete](./04-equipes.png "La liste des équipes")
+
+![La fenêtre Edit team : le nom de l’équipe, sa couleur choisie dans une palette, et le champ pour ajouter des membres](./05-modifier-equipe.png "La modification d’une équipe : nom, couleur et membres")
+
+Une équipe a un nom, une couleur et des membres choisis parmi les utilisateurs actifs. On l’édite depuis la liste ou depuis sa page, et on peut aussi affecter un utilisateur à une équipe depuis sa fiche.
+
+Les équipes regroupent les membres par service, par projet, par site ou par tout autre groupe de l’organisation. Un membre peut appartenir à plusieurs équipes. Retirer un membre d’une équipe ne touche pas à son compte ; supprimer une équipe est définitif.
+
+## Les identités venues d’un annuaire
+
+Une organisation qui a déjà son annuaire et son fournisseur d’identité les garde : Twake IAM les fédère, et l’annuaire unifié LDAP-REST crée les comptes dans Twake Mail, l’agenda, Twake Drive et les espaces. Voir [Twake IAM](/fr/technologie/twake-iam/).

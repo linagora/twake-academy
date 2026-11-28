@@ -1,0 +1,66 @@
+---
+title: Data protection and GDPR
+description: Data hosted in France, open and auditable code, reversibility, bounded sharing and AI under control.
+audience: public
+sidebar:
+  order: 4
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
+
+Twake.ai is GDPR-compliant. The platform keeps your data in France, under open licences, and lets you leave whenever you want.
+
+<Essentiel icones="drapeau, code, migration, ia" colonnes={2}>
+
+- **Data in France**: the SaaS is operated by LINAGORA in France, and the AI models are hosted there.
+- **Auditable code**: all the code is open; Twake Drive has undergone three security audits and penetration tests.
+- **Reversibility**: your data stays in open formats and protocols, retrievable at any time.
+- **AI under control**: open models, and agents that write nothing without your approval.
+
+</Essentiel>
+
+## Data hosted in France
+
+Data is hosted in France, depending on the deployment mode you choose: see [hosting and certifications](/en/securite/hebergement/). Why this matters in the face of extraterritorial laws such as the Cloud Act: see [your challenges](/en/pourquoi-twake/enjeux/).
+
+[TO BE COMPLETED: data processing agreement under Article 28 of the GDPR, list of sub-processors, LINAGORA's data protection officer]
+
+## Open, audited code
+
+Twake.ai's code is published under free licences: anyone can audit it, and there is no hidden proprietary component. See [Twake.ai open source](/en/technologie/open-source/).
+
+Twake Drive has undergone three security audits and penetration tests. See [Twake Drive](/en/modules/drive/).
+
+[TO BE COMPLETED: audits of the other modules, dates and providers]
+
+## Reversibility
+
+No vendor lock-in: you stay because you can leave whenever you want. The platform is reversible at any time, in open formats, and your data stays accessible through standards: JMAP for mail, CalDAV and CardDAV for calendar and contacts, Matrix for chat. Office file formats do not change. See [Twake.ai APIs](/en/technologie/api/).
+
+## Bounded sharing
+
+- **Sharing links**: in Twake Drive, a link is restricted by default; it can require a password and expire on a date you choose. See [share a file via a secure link](/en/modules/drive/lien-securise/).
+- **Central administration**: administrators manage shares and sharing groups. See [sharing and traceability](/en/administration/partages-tracabilite/).
+
+## AI under control
+
+- **Controlled models**: Twake.ai's AI runs on open models hosted in France. See [the AI assistant](/en/modules/ia/).
+- **Encrypted rooms stay encrypted**: in Twake Chat, the Scribe writing help is off by default in an end-to-end encrypted room. See [encryption](/en/securite/chiffrement/).
+- **You approve every write**: with MCP Twake.ai, an agent reads immediately, but every draft, message or change waits for your approval, and no secret is written in its configuration. See [MCP](/en/modules/mcp/).
+
+## Logs stay with you
+
+CrowdSec, which protects the platform against attacks, analyses logs locally: they do not leave the infrastructure. See [attacks and incidents](/en/securite/attaques-incidents/).
+
+## Coming next
+
+Data loss prevention, with DLP policies on mail, files and chat, is planned for the second half of 2027. See the [roadmap](/en/pourquoi-twake/feuille-de-route/).
+
+<Interne>
+
+## The office suite and the GDPR
+
+From the notes of slide 50 of the V7 deck: Ascensio System SIA, the publisher of OnlyOffice, is a Latvian company, directly subject to the GDPR; Collabora falls under the United Kingdom, a jurisdiction separate from the EU GDPR since Brexit. The measures taken for OnlyOffice (hosting with no outbound traffic, telemetry disabled, in-house compilation) are on the [office suite](/en/modules/bureautique/) page, in its internal block.
+
+</Interne>

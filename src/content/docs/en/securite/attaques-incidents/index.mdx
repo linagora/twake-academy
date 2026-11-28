@@ -1,0 +1,54 @@
+---
+title: Attacks and incidents
+description: Detecting and blocking attacks with CrowdSec, auditing the code, monitoring production and responding to incidents under NIS 2.
+audience: public
+sidebar:
+  order: 5
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Illustration from '../../../../../components/Illustration.astro';
+import crowdsecConsole from '../../../../../assets/crowdsec-console.webp';
+
+Twake.ai protects itself against attacks right at sign-in, monitors its production continuously and follows a management procedure when an incident occurs.
+
+<Essentiel icones="bouclier, recherche, graphique, alerte" colonnes={2}>
+
+- **Protection against attacks**: [CrowdSec](https://www.crowdsec.net/) detects and blocks malicious behaviour.
+- **Audits**: Twake Drive has undergone three security audits and penetration tests; Open Bastion publishes its risk study.
+- **Monitoring**: critical components, including the SSO and the admin console, are watched by alerts.
+- **Incident management**: a NIS 2-compliant procedure, from detection to notification.
+
+</Essentiel>
+
+## Protection against attacks: CrowdSec
+
+CrowdSec is an open source security engine, under the MIT licence, that analyses logs and requests to recognize attack behaviour: brute force, scanning, malicious IP addresses. It blocks them and shares a list of addresses to ban with the community. LemonLDAP::NG and LDAP-REST each have a CrowdSec integration, to refuse a malicious address right at sign-in. Its dashboard can be integrated into a SIEM. See [Twake IAM](/en/technologie/twake-iam/).
+
+<Illustration src={crowdsecConsole} alt="The CrowdSec console, Alerts Explorer view: the most active source IP addresses, their reputation (malicious, known, suspicious), the most targeted URLs and web application firewall rules, then the list of alerts grouped by IP address, with the country, the detected scenario (SSH brute force, web vulnerability) and the number of blocking decisions" legende="The CrowdSec console: the alerts explorer (screenshot from the CrowdSec documentation)" />
+
+## Audits and penetration tests
+
+- **Twake Drive** has undergone three security audits and penetration tests.
+- **Open Bastion** publishes, with its documentation, a risk study following the EBIOS RM method. See [authentication and access](/en/securite/authentification/).
+- **The code** of the whole platform is open: anyone can audit it. See [Twake.ai open source](/en/technologie/open-source/).
+
+[TO BE COMPLETED: audits and penetration tests of the other modules, with their dates]
+
+## Monitored production
+
+The same baseline alerts are deployed on every environment, and versioned as code. Monitored components include the SSO and LDAP, sign-up and one-time passwords (OTP), the B2B admin console, SMTP sending and SSL certificate expiry. See [operations and monitoring](/en/deployer/exploitation-monitoring/).
+
+## Security incident management
+
+An incident management procedure, compliant with the NIS 2 directive, frames the response. In the [ECS](/en/deployer/ecs/) offer, for example:
+
+| Phase | Time | Actions |
+|---|---|---|
+| Detection | Real time | 24/7 monitoring, SIEM, automatic alerts on abnormal behaviour |
+| Qualification | Under an hour | Assessment of severity and affected scope |
+| Notification | Under 24 hours | Alert to the customer, and notification to ANSSI for a significant incident under NIS 2 |
+
+## Coming next: SOC and SBOM
+
+New solutions are being prepared around the SOC (security operations centre) and the SBOM (software bill of materials). An exhaustive, versioned inventory of components already comes with the offers, for example the ECS one.

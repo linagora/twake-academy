@@ -1,0 +1,53 @@
+---
+title: Hosting and certifications
+description: Where your data lives, depending on the deployment mode you choose, and the certifications that govern hosting.
+audience: public
+sidebar:
+  order: 1
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Interne from '../../../../../components/Interne.astro';
+
+Twake.ai brings mail, calendar, video, documents, chat and AI together in a single, open workspace hosted in France. You choose the deployment mode according to how sensitive your data is.
+
+## Three deployment modes
+
+<Essentiel icones="nuage, bouclier, serveur">
+
+- **SaaS**: a ready-to-use offer, operated by LINAGORA in France, on HDS-certified hosting. You have nothing to operate.
+- **Dedicated SaaS**: a reserved instance on a SecNumCloud-qualified cloud in France, with dedicated HDS-certified infrastructure. It suits sensitive and health data.
+- **On premises**: the suite is installed in your data centre or private cloud, and administered by your teams.
+
+</Essentiel>
+
+A hybrid deployment is also possible, depending on how sensitive each population is. The prerequisites for an on-premises installation are in [prerequisites and dependencies](/en/deployer/prerequis/), and the hosting options of the public sector offer in [the ECS](/en/deployer/ecs/).
+
+[TO BE COMPLETED: hosting providers and data centre locations of the SaaS offer]
+
+## Hosting certifications
+
+- **HDS (health data hosting)**: in France, any host of personal health data must be certified by a certification body, against a framework approved by the minister in charge of health. Twake.ai's SaaS relies on HDS-certified hosting. See the [HDS certification page of the French digital health agency](https://esante.gouv.fr/labels-certifications/hebergement-des-donnees-de-sante) (in French).
+- **SecNumCloud**: the ANSSI framework that qualifies cloud service providers. Twake.ai's dedicated offer relies on a SecNumCloud-qualified cloud. See the [ANSSI SecNumCloud page](https://cyber.gouv.fr/secnumcloud) (in French).
+
+[TO BE COMPLETED: other certifications of LINAGORA or its hosting providers, with their scope]
+
+## Components under control
+
+Beyond hosting, LINAGORA keeps control of the components it deploys:
+
+- **AI**: the models are open and hosted in France. See [the AI assistant](/en/modules/ia/).
+- **Office suite**: the Community edition of OnlyOffice, the default engine, is compiled and operated by LINAGORA. See [office suite](/en/modules/bureautique/).
+- **Code**: everything is open source, so what is deployed can be audited. See [Twake.ai open source](/en/technologie/open-source/).
+
+<Interne>
+
+## SecNumCloud qualification of LINAGORA's SaaS
+
+According to the ECS technical proposal, SecNumCloud qualification of LINAGORA's SaaS offers is under way, with a gap analysis by AlgoSecure; the target is the first quarter of 2027. Until then, the public wording remains the ECS one: a dedicated instance "on a SecNumCloud-qualified cloud".
+
+## What customers ask for
+
+The V7 deck lists sovereign HDS or SecNumCloud hosting among the four requirements of organizations moving to a sovereign workplace, together with support and operational maintenance by a partner (slide 19).
+
+</Interne>

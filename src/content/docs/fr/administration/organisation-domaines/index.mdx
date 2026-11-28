@@ -1,0 +1,57 @@
+---
+title: Organisation et domaines
+description: Le tableau de bord d’administration, l’abonnement de l’organisation et les domaines qui donnent leurs adresses à la messagerie et au chat.
+audience: public
+sidebar:
+  order: 1
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+Une organisation Twake.ai, c’est un espace de travail dédié à votre entreprise, rattaché à votre nom de domaine. Ses propriétaires et administrateurs la pilotent depuis le tableau de bord d’administration.
+
+## Le tableau de bord d’administration
+
+Les propriétaires et les administrateurs ouvrent le tableau de bord depuis l’icône **Business** de leur workplace ; les autres membres ne la voient pas. Il réunit l’organisation, les utilisateurs, les équipes, la facturation et la configuration du chat et de la messagerie. Les captures montrent l’interface en anglais, sur des données de démonstration.
+
+![Le tableau de bord, rubrique Organization : le bandeau qui invite à configurer le domaine, le nom de l’organisation, et les applications activées pour les membres (Drive, Chat, Mail, Notes, Visio, Calendar)](./01-organisation.png "Le tableau de bord : l’organisation et les applications proposées aux membres")
+
+Le nom de l’organisation, la vérification de son domaine et les applications proposées aux membres.
+
+Documentation complète du tableau de bord, en anglais : [business.support.twake.app](https://business.support.twake.app/).
+
+## L’organisation et son abonnement
+
+<Essentiel icones="batiment, euro, alerte">
+
+- **Un compte dédié** : l’organisation se crée depuis un compte Twake personnel. Son propriétaire y crée un compte professionnel, distinct de son compte personnel et rattaché à cette seule organisation.
+- **Un abonnement actif** : il est nécessaire pour ajouter des membres et configurer le domaine. Une organisation ne peut pas rester sur Twake sans abonnement actif.
+- **Une suppression définitive** : seul le propriétaire peut supprimer l’organisation. Tout disparaît, sans retour possible : comptes des membres, fichiers, mails et historique du chat. Les comptes Twake personnels des membres sont conservés.
+
+</Essentiel>
+
+Résilier l’abonnement supprime aussi l’organisation et toutes ses données. Avant une suppression, la documentation recommande de prévenir les membres et d’exporter les données à conserver.
+
+## Le domaine de l’organisation
+
+Le domaine de votre entreprise (par exemple `votre-entreprise.fr`) est le socle de l’organisation : il donne aux membres leurs adresses mail et leurs identifiants de chat.
+
+- **Une vérification préalable** : le domaine se vérifie par un enregistrement TXT posé chez votre bureau d’enregistrement. La propagation peut prendre jusqu’à 48 heures.
+- **Ce qu’elle débloque** : l’ajout de membres, puis la configuration des domaines de la messagerie et du chat.
+- **Un domaine fixé** : une fois vérifié, le domaine ne se modifie pas depuis l’interface ; il faut passer par le support.
+
+## Le domaine de la messagerie
+
+Configurer un domaine de messagerie donne à tous les membres une adresse de l’organisation. Le domaine se configure avec les enregistrements MX, SPF, DKIM et DMARC.
+
+Une fois le domaine vérifié, Twake Mail est ouvert à tous les membres, y compris ceux déjà inscrits, et l’application Mail apparaît sur leur page d’accueil. Ce domaine est facultatif : il peut se configurer plus tard.
+
+## Le domaine du chat
+
+Configurer un sous-domaine de chat met en place un serveur de messagerie Matrix dédié à l’organisation. Les identifiants Matrix des membres utilisent ce sous-domaine. Comme Twake Chat repose sur le protocole ouvert et fédéré Matrix, ce serveur échange avec les autres services Matrix.
+
+Une fois le domaine vérifié, Twake Chat est ouvert à tous les membres et l’application Chat apparaît sur leur page d’accueil. Ce domaine est aussi facultatif.
+
+## Plusieurs organisations sur une même plateforme
+
+La plateforme gère le cycle de vie de plusieurs organisations : interface, domaines et identité visuelle personnalisables, et des offres différentes pour des publics différents, avec des services spécifiques, à grande échelle. Chaque organisation peut garder son propre fournisseur d’identité et son annuaire : voir [Twake IAM](/fr/technologie/twake-iam/).
