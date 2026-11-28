@@ -1,6 +1,6 @@
 ---
-title: Partager ou déléguer son agenda
-description: Donner à un collègue l’accès à votre agenda, pour le consulter ou pour gérer vos rendez-vous à votre place.
+title: Partager son agenda
+description: Donner à un collègue l’accès à votre agenda, pour qu’il voie vos rendez-vous.
 audience: public
 sidebar:
   order: 3
@@ -28,20 +28,20 @@ import Videos from '../../../../../../components/Videos.astro';
    - **Éditeur** : peut aussi créer, modifier et supprimer des événements ;
    - **Administrateur** : peut aussi partager le calendrier et modifier ses paramètres.
 
-   Pour déléguer la gestion de votre agenda, choisissez **Éditeur** ou **Administrateur**.
+   Pour un simple partage, gardez **Voir tous les événements**. Pour confier la gestion de votre agenda, voir [Déléguer son agenda](/fr/modules/agenda/deleguer-agenda/).
 
    ![L’onglet Accès, avec la liste des droits ouverte et encadrée : Voir tous les événements, Éditeur et Administrateur, chacun avec sa description ; les adresses CalDAV et secrète sont masquées](./02-droits.png "Choisir le droit à accorder")
 
-3. Dans **Commencez à saisir un nom ou un e-mail**, tapez le nom d’un collègue de votre organisation, puis choisissez-le dans la liste. Il s’ajoute sous le champ, avec son droit, que vous pouvez encore changer.
+3. Dans **Commencez à saisir un nom ou un e-mail**, saisissez le nom ou l’adresse e-mail d’un collègue de votre organisation, puis choisissez-le dans la liste.
 
-   ![L’onglet Accès, avec le champ Commencez à saisir un nom ou un e-mail encadré et le droit Éditeur choisi à sa droite](./03-personne.png "Ajouter une personne")
+   ![L’onglet Accès, avec l’adresse du compte de démonstration saisie dans le champ et sa suggestion encadrées](./03-personne.png "Ajouter une personne")
 
-4. Cliquez sur **Enregistrer**. Le message **Partage mis à jour** confirme le partage. Votre collègue en est prévenu par e-mail ([liste des e-mails envoyés](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)) et retrouve votre agenda dans ses **Calendriers partagés**.
+4. Votre collègue s’ajoute sous le champ, avec son droit, que vous pouvez encore changer. Cliquez sur **Enregistrer**. Le message **Partage mis à jour** confirme le partage. Votre collègue en est prévenu par e-mail ([liste des e-mails envoyés](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)) et retrouve votre agenda dans ses **Calendriers partagés**.
 
-   ![L’onglet Accès, avec le droit Éditeur choisi à droite du champ et le bouton Enregistrer encadré en bas, à côté d’Annuler ; les adresses CalDAV et secrète sont masquées](./04-enregistrer.png "Enregistrer le partage")
+   ![L’onglet Accès, avec le compte de démonstration « twake academy » ajouté sous le champ, avec son droit Voir tous les événements, encadré ; les adresses CalDAV et secrète sont masquées](./04-enregistrer.png "Enregistrer le partage")
 
 </Steps>
 
 :::tip[Bon à savoir]
-Seul le propriétaire d’un agenda peut voir ses événements privés, même avec un droit d’éditeur ou d’administrateur. Quand votre délégué crée un rendez-vous dans votre agenda, sa fenêtre de création s’intitule **Créer dans l’agenda de …**, avec votre nom.
+Seul le propriétaire d’un agenda peut voir ses événements privés, quel que soit le droit accordé. Pour retirer un partage, cliquez sur la croix à droite de la personne, puis sur **Enregistrer** (voir [Déléguer son agenda](/fr/modules/agenda/deleguer-agenda/)).
 :::

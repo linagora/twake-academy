@@ -1,0 +1,64 @@
+---
+title: Déléguer son agenda
+description: Confier la gestion de votre agenda à un collègue, qui crée et modifie vos rendez-vous à votre place.
+audience: public
+sidebar:
+  order: 4
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Déléguer son agenda", en: "Delegate your calendar" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : menu de l’agenda › **Partager** › **Accès** › **Éditeur** › **Enregistrer** · environ 1 minute.
+
+Dans Twake Calendar, déléguer un agenda, c’est le partager avec un droit qui permet d’y écrire : **Éditeur** ou **Administrateur**. Pour laisser seulement consulter vos rendez-vous, voir [Partager son agenda](/fr/modules/agenda/partager-agenda/).
+
+<Steps>
+
+1. Dans le volet de gauche, ouvrez le menu de l’agenda à déléguer, à droite de son nom, puis choisissez **Partager**.
+
+   ![Le menu de l’agenda de démonstration, avec l’entrée Partager encadrée](./01-partager.png "Partager l’agenda")
+
+2. Dans l’onglet **Accès**, ouvrez la liste à droite du champ et choisissez le droit de votre délégué :
+
+   - **Éditeur** : peut aussi créer, modifier et supprimer des événements ;
+   - **Administrateur** : peut aussi partager le calendrier et modifier ses paramètres.
+
+   ![La liste des droits ouverte, avec Éditeur et Administrateur encadrés](./02-droit.png "Choisir le droit Éditeur")
+
+3. Dans **Commencez à saisir un nom ou un e-mail**, saisissez le nom ou l’adresse e-mail de votre délégué, puis choisissez-le dans la liste.
+
+   ![L’adresse du compte de démonstration saisie dans le champ, et sa suggestion « twake academy » encadrée](./03-delegue.png "Choisir le délégué")
+
+4. Votre délégué s’ajoute sous le champ, avec son droit, que vous pouvez encore changer.
+
+   ![Le compte de démonstration « twake academy » ajouté sous le champ, avec le droit Éditeur, encadré](./04-liste.png "Le délégué et son droit")
+
+5. Cliquez sur **Enregistrer**. Le message **Partage mis à jour** confirme la délégation.
+
+   ![L’onglet Accès, avec le délégué « twake academy » ajouté et le bouton Enregistrer encadré en bas, à côté d’Annuler](./05-enregistrer.png "Enregistrer la délégation")
+
+</Steps>
+
+Votre délégué reçoit un e-mail ([liste des e-mails envoyés](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)) et retrouve votre agenda dans ses **Calendriers partagés**. Il peut y créer des rendez-vous à votre place : sa fenêtre de création s’intitule **Créer dans l’agenda de …**, avec votre nom, et c’est vous qui en êtes l’organisateur. Il peut aussi répondre à vos invitations en votre nom, sauf pour vos événements privés, qu’il ne voit pas.
+
+## Retirer une délégation
+
+<Steps>
+
+1. Ouvrez de nouveau **Partager** dans le menu de l’agenda. Dans l’onglet **Accès**, cliquez sur la croix (**Retirer** suivi du nom) à droite de votre délégué.
+
+   ![Le délégué « twake academy » dans la liste de l’onglet Accès, avec la croix Retirer encadrée à droite de son droit](./06-retirer.png "Retirer le délégué")
+
+2. Cliquez sur **Enregistrer**. Votre délégué n’a plus accès à votre agenda.
+
+</Steps>
+
+:::tip[Bon à savoir]
+Seul le propriétaire d’un agenda peut voir ses événements privés, même avec un droit d’éditeur ou d’administrateur. Pour qu’un délégué gère aussi les droits des autres, donnez-lui le droit **Administrateur**.
+:::

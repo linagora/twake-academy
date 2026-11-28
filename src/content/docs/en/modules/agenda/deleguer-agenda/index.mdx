@@ -1,0 +1,64 @@
+---
+title: Delegate your calendar
+description: Hand over the management of your calendar to a colleague, who creates and changes your events on your behalf.
+audience: public
+sidebar:
+  order: 4
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Déléguer son agenda", en: "Delegate your calendar" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: calendar menu › **Share** › **Access** › **Editor** › **Save** · about 1 minute.
+
+In Twake Calendar, delegating a calendar means sharing it with a right that allows writing to it: **Editor** or **Administrator**. To let someone only view your events, see [Share your calendar](/en/modules/agenda/partager-agenda/).
+
+<Steps>
+
+1. In the left pane, open the menu of the calendar to delegate, to the right of its name, then choose **Share**.
+
+   ![The menu of the demo calendar, with the Share entry highlighted](./01-partager.png "Share the calendar")
+
+2. In the **Access** tab, open the list to the right of the field and choose your delegate’s right:
+
+   - **Editor**: can also create, change and delete events;
+   - **Administrator**: can also share the calendar and change its settings.
+
+   ![The list of rights open, with Editor and Administrator highlighted](./02-droit.png "Choose the Editor right")
+
+3. In **Start typing a name or email**, type your delegate’s name or email address, then pick them from the list.
+
+   ![The demo account’s address typed in the field, and its “twake academy” suggestion highlighted](./03-delegue.png "Choose the delegate")
+
+4. Your delegate is added below the field, with their right, which you can still change.
+
+   ![The “twake academy” demo account added below the field, with the Editor right, highlighted](./04-liste.png "The delegate and their right")
+
+5. Click **Save**. The **Sharing updated** message confirms the delegation.
+
+   ![The Access tab, with the “twake academy” delegate added and the Save button highlighted at the bottom, next to Cancel](./05-enregistrer.png "Save the delegation")
+
+</Steps>
+
+Your delegate receives an email ([list of emails sent](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)) and finds your calendar in their **Shared calendars**. They can create events in it on your behalf: their creation window is titled **Create in …’s agenda**, with your name, and you are the organizer. They can also answer your invitations for you, except for your private events, which they do not see.
+
+## Remove a delegation
+
+<Steps>
+
+1. Open **Share** again from the calendar’s menu. In the **Access** tab, click the cross (**Remove** followed by the name) to the right of your delegate.
+
+   ![The “twake academy” delegate in the list of the Access tab, with the Remove cross highlighted to the right of their right](./06-retirer.png "Remove the delegate")
+
+2. Click **Save**. Your delegate no longer has access to your calendar.
+
+</Steps>
+
+:::tip[Good to know]
+Only the owner of a calendar can see its private events, even with an editor or administrator right. For a delegate to also manage other people’s rights, give them the **Administrator** right.
+:::
