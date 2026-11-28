@@ -167,6 +167,13 @@ publier() {
 	else
 		echo "Version interne en attente : client OIDC absent de twake-academy/oauth2 (OpenBao)." >&2
 	fi
+	# Les images sont dans Harbor : seules les deux dernières de chaque dépôt restent sur la machine (142 images
+	# accumulées avaient rempli le disque d'athena le 2026-11-28). docker images liste les plus récentes d'abord.
+	for depot in $(docker_ images --format '{{.Repository}}' | grep -F "$REGISTRY/twake-academy-" | sort -u); do
+		docker_ images --format '{{.Repository}}:{{.Tag}}' "$depot" | tail -n +3 | while read -r image; do
+			docker_ rmi "$image" >/dev/null || true
+		done
+	done
 	echo "Publié : $PUBLIC_SITE_URL et $INTERNAL_SITE_URL ($tag)"
 }
 
