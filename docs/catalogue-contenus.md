@@ -41,7 +41,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Space
 - 🎬 **Premiers pas : découvrir Twake Space** — fil et annonces, modules réunis dans un espace, partenaires invités (V7).
-- 📄🎬 Créer un espace projet (prévue) · Inviter un partenaire externe (prévue) · Publier une annonce ou un sondage (V7) · Rôles et droits dans un espace (V7) ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un espace projet · Inviter un partenaire externe (fonction annoncée pour mars 2027 ; la page montre l'invitation des membres de l'organisation) · Publier une annonce ou un sondage · Rôles et droits dans un espace. Vidéos à tourner.
 
 ### Mail
 - 🎬 **Premiers pas : prise en main de Twake Mail** (prévue) — l'écran, rédiger, répondre et transférer, rechercher (CNB diapos 4-10, vidéo « Rédiger, répondre, transférer ») ⓡ
@@ -78,7 +78,8 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Chat
 - 🎬 **Premiers pas : découvrir Twake Chat** ⓡ
-- 📄🎬 Discuter par équipe ou par projet (prévue) ⓡ · Créer un salon et inviter ⓡ · Chat sur mobile (V7 : application native) ⓡ
+- ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Discuter par équipe ou par projet · Créer un salon et inviter des membres · Réagir, répondre et créer un fil · Partager un fichier du Drive · Écrire avec Scribe. Vidéos à tourner (sauf Créer un salon, sans vidéo au tableau).
+- 📄 Chat sur mobile : page écrite, en brouillon jusqu'aux captures de la séance Pixel.
 
 ### Visio
 - 🎬 **Premiers pas : lancer une réunion depuis le navigateur** (prévue) ⓡ
