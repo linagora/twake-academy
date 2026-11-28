@@ -1,6 +1,6 @@
 ---
 title: Get AI-generated meeting minutes
-description: Have AI transcribe a meeting and receive the transcript and the minutes when it ends.
+description: Have AI transcribe a meeting, then find the transcript and the minutes in your Drive.
 audience: public
 sidebar:
   order: 1
@@ -14,7 +14,7 @@ import Videos from '../../../../../../components/Videos.astro';
 
 <Videos />
 
-**At a glance**: Show more tools › Transcribe after the meeting › Start transcribing the meeting · about 1 minute.
+**At a glance**: Show more tools › Transcribe after the meeting › Start transcribing the meeting · about 1 minute, on top of the meeting.
 
 <Steps>
 
@@ -22,7 +22,7 @@ import Videos from '../../../../../../components/Videos.astro';
 
    ![A demo meeting with the More tools panel open on the right, the Transcribe after the meeting entry highlighted above Transcribe live and Record](./01-outils.png "The meeting tools")
 
-2. Choose **Transcribe after the meeting**: the meeting is recorded and transcribed once it ends. The panel states that a new document will be created on studio.linto.ai and that the transcript will be sent to the meeting organizer.
+2. Choose **Transcribe after the meeting**: the meeting is recorded, then transcribed once it ends. The panel states that a new document will be created on studio.linto.ai and that the transcript will be sent to the meeting organizer.
 
    ![The Transcribe after the meeting panel: document created on studio.linto.ai, transcript sent to the organizer, spoken language, summary at the end of the meeting and its types](./02-transcrire-apres.png "Transcribe after the meeting")
 
@@ -30,11 +30,24 @@ import Videos from '../../../../../../components/Videos.astro';
 
 4. Leave **Summary at the end of the meeting** ticked and choose the **Type of summary**: minutes, key points, action log, sales brief or technical note. If needed, tick **Share with the participants** and **Also record the video**.
 
-5. Click **Start transcribing the meeting**, at the bottom of the panel.
+5. Click **Start transcribing the meeting**, at the bottom of the panel. The **Recording in progress** banner appears at the top left, and the panel button becomes **Stop transcribing the meeting**.
 
-6. [À COMPLÉTER: what participants see during the transcription, then the transcript and minutes received after the meeting.]
+   ![A demo meeting being transcribed: the Recording in progress banner at the top left, and the Stop transcribing the meeting button at the bottom of the panel](./04-pendant.png "The meeting being transcribed")
+
+6. When you are done, click **Stop transcribing the meeting**. Twake Visio tells you it is finalizing the recording and that you will receive an e-mail as soon as the transcript is ready.
 
 </Steps>
+
+## After the meeting: from LinTO Studio to the Drive
+
+The minutes are prepared in two stages:
+
+1. While it is processed, the transcript is a LinTO Studio document (studio.linto.ai), and the organizer receives an e-mail as soon as it is ready.
+2. The final result arrives in your Drive, in the **_Reunions** folder: one sub-folder per meeting, named **Réunion -** followed by the date, the time and the meeting code. It holds the transcript (a note), the minutes (the **Résumé** document, in .docx format) the audio recording (**Enregistrement**, in .ogg format) and a shortcut to LinTO Studio (**Plus de détails dans LinTO**).
+
+![The folder of a demo meeting in the Drive, under _Reunions: the recording, the Résumé minutes, highlighted, the transcript and the shortcut to LinTO](./06-drive.png "The meeting folder in the Drive")
+
+The minutes start with a summary, then list the participants, the people mentioned, the topics discussed, the decisions, the actions to take, the key figures and dates, the discussion point by point, the open points and the next meeting.
 
 ## Transcribe live
 
@@ -43,5 +56,5 @@ import Videos from '../../../../../../components/Videos.astro';
 ![The Transcribe live panel: translation languages, catch-up summary and summary at the end of the meeting](./03-transcrire-direct.png "Transcribe live")
 
 :::tip[Good to know]
-You can also set the language of your meetings in **More Options › Settings**, **Transcription** tab (**Meeting language**). In **Host settings**, the recording permissions decide who can start recordings and transcriptions.
+You can also set the language of your meetings in **More Options › Settings**, **Transcription** tab (**Meeting language**). In **Host settings**, the **Recording Permissions** section decides who can start recordings and transcriptions.
 :::

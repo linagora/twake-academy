@@ -1,6 +1,6 @@
 ---
 title: Schedule a meeting
-description: Set up a video meeting in advance, from Twake Visio or from a calendar event.
+description: Set up a video meeting in advance and share its link, from Twake Visio or from a calendar event.
 audience: public
 sidebar:
   order: 3
@@ -20,30 +20,38 @@ import Videos from '../../../../../../components/Videos.astro';
 
 <Steps>
 
-1. On the Twake Visio home page, click **Create a meeting**.
+1. On the Twake Visio home page, click **Create a meeting**, then choose **Create a meeting for a later date**.
 
-2. Choose **Create a meeting for a later date**.
+   ![The Twake Visio home with the Create a meeting menu open, the Create a meeting for a later date entry highlighted](./01-date-ulterieure.png "Create a meeting for a later date")
 
-   ![The Twake Visio home with the Create a meeting menu open: Start an instant meeting and Create a meeting for a later date](../fonction-creer.png "Create a meeting for a later date")
+2. The **Your connection details** window shows the meeting link. Click it to copy it (**Copy information**), then send it to your guests: they will be able to join the meeting without needing to sign in. This meeting is permanent and can be reused.
 
-3. [À COMPLÉTER: what appears next, and how to copy the meeting link to share it.]
+   ![The Your connection details window, with the meeting link highlighted; the link is blurred in the screenshot](./02-reunion-prete.png "Copy the meeting link")
 
 </Steps>
 
+:::tip[Good to know]
+People with the link do not need your permission to join. To make them request to join, open **Open admin** during the meeting and choose **Restricted** under **Meeting access types**: this setting also applies to future occurrences of the meeting.
+:::
+
 ## From a calendar event
 
-To invite your participants at the same time, add the video meeting to an event in [Twake Calendar](/en/modules/agenda/).
+To send the link with the invitation, add the video meeting to an event in [Twake Calendar](/en/modules/agenda/).
 
 <Steps>
 
-1. In Twake Calendar, click **Create**, then **Expand** to show the full form.
+1. In Twake Calendar, click **Create**, enter the title, then click **More options** to show the full form: date, times, participants and calendar.
 
-2. Enter the title, the date and time, then add your **Participants**.
+2. On the **Video meeting** line, click **Add Visio conference**.
 
-3. On the **Video meeting** line, click **Add Visio conference**.
+   ![The form of the “Academy demo” event, with no participant, with the Add Visio conference button highlighted](./03-ajouter-visio.png "Add a video meeting")
 
-   ![The full event form in Twake Calendar, with the Video meeting line and its Add Visio conference button, below the participants](../../agenda/fonction-evenement.png "Add a video meeting to an event")
+3. The line now offers **Join Visio conference**, the **Copy meeting link** icon and the **Remove video conference** cross.
 
-4. [À COMPLÉTER: saving the event, and what participants receive.]
+   ![The Video meeting line highlighted, with the Join Visio conference button, the copy link icon and the remove cross](./04-visio-ajoutee.png "The video meeting added")
+
+4. Add your participants if needed, then click **Save**. In the calendar, the event offers **Join the video conference** and **Copy meeting link**.
+
+   ![The “Academy demo” event open in the calendar, with the Join the video conference button highlighted](./05-rendez-vous.png "Join the meeting from the calendar")
 
 </Steps>

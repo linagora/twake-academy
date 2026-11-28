@@ -60,6 +60,8 @@ etapes:
     cible: { role: button, name: { fr: "Remplacer votre arrière plan : Salle de réunion", en: "Replace your background: Meeting room" } }
     capture:
       fichier: 04-images.png
+      # Après le geste : le curseur est sur la suggestion encadrée, plus sur le bouton de flou.
+      apres: true
       zone: [1520, 48, 400, 1032]
       englobe:
         - { role: button, name: { fr: Sélectionnez une image à utiliser comme arrière-plan, en: Select an image file to use as a personal background } }

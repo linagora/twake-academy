@@ -1,7 +1,7 @@
 # Visio › Obtenir le compte rendu IA d'une réunion : réunion instantanée (éphémère, Michel seul) avec la webcam factice.
-# Les panneaux de transcription sont seulement montrés : « Commencer à transcrire la réunion » n'est jamais cliqué (la
-# transcription crée un document sur studio.linto.ai, auquel le studio n'a pas accès pour le supprimer ; relevé du
-# 2026-11-28). Libellés relevés le 2026-11-28. Visio suit sa propre langue : la passer en anglais avant la prise anglaise,
+# Les panneaux de transcription sont seulement montrés : « Commencer à transcrire la réunion » n'est jamais cliqué par ce
+# scénario. La seule transcription réelle (accord de Michel du 2026-11-28) a été faite à part, une fois, avec un micro
+# factice ; ses captures (pendant la réunion, document final) sont posées à côté de la page. Libellés relevés le 2026-11-28. Visio suit sa propre langue : la passer en anglais avant la prise anglaise,
 # puis la remettre en français.
 id: visio/compte-rendu-ia
 url: https://mmaudet-visio.twake.linagora.com/
@@ -39,8 +39,16 @@ etapes:
       en: Choose Transcribe after the meeting. The transcript will be sent to the organizer.
     action: cliquer
     cible: { role: button, name: { fr: Transcrire après la réunion, en: Transcribe after the meeting }, exact: false }
+    duree: 3
+  # Le curseur quitte le panneau avant la capture (il restait sur le texte du panneau).
+  - id: apres-vue
+    titre: { fr: Transcrire après la réunion, en: Transcribe after the meeting }
+    suite: true
+    zoom: false
+    action: montrer
+    cible: { rect: [300, 520, 40, 40] }
     capture: { fichier: 02-transcrire-apres.png, apres: true, zone: [960, 48, 960, 1032] }
-    duree: 4
+    duree: 1
   - id: commencer
     titre: { fr: Lancez la transcription, en: Start the transcription }
     voix:
@@ -63,8 +71,15 @@ etapes:
     suite: true
     action: cliquer
     cible: { role: button, name: { fr: Transcrire en direct, en: Transcribe live }, exact: false }
+    duree: 3
+  - id: direct-vue
+    titre: { fr: Ou transcrivez en direct, en: Or transcribe live }
+    suite: true
+    zoom: false
+    action: montrer
+    cible: { rect: [300, 520, 40, 40] }
     capture: { fichier: 03-transcrire-direct.png, apres: true, zone: [960, 48, 960, 1032] }
-    duree: 4
+    duree: 1
 remise_en_etat:
   - { action: touche, touche: Escape }
   - action: cliquer

@@ -1,6 +1,6 @@
 ---
 title: Planifier une réunion
-description: Préparer une visioconférence à l’avance, depuis Twake Visio ou depuis un rendez-vous de l’agenda.
+description: Préparer une visioconférence à l’avance et en partager le lien, depuis Twake Visio ou depuis un rendez-vous de l’agenda.
 audience: public
 sidebar:
   order: 3
@@ -20,30 +20,38 @@ import Videos from '../../../../../../components/Videos.astro';
 
 <Steps>
 
-1. Sur l’accueil de Twake Visio, cliquez sur **Créer une réunion**.
+1. Sur l’accueil de Twake Visio, cliquez sur **Créer une réunion**, puis choisissez **Créer une réunion pour une date ultérieure**.
 
-2. Choisissez **Créer une réunion pour une date ultérieure**.
+   ![L’accueil de Twake Visio avec le menu Créer une réunion ouvert, l’entrée Créer une réunion pour une date ultérieure encadrée](./01-date-ulterieure.png "Créer une réunion pour une date ultérieure")
 
-   ![L’accueil de Twake Visio avec le menu Créer une réunion ouvert : Démarrer une réunion instantanée et Créer une réunion pour une date ultérieure](../fonction-creer.png "Créer une réunion pour une date ultérieure")
+2. La fenêtre **Vos informations de connexion** affiche le lien de la réunion. Cliquez dessus pour le copier (**Copier les informations**), puis envoyez-le à vos invités : ils pourront rejoindre la réunion sans avoir besoin de se connecter. Cette réunion est permanente et peut être réutilisée.
 
-3. [À COMPLÉTER : ce qui s’affiche ensuite, et comment copier le lien de la réunion pour le partager.]
+   ![La fenêtre Vos informations de connexion, avec le lien de la réunion encadré ; le lien est flouté sur la capture](./02-reunion-prete.png "Copier le lien de la réunion")
 
 </Steps>
 
+:::tip[Bon à savoir]
+Les personnes disposant du lien n’ont pas besoin de votre autorisation pour entrer. Pour qu’elles doivent demander à rejoindre la réunion, ouvrez pendant la réunion **Afficher l’admin** et choisissez **Restreindre** sous **Type d’accès à la réunion** : ce réglage s’applique aussi aux futures occurrences de la réunion.
+:::
+
 ## Depuis un rendez-vous de l’agenda
 
-Pour inviter vos participants en même temps, ajoutez la visioconférence à un rendez-vous de [Twake Calendar](/fr/modules/agenda/).
+Pour envoyer le lien avec l’invitation, ajoutez la visioconférence à un rendez-vous de [Twake Calendar](/fr/modules/agenda/).
 
 <Steps>
 
-1. Dans Twake Calendar, cliquez sur **Créer**, puis sur **Développer** pour afficher le formulaire complet.
+1. Dans Twake Calendar, cliquez sur **Créer**, saisissez le titre, puis cliquez sur **Plus d’options** pour afficher le formulaire complet : date, heures, participants et agenda.
 
-2. Saisissez le titre, la date et l’heure, puis ajoutez vos **Participants**.
+2. Sur la ligne **Visioconférence**, cliquez sur **Ajouter une visioconférence**.
 
-3. Sur la ligne **Visioconférence**, cliquez sur **Ajouter une visioconférence**.
+   ![Le formulaire du rendez-vous « Démo Academy », sans participant, avec le bouton Ajouter une visioconférence encadré](./03-ajouter-visio.png "Ajouter une visioconférence")
 
-   ![Le formulaire complet d’un rendez-vous dans Twake Calendar, avec la ligne Visioconférence et son bouton Ajouter une visioconférence, sous les participants](../../agenda/fonction-evenement.png "Ajouter une visioconférence à un rendez-vous")
+3. La ligne propose désormais **Rejoindre la visioconférence**, l’icône **Copier le lien de la réunion** et la croix **Supprimer la visioconférence**.
 
-4. [À COMPLÉTER : enregistrer le rendez-vous, et ce que reçoivent les participants.]
+   ![La ligne Visioconférence encadrée, avec le bouton Rejoindre la visioconférence, l’icône de copie du lien et la croix de suppression](./04-visio-ajoutee.png "La visioconférence ajoutée")
+
+4. Ajoutez vos participants si besoin, puis cliquez sur **Enregistrer**. Dans l’agenda, le rendez-vous propose **Rejoindre la visioconférence** et **Copier le lien de la réunion**.
+
+   ![Le rendez-vous « Démo Academy » ouvert dans l’agenda, avec le bouton Rejoindre la visioconférence encadré](./05-rendez-vous.png "Rejoindre la réunion depuis l’agenda")
 
 </Steps>
