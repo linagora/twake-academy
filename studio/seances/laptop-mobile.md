@@ -6,6 +6,16 @@ Pages servies : les guides `mot-de-passe-applicatif`, `synchroniser-outlook`, `s
 
 Durée estimée : 2 h 30, divisible en deux séances (ordinateur, puis mobile).
 
+## État vérifié le 2026-11-28 (tunnel d'essai)
+
+- SSH vers le Mac : fonctionne (macOS 27.2.1, utilisateur `mmaudet`, alias de clé d'hôte `mac-michel`).
+- ADB à travers le tunnel : fonctionne. Le Mac a adb 37.0.1, athena 37.0.3 : même protocole (1.0.41), compatibles. Le téléphone est un **Pixel 10 Pro Fold** (Android 17) : captures sur l'écran extérieur, téléphone plié (1080 × 2364, recadré en 1080 × 2140 comme les aperçus mobiles de Mail et Drive).
+- Xcode 27.2 installé, mais **aucun simulateur iOS téléchargé** : `xcodebuild -downloadPlatform iOS` ou Xcode › Settings › Components (plusieurs Go).
+- Parallels : `prlctl` présent, deux VM Windows 11 (« Windows 11 », en veille ; « Windows 11 (1) », arrêtée). Outlook classique reste à vérifier dans l'une d'elles.
+- Thunderbird 160.0 installé.
+- Le Mac a deux écrans (Retina 3024 × 1964 et un écran externe vertical 1080 × 1920) : ouvrir les logiciels sur l'écran intégré.
+- VNC : pas encore testé (fichier de mot de passe à créer).
+
 ## 1. À préparer avant (Michel)
 
 ### Mac
