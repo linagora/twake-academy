@@ -1,6 +1,6 @@
 ---
 title: Partager un carnet d’adresses
-description: Donner à vos collègues l’accès à l’un de vos carnets d’adresses, en consultation ou en modification.
+description: Donner à vos collègues l’accès à l’un de vos carnets d’adresses, avec le rôle Lecteur ou Éditeur.
 audience: public
 sidebar:
   order: 4
@@ -22,25 +22,22 @@ import Videos from '../../../../../../components/Videos.astro';
 
    ![Le carnet d’adresses de démonstration ouvert, avec le bouton Partager encadré en haut à droite](./01-partager.png "Partager le carnet")
 
-2. La fenêtre **Partager** s’ouvre. Choisissez d’abord le rôle, dans la liste à droite du champ :
-
-   - **Lecteur**, le rôle proposé : la personne consulte les contacts du carnet ;
-   - **Éditeur** : elle peut aussi ajouter, modifier et supprimer des contacts.
+2. La fenêtre **Partager** s’ouvre. Choisissez d’abord le rôle, dans la liste à droite du champ : **Lecteur**, le rôle proposé, ou **Éditeur**.
 
    ![La fenêtre Partager Démo Academy, avec la liste des rôles ouverte et encadrée : Éditeur et Lecteur, ce dernier coché](./02-role.png "Choisir le rôle")
 
-3. Sous **Inviter des personnes**, saisissez le nom ou l’adresse e-mail d’un collègue de votre organisation, puis choisissez-le dans la liste des suggestions. Vous pouvez inviter plusieurs personnes à la fois.
+3. Sous **Inviter des personnes**, saisissez le nom ou l’adresse e-mail d’un collègue, puis choisissez-le dans la liste des suggestions.
 
-   ![Le champ Inviter des personnes, avec l’adresse d’un contact fictif saisie, encadré](./03-personne.png "Inviter une personne")
+   ![Le champ Inviter des personnes, encadré, avec l’adresse d’un contact fictif saisie ; la liste des suggestions n’est pas montrée](./03-personne.png "Saisir la personne à inviter (suggestions non montrées)")
 
-4. Cliquez sur **Envoyer**. Les personnes invitées s’ajoutent à la liste, sous votre nom (**Propriétaire**), avec leur rôle. Elles retrouvent le carnet dans la section **Partagés** de leur menu de gauche.
+4. Cliquez sur **Envoyer**, qui s’active une fois la personne choisie ([code source de Twake Contacts](https://github.com/linagora/twake-contacts-frontend/blob/8a3ba53f13e1b4cf7f3c123ef1e96278fb6336a5/apps/private/src/features/Contacts/ShareAddressBook/InviteSection.tsx)). Les personnes invitées sont listées sous votre nom (**Propriétaire**). D’après le [code source de Twake Contacts](https://github.com/linagora/twake-contacts-frontend/blob/8a3ba53f13e1b4cf7f3c123ef1e96278fb6336a5/apps/private/src/features/Contacts/ContactsSidebar/sidebarHelpers.ts), le carnet apparaît ensuite dans la section **Partagés** de leur menu de gauche.
 
-   ![Le bouton Envoyer encadré, à droite du champ Inviter des personnes](./04-envoyer.png "Envoyer l’invitation")
+   ![Le bouton Envoyer encadré, grisé tant qu’aucune personne n’est choisie, à droite du champ Inviter des personnes](./04-envoyer.png "Envoyer l’invitation (grisé tant qu’aucune personne n’est choisie)")
 
 </Steps>
 
 :::tip[Bon à savoir]
-Sous **Découvrabilité**, en bas de la même fenêtre, l’interrupteur **Permettre aux autres de trouver et d’ajouter ce carnet d’adresses via la recherche** rend le carnet visible de vos collègues : ils l’ajoutent eux-mêmes, avec le **+** à droite de **Partagés**, sans que vous ayez à les inviter un par un.
+Sous **Découvrabilité**, en bas de la même fenêtre, l’interrupteur **Permettre aux autres de trouver et d’ajouter ce carnet d’adresses via la recherche** évite d’inviter vos collègues un par un. D’après le [code source de Twake Contacts](https://github.com/linagora/twake-contacts-frontend/blob/8a3ba53f13e1b4cf7f3c123ef1e96278fb6336a5/apps/private/src/features/Contacts/SubscribeAddressBookDialog.tsx), ils ajoutent alors eux-mêmes le carnet avec le **+** à droite de **Partagés** (**Ajouter un carnet d’adresses partagé**).
 
 ![La section Découvrabilité de la fenêtre de partage, avec son interrupteur encadré, désactivé](./05-decouvrabilite.png "Rendre le carnet découvrable")
 :::

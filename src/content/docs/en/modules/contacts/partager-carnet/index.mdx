@@ -1,6 +1,6 @@
 ---
 title: Share an address book
-description: Give your colleagues access to one of your address books, to view it or to edit it.
+description: Give your colleagues access to one of your address books, with the Viewer or Editor role.
 audience: public
 sidebar:
   order: 4
@@ -22,25 +22,22 @@ import Videos from '../../../../../../components/Videos.astro';
 
    ![The demo address book open, with the Share button highlighted at the top right](./01-partager.png "Share the address book")
 
-2. The **Share** dialog opens. First choose the role, in the list to the right of the field:
-
-   - **Viewer**, the suggested role: the person views the contacts of the address book;
-   - **Editor**: they can also add, edit and delete contacts.
+2. The **Share** dialog opens. First choose the role, in the list to the right of the field: **Viewer**, the suggested role, or **Editor**.
 
    ![The Share Academy demo dialog, with the role list open and highlighted: Editor and Viewer, the latter selected](./02-role.png "Choose the role")
 
-3. Under **Invite people**, type the name or email address of a colleague from your organization, then pick them in the list of suggestions. You can invite several people at once.
+3. Under **Invite people**, type the name or email address of a colleague, then pick them in the list of suggestions.
 
-   ![The Invite people field, with the address of a fictitious contact typed in, highlighted](./03-personne.png "Invite a person")
+   ![The Invite people field, highlighted, with the address of a fictitious contact typed in; the list of suggestions is not shown](./03-personne.png "Type the person to invite (suggestions not shown)")
 
-4. Click **Send**. The people you invited are added to the list, below your name (**Owner**), with their role. They find the address book in the **Shared** section of their left menu.
+4. Click **Send**, which becomes active once the person is picked ([Twake Contacts source code](https://github.com/linagora/twake-contacts-frontend/blob/8a3ba53f13e1b4cf7f3c123ef1e96278fb6336a5/apps/private/src/features/Contacts/ShareAddressBook/InviteSection.tsx)). The people you invited are listed below your name (**Owner**). According to the [Twake Contacts source code](https://github.com/linagora/twake-contacts-frontend/blob/8a3ba53f13e1b4cf7f3c123ef1e96278fb6336a5/apps/private/src/features/Contacts/ContactsSidebar/sidebarHelpers.ts), the address book then appears in the **Shared** section of their left menu.
 
-   ![The Send button highlighted, to the right of the Invite people field](./04-envoyer.png "Send the invitation")
+   ![The Send button highlighted, greyed out as long as no person is picked, to the right of the Invite people field](./04-envoyer.png "Send the invitation (greyed out until a person is picked)")
 
 </Steps>
 
 :::tip[Good to know]
-Under **Discovery**, at the bottom of the same dialog, the **Allow others to find and add this address book through search** switch makes the address book visible to your colleagues: they add it themselves, with the **+** to the right of **Shared**, without you having to invite them one by one.
+Under **Discovery**, at the bottom of the same dialog, the **Allow others to find and add this address book through search** switch saves you from inviting your colleagues one by one. According to the [Twake Contacts source code](https://github.com/linagora/twake-contacts-frontend/blob/8a3ba53f13e1b4cf7f3c123ef1e96278fb6336a5/apps/private/src/features/Contacts/SubscribeAddressBookDialog.tsx), they then add the address book themselves with the **+** to the right of **Shared** (**Add a shared address book**).
 
 ![The Discovery section of the sharing dialog, with its switch highlighted, turned off](./05-decouvrabilite.png "Make the address book discoverable")
 :::
