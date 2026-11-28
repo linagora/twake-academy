@@ -26,3 +26,15 @@ Pièges relevés :
   corbeille du Drive.
 
 Retrait : mettre les deux fichiers à la corbeille (interface du Drive, ou `trash_item` du MCP Twake Drive).
+
+## Compte de démo
+
+Les mêmes notes existent dans le Drive du compte de démo (identifiants `notes-fr` et `notes-en` de `lib/compte.mjs`),
+dans les dossiers de démo `/Démo Academy` et `/Academy demo`. À garder.
+
+Vidéos du 2026-11-28 : « Premiers pas avec Twake Notes » ouvre la note de démo sans la modifier ; « Créer une note »
+(`scenarios/notes/creer-une-note.yml`) crée dans le dossier de démo une seconde note du même titre, que le Drive nomme
+« Démo Academy (2).cozy-note » / « Academy demo (2).cozy-note » quelques secondes après la saisie, puis la met à la
+corbeille et la supprime définitivement (menu de sa ligne › **Supprimer**, puis dans la corbeille **Supprimer
+définitivement**). Le contrôle vérifie qu'il ne reste, dans le dossier de démo, que la note de démo, et qu'aucune note
+n'est dans la corbeille.

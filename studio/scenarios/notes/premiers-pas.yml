@@ -1,0 +1,110 @@
+# Notes › Premiers pas avec Twake Notes : la note de démo « Démo Academy » / « Academy demo » (donnees/notes-demo.md,
+# dossier de démo du Drive) ouverte dans Twake Notes, puis la barre d'outils et le partage montrés. Aucune modification :
+# rien n'est saisi dans la note, les menus sont refermés sans rien choisir, aucun lien de partage n'est créé.
+# Les notes rangées ailleurs que dans le dossier de démo de la langue (autre langue, compte rendu d'une réunion…) sont
+# retirées de la liste « Notes récentes ».
+# Notes suit la langue du compte Twake : la prise anglaise la bascule puis la remet. Libellés relevés le 2026-11-28 sur
+# le compte de démo.
+id: notes/premiers-pas
+url: https://mmaudet-notes.twake.linagora.com/
+titre: { fr: Premiers pas avec Twake Notes, en: Getting started with Twake Notes }
+page: { fr: /fr/modules/notes/, en: /en/modules/notes/ }
+apercu: ouvrir
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'main [role="button"]:has(a[href*="#/folder/"]):not(:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]))'
+    en: 'main [role="button"]:has(a[href*="#/folder/"]):not(:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]))'
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Ajouter une note, en: Add a note } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: recentes
+    titre: { fr: Vos notes, en: Your notes }
+    voix:
+      fr: Bienvenue dans Twake Notes. La liste des notes récentes regroupe vos notes, avec leur dossier dans le Drive.
+      en: Welcome to Twake Notes. Latest Notes lists your notes, with their folder in the Drive.
+    action: montrer
+    cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"])', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"])' }, index: 0 }
+    delai: 20
+    duree: 5
+  - id: ajouter
+    titre: { fr: Créez une note, en: Create a note }
+    voix:
+      fr: Ajouter une note en crée une nouvelle.
+      en: Add a note creates a new one.
+    action: montrer
+    cible: { role: button, name: { fr: Ajouter une note, en: Add a note } }
+    duree: 3
+  - id: ouvrir
+    titre: { fr: Ouvrez une note, en: Open a note }
+    voix:
+      fr: Ouvrez une note pour la lire ou la modifier.
+      en: Open a note to read or edit it.
+    action: cliquer
+    cible: { css: { fr: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89e4e6"]) p', en: 'main [role="button"]:has(a[href*="d69acb49007102bd8f08d998aa89f7ad"]) p' }, index: 0 }
+    duree: 3
+  - id: rediger
+    titre: { fr: Rédigez, en: Write }
+    voix:
+      fr: Rédigez sous le titre. Il n'y a rien à enregistrer, la note est sauvegardée automatiquement.
+      en: Write below the title. There is nothing to save, the note is saved automatically.
+    action: montrer
+    cible: { css: .ProseMirror }
+    delai: 40
+    duree: 5
+  - id: styles
+    titre: { fr: Mettez en forme, en: Format your text }
+    voix:
+      fr: La barre d'outils, en bas, choisit le style du paragraphe, met en gras, aligne et colore le texte.
+      en: The toolbar, at the bottom, sets the paragraph style, bolds, aligns and colors the text.
+    action: cliquer
+    cible: { role: button, name: Font style }
+    duree: 5
+  - id: styles-fermer
+    titre: { fr: Mettez en forme, en: Format your text }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  - id: inserer
+    titre: { fr: Insérez des éléments, en: Insert elements }
+    voix:
+      fr: Insérez aussi des tâches, des liens, des images, des tableaux, ou une date avec le menu Insertion.
+      en: You can also insert tasks, links, images, tables, or a date with the Insert menu.
+    action: cliquer
+    cible: { role: button, name: { fr: Insertion Insertion, en: Insert Insert } }
+    duree: 5
+  - id: inserer-fermer
+    titre: { fr: Insérez des éléments, en: Insert elements }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  - id: partager
+    titre: { fr: Partagez, en: Share }
+    voix:
+      fr: Partager montre qui a accès à la note, et crée un lien de partage.
+      en: Share shows who has access to the note, and creates a sharing link.
+    action: montrer
+    cible: { role: button, name: { fr: Partager, en: Share } }
+    # Le bouton s'affiche une fois l'état du partage chargé (parfois plusieurs secondes).
+    delai: 40
+    duree: 4
+  - id: drive
+    titre: { fr: Dans votre Drive, en: In your Drive }
+    voix:
+      fr: Chaque note est un fichier de votre Drive, rangé dans son dossier. Bonne découverte !
+      en: Each note is a file in your Drive, filed in its folder. Enjoy!
+    action: montrer
+    cible: { css: { fr: 'article a[href*="d69acb49007102bd8f08d998aa89e4e6"]', en: 'article a[href*="d69acb49007102bd8f08d998aa89f7ad"]' }, index: 0 }
+    duree: 5
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }

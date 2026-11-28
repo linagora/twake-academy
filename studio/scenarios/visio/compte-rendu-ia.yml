@@ -1,14 +1,21 @@
-# Visio › Obtenir le compte rendu IA d'une réunion : réunion instantanée (éphémère, Michel seul) avec la webcam factice.
-# Les panneaux de transcription sont seulement montrés : « Commencer à transcrire la réunion » n'est jamais cliqué par ce
-# scénario. La seule transcription réelle (accord de Michel du 2026-11-28) a été faite à part, une fois, avec un micro
-# factice ; ses captures (pendant la réunion, document final) sont posées à côté de la page. Libellés relevés le 2026-11-28. Visio suit sa propre langue : la passer en anglais avant la prise anglaise,
-# puis la remettre en français.
+# Visio › Obtenir le compte rendu IA d'une réunion : réunion instantanée (éphémère, le compte seul) avec la webcam factice
+# (donnees/visio-camera.md) et le micro factice (compte rendu fictif du comité de pilotage du projet Horizon, dit par la
+# voix du studio : donnees/visio-compte-rendu-demo.md).
+# Compte de démo : UNE seule transcription réelle permise (consigne du 2026-11-28). Elle est faite par la prise française
+# filmée (étapes « langues: [fr] » : lancement, bandeau, arrêt, message de finalisation), tournée avec
+# --tolerer-coupures pour qu'aucune prise ne soit refaite d'elle-même. La répétition française se joue sans ces étapes
+# (copie du scénario sans elles, hors dépôt). La prise anglaise s'arrête au bouton « Start transcribing the meeting »,
+# montré sans être cliqué, puis montre « Transcribe live ». Le document LinTO Studio et le compte rendu rangé dans le
+# Drive du compte de démo (dossier _Reunions) restent : ils ne contiennent que le texte de démo.
+# Libellés relevés le 2026-11-28 (compte de Michel, puis compte de démo en français). Visio suit sa propre langue :
+# la passer en anglais avant la prise anglaise, puis la remettre en français.
 id: visio/compte-rendu-ia
 url: https://mmaudet-visio.twake.linagora.com/
-titre: { fr: Obtenir le compte rendu IA d’une réunion, en: Get AI-generated meeting minutes }
+titre: { fr: Compte rendu IA d’une réunion, en: AI-generated meeting minutes }
 page: { fr: /fr/modules/visio/compte-rendu-ia/, en: /en/modules/visio/compte-rendu-ia/ }
 apercu: apres
 camera_factice: out/camera/webcam-visio.mjpeg
+micro_factice: out/audio/reunion-horizon-fr.wav
 masques: []
 preparation:
   - action: attendre
@@ -35,12 +42,12 @@ etapes:
   - id: apres
     titre: { fr: Transcrire après la réunion, en: Transcribe after the meeting }
     voix:
-      fr: Choisissez Transcrire après la réunion. La transcription sera envoyée à l'organisateur.
-      en: Choose Transcribe after the meeting. The transcript will be sent to the organizer.
+      fr: Choisissez Transcrire après la réunion. La réunion est enregistrée, puis transcrite une fois terminée.
+      en: Choose Transcribe after the meeting. The meeting is recorded, then transcribed once it ends.
     action: cliquer
     cible: { role: button, name: { fr: Transcrire après la réunion, en: Transcribe after the meeting }, exact: false }
     duree: 3
-  # Le curseur quitte le panneau avant la capture (il restait sur le texte du panneau).
+  # Le curseur quitte le panneau (il restait sur le texte du panneau).
   - id: apres-vue
     titre: { fr: Transcrire après la réunion, en: Transcribe after the meeting }
     suite: true
@@ -49,38 +56,105 @@ etapes:
     cible: { rect: [300, 520, 40, 40] }
     capture: { fichier: 02-transcrire-apres.png, apres: true, zone: [960, 48, 960, 1032] }
     duree: 1
+  - id: langue
+    titre: { fr: Choisissez la langue, en: Choose the language }
+    voix:
+      fr: Choisissez la langue parlée, ou gardez la détection automatique.
+      en: Choose the spoken language, or keep automatic detection.
+    action: montrer
+    cible: { role: combobox, name: { fr: Langue parlée, en: Spoken language } }
+    duree: 3
+  - id: type
+    titre: { fr: Choisissez le type de compte rendu, en: Choose the type of summary }
+    voix:
+      fr: Laissez cochée la case Compte rendu à la fin de la réunion, et choisissez le type de compte rendu.
+      en: Keep Summary at the end of the meeting checked, and choose the type of summary.
+    action: montrer
+    cible: { role: radiogroup, name: { fr: Type de compte rendu, en: Type of summary } }
+    duree: 4
   - id: commencer
     titre: { fr: Lancez la transcription, en: Start the transcription }
     voix:
-      fr: Choisissez la langue et le type de compte rendu, puis lancez la transcription.
-      en: Choose the language and the type of summary, then start the transcription.
-    # Montré, jamais cliqué. Pas de capture : le bouton reste en partie sous le bas du panneau.
+      fr: Cliquez sur Commencer à transcrire la réunion.
+      en: Then click Start transcribing the meeting. Once you stop it, the transcript is e-mailed to you, and the minutes reach your Drive.
     action: montrer
     cible: { role: button, name: { fr: Commencer à transcrire la réunion, en: Start transcribing the meeting } }
-    duree: 4
-  - id: retour
-    titre: { fr: Ou transcrivez en direct, en: Or transcribe live }
-    voix:
-      fr: Pour des sous-titres pendant la réunion, revenez aux outils et choisissez Transcrire en direct.
-      en: For captions during the meeting, go back to the tools and choose Transcribe live.
-    action: cliquer
-    cible: { role: button, name: { fr: Retour aux outils de réunion, en: Back }, exact: false }
-    duree: 2
-  - id: direct
-    titre: { fr: Ou transcrivez en direct, en: Or transcribe live }
+    duree: 3
+  # Français seulement : la transcription réelle (une seule, voir en tête).
+  - id: lancer
+    langues: [fr]
+    titre: Lancez la transcription
     suite: true
     action: cliquer
-    cible: { role: button, name: { fr: Transcrire en direct, en: Transcribe live }, exact: false }
+    cible: { role: button, name: Commencer à transcrire la réunion }
+    duree: 1
+  - id: pendant
+    langues: [fr]
+    titre: La réunion est transcrite
+    voix: Le bandeau Enregistrement en cours s'affiche en haut à gauche, et le bouton devient Arrêter de transcrire la réunion.
+    # Le bandeau « Enregistrement en cours » s'affiche en haut à gauche quand l'enregistrement démarre (relevé sur le
+    # compte de démo, prise du 2026-11-28). Plan fixe : le bandeau et le bouton du panneau restent à l'image.
+    zoom: false
+    action: attendre
+    cible: { texte: Enregistrement en cours, exact: false, index: 0 }
+    delai: 30
+    duree: 7
+  # Le curseur montre le bandeau, en haut à gauche ; plan fixe, pour garder à l'image le bandeau et le bouton.
+  - id: pendant-bouton
+    langues: [fr]
+    titre: La réunion est transcrite
+    suite: true
+    zoom: false
+    action: montrer
+    cible: { texte: Enregistrement en cours, exact: false, index: 0 }
+    delai: 15
+    duree: 8
+  - id: arreter
+    langues: [fr]
+    titre: Arrêtez la transcription
+    voix: À la fin, cliquez sur Arrêter de transcrire la réunion.
+    action: cliquer
+    cible: { role: button, name: Arrêter de transcrire la réunion }
+    duree: 3
+  - id: finalisation
+    langues: [fr]
+    titre: Le compte rendu se prépare
+    voix: Twake Visio vous enverra un e-mail dès que la transcription sera prête. Le compte rendu arrive ensuite dans votre Drive, dans le dossier _Reunions.
+    diction: Twake Visio vous enverra un e-mail dès que la transcription sera prête. Le compte rendu arrive ensuite dans votre Drive, dans le dossier Réunions.
+    # Plan fixe d'une durée donnée : un message qui tarderait ne fait pas échouer la seule prise permise.
+    zoom: false
+    action: attendre
+    secondes: 3
+    duree: 6
+  # Anglais seulement : la transcription n'est pas lancée ; la vidéo montre ensuite la transcription en direct.
+  - id: retour
+    langues: [en]
+    titre: Or transcribe live
+    voix: For captions during the meeting, go back to the tools and choose Transcribe live.
+    action: cliquer
+    cible: { role: button, name: Back, exact: false }
+    duree: 2
+  - id: direct
+    langues: [en]
+    titre: Or transcribe live
+    suite: true
+    action: cliquer
+    cible: { role: button, name: Transcribe live, exact: false }
     duree: 3
   - id: direct-vue
-    titre: { fr: Ou transcrivez en direct, en: Or transcribe live }
+    langues: [en]
+    titre: Or transcribe live
     suite: true
     zoom: false
     action: montrer
     cible: { rect: [300, 520, 40, 40] }
-    capture: { fichier: 03-transcrire-direct.png, apres: true, zone: [960, 48, 960, 1032] }
-    duree: 1
+    duree: 2
 remise_en_etat:
+  # Une transcription restée en cours (prise arrêtée après le lancement) est arrêtée avant de quitter la réunion.
+  - action: cliquer
+    cible: { role: button, name: { fr: Arrêter de transcrire la réunion, en: Stop transcribing the meeting } }
+    si: { role: button, name: { fr: Arrêter de transcrire la réunion, en: Stop transcribing the meeting } }
+  - { action: attendre, secondes: 2 }
   - { action: touche, touche: Escape }
   - action: cliquer
     cible: { role: button, name: { fr: Quitter, en: Leave } }

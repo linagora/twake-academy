@@ -1,0 +1,193 @@
+# Visio › Planifier une réunion : depuis Twake Visio (« Créer une réunion pour une date ultérieure »), puis depuis un
+# rendez-vous de Twake Calendar (« Ajouter une visioconférence »). Compte de démo, aucun invité.
+# Changements du compte (ils ne préviennent personne) :
+# - Twake Visio : la salle « pour une date ultérieure » créée par la prise (salle permanente, sans nom ni participant ;
+#   chaque réunion instantanée en crée une aussi). L'interface ne la supprime pas : elle est supprimée après la série par
+#   l'API de Visio (DELETE /api/v1.0/rooms/<id>/, compte de démo), puis la liste des salles est relue (voir le rapport
+#   de la série) ;
+# - Twake Calendar : le rendez-vous « Démo Academy » / « Academy demo » (Mon calendrier, créneau proposé par défaut,
+#   sans participant), avec sa visioconférence, créé puis supprimé (changements) et contrôlé absent.
+# Le lien de la réunion n'apparaît jamais en clair (masques). Libellés relevés le 2026-11-28 sur le compte de démo.
+# Visio suit sa propre langue (réunion › Paramètres › Général › Langue de l'application) ; Twake Calendar suit la langue
+# du compte, que la prise anglaise bascule puis remet.
+id: visio/planifier-reunion
+url: https://mmaudet-visio.twake.linagora.com/
+titre: { fr: Planifier une réunion, en: Schedule a meeting }
+page: { fr: /fr/modules/visio/planifier-reunion/, en: /en/modules/visio/planifier-reunion/ }
+apercu: lien
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+masques:
+  # Lien de la réunion : le bouton qui le porte, dans la fenêtre « Vos informations de connexion » (cadre de Visio).
+  # Dans l'agenda, le lien n'est jamais écrit en clair (bouton « Rejoindre la visioconférence » et icône de copie).
+  - { css: 'button[aria-label="Copier les informations"], button[aria-label="Copy information"]' }
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: creer
+    titre: { fr: Créez une réunion, en: Create a meeting }
+    voix:
+      fr: Sur l'accueil de Twake Visio, cliquez sur Créer une réunion.
+      en: On the Twake Visio home page, click Create a meeting.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    duree: 3
+  - id: plus-tard
+    titre: { fr: Pour une date ultérieure, en: For a later date }
+    voix:
+      fr: Choisissez Créer une réunion pour une date ultérieure.
+      en: Choose Create a meeting for a later date.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Créer une réunion pour une date ultérieure, en: Create a meeting for a later date } }
+    duree: 3
+  - id: lien
+    titre: { fr: Copiez le lien, en: Copy the link }
+    voix:
+      fr: La fenêtre Vos informations de connexion affiche le lien de la réunion. Cliquez dessus pour le copier, puis envoyez-le à vos invités.
+      en: A window shows your connection details, with the meeting link. Click it to copy it, then send it to your guests.
+    action: montrer
+    cible: { role: button, name: { fr: Copier les informations, en: Copy information } }
+    delai: 30
+    duree: 4
+  - id: permanente
+    titre: { fr: Copiez le lien, en: Copy the link }
+    suite: true
+    voix:
+      fr: Vos invités entrent sans se connecter, et cette réunion est permanente.
+      en: Your guests join without signing in, and this meeting is permanent.
+    action: montrer
+    cible: { texte: { fr: Cette réunion est permanente et peut être réutilisée., en: This meeting is permanent and can be reused. }, exact: false }
+    duree: 3
+  - id: fermer-fenetre
+    titre: { fr: Copiez le lien, en: Copy the link }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  - id: agenda
+    titre: { fr: Depuis l’agenda, en: From the calendar }
+    voix:
+      fr: Vous pouvez aussi ajouter la visioconférence à un rendez-vous de Twake Calendar.
+      en: You can also add the video meeting to a Twake Calendar event.
+    zoom: false
+    action: aller
+    url: https://calendar-ng.linagora.com/calendar
+    duree: 4
+  - id: nouveau
+    titre: { fr: Créez le rendez-vous, en: Create the event }
+    voix:
+      fr: Cliquez sur Créer, saisissez le titre,
+      en: Click Create, enter the title,
+    action: cliquer
+    cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
+    delai: 30
+    duree: 2
+  - id: titre
+    titre: { fr: Créez le rendez-vous, en: Create the event }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Titre, en: Title }, dans: { role: dialog } }
+    texte: { fr: Démo Academy, en: Academy demo }
+    duree: 2
+  - id: plus-options
+    titre: { fr: Créez le rendez-vous, en: Create the event }
+    suite: true
+    voix:
+      fr: puis cliquez sur Plus d'options pour afficher le formulaire complet.
+      en: then click More options to show the full form.
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'options, en: More options }, dans: { role: dialog } }
+    duree: 3
+  - id: ajouter-visio
+    titre: { fr: Ajoutez la visioconférence, en: Add the video meeting }
+    voix:
+      fr: Sur la ligne Visioconférence, cliquez sur Ajouter une visioconférence.
+      en: On the Video meeting line, click Add Visio conference.
+    action: cliquer
+    cible: { role: button, name: { fr: Ajouter une visioconférence, en: Add Visio conference }, exact: false, dans: { role: dialog } }
+    duree: 3
+  - id: visio-ajoutee
+    titre: { fr: La visioconférence est ajoutée, en: The video meeting is added }
+    voix:
+      fr: La ligne propose maintenant Rejoindre la visioconférence, la copie du lien, et la croix pour la retirer.
+      en: The line now offers Join Visio conference, a copy link icon, and a cross to remove it.
+    action: montrer
+    cible: { role: button, name: { fr: Rejoindre la visioconférence, en: Join Visio conference }, exact: false, dans: { role: dialog } }
+    duree: 4
+  - id: enregistrer
+    titre: { fr: Enregistrez, en: Save }
+    voix:
+      fr: Ajoutez vos participants si besoin, puis cliquez sur Enregistrer.
+      en: Add your participants if needed, then click Save.
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Enregistrer, en: Save }, dans: { role: dialog } }
+    duree: 3
+  - id: ouvrir
+    titre: { fr: Rejoignez depuis l’agenda, en: Join from the calendar }
+    voix:
+      fr: Dans l'agenda, le rendez-vous propose Rejoindre la visioconférence et Copier le lien de la réunion.
+      en: In the calendar, the event offers Join the video conference and Copy meeting link.
+    action: cliquer
+    cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
+    delai: 20
+    duree: 2
+  - id: rejoindre
+    titre: { fr: Rejoignez depuis l’agenda, en: Join from the calendar }
+    suite: true
+    action: montrer
+    cible: { role: button, name: { fr: Rejoindre la visioconférence, en: Join the video conference }, exact: false }
+    delai: 15
+    duree: 4
+remise_en_etat:
+  # Fenêtre de création restée ouverte : Annuler, puis « Abandonner » (rien n'est enregistré).
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog, name: { fr: Créer, en: Create } } }
+    si: { role: dialog, name: { fr: Créer, en: Create } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Abandonner, en: Discard } }
+    si: { role: button, name: { fr: Abandonner, en: Discard } }
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { role: dialog, name: { fr: Créer, en: Create } }
+    absent: true
+# Le rendez-vous de la prise : ouvert dans l'agenda puis supprimé ; contrôle en lecture seule, page rechargée.
+changements:
+  - nom: { fr: le rendez-vous « Démo Academy », en: the “Academy demo” event }
+    defaire:
+      - { action: aller, url: https://calendar-ng.linagora.com/calendar }
+      - action: attendre
+        cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
+        delai: 30
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
+        si: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+        si: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: 'button:has-text("Supprimer"), button:has-text("Delete")', dans: { css: '[role="dialog"], [role="alertdialog"]' }, index: -1 }
+        si: { css: '[role="dialog"], [role="alertdialog"]' }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - { action: aller, url: https://calendar-ng.linagora.com/calendar }
+      - action: attendre
+        cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
+        delai: 30
+      - { action: attendre, secondes: 4 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
+        absent: true
+      # Retour à Twake Visio : avant la prise, la préparation part de son accueil.
+      - { action: aller }

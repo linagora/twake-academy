@@ -1,0 +1,171 @@
+# Notes › Créer une note : dans le dossier de démo du Drive (« Démo Academy » / « Academy demo », donnees/drive-dossier-
+# demo.md), Créer › Note, titre « Démo Academy » / « Academy demo », contenu de démo (donnees/notes-demo.md), retour au
+# dossier. La note de démo existante (même titre) reste : la nouvelle s'appelle « Démo Academy (2) » dans le Drive.
+# Changement du compte (il ne prévient personne) : la note de la prise, mise à la corbeille puis supprimée définitivement
+# (changements). Contrôle en lecture seule, avant et après la prise : dans le dossier de démo, aucune note autre que la
+# note de démo ; dans la corbeille, aucune note.
+# Le titre est envoyé au serveur à chaque frappe : tapé d'un trait, sa dernière lettre peut se perdre ; elle est tapée
+# à part, après une pause. Drive et Notes suivent la langue du compte : la prise anglaise la bascule puis la remet.
+# Libellés relevés le 2026-11-28 sur le compte de démo.
+id: notes/creer-une-note
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Créer une note, en: Create a note }
+page: { fr: /fr/modules/notes/creer-une-note/, en: /en/modules/notes/creer-une-note/ }
+apercu: contenu
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+masques: []
+preparation:
+  - action: attendre
+    cible: { css: 'tbody tr', index: 0 }
+    delai: 60
+  - { action: attendre, secondes: 3 }
+etapes:
+  - id: creer
+    titre: { fr: Ouvrez le menu Créer, en: Open the Create menu }
+    voix:
+      fr: Dans Twake Drive, ouvrez le dossier où ranger la note, puis cliquez sur Créer.
+      en: In Twake Drive, open the folder where the note should go, then click Create.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer, en: Create } }
+    duree: 4
+  - id: note
+    titre: { fr: Choisissez Note, en: Choose Note }
+    voix:
+      fr: Choisissez Note. La nouvelle note s'ouvre dans Twake Notes.
+      en: Choose Note. The new note opens in Twake Notes.
+    action: cliquer
+    cible: { role: menuitem, name: Note }
+    duree: 3
+  - id: titre
+    titre: { fr: Saisissez le titre, en: Enter the title }
+    voix:
+      fr: Cliquez sur Écrivez votre titre, puis saisissez le titre de la note.
+      en: Click Write your title, then type the title of the note.
+    zoom: false
+    action: saisir
+    cible: { css: { fr: 'textarea[placeholder="Écrivez votre titre"]', en: 'textarea[placeholder="Write your title"]' } }
+    texte: { fr: Démo Academ, en: Academy dem }
+    delai: 40
+    duree: 3
+  - id: titre-fin
+    titre: { fr: Saisissez le titre, en: Enter the title }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 2
+  - id: titre-lettre-fr
+    langues: [fr]
+    titre: Saisissez le titre
+    suite: true
+    zoom: false
+    action: touche
+    touche: y
+    duree: 1
+  - id: titre-lettre-en
+    langues: [en]
+    titre: Enter the title
+    suite: true
+    zoom: false
+    action: touche
+    touche: o
+    duree: 1
+  - id: contenu
+    titre: { fr: Rédigez la note, en: Write the note }
+    voix:
+      fr: Rédigez votre note sous le titre. Pour aller vite, commencez une ligne par deux signes dièse pour un titre de section, ou par un tiret pour une liste.
+      en: Write your note below the title. To go faster, start a line with two hash signs for a section heading, or with a dash for a bulleted list.
+    zoom: false
+    action: saisir
+    cible: { css: .ProseMirror }
+    texte:
+      fr: "## Atelier de lancement du projet Horizon\n- Présenter les objectifs\nRépartir les équipes\nFixer les prochaines étapes\n\nProchaine réunion : jeudi à 10 h."
+      en: "## Horizon project kick-off workshop\n- Present the objectives\nSplit the teams\nSet the next steps\n\nNext meeting: Thursday at 10 am."
+    duree: 4
+  - id: a-jour
+    titre: { fr: Rien à enregistrer, en: Nothing to save }
+    voix:
+      fr: Il n'y a rien à enregistrer. La note est sauvegardée automatiquement, et À jour s'affiche en bas à droite.
+      en: There is nothing to save. The note is saved automatically, and Up to date shows at the bottom right.
+    action: montrer
+    cible: { texte: { fr: À jour, en: Up to date } }
+    delai: 20
+    duree: 4
+  - id: retour
+    titre: { fr: Revenez au dossier, en: Go back to the folder }
+    voix:
+      fr: Revenez au dossier avec la flèche, en haut à gauche.
+      en: Go back to the folder with the arrow, at the top left.
+    action: cliquer
+    cible: { css: 'article a[href^="https://links.mycozy.cloud/"]', index: 0 }
+    duree: 3
+  - id: dossier
+    titre: { fr: La note est rangée, en: The note is filed }
+    voix:
+      fr: La note est rangée dans le dossier, avec les autres documents.
+      en: The note is filed in the folder, with the other documents.
+    action: montrer
+    cible: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"]))', index: 0 }
+    delai: 40
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 2 }
+changements:
+  # La note de la prise : toute note du dossier de démo autre que la note de démo (aucune avant la prise, contrôlé), mise
+  # à la corbeille par le menu de sa ligne, puis supprimée définitivement depuis la corbeille (aucune note n'y était avant
+  # la prise, contrôlé).
+  - nom: { fr: la note « Démo Academy » de la prise, en: the “Academy demo” note of the take }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { css: 'tbody tr', index: 0 }
+        delai: 60
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"])) button', index: 0 }
+        si: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"])) button', index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 4 }
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/#/trash' }
+      - { action: attendre, secondes: 8 }
+      - action: cliquer
+        cible: { css: 'tbody tr:has(a[href*="/#/n/"]) button', index: 0 }
+        si: { css: 'tbody tr:has(a[href*="/#/n/"]) button', index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer définitivement, en: Delete permanently } }
+        si: { role: menuitem, name: { fr: Supprimer définitivement, en: Delete permanently } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: '[role="dialog"] button:has-text("Supprimer"), [role="dialog"] button:has-text("Delete")', index: 0 }
+        si: { role: dialog }
+      - { action: attendre, secondes: 5 }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { css: 'tbody tr', index: 0 }
+        delai: 60
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: 'tbody tr:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])', en: 'tbody tr:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"])' } }
+      - action: verifier
+        cible: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"]))', index: 0 }
+        absent: true
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/#/trash' }
+      - { action: attendre, secondes: 8 }
+      - action: verifier
+        cible: { css: 'tbody tr:has(a[href*="/#/n/"])', index: 0 }
+        absent: true
+      - { action: aller }

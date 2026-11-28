@@ -21,3 +21,19 @@ Pour chaque série (FR puis EN) :
 5. Remise en état : fermer les fenêtres ouvertes, **Mettre fin à la réunion pour tous les utilisateurs**, langue
    remise en anglais, salle supprimée (**Paramètres › Supprimer une salle** / **Settings › Delete Room**), puis absence
    de la salle vérifiée dans la liste.
+
+## Compte de démo
+
+Vidéos du 2026-11-28 (`scenarios/bigbluebutton/premiers-pas.yml`, `scenarios/bigbluebutton/animer-un-webinar.yml`) :
+
+- Compte Greenlight du compte de démo créé à sa première connexion (consentement « BbB » accepté par
+  `STUDIO_COMPTE=demo npm run login`), avec sa salle par défaut « twake academy's Room » (nom venu de l'annuaire, en
+  lecture seule dans Greenlight) : jamais renommée. « Premiers pas » y tient sa réunion, terminée pour tous à la fin.
+- Langue de Greenlight : « English » à la création ; passée en « Français » pour les prises françaises, en « English »
+  pour les anglaises (**Profil › Langue › Mettre à jour**), puis remise en « Français » à la fin des séries. La réunion
+  (client HTML5, même hôte) s'affiche dans la même langue. Le garde-fou de langue reconnaît les deux (`lib/langue.mjs`).
+- Présentation du webinar : les PDF « Présentation du projet Horizon.pdf » / « Horizon project presentation.pdf »
+  (ci-dessus), posés hors dépôt dans `studio/out/bigbluebutton/`, déposés par le geste `deposer`.
+- Le webinar crée la salle « Démo Academy » / « Academy demo », la supprime (**Paramètres › Supprimer une salle**) et
+  contrôle son absence ; les deux scénarios contrôlent qu'aucun enregistrement n'existe (onglet **Enregistrements**,
+  « Vous n'avez pas encore d'enregistrements! »). **Commencer l'enregistrement** n'est jamais cliqué.

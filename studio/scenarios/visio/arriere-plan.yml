@@ -1,7 +1,8 @@
-# Visio › Flouter ou remplacer son arrière-plan : réunion instantanée (éphémère, Michel seul) avec la webcam factice
-# (donnees/visio-camera.md). Le flou léger est activé puis retiré par la remise en état, qui vérifie que les deux boutons
-# de flou sont de nouveau proposés : l'état du flou est gardé par le navigateur du studio d'une réunion à l'autre.
-# Aucune image personnelle n'est ajoutée ; les suggestions sont seulement montrées. Libellés relevés le 2026-11-28.
+# Visio › Flouter ou remplacer son arrière-plan : réunion instantanée (éphémère, le compte seul) avec la webcam factice
+# (donnees/visio-camera.md). Le flou léger est activé, le panneau refermé, puis la remise en état rouvre le panneau, retire
+# le flou et vérifie que les deux boutons de flou sont de nouveau proposés : l'état du flou est gardé par le navigateur du
+# studio d'une réunion à l'autre. Aucune image personnelle n'est ajoutée ; les suggestions sont seulement montrées.
+# Libellés relevés le 2026-11-28 (compte de Michel, puis compte de démo en français).
 # Visio suit sa propre langue (réunion › Paramètres › Général › Langue de l'application), pas celle du compte : la passer
 # en anglais avant la prise anglaise, puis la remettre en français.
 id: visio/arriere-plan
@@ -67,19 +68,37 @@ etapes:
         - { role: button, name: { fr: Sélectionnez une image à utiliser comme arrière-plan, en: Select an image file to use as a personal background } }
         - { role: button, name: { fr: "Remplacer votre arrière plan : Comptoir de café", en: "Replace your background: Coffee counter" } }
     duree: 4
+  - id: fermer
+    titre: { fr: Fermez le panneau, en: Close the panel }
+    voix:
+      fr: Fermez le panneau avec la croix. Le flou reste actif pour vos prochaines réunions, dans ce navigateur.
+      en: Close the panel with the cross. The blur stays on for your next meetings, in this browser.
+    action: cliquer
+    cible: { role: button, name: { fr: Masquer les effets (Échap), en: Hide Backgrounds and Effects (Escape) } }
+    duree: 4
 remise_en_etat:
-  # Le bouton du flou choisi change de nom une fois actif : on retire le flou, puis on vérifie que les deux boutons
-  # d'activation sont de nouveau là.
+  # Le panneau est fermé à la fin de la prise (ou ouvert si elle s'est arrêtée avant) : Échap le referme, puis il est
+  # rouvert pour retirer le flou. Le bouton du flou choisi change de nom une fois actif : on le désactive, puis on vérifie
+  # que les deux boutons d'activation sont de nouveau là.
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Plus d'options, en: More Options } }
+    si: { role: button, name: { fr: Plus d'options, en: More Options } }
+  - action: cliquer
+    cible: { role: menuitem, name: { fr: Arrière-plans et effets, en: Backgrounds and Effects } }
+    si: { role: menuitem, name: { fr: Arrière-plans et effets, en: Backgrounds and Effects } }
+  - { action: attendre, secondes: 2 }
   - action: cliquer
     cible: { role: button, name: { fr: Désactiver le flou, en: Disable blur } }
     si: { role: button, name: { fr: Désactiver le flou, en: Disable blur } }
   - { action: attendre, secondes: 2 }
   - action: verifier
     cible: { role: button, name: { fr: Flouter l'arrière-plan, en: Slightly blur your background } }
-    si: { role: button, name: { fr: Masquer les effets (Échap), en: Hide Backgrounds and Effects (Escape) } }
+    si: { role: button, name: { fr: Plus d'options, en: More Options } }
   - action: verifier
     cible: { role: button, name: { fr: Flouter encore plus l'arrière-plan, en: Blur your background } }
-    si: { role: button, name: { fr: Masquer les effets (Échap), en: Hide Backgrounds and Effects (Escape) } }
+    si: { role: button, name: { fr: Plus d'options, en: More Options } }
   - action: cliquer
     cible: { role: button, name: { fr: Quitter, en: Leave } }
     si: { role: button, name: { fr: Quitter, en: Leave } }

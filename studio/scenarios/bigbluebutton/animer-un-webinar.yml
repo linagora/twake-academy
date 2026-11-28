@@ -1,0 +1,305 @@
+# BigBlueButton › Animer un webinar avec sous-groupes : salle « Démo Academy » / « Academy demo » créée dans Greenlight
+# (compte de démo), présentation de démo déposée (PDF de « Présentation du projet Horizon » du dossier de démo du Drive,
+# donnees/bigbluebutton-salle-demo.md), réunion où le compte est seul (écoute seule, webcam factice : donnees/visio-
+# camera.md), salles pour les groupes de travail créées avec le libre choix des participants, puis réunion terminée pour
+# tous (ce qui ferme aussi les sous-groupes). Personne n'est invité ; le lien de la salle est seulement montré.
+# « Commencer l'enregistrement » n'est jamais cliqué. La salle par défaut du compte (« twake academy's Room ») n'est pas
+# touchée.
+# Changements du compte : la salle « Démo Academy » (supprimée par Paramètres › Supprimer une salle, puis contrôlée
+# absente) ; aucun enregistrement (contrôlé dans l'onglet Enregistrements).
+# Greenlight a sa propre langue (profil Greenlight › Langue) : la régler en français pour la série française, en anglais
+# pour la série anglaise, puis la remettre en français. Libellés relevés le 2026-11-28 (compte de démo en français,
+# compte de Michel en anglais).
+id: bigbluebutton/animer-un-webinar
+url: https://bbb.linagora.com/rooms
+titre: { fr: Animer un webinar avec sous-groupes, en: Run a webinar with breakout rooms }
+page: { fr: /fr/modules/bigbluebutton/animer-un-webinar/, en: /en/modules/bigbluebutton/animer-un-webinar/ }
+apercu: sous-groupes
+camera_factice: out/camera/webcam-visio.mjpeg
+masques:
+  # Liste « Caméra » de la fenêtre de la webcam : elle affiche le chemin local du fichier de la webcam factice.
+  - { css: '#setCam' }
+  # Fenêtre « Détails de la session » : elle affiche le lien de la salle.
+  - { role: dialog, name: { fr: Détails de la session, en: Session details } }
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: S'identifier, en: Sign in } }
+    si: { role: button, name: { fr: S'identifier, en: Sign in } }
+  - action: attendre
+    cible: { role: button, name: { fr: + Nouvelle salle, en: + New Room } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: nouvelle-salle
+    titre: { fr: Créez la salle, en: Create the room }
+    voix:
+      fr: Pour créer la salle du webinar, cliquez sur Nouvelle salle,
+      en: To create the webinar room, click New Room,
+    action: cliquer
+    cible: { role: button, name: { fr: + Nouvelle salle, en: + New Room } }
+    duree: 3
+  - id: nom
+    titre: { fr: Créez la salle, en: Create the room }
+    suite: true
+    voix:
+      fr: saisissez le nom de la salle,
+      en: type the room name,
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Nom de la salle, en: Room Name } }
+    texte: { fr: Démo Academy, en: Academy demo }
+    duree: 2
+  - id: creer-salle
+    titre: { fr: Créez la salle, en: Create the room }
+    suite: true
+    voix:
+      fr: puis cliquez sur Créer une salle. La page de la salle s'ouvre.
+      en: then click Create Room. The room page opens.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer une salle, en: Create Room } }
+    duree: 3
+  - id: documents
+    titre: { fr: Chargez la présentation, en: Upload your slides }
+    voix:
+      fr: Dans l'onglet Documents, déposez votre présentation. Elle s'affichera dès l'ouverture de la réunion.
+      en: In the Presentation tab, upload your slides. They will be shown as soon as the meeting opens.
+    action: cliquer
+    cible: { role: tab, name: { fr: Documents, en: Presentation } }
+    delai: 20
+    duree: 2
+  - id: deposer
+    titre: { fr: Chargez la présentation, en: Upload your slides }
+    suite: true
+    action: deposer
+    cible: { css: 'label.presentation-upload' }
+    fichier: { fr: out/bigbluebutton/Présentation du projet Horizon.pdf, en: out/bigbluebutton/Horizon project presentation.pdf }
+    duree: 2
+  - id: presentation
+    titre: { fr: Chargez la présentation, en: Upload your slides }
+    suite: true
+    action: montrer
+    cible: { texte: { fr: Présentation du projet Horizon.pdf, en: Horizon project presentation.pdf }, exact: false, index: 0 }
+    delai: 30
+    duree: 3
+  - id: lien
+    titre: { fr: Invitez les participants, en: Invite participants }
+    voix:
+      fr: Pour inviter les participants, cliquez sur Copier. Envoyez le lien de la salle par mail ou dans un salon de discussion.
+      en: To invite participants, click Copy Join Link. Send the room link by email or in a chat room.
+    action: montrer
+    cible: { role: button, name: { fr: Copier, en: Copy Join Link } }
+    duree: 4
+  - id: demarrer
+    titre: { fr: Commencez la réunion, en: Start the meeting }
+    voix:
+      fr: À l'heure du webinar, cliquez sur Commencer la réunion.
+      en: When the webinar starts, click Start Meeting.
+    action: cliquer
+    cible: { role: button, name: { fr: Commencer la réunion, en: Start Meeting } }
+    duree: 3
+  - id: audio
+    titre: { fr: Rejoignez l’audio, en: Join the audio }
+    voix:
+      fr: Choisissez comment rejoindre l'audio. Parler et écouter, pour présenter au micro, ou Écoute seule.
+      en: Choose how to join the audio. Microphone, to present out loud, or Listen only.
+    action: montrer
+    cible: { role: button, name: { fr: Parler et écouter, en: Microphone } }
+    delai: 40
+    duree: 3
+  - id: ecoute
+    titre: { fr: Rejoignez l’audio, en: Join the audio }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Écoute seule, en: Listen only } }
+    duree: 2
+  # Fenêtre « Détails de la session » (lien de la salle), ouverte à l'entrée : refermée aussitôt, floutée entre-temps.
+  - id: details
+    titre: { fr: Rejoignez l’audio, en: Join the audio }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 2
+  - id: details-fermer
+    titre: { fr: Rejoignez l’audio, en: Join the audio }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-test="closeModal"]' }
+    si: { css: '[data-test="closeModal"]' }
+    duree: 1
+  - id: webcam
+    titre: { fr: Partagez votre webcam, en: Share your webcam }
+    voix:
+      fr: Cliquez sur le bouton de la caméra, vérifiez l'aperçu, puis cliquez sur Démarrer le partage.
+      en: Click the camera button, check the preview, then click Start sharing.
+    action: cliquer
+    cible: { css: '[data-test="joinVideo"]' }
+    delai: 30
+    duree: 3
+  - id: partage
+    titre: { fr: Partagez votre webcam, en: Share your webcam }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Démarrer le partage, en: Start sharing } }
+    delai: 20
+    duree: 2
+  - id: presentation-webcam
+    titre: { fr: Partagez votre webcam, en: Share your webcam }
+    suite: true
+    voix:
+      fr: Votre présentation est au centre, votre webcam au-dessus.
+      en: Your presentation is in the center, your webcam above it.
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 4
+  - id: gerer
+    titre: { fr: Créez les groupes de travail, en: Create the breakout rooms }
+    voix:
+      fr: Pour lancer les ateliers, cliquez sur la roue dentée de la liste des utilisateurs, puis sur Créer des salles pour les groupes de travail.
+      en: To start the workshops, click the gear of the user list, then Create breakout rooms.
+    action: cliquer
+    cible: { css: '[data-test="manageUsers"]' }
+    duree: 3
+  - id: creer-groupes
+    titre: { fr: Créez les groupes de travail, en: Create the breakout rooms }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-test="createBreakoutRooms"]' }
+    duree: 3
+  - id: sous-groupes
+    titre: { fr: Répartissez les participants, en: Assign the participants }
+    voix:
+      fr: Choisissez le nombre de réunions et leur durée, puis répartissez les participants, ou laissez chacun choisir sa salle.
+      en: Choose the number of rooms and their duration, then assign participants, or let everyone choose their room.
+    action: montrer
+    cible: { role: combobox, name: { fr: Nombre de réunions, en: Number of rooms } }
+    delai: 20
+    duree: 4
+  - id: choisir
+    titre: { fr: Répartissez les participants, en: Assign the participants }
+    suite: true
+    action: cocher
+    cible: { role: checkbox, name: { fr: Autoriser les participants à choisir la salle de réunion privée qu'ils souhaitent rejoindre, en: Allow users to choose rooms } }
+    coche: true
+    duree: 2
+  - id: creer
+    titre: { fr: Répartissez les participants, en: Assign the participants }
+    suite: true
+    voix:
+      fr: Cliquez sur Créer.
+      en: Click Create.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer, en: Create }, dans: { role: dialog, name: { fr: Salles pour les groupes de travail, en: Breakout Rooms } } }
+    duree: 3
+  - id: salles
+    titre: { fr: Les groupes de travail sont ouverts, en: The breakout rooms are open }
+    voix:
+      fr: La rubrique Salles pour les groupes de travail apparaît dans la colonne de gauche, avec le temps restant.
+      en: The Breakout Rooms section appears in the left column, with the time remaining.
+    action: montrer
+    cible: { role: button, name: { fr: Salles pour les groupes de travail, en: Breakout Rooms } }
+    delai: 20
+    duree: 4
+  - id: fin
+    titre: { fr: Mettez fin au webinar, en: End the webinar }
+    voix:
+      fr: Pour clore le webinar, cliquez sur le bouton rouge, puis sur Mettre fin à la réunion pour tous les utilisateurs, et confirmez.
+      en: To close the webinar, click the red button, then End session for all, and confirm.
+    action: cliquer
+    cible: { css: '[data-test="leaveMeetingDropdown"]' }
+    duree: 3
+  - id: fin-tous
+    titre: { fr: Mettez fin au webinar, en: End the webinar }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-test="endMeetingButton"]' }
+    duree: 3
+  - id: fin-confirmer
+    titre: { fr: Mettez fin au webinar, en: End the webinar }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-test="confirmEndMeeting"]' }
+    duree: 3
+# Toujours jouée : fenêtres refermées, puis la réunion (et ses sous-groupes) terminée pour tous si elle est encore ouverte.
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - action: cliquer
+    cible: { css: '[data-test="closeModal"]' }
+    si: { css: '[data-test="closeModal"]' }
+    facultatif: true
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog } }
+    si: { role: dialog, name: { fr: Créer une nouvelle salle, en: Create New Room } }
+    facultatif: true
+  - action: cliquer
+    cible: { css: '[data-test="leaveMeetingDropdown"]' }
+    si: { css: '[data-test="leaveMeetingDropdown"]' }
+    facultatif: true
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { css: '[data-test="endMeetingButton"]' }
+    si: { css: '[data-test="endMeetingButton"]' }
+    facultatif: true
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { css: '[data-test="confirmEndMeeting"]' }
+    si: { css: '[data-test="confirmEndMeeting"]' }
+    facultatif: true
+  - { action: attendre, secondes: 5 }
+changements:
+  # La salle de la prise : supprimée par ses paramètres, puis contrôlée absente de la liste des salles.
+  - nom: { fr: la salle « Démo Academy », en: the “Academy demo” room }
+    defaire:
+      - { action: aller }
+      - action: cliquer
+        cible: { role: button, name: { fr: S'identifier, en: Sign in } }
+        si: { role: button, name: { fr: S'identifier, en: Sign in } }
+      - action: attendre
+        cible: { role: button, name: { fr: + Nouvelle salle, en: + New Room } }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { texte: { fr: Démo Academy, en: Academy demo }, index: 0 }
+        si: { texte: { fr: Démo Academy, en: Academy demo }, index: 0 }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: tab, name: { fr: Paramètres, en: Settings } }
+        si: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer une salle, en: Delete Room } }
+        si: { role: button, name: { fr: Supprimer une salle, en: Delete Room } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 4 }
+    controle:
+      - { action: aller }
+      - action: cliquer
+        cible: { role: button, name: { fr: S'identifier, en: Sign in } }
+        si: { role: button, name: { fr: S'identifier, en: Sign in } }
+      - action: attendre
+        cible: { role: button, name: { fr: + Nouvelle salle, en: + New Room } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { texte: { fr: Démo Academy, en: Academy demo }, exact: false, index: 0 }
+        absent: true
+  # Aucun enregistrement dans le compte, avant et après la prise (lecture seule : onglet Enregistrements de Greenlight).
+  - nom: { fr: un enregistrement BigBlueButton, en: a BigBlueButton recording }
+    controle:
+      - { action: aller }
+      - action: cliquer
+        cible: { role: button, name: { fr: S'identifier, en: Sign in } }
+        si: { role: button, name: { fr: S'identifier, en: Sign in } }
+      - action: cliquer
+        cible: { role: tab, name: { fr: Enregistrements, en: Recordings } }
+        delai: 40
+      - action: attendre
+        cible: { texte: { fr: Vous n'avez pas encore d'enregistrements, en: You don't have any recordings yet }, exact: false }
+        delai: 20
+      - { action: aller }
