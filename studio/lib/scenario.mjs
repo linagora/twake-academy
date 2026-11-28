@@ -11,7 +11,9 @@ export { LANGUES };
 // de même (même mot que dans les aperçus). aller : la page ouvre une adresse (par défaut celle du scénario, rechargée).
 // choisir : le curseur va sur une liste déroulante native (<select>) et y choisit l'option de ce libellé, sans ouvrir la
 // liste (elle s'afficherait hors de la page).
-const ACTIONS = ['cliquer', 'montrer', 'survoler', 'saisir', 'vider', 'cocher', 'choisir', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
+// deposer : clic sur un bouton ou une zone d'envoi de fichier ; la fenêtre de choix du système reçoit `fichier` (chemin
+// depuis studio/, un par langue possible) sans s'afficher.
+const ACTIONS = ['cliquer', 'montrer', 'survoler', 'saisir', 'vider', 'cocher', 'choisir', 'deposer', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
 // Gestes d'un contrôle de l'état du compte (changements[].controle) : il ne fait que regarder, il ne modifie rien.
 const ACTIONS_CONTROLE = ['cliquer', 'montrer', 'survoler', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
 const JMAP_LECTURE = /\/(get|query|changes|queryChanges)$/;
@@ -59,6 +61,8 @@ function etape(e, chemin, erreurs, filmee, anime) {
 		return;
 	}
 	if (!ACTIONS.includes(e.action)) return erreurs.push(`${chemin}.action : ${ACTIONS.join(', ')} attendu`);
+	// langues : geste (ou étape) joué dans ces langues seulement ; ailleurs, localiser le retire.
+	if (e.langues !== undefined && !(Array.isArray(e.langues) && e.langues.length && e.langues.every((l) => LANGUES.includes(l)))) erreurs.push(`${chemin}.langues : liste parmi ${LANGUES.join(', ')} attendue`);
 	// si : geste joué seulement si cette cible est visible (remise en état qui dépend de l'écran où la prise s'est arrêtée).
 	if (e.si !== undefined) cible(e.si, `${chemin}.si`, erreurs);
 	// delai : attente maximale de la cible, en secondes (une génération par l'IA dépasse l'attente ordinaire).
@@ -88,6 +92,7 @@ function etape(e, chemin, erreurs, filmee, anime) {
 	if (e.action === 'verifier' && e.absent !== undefined && typeof e.absent !== 'boolean') erreurs.push(`${chemin}.absent : true ou false attendu`);
 	if (e.action === 'cocher' && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
 	if (e.action === 'choisir') texte(e.option, `${chemin}.option`, erreurs);
+	if (e.action === 'deposer') parLangue(e.fichier, `${chemin}.fichier`, (v, c) => (typeof v === 'string' && v.trim() && !v.startsWith('/')) || erreurs.push(`${c} : chemin de fichier depuis studio/ attendu`));
 }
 
 function liste(value, chemin, erreurs, filmee, obligatoire, anime) {
@@ -240,6 +245,9 @@ export function parseScenario(source) {
 	}
 	// camera_factice : vidéo MJPEG ou Y4M (chemin depuis studio/) jouée par Chromium à la place d'une webcam.
 	if (s.camera_factice !== undefined && !(typeof s.camera_factice === 'string' && /\.(mjpeg|y4m)$/.test(s.camera_factice))) erreurs.push('camera_factice : fichier .mjpeg ou .y4m attendu');
+	// micro_factice : son WAV (chemin depuis studio/, un par langue possible) lu en boucle par Chromium à la place d'un micro,
+	// pour une transcription de démonstration (Visio).
+	if (s.micro_factice !== undefined) parLangue(s.micro_factice, 'micro_factice', (v, c) => (typeof v === 'string' && /\.wav$/.test(v)) || erreurs.push(`${c} : fichier .wav attendu`));
 	// Un par langue ({ fr, en }) quand les prises diffèrent (démonstration enregistrée deux fois).
 	if (s.apercu !== undefined) parLangue(s.apercu, 'apercu', (v, c) => ids.includes(v) || erreurs.push(`${c} : identifiant d'étape attendu (« ${v} » inconnu)`));
 	const remise = liste(s.remise_en_etat, 'remise_en_etat', erreurs, false, !sansTournage);
@@ -272,9 +280,12 @@ export function parseScenario(source) {
 	};
 }
 
-/** Remplace récursivement chaque objet { fr, en } par sa valeur dans `locale`. */
+/**
+ * Remplace récursivement chaque objet { fr, en } par sa valeur dans `locale`. Un élément de liste qui porte `langues`
+ * (étape propre à une langue) est retiré des autres langues.
+ */
 export function localiser(value, locale) {
-	if (Array.isArray(value)) return value.map((v) => localiser(v, locale));
+	if (Array.isArray(value)) return value.filter((v) => !Array.isArray(v?.langues) || v.langues.includes(locale)).map((v) => localiser(v, locale));
 	if (value && typeof value === 'object') {
 		const keys = Object.keys(value);
 		if (keys.length && keys.every((k) => LANGUES.includes(k))) return value[locale];

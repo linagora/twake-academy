@@ -184,6 +184,45 @@ test('choisir prend l’option d’une liste déroulante native par son libellé
 	}
 });
 
+test('deposer envoie le fichier par la fenêtre de choix, sans l’afficher', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	await page.evaluate(() => {
+		const zone = document.createElement('label');
+		zone.textContent = 'Cliquez pour téléverser';
+		zone.innerHTML += '<input type="file" id="envoi" style="display:none">';
+		zone.querySelector('input').addEventListener('change', (e) => (document.body.dataset.fichier = e.target.files[0]?.name));
+		document.querySelector('main').prepend(zone);
+	});
+	s.etapes = [{ id: 'envoi', titre: 'Envoi', duree: 1, action: 'deposer', cible: { texte: 'Cliquez pour téléverser' }, fichier: 'test/fixtures/app.html' }];
+	s.remise_en_etat = [];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.fichier), 'app.html');
+	} finally {
+		await context.close();
+	}
+});
+
+test('une cible coupée par le bas d’un panneau qui défile y est amenée avant le clic', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	await page.evaluate(() => {
+		const panneau = document.createElement('aside');
+		panneau.style.cssText = 'position:fixed;top:100px;right:0;width:300px;height:300px;overflow-y:auto;background:#eee';
+		panneau.innerHTML = '<div style="height:270px">Réglages</div><button style="height:60px" onclick="document.body.dataset.lance = 1">Commencer</button><div style="height:20px"></div>';
+		document.body.append(panneau);
+	});
+	s.etapes = [{ id: 'commencer', titre: 'Commencer', duree: 1, action: 'cliquer', cible: { role: 'button', name: 'Commencer' } }];
+	s.remise_en_etat = [];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.lance), '1');
+	} finally {
+		await context.close();
+	}
+});
+
 test('capture.apres photographie l’écran une fois l’action faite', async () => {
 	const prendre = async (apres) => {
 		const { context, page } = await ouvrir();

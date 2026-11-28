@@ -63,7 +63,14 @@ const initScript = `${calque};\n${retraitScript(localiser(scenario.retirer, loca
 // Webcam factice (Visio) : Chromium lit la vidéo du scénario à la place d'une caméra et accepte l'accès sans demander.
 const camera = scenario.camera_factice ? join(STUDIO_DIR, scenario.camera_factice) : null;
 if (camera && !existsSync(camera)) throw new Error(`Webcam factice introuvable : ${camera} (voir donnees/visio-camera.md)`);
-const argsExtra = camera ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${camera}`] : [];
+// Micro factice (transcription de démonstration) : Chromium lit ce son en boucle à la place d'un micro.
+const micro = scenario.micro_factice ? join(STUDIO_DIR, localiser(scenario.micro_factice, locale)) : null;
+if (micro && !existsSync(micro)) throw new Error(`Micro factice introuvable : ${micro} (voir donnees/visio-compte-rendu-demo.md)`);
+const argsExtra = [
+	...(camera || micro ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] : []),
+	...(camera ? [`--use-file-for-fake-video-capture=${camera}`] : []),
+	...(micro ? [`--use-file-for-fake-audio-capture=${micro}`] : []),
+];
 const { context, page } = await openBrowser({ url: seulementVerifier ? reglageLangue.url : adresse, mode: 'tournage', locale, initScript, argsExtra }).catch(fermerEcranSiEchec(xvfb));
 // Session JMAP relevée dès les premières requêtes de l'application : le contrôle de l'état de départ peut lire le compte.
 const jmap = suivreJmap(page);

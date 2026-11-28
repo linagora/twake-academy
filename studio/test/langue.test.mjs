@@ -131,6 +131,16 @@ test('verifierLangue : un verdict tenu sur deux relevés, LangueIncorrecte sinon
 	assert.equal((await verifierLangue(muet, { voulue: 'fr', attente: 30, pause: 5 })).ok, null);
 });
 
+test('BigBlueButton : les libellés de Greenlight et de la réunion disent la langue, en français comme en anglais', async () => {
+	const bbb = (visibles, url = 'https://bbb.linagora.com/rooms') => pageFactice(() => [{ url, lang: () => '', visibles: () => visibles }]);
+	assert.equal((await verifierLangue(bbb(['tab:Salles', 'tab:Enregistrements', 'button:+ Nouvelle salle']), { voulue: 'fr', attente: 2000, pause: 5 })).ok, true);
+	await assert.rejects(verifierLangue(bbb(['tab:Rooms', 'button:+ New Room']), { voulue: 'fr', attente: 2000, pause: 5 }), (e) => e instanceof LangueIncorrecte && /BigBlueButton affiche anglais .*profil Greenlight › Langue/.test(e.message));
+	// Page d'une salle, puis réunion (client HTML5, même hôte).
+	assert.equal((await verifierLangue(bbb(['button:Commencer la réunion'], 'https://bbb.linagora.com/rooms/abc-def-ghi'), { voulue: 'fr', attente: 2000, pause: 5 })).ok, true);
+	assert.equal((await verifierLangue(bbb(['button:Manage users', 'button:Send message'], 'https://bbb.linagora.com/html5client/'), { voulue: 'en', attente: 2000, pause: 5 })).ok, true);
+	await assert.rejects(verifierLangue(bbb(['button:Gérer les utilisateurs'], 'https://bbb.linagora.com/html5client/'), { voulue: 'en', attente: 2000, pause: 5 }), LangueIncorrecte);
+});
+
 test('verifierLangue avant le premier geste : un témoin qui s’affiche l’emporte sur un attribut lang provisoire', async () => {
 	// Interface pas encore rendue : attribut lang « fr » (provisoire), puis le bouton « Compose » apparaît.
 	const anglaisTardif = pageFactice((i) => [{ url: 'https://mail-ng.linagora.com/', lang: () => 'fr', visibles: () => (i >= 4 ? ['button:Compose'] : []) }]);

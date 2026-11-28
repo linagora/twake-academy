@@ -77,8 +77,23 @@ export const LANGUES_APPLICATIONS = [
 	{ nom: 'Grist (coquille)', hote: instance('grist'), lang: true, temoins: [] },
 	// Grist suit la langue du navigateur ; certains libellés restent en anglais dans l'interface française.
 	{ nom: 'Grist', hote: /^grist\.linagora\.com$/, lang: false, temoins: [lien('Tous les documents', 'All documents'), lien('Corbeille', 'Trash'), lien("Centre d'aide", 'Help Center'), bouton('Ajouter', 'Add new')] },
-	// Greenlight (portail BigBlueButton) n'a pas d'attribut lang ; libellés français pas encore relevés.
-	{ nom: 'BigBlueButton', hote: /^bbb\.linagora\.com$/, lang: false, propre: 'profil Greenlight › Langue', temoins: [{ en: { role: 'tab', name: 'Rooms' } }, { en: { role: 'tab', name: 'Recordings' } }] },
+	// Greenlight (portail BigBlueButton) n'a pas d'attribut lang : seuls les témoins comptent. Ses libellés suivent la langue
+	// du profil Greenlight ; ceux de la réunion (client HTML5, même hôte) suivent la même langue. Libellés français relevés
+	// le 2026-11-28 (profil en « Français »), anglais en « English ».
+	{
+		nom: 'BigBlueButton',
+		hote: /^bbb\.linagora\.com$/,
+		lang: false,
+		propre: 'profil Greenlight › Langue',
+		temoins: [
+			{ fr: { role: 'tab', name: 'Salles' }, en: { role: 'tab', name: 'Rooms' } },
+			{ fr: { role: 'tab', name: 'Enregistrements' }, en: { role: 'tab', name: 'Recordings' } },
+			bouton('+ Nouvelle salle', '+ New Room'),
+			bouton('Commencer la réunion', 'Start Meeting'),
+			bouton('Gérer les utilisateurs', 'Manage users'),
+			bouton('Envoyer le message', 'Send message'),
+		],
+	},
 	{ nom: 'Twake Notes', hote: instance('notes'), lang: true, temoins: [bouton('Ajouter une note', 'Add a note')] },
 	{ nom: 'Paramètres Twake', hote: instance('settings'), lang: true, temoins: [lien('Profil', 'Profile'), lien('Apparence', 'Appearance')] },
 ];

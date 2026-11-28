@@ -105,6 +105,36 @@ test('camera_factice : fichier .mjpeg ou .y4m', () => {
 	assert.ok(erreurs(valide.replace('masques:', 'camera_factice: webcam.mp4\nmasques:')).some((e) => e.includes('camera_factice')));
 });
 
+test('micro_factice : fichier .wav, un par langue possible', () => {
+	assert.deepEqual(erreurs(valide.replace('masques:', 'micro_factice: out/audio/reunion.wav\nmasques:')), []);
+	assert.deepEqual(erreurs(valide.replace('masques:', 'micro_factice: { fr: out/audio/fr.wav, en: out/audio/en.wav }\nmasques:')), []);
+	assert.ok(erreurs(valide.replace('masques:', 'micro_factice: reunion.mp3\nmasques:')).some((e) => e.startsWith('micro_factice')));
+	assert.ok(erreurs(valide.replace('masques:', 'micro_factice: { fr: out/audio/fr.wav, en: en.ogg }\nmasques:')).some((e) => e.startsWith('micro_factice.en')));
+});
+
+test('langues : une étape ou un geste propre à une langue disparaît des autres', () => {
+	const base = valide.replace('  - id: ecrire\n', '  - id: lancer\n    langues: [fr]\n    titre: Lancez\n    voix: Cliquez sur Commencer.\n    action: cliquer\n    cible: { role: button, name: Commencer }\n  - id: ecrire\n')
+		.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: cliquer, cible: { texte: Désactiver } }\n  - { action: touche, touche: Escape, langues: [en] }");
+	assert.deepEqual(erreurs(base), []);
+	const fr = localiser(parseScenario(base), 'fr');
+	const en = localiser(parseScenario(base), 'en');
+	assert.deepEqual(fr.etapes.map((e) => e.id), ['ouvrir', 'lancer', 'ecrire']);
+	assert.equal(fr.etapes[1].voix, 'Cliquez sur Commencer.');
+	assert.deepEqual(en.etapes.map((e) => e.id), ['ouvrir', 'ecrire']);
+	assert.equal(fr.remise_en_etat.length, 1);
+	assert.deepEqual(en.remise_en_etat.map((e) => e.action), ['cliquer', 'touche']);
+	assert.ok(erreurs(base.replace('langues: [fr]', 'langues: [de]')).some((e) => e.includes('etapes[1].langues')));
+	assert.ok(erreurs(base.replace('langues: [fr]', 'langues: []')).some((e) => e.includes('etapes[1].langues')));
+});
+
+test('deposer demande une cible et un fichier depuis studio/', () => {
+	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: deposer, cible: { texte: Téléverser }, fichier: { fr: out/fichier-fr.pdf, en: out/file-en.pdf } }");
+	assert.deepEqual(erreurs(base), []);
+	assert.equal(localiser(parseScenario(base), 'en').remise_en_etat[0].fichier, 'out/file-en.pdf');
+	assert.ok(erreurs(base.replace(', fichier: { fr: out/fichier-fr.pdf, en: out/file-en.pdf }', '')).some((e) => e.includes('fichier')));
+	assert.ok(erreurs(base.replace('out/fichier-fr.pdf', '/tmp/x.pdf')).some((e) => e.includes('fichier.fr')));
+});
+
 test('montrer demande une cible', () => {
 	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: montrer, cible: { role: navigation, name: Dossiers } }");
 	assert.deepEqual(erreurs(base), []);

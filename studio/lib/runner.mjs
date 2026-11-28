@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { ensureSession, naviguer } from './browser.mjs';
 import { choisir, decrire, localiserCible } from './cible.mjs';
-import { SCREEN } from './config.mjs';
+import { SCREEN, STUDIO_DIR } from './config.mjs';
 import { captureClip, centre, cursorPath, moveDuration, rectToBox } from './geometry.mjs';
 import { appelerJmap, garderEnvoi, garderReponseAutomatique, suivreJmap } from './jmap.mjs';
 import { localiser } from './scenario.mjs';
@@ -55,10 +55,17 @@ async function trouver(page, cible, timeout) {
 		element = choisir(visibles, cible);
 	}
 	// Cible plus bas dans une longue liste : on la fait défiler au centre de l'écran, pour que ce qui
-	// l'entoure reste visible (sans effet si elle est déjà entièrement à l'écran).
+	// l'entoure reste visible (sans effet si elle est déjà entièrement à l'écran). Cible coupée par le bord d'un panneau
+	// qui défile (bouton en bas d'un panneau latéral) : le panneau défile juste assez pour la montrer en entier.
 	await element.evaluate((el) => {
 		const r = el.getBoundingClientRect();
-		if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'center' });
+		if (r.top < 0 || r.bottom > innerHeight) return el.scrollIntoView({ block: 'center' });
+		for (let p = el.parentElement; p; p = p.parentElement) {
+			if (!/(auto|scroll)/.test(getComputedStyle(p).overflowY) || p.scrollHeight <= p.clientHeight) continue;
+			const c = p.getBoundingClientRect();
+			if (r.top < c.top || r.bottom > c.bottom) el.scrollIntoView({ block: 'nearest' });
+			return;
+		}
 	}).catch(() => {});
 	return { locator: element, box: await element.boundingBox() };
 }
@@ -160,6 +167,15 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			await trouve.locator.selectOption({ label: e.option }, { timeout });
 			break;
+		case 'deposer': {
+			// Envoi d'un fichier : clic sur le bouton ou la zone d'envoi ; la fenêtre de choix du système, interceptée, reçoit
+			// le fichier (chemin depuis studio/) sans s'afficher.
+			pos = await deplacer(page, pos, centre(trouve.box), fluide);
+			const fenetre = page.waitForEvent('filechooser', { timeout });
+			await page.mouse.click(pos.x, pos.y);
+			await (await fenetre).setFiles(join(STUDIO_DIR, e.fichier));
+			break;
+		}
 		case 'vider':
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			await page.mouse.click(pos.x, pos.y);
