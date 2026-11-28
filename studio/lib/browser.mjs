@@ -1,16 +1,75 @@
-// Chromium à profil persistant (la session SSO de Michel y reste) affiché sur l'écran virtuel.
+// Chromium à profil persistant (la session SSO du compte y reste) affiché sur l'écran virtuel.
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { DISPLAY, PROFILE_DIR, SCREEN, SESSION_FILE } from './config.mjs';
+import { COMPTE, DISPLAY, IDENTIFIANTS_FILE, PROFILE_DIR, SCREEN, SESSION_FILE } from './config.mjs';
 import { displayEnv } from './display.mjs';
 
+// Adresse sans sa requête : un retour OIDC y porte un code d'autorisation, qui ne doit pas s'afficher.
+const sansRequete = (url) => String(url).split('?')[0];
+
 export class SessionExpiree extends Error {
-	constructor(url) {
-		super(`Session expirée : la page a été redirigée vers ${url}. Relancez « npm run login » et reconnectez-vous.`);
+	constructor(url, detail) {
+		super(detail ? `Session expirée (${sansRequete(url)}) : ${detail}` : `Session expirée : la page a été redirigée vers ${sansRequete(url)}. Relancez « npm run login » et reconnectez-vous.`);
 	}
 }
+
+/** Formulaire de connexion de LINAGORA (LemonLDAP) : les applications y renvoient quand la session a expiré. */
+export const HOTE_SSO = 'sso.linagora.com';
+const hote = (url) => {
+	try {
+		return new URL(url).host;
+	} catch {
+		return '';
+	}
+};
+export const surLeSso = (url) => hote(url) === HOTE_SSO;
+/** Page « Continue to your account » de Synapse, entre le SSO et Twake Chat (chat-ng) : à chaque connexion. */
+export const surSynapse = (url) => hote(url) === 'matrix.linagora.com' && new URL(url).pathname.startsWith('/_synapse/client/');
+/** Page du parcours de connexion (SSO, confirmation de Synapse) : la reconnexion automatique sait la passer. */
+export const surLaConnexion = (url) => surLeSso(url) || surSynapse(url);
+
+/**
+ * Passe le parcours de connexion : remplit le formulaire du SSO (champs user et password), puis confirme la page de
+ * Synapse si elle suit. Les identifiants ne s'affichent jamais : ils sont retirés des messages d'erreur (Playwright
+ * y recopie parfois la commande et ses arguments).
+ */
+export async function seConnecter(page, { identifiant, mot_de_passe }, { timeout = 30000 } = {}) {
+	if (!identifiant || !mot_de_passe) throw new Error('Identifiants du compte incomplets (identifiant, mot_de_passe).');
+	const taire = (texte) => [identifiant, mot_de_passe].reduce((t, secret) => t.replaceAll(secret, '[secret]'), String(texte)).split('\n')[0];
+	try {
+		for (let etape = 0; etape < 4 && surLaConnexion(page.url()); etape++) {
+			if (surLeSso(page.url())) {
+				const utilisateur = page.locator('input[name="user"]');
+				await utilisateur.waitFor({ state: 'visible', timeout });
+				await utilisateur.fill(identifiant);
+				const motDePasse = page.locator('input[name="password"]');
+				await motDePasse.fill(mot_de_passe);
+				await motDePasse.press('Enter');
+				await page.waitForURL((u) => !surLeSso(u.href), { timeout, waitUntil: 'domcontentloaded' });
+			} else {
+				await page.getByRole('link', { name: 'Continue', exact: true }).click({ timeout });
+				await page.waitForURL((u) => !surSynapse(u.href), { timeout, waitUntil: 'domcontentloaded' });
+			}
+		}
+		if (surLaConnexion(page.url())) throw new Error(`toujours sur ${sansRequete(page.url())}`);
+	} catch (error) {
+		throw new Error(sansRequete(taire(error.message)));
+	}
+}
+
+/** Identifiants du compte actif (compte de démo), lus à chaque fois et jamais gardés. */
+export const lireIdentifiants = async () => JSON.parse(await readFile(IDENTIFIANTS_FILE, 'utf8'));
+
+/** Reconnexion du compte actif, puis session enregistrée. */
+async function reconnecterCompte(page) {
+	await seConnecter(page, await lireIdentifiants());
+	await saveSession(page.context());
+}
+
+/** Reconnexion automatique du compte actif quand une page tombe sur le SSO, ou null (compte de Michel : VNC). */
+export const RECONNEXION = IDENTIFIANTS_FILE ? reconnecterCompte : null;
 
 /** Les bulles de Chromium (« Traduire cette page ? », suggestions de saisie) apparaîtraient dans les captures et les vidéos. */
 async function couperBulles(profileDir) {
@@ -84,8 +143,11 @@ export async function saveSession(context, sessionFile = SESSION_FILE) {
 	await writeFile(sessionFile, JSON.stringify(cookies.filter((c) => c.expires === -1)), { mode: 0o600 });
 }
 
-/** Vérifie que l'application est restée sur son hôte (sinon : redirection vers le SSO). */
-export async function ensureSession(page, url, { timeout = 15000, essais = 3, pause = 1000 } = {}) {
+/**
+ * Vérifie que l'application est restée sur son hôte (sinon : redirection vers le SSO). Pour un compte à reconnexion
+ * automatique (compte de démo), une page tombée sur le SSO y est reconnectée ; SessionExpiree si cela échoue.
+ */
+export async function ensureSession(page, url, { timeout = 15000, essais = 3, pause = 1000, reconnexion = RECONNEXION } = {}) {
 	await page.waitForLoadState('networkidle', { timeout }).catch(() => {});
 	// Page d'erreur de Chromium (navigation coupée par un changement de réseau) : ce n'est pas la session.
 	for (let i = 0; i < essais && page.url().startsWith('chrome-error://'); i++) {
@@ -93,5 +155,17 @@ export async function ensureSession(page, url, { timeout = 15000, essais = 3, pa
 		await naviguer(page, url, { pause }).catch(() => {});
 		await page.waitForLoadState('networkidle', { timeout }).catch(() => {});
 	}
-	if (new URL(page.url()).host !== new URL(url).host) throw new SessionExpiree(page.url());
+	const voulu = new URL(url).host;
+	if (hote(page.url()) === voulu) return;
+	if (!reconnexion || !surLaConnexion(page.url())) throw new SessionExpiree(page.url());
+	const depart = page.url();
+	try {
+		await reconnexion(page);
+	} catch (error) {
+		throw new SessionExpiree(depart, `reconnexion automatique du compte ${COMPTE.nom} impossible. ${error.message}`);
+	}
+	// Après le SSO, l'application peut passer par une page de retour (OIDC) avant d'arriver sur son hôte.
+	await page.waitForURL((u) => u.host === voulu, { timeout }).catch(() => {});
+	await page.waitForLoadState('networkidle', { timeout }).catch(() => {});
+	if (hote(page.url()) !== voulu) throw new SessionExpiree(page.url(), `après la reconnexion automatique, la page n'est pas revenue sur ${voulu}.`);
 }

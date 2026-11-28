@@ -10,9 +10,9 @@ import { ensureSession, openBrowser, SessionExpiree } from '../../lib/browser.mj
 const fixture = (name) => pathToFileURL(join(import.meta.dirname, '..', 'fixtures', name)).href;
 
 test('navigateur en mode tournage sur l’écran virtuel, plein écran 1920×1080', async () => {
-	const xvfb = await startXvfb({ display: ':98' });
+	const xvfb = await startXvfb({ display: ':96' });
 	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
-	const { context, page } = await openBrowser({ url: fixture('sso.html'), mode: 'tournage', display: ':98', profileDir });
+	const { context, page } = await openBrowser({ url: fixture('sso.html'), mode: 'tournage', display: ':96', profileDir });
 	try {
 		const size = await page.evaluate(() => [window.innerWidth, window.innerHeight]);
 		assert.deepEqual(size, [1920, 1080]);
@@ -23,9 +23,9 @@ test('navigateur en mode tournage sur l’écran virtuel, plein écran 1920×108
 });
 
 test('ensureSession lève SessionExpiree quand la page a quitté l’hôte attendu', async () => {
-	const xvfb = await startXvfb({ display: ':98' });
+	const xvfb = await startXvfb({ display: ':96' });
 	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
-	const { context, page } = await openBrowser({ url: fixture('sso.html'), mode: 'tournage', display: ':98', profileDir });
+	const { context, page } = await openBrowser({ url: fixture('sso.html'), mode: 'tournage', display: ':96', profileDir });
 	try {
 		await assert.rejects(ensureSession(page, 'https://mail-ng.linagora.com/', { timeout: 2000 }), SessionExpiree);
 	} finally {
@@ -43,14 +43,14 @@ test('les cookies de session (SSO) survivent à la fermeture du navigateur grâc
 	});
 	await new Promise((r) => server.listen(0, '127.0.0.1', r));
 	const url = `http://127.0.0.1:${server.address().port}/`;
-	const xvfb = await startXvfb({ display: ':98' });
+	const xvfb = await startXvfb({ display: ':96' });
 	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
 	const sessionFile = join(profileDir, '..', `session-${Date.now()}.json`);
 	try {
-		const a = await openBrowser({ url, mode: 'tournage', display: ':98', profileDir, sessionFile });
+		const a = await openBrowser({ url, mode: 'tournage', display: ':96', profileDir, sessionFile });
 		await saveSession(a.context, sessionFile);
 		await a.context.close();
-		const b = await openBrowser({ url, mode: 'tournage', display: ':98', profileDir, sessionFile });
+		const b = await openBrowser({ url, mode: 'tournage', display: ':96', profileDir, sessionFile });
 		assert.equal(await b.page.title(), 'sso=ouvert');
 		await b.context.close();
 	} finally {
@@ -61,10 +61,10 @@ test('les cookies de session (SSO) survivent à la fermeture du navigateur grâc
 
 test('traduction et saisie automatiques coupées dans le profil (leurs bulles apparaîtraient dans les vidéos)', async () => {
 	const { readFile: lire } = await import('node:fs/promises');
-	const xvfb = await startXvfb({ display: ':98' });
+	const xvfb = await startXvfb({ display: ':96' });
 	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
 	try {
-		const { context } = await openBrowser({ url: fixture('sso.html'), mode: 'tournage', display: ':98', profileDir });
+		const { context } = await openBrowser({ url: fixture('sso.html'), mode: 'tournage', display: ':96', profileDir });
 		await context.close();
 		const prefs = JSON.parse(await lire(join(profileDir, 'Default', 'Preferences'), 'utf8'));
 		assert.equal(prefs.translate?.enabled, false);

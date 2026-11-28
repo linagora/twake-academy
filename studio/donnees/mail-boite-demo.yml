@@ -2,6 +2,10 @@
 # Aucun mail n'est envoyé ni reçu. Expéditeurs fictifs sur les domaines réservés example.com/.org/.net (RFC 2606).
 # Accord de Michel le 2026-11-15. Dates relatives au moment de l'import, pour une boîte toujours récente.
 # npm run donnees -- importer mail-boite-demo --langue fr|en · npm run donnees -- retirer mail-boite-demo --langue fr|en
+# Compte de démo : dossiers importés le 2026-11-28 avec STUDIO_COMPTE=demo (« Démo Academy »
+# 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7, « Academy demo » 88642510-eb0e-11f1-a70a-f5e8fa8dded7, 7 mails chacun ; mêmes
+# messages, adressés à l'identité du compte de démo). Recréer : la même commande précédée de STUDIO_COMPTE=demo, sous
+# le verrou du compte de démo, puis reporter les identifiants des dossiers dans DONNEES_DEMO (lib/compte.mjs).
 dossier: { fr: Démo Academy, en: Academy demo }
 messages:
   - de: { nom: Claire Dubois, email: claire.dubois@example.com }

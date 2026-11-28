@@ -12,3 +12,10 @@ Contenu de chaque fil : une annonce épinglée (« Bienvenue dans l'espace du pr
 project space ») et un sondage (« Quel créneau pour l'atelier utilisateurs ? » / « Which slot for the user workshop? »).
 
 Retrait : mettre les deux espaces à la corbeille (menu « Plus d'actions » de l'espace, ou `set_space_state` du MCP Twake Space).
+
+## Compte de démo
+
+Rien n'existe : le 2026-11-28, l'API de Twake Space répond 403 « forbidden » au compte de démo (`/api/spaces`,
+`/api/settings`, `/api/notifications`), et l'accueil affiche « Vos espaces n'ont pas pu être chargés ». À recréer
+quand le compte aura accès à Space : deux espaces, le compte de démo seul membre, onglets Chat et Drive, une annonce
+épinglée et un sondage chacun, comme ci-dessus ; reporter les identifiants dans `DONNEES_DEMO` (`lib/compte.mjs`).

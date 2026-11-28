@@ -24,3 +24,19 @@ Pendant le tournage, les agendas « Michel-Marie MAUDET », « Studio - Villa »
 décochés puis recochés ; l'agenda principal passe toujours en dernier (l'application ignore le clic qui le suit).
 
 Retrait : supprimer les deux agendas dans Twake Calendar (menu « Plus d'options » de chaque agenda), ce qui supprime leurs rendez-vous.
+
+## Compte de démo
+
+Créés le 2026-11-28 dans le compte de démo (`STUDIO_COMPTE=demo`), mêmes noms et mêmes rendez-vous, aucun participant.
+L'agenda principal s'y appelle « Mon calendrier ».
+
+| Langue | Agenda | Identifiant CalDAV |
+|---|---|---|
+| fr | « Démo Academy » | `43b4cbbe-efaa-4f14-a1fc-1162e276170f` |
+| en | « Academy demo » | `e8bc6b3b-3537-4788-abba-7473a2f59fac` |
+
+Recréer : sous le verrou du compte de démo, créer chaque agenda dans Twake Calendar (« Ajouter un nouveau calendrier
+personnel », couleur `#AFCBEF`, visibilité « Vous »), puis déposer chaque rendez-vous par CalDAV (`PUT
+<agenda>/<UID>.ics`, `If-None-Match: *`, jeton `Authorization` relevé sur les requêtes `/dav/calendars/` de
+l'application), sans `ATTENDEE` ni `ORGANIZER`. Reporter les identifiants dans `DONNEES_DEMO` (`lib/compte.mjs`).
+Vérifié le 2026-11-28 : `STUDIO_COMPTE=demo npm run apercu -- agenda --vue apercu-web.png --langue fr` montre la semaine de démo.

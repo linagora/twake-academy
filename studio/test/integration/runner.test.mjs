@@ -14,12 +14,12 @@ import { RemiseEnEtatError, runScenario } from '../../lib/runner.mjs';
 const fixtures = join(import.meta.dirname, '..', 'fixtures');
 const url = pathToFileURL(join(fixtures, 'app.html')).href;
 let xvfb;
-before(async () => (xvfb = await startXvfb({ display: ':98' })));
+before(async () => (xvfb = await startXvfb({ display: ':96' })));
 after(async () => stopProcess(xvfb));
 
 async function ouvrir() {
 	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
-	return openBrowser({ url, mode: 'tournage', display: ':98', profileDir, initScript: OVERLAY_SCRIPT });
+	return openBrowser({ url, mode: 'tournage', display: ':96', profileDir, initScript: OVERLAY_SCRIPT });
 }
 const scenario = async () => parseScenario(await readFile(join(fixtures, 'scenario.yml'), 'utf8'));
 const silence = () => {};
@@ -238,7 +238,7 @@ test('jmap : rejoue la session de la page (jeton, compte) pour un appel de remis
 	});
 	await new Promise((r) => server.listen(0, '127.0.0.1', r));
 	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
-	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':98', profileDir, initScript: OVERLAY_SCRIPT });
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':96', profileDir, initScript: OVERLAY_SCRIPT });
 	try {
 		const s = await scenario();
 		s.etapes = [{ id: 'ouvrir', titre: 'Ouvrir', action: 'cliquer', cible: { role: 'button', name: 'Paramètres' }, duree: 0.2 }, { id: 'pause', titre: 'Pause', action: 'attendre', secondes: 0.5, duree: 0.2 }];
@@ -336,7 +336,7 @@ test('jmap controle : l’état relu sur le serveur fait foi', async () => {
 		});
 	});
 	await new Promise((r) => server.listen(0, '127.0.0.1', r));
-	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':98', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':96', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
 	const s = await scenario();
 	s.etapes = [{ id: 'ouvrir', titre: 'Ouvrir', action: 'cliquer', cible: { role: 'button', name: 'Paramètres' }, duree: 0.2 }];
 	s.masques = [];
@@ -364,7 +364,7 @@ test('garde : une réponse automatique activée sans date de début lointaine es
 		req.on('end', () => (recues.push(JSON.parse(corps).methodCalls[0][1].update.singleton), res.end('{"methodResponses":[]}')));
 	});
 	await new Promise((r) => server.listen(0, '127.0.0.1', r));
-	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':98', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':96', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
 	const s = await scenario();
 	s.garde_reponse_automatique = true;
 	s.masques = [];
@@ -386,7 +386,7 @@ test('garde : une réponse automatique activée sans date de début lointaine es
 test('les masques CSS du scénario s’appliquent dès le chargement de chaque page (script injecté)', async () => {
 	const { overlayScript } = await import('../../lib/overlay.mjs');
 	const profileDir = await mkdtemp(join(tmpdir(), 'kb-profile-'));
-	const { context, page } = await openBrowser({ url, mode: 'tournage', display: ':98', profileDir, initScript: overlayScript(['nav[aria-label="Dossiers"]']) });
+	const { context, page } = await openBrowser({ url, mode: 'tournage', display: ':96', profileDir, initScript: overlayScript(['nav[aria-label="Dossiers"]']) });
 	const masques = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(document.querySelectorAll('#kb-layer .kb-mask').length))));
 	try {
 		assert.equal(await masques(), 1);
@@ -430,7 +430,7 @@ test('garde_envoi : un envoi de mail est bloqué avant le serveur et fait échou
 		req.on('end', () => (recues.push(JSON.parse(corps).methodCalls[0][0]), res.end('{"methodResponses":[]}')));
 	});
 	await new Promise((r) => server.listen(0, '127.0.0.1', r));
-	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':98', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':96', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
 	const s = await scenario();
 	s.garde_envoi = true;
 	s.masques = [];

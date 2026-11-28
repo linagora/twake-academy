@@ -19,3 +19,10 @@ Contacts fictifs : adresses sur les domaines réservés (RFC 2606), numéros de 
 | Léa | Moreau | lea.moreau@example.net | 01 99 00 01 05 |
 
 Retrait : dans Twake Contacts, menu « ⋮ » à droite du nom de chaque carnet (option de suppression à vérifier au moment du retrait), ou suppression des contacts un par un.
+
+## Compte de démo
+
+Créés le 2026-11-28 dans le compte de démo, par l'interface de Twake Contacts : les deux carnets et les cinq mêmes
+contacts dans chacun (« Nouveau carnet d'adresses », puis « Créer » : prénom, nom, carnet, téléphone, e-mail,
+« Enregistrer »). Comme pour Michel, « Mes contacts » liste l'annuaire de LINAGORA (vraies personnes) : à retirer de
+l'affichage. Recréer : les mêmes gestes, sous le verrou du compte de démo.

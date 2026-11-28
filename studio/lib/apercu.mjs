@@ -4,7 +4,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { SCREEN, STUDIO_DIR } from './config.mjs';
+import { adapterAuCompte } from './compte.mjs';
+import { COMPTE, SCREEN, STUDIO_DIR } from './config.mjs';
 import { LANGUES, ScenarioError } from './scenario.mjs';
 
 export { ScenarioError };
@@ -62,6 +63,7 @@ export function parseApercu(source) {
 /** Feuille de style qui retire les éléments désignés de l'affichage. */
 export { cssRetrait } from './overlay.mjs';
 
-export async function loadApercu(id) {
-	return parseApercu(await readFile(join(STUDIO_DIR, 'apercus', `${id}.yml`), 'utf8'));
+/** Aperçu adapté au compte piloté (STUDIO_COMPTE) : adresses de son instance, identifiants de ses données de démo. */
+export async function loadApercu(id, compte = COMPTE) {
+	return adapterAuCompte(parseApercu(await readFile(join(STUDIO_DIR, 'apercus', `${id}.yml`), 'utf8')), compte);
 }

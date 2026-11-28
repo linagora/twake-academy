@@ -17,7 +17,7 @@ test('login garde les cookies de session SSO quand on l’arrête par SIGTERM', 
 	const secrets = await mkdtemp(join(tmpdir(), 'kb-secrets-'));
 	const login = spawn(process.execPath, ['bin/login.mjs', `http://127.0.0.1:${server.address().port}/`], {
 		cwd: join(import.meta.dirname, '..', '..'),
-		env: { ...process.env, STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':98', STUDIO_VNC_PORT: '5998' },
+		env: { ...process.env, STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':96', STUDIO_VNC_PORT: '5998' },
 		stdio: ['pipe', 'pipe', 'inherit'],
 	});
 	try {
@@ -44,7 +44,7 @@ test('login ne passe jamais le mot de passe VNC en argument de commande (visible
 	await chmod(join(bin, 'x11vnc'), 0o755);
 	const login = spawn(process.execPath, ['bin/login.mjs', 'about:blank'], {
 		cwd: join(import.meta.dirname, '..', '..'),
-		env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':98', STUDIO_VNC_PORT: '5998' },
+		env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':96', STUDIO_VNC_PORT: '5998' },
 		stdio: ['pipe', 'pipe', 'inherit'],
 	});
 	try {

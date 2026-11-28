@@ -9,9 +9,9 @@ import { startXvfb, stopProcess } from '../../lib/display.mjs';
 import { createRecorder } from '../../lib/recorder.mjs';
 
 test('filme l’écran virtuel en 1920×1080, la durée correspond à l’instant de départ annoncé', async () => {
-	const xvfb = await startXvfb({ display: ':98' });
+	const xvfb = await startXvfb({ display: ':96' });
 	const file = join(await mkdtemp(join(tmpdir(), 'kb-rec-')), 'rush.mp4');
-	const rec = createRecorder({ display: ':98', screen: { width: 1920, height: 1080 }, fps: 30, file });
+	const rec = createRecorder({ display: ':96', screen: { width: 1920, height: 1080 }, fps: 30, file });
 	try {
 		const t0 = await rec.start();
 		assert.ok(t0 <= performance.now());
@@ -40,7 +40,7 @@ test('ffmpeg qui plante en cours de film : verifier() et stop() le signalent', a
 	const chemin = process.env.PATH;
 	process.env.PATH = `${bin}:${chemin}`;
 	try {
-		const rec = createRecorder({ display: ':98', screen: { width: 1920, height: 1080 }, fps: 30, file: join(bin, 'rush.mp4') });
+		const rec = createRecorder({ display: ':96', screen: { width: 1920, height: 1080 }, fps: 30, file: join(bin, 'rush.mp4') });
 		await rec.start();
 		await new Promise((r) => setTimeout(r, 800));
 		assert.throws(() => rec.verifier(), /ffmpeg/);
@@ -55,7 +55,7 @@ test('ffmpeg qui ignore l’arrêt : stop() le tue au bout du délai au lieu de 
 	const chemin = process.env.PATH;
 	process.env.PATH = `${bin}:${chemin}`;
 	try {
-		const rec = createRecorder({ display: ':98', screen: { width: 1920, height: 1080 }, fps: 30, file: join(bin, 'rush.mp4'), delaiArret: 500 });
+		const rec = createRecorder({ display: ':96', screen: { width: 1920, height: 1080 }, fps: 30, file: join(bin, 'rush.mp4'), delaiArret: 500 });
 		await rec.start();
 		const debut = Date.now();
 		await assert.rejects(rec.stop(), /ffmpeg/);

@@ -2,7 +2,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { SCENARIOS_DIR } from './config.mjs';
+import { adapterAuCompte } from './compte.mjs';
+import { COMPTE, SCENARIOS_DIR } from './config.mjs';
 
 export const LANGUES = ['fr', 'en'];
 // montrer : le curseur va sur la cible, sans cliquer, et le film zoome dessus (visite guidée d'un écran).
@@ -246,6 +247,7 @@ export function localiser(value, locale) {
 	return value;
 }
 
-export async function loadScenario(id) {
-	return parseScenario(await readFile(join(SCENARIOS_DIR, `${id}.yml`), 'utf8'));
+/** Scénario adapté au compte piloté (STUDIO_COMPTE) : adresses de son instance, identifiants de ses données de démo. */
+export async function loadScenario(id, compte = COMPTE) {
+	return adapterAuCompte(parseScenario(await readFile(join(SCENARIOS_DIR, `${id}.yml`), 'utf8')), compte);
 }

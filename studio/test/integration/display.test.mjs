@@ -7,10 +7,10 @@ import { startXvfb, stopProcess, xauthFile } from '../../lib/display.mjs';
 const run = promisify(execFile);
 
 test('l’écran virtuel refuse un client sans le cookie et accepte le porteur du cookie', async () => {
-	const xvfb = await startXvfb({ display: ':98' });
+	const xvfb = await startXvfb({ display: ':96' });
 	try {
-		await assert.rejects(run('xdotool', ['getdisplaygeometry'], { env: { ...process.env, DISPLAY: ':98', XAUTHORITY: '/dev/null' } }));
-		const { stdout } = await run('xdotool', ['getdisplaygeometry'], { env: { ...process.env, DISPLAY: ':98', XAUTHORITY: xauthFile(':98') } });
+		await assert.rejects(run('xdotool', ['getdisplaygeometry'], { env: { ...process.env, DISPLAY: ':96', XAUTHORITY: '/dev/null' } }));
+		const { stdout } = await run('xdotool', ['getdisplaygeometry'], { env: { ...process.env, DISPLAY: ':96', XAUTHORITY: xauthFile(':96') } });
 		assert.equal(stdout.trim(), '1921 1081');
 	} finally {
 		await stopProcess(xvfb);
@@ -25,11 +25,11 @@ test('startVnc refuse de démarrer si un autre programme écoute déjà sur le p
 	const { startVnc } = await import('../../lib/display.mjs');
 	const intrus = createServer().listen(5997, '127.0.0.1');
 	await new Promise((r) => intrus.once('listening', r));
-	const xvfb = await startXvfb({ display: ':98' });
+	const xvfb = await startXvfb({ display: ':96' });
 	const passwordFile = join(await mkdtemp(join(tmpdir(), 'kb-vnc-')), 'vnc.password');
 	await writeFile(passwordFile, 'secret12\n', { mode: 0o600 });
 	try {
-		await assert.rejects(startVnc({ display: ':98', port: 5997, passwordFile }), /5997/);
+		await assert.rejects(startVnc({ display: ':96', port: 5997, passwordFile }), /5997/);
 	} finally {
 		intrus.close();
 		await stopProcess(xvfb);

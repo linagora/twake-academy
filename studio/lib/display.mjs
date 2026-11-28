@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { DISPLAY, ensureSecretsDir, SCREEN, SECRETS_DIR, VNC_PASSWORD_FILE, VNC_PORT } from './config.mjs';
+import { DISPLAY, ensureSecretsDir, SCREEN, SECRETS_DIR, VERROU, VNC_PASSWORD_FILE, VNC_PORT } from './config.mjs';
 
 const run = promisify(execFile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,7 +39,7 @@ async function newCookie(display) {
 export async function startXvfb({ display = DISPLAY, screen = SCREEN } = {}) {
 	const w = screen.width + 1;
 	const h = screen.height + 1;
-	if (existsSync(`/tmp/.X${display.slice(1)}-lock`)) throw new Error(`L'écran ${display} est déjà utilisé (/tmp/.X${display.slice(1)}-lock).`);
+	if (existsSync(`/tmp/.X${display.slice(1)}-lock`)) throw new Error(`L'écran ${display} est déjà utilisé (/tmp/.X${display.slice(1)}-lock). Une commande du studio à la fois par compte : flock ${VERROU} npm run …`);
 	const auth = await newCookie(display);
 	// detached : son propre groupe de processus. Un Ctrl+C (envoyé à tout le groupe du terminal) tuerait sinon l'écran,
 	// et avec lui le navigateur, avant que la remise en état du compte ait pu s'exécuter.

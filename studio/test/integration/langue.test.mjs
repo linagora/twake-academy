@@ -11,7 +11,7 @@ import { changerLangue } from '../../lib/langue.mjs';
 const html = await readFile(join(import.meta.dirname, '..', 'fixtures', 'langue.html'), 'utf8');
 let xvfb, server, url;
 before(async () => {
-	xvfb = await startXvfb({ display: ':98' });
+	xvfb = await startXvfb({ display: ':96' });
 	server = createServer((req, res) => res.end(html));
 	await new Promise((r) => server.listen(0, '127.0.0.1', r));
 	url = `http://127.0.0.1:${server.address().port}/`;
@@ -20,7 +20,7 @@ after(async () => {
 	server.close();
 	await stopProcess(xvfb);
 });
-const ouvrir = async () => openBrowser({ url, mode: 'tournage', display: ':98', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')) });
+const ouvrir = async () => openBrowser({ url, mode: 'tournage', display: ':96', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')) });
 const libelles = { fr: 'Français', en: 'English' };
 
 test('changerLangue bascule la langue du compte puis revient, en vérifiant chaque fois', async () => {

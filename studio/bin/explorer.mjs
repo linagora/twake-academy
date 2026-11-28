@@ -4,12 +4,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { OUT_DIR } from '../lib/config.mjs';
+import { adapterAuCompte } from '../lib/compte.mjs';
+import { COMPTE, OUT_DIR } from '../lib/config.mjs';
 import { fermerEcranSiEchec, startXvfb, stopProcess } from '../lib/display.mjs';
 import { ensureSession, openBrowser } from '../lib/browser.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' }, clic: { type: 'string', multiple: true, default: [] }, sortie: { type: 'string', default: 'exploration' } } });
-const [url] = positionals;
+// Une adresse de l'instance de Michel (mmaudet-drive…) mène à celle du compte piloté.
+const url = adapterAuCompte(positionals[0], COMPTE);
 const dir = join(OUT_DIR, 'exploration', values.sortie, values.langue);
 await mkdir(dir, { recursive: true });
 const xvfb = await startXvfb();

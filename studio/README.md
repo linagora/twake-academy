@@ -2,7 +2,7 @@
 
 Chaîne de production des captures et vidéos des pages action (voir `docs/superpowers/specs/2026-11-14-guides-actions-mail-design.md`). Elle rejoue un scénario sur un vrai compte Twake, dans un Chromium affiché sur un écran virtuel, puis monte la vidéo avec HyperFrames. Hors des builds du site.
 
-Les scénarios existants ont été tournés avec le compte de Michel. Les contributeurs tournent avec le compte de démo dédié à Twake Academy ([À COMPLÉTER : identifiant du compte, à créer]). Guide complet : page « Contribuer » de la version interne du site (`src/content/docs/fr/contribuer/`).
+Les scénarios existants ont été tournés avec le compte de Michel. Le compte de démo dédié à Twake Academy, sans aucune donnée réelle, se pilote avec `STUDIO_COMPTE=demo` (voir « Compte de démo »). Guide complet : page « Contribuer » de la version interne du site (`src/content/docs/fr/contribuer/`).
 
 ## Prérequis
 
@@ -18,6 +18,8 @@ Tout vit hors du dépôt, dans `~/.config/twake-academy-studio/` (dossier `700`,
 |---|---|
 | `chromium-profile/` | profil du navigateur du studio (session Twake) |
 | `session-cookies.json` | cookies de session du SSO, que Chromium efface à la fermeture |
+| `chromium-profile-demo/`, `session-cookies-demo.json` | les mêmes, pour le compte de démo |
+| `compte-demo.json` | identifiants du compte de démo (`identifiant`, `mot_de_passe`), pour sa reconnexion automatique |
 | `vnc.password` | mot de passe VNC, lu par x11vnc (`-passwdfile`), jamais passé en argument |
 | `Xauthority-<n>` | cookie d'accès à l'écran virtuel |
 | `gradium-api-key` | clé de l'API Gradium (`npm run secrets`) |
@@ -36,9 +38,9 @@ Toutes depuis `studio/`.
 | Commande | Rôle |
 |---|---|
 | `npm run secrets` | Copie la clé Gradium et les voix depuis OpenBao (voir Secrets) |
-| `npm run login` | Ouvre le navigateur sur l'écran virtuel, accessible en VNC, pour se connecter au SSO |
+| `npm run login` | Ouvre le navigateur sur l'écran virtuel, accessible en VNC, pour se connecter au SSO. Compte de démo : connexion par script, sans VNC (voir « Compte de démo ») |
 | `npm run explorer -- <url> --langue fr [--clic "role:Nom"]… [--sortie nom]` | Lecture seule : capture et arbre d'accessibilité après chaque clic, dans `out/exploration/` |
-| `npm run apercu -- <module> --langue fr\|en [--vue fichier.png]…` | Aperçus produit de la page module et de sa diapo (`apercus/<module>.yml`), dont les captures de la section « Fonctionnalités » (`fonction-*.png`) : captures plein écran ou recadrées (`zone`), sans cadre ni flou, enregistrées à côté de la page. Les données réelles sont retirées de l'affichage (`retirer`, commun ou propre à une vue, sélecteurs CSS, texte ou `{ fr, en }` ; `style` pour vider un champ qui contient un jeton) et la vue montre des données de démo. Gestes : `cliquer` (`force` si un calque recouvre la cible), `attendre`, `survoler`, `saisir` (champ de recherche seulement), `touche` ; cible par rôle, texte ou `css`. Chaque vue part d'une page neuve. Lecture seule ; langue du compte remise en français à la fin |
+| `npm run apercu -- <module> --langue fr\|en [--vue fichier.png]… [--sortie dossier]` | Aperçus produit de la page module et de sa diapo (`apercus/<module>.yml`), dont les captures de la section « Fonctionnalités » (`fonction-*.png`) : captures plein écran ou recadrées (`zone`), sans cadre ni flou, enregistrées à côté de la page (ou dans `--sortie`, pour un essai). Les données réelles sont retirées de l'affichage (`retirer`, commun ou propre à une vue, sélecteurs CSS, texte ou `{ fr, en }` ; `style` pour vider un champ qui contient un jeton) et la vue montre des données de démo. Gestes : `cliquer` (`force` si un calque recouvre la cible), `attendre`, `survoler`, `saisir` (champ de recherche seulement), `touche` ; cible par rôle, texte ou `css`. Chaque vue part d'une page neuve. Lecture seule ; langue du compte remise en français à la fin |
 | `npm run tournage -- <module/action> --langue fr\|en --mode repetition\|captures\|film [--voix]` | Joue le scénario : répétition, captures (dans le dossier de la page) ou film (`out/<module>/<action>/<langue>/rush.mp4` et `reperes.json`) |
 | `npm run voix -- generer <module/action> --langue fr\|en` | Synthétise les phrases du scénario (`voix/`, `voix.json` avec les durées) |
 | `npm run voix -- essai --langue fr --texte "…"` · `definir --langue en --voix <id>` · `cloner <wav> --langue fr` | Essai d'une voix, choix ou clonage |
@@ -49,7 +51,7 @@ Toutes depuis `studio/`.
 | `npm run donnees -- importer\|retirer <nom> --langue fr\|en` | Données de démo (`donnees/<nom>.yml`) : par exemple `mail-boite-demo`, un dossier de mails fictifs importés par JMAP, sans aucun envoi. Le retrait vérifie que le dossier ne contient que des mails de démo |
 | `npm test` · `npm run test:integration` | Tests unitaires · tests avec écran virtuel et navigateur |
 
-Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a été faite) ; **`2` remise en état échouée, ou langue du compte non remise : vérifier le compte à la main** ; `3` session expirée (relancer `npm run login`).
+Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a été faite) ; **`2` remise en état échouée, ou langue du compte non remise : vérifier le compte à la main** ; `3` session expirée (relancer `npm run login` ; compte de démo : la reconnexion automatique a échoué).
 
 ### Se connecter (`npm run login`)
 
@@ -57,6 +59,24 @@ Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a �
 2. Mot de passe VNC : `cat ~/.config/twake-academy-studio/vnc.password` sur la machine du studio.
 3. Client VNC sur `localhost:5901` (sur Mac : ⌘K dans le Finder, `vnc://localhost:5901`), se connecter au SSO, ouvrir une fois chaque application.
 4. Entrée dans le terminal du studio (ou `kill -TERM`) : la session est enregistrée. Elle dure ce que le SSO accorde ; le tournage s'arrête sur « Session expirée » quand il faut recommencer.
+
+## Compte de démo
+
+Compte Twake dédié à Twake Academy (donné par Michel le 2026-11-28), sans second facteur et sans aucune donnée réelle : on peut y changer la langue ou créer des données sans toucher au compte de Michel. Ses identifiants sont dans `compte-demo.json` (voir Secrets), jamais affichés ni commités.
+
+```bash
+cd studio
+STUDIO_COMPTE=demo flock ~/.cache/twake-academy-studio-demo.lock npm run apercu -- agenda --vue apercu-web.png --langue fr --sortie /tmp/essai
+```
+
+- **Choix du compte** : `STUDIO_COMPTE=michel|demo`, `michel` par défaut (rien ne change sans la variable). Toute autre valeur arrête la commande. Le compte choisit le profil Chromium, la session, l'écran virtuel (`:99` pour Michel, `:98` pour le compte de démo ; `STUDIO_DISPLAY` reste prioritaire), le port VNC (5901, 5903) et l'instance Twake (`mmaudet`, `twakeacademy`). Réglages dans `lib/compte.mjs`.
+- **Verrou** : une commande à la fois par compte, sous `flock ~/.cache/twake-academy-studio.lock` (Michel) ou `flock ~/.cache/twake-academy-studio-demo.lock` (démo). Les deux comptes tournent en même temps, chacun sur son écran.
+- **Reconnexion automatique** : quand une page tombe sur le formulaire du SSO (`sso.linagora.com`), le studio le remplit avec `compte-demo.json`, confirme la page « Continue to your account » de Synapse (Twake Chat), puis enregistre la session. Le code de sortie 3 ne reste que si cette reconnexion échoue (mot de passe changé, second facteur ajouté…). Aucun VNC.
+- **`STUDIO_COMPTE=demo npm run login`** : se connecte par script, ouvre chaque application une fois et dit lesquelles s'ouvrent ; clique aussi la connexion propre à Docs, Grist et BigBlueButton et accepte, la première fois, le consentement du SSO (« L'application voudrait : … »). Grist ne garde pas sa session d'un lancement à l'autre : un scénario Grist commence par « Se connecter ».
+- **Mêmes scénarios, mêmes aperçus** : les fichiers restent écrits avec les adresses et les données de Michel. Au chargement, `adapterAuCompte` (`lib/compte.mjs`) réécrit l'hôte de l'instance (`mmaudet-drive.twake.linagora.com` → `twakeacademy-drive.twake.linagora.com`, de même pour settings, visio, docs, grist, notes, assistant) et les identifiants des données de démo (dossier du Drive, agenda, salon, document…), d'après les tables `DONNEES_MICHEL` et `DONNEES_DEMO` (mêmes clés). Les applications communes (mail-ng, calendar-ng, contacts, chat-ng, space, bbb) gardent leur adresse. Une nouvelle donnée de démo s'ajoute dans les deux tables. `npm run explorer` accepte aussi une adresse de l'instance de Michel.
+- **Données** : les jeux de `donnees/` existent dans le compte de démo, sauf Space (section « Compte de démo » de chaque fichier).
+- **Différences à l'image** : nom affiché « twakeacademy » (Paramètres), « twake academy » (Chat, Grist, identité de Mail), « twake-academy » (Space) ; avatar « T » ou « TA ». Le carnet « Mes contacts » liste l'annuaire de LINAGORA (vraies personnes) : à retirer de l'affichage comme pour Michel. Un sélecteur qui nomme l'agenda principal de Michel (« Michel-Marie MAUDET ») masque celui du compte de démo (« Mon calendrier »). Langue du compte : français, remise en français après une prise anglaise comme pour Michel ; Visio a sa propre langue, en anglais sur ce compte.
+- **Sans accès** : Twake Space répond 403 à ce compte (« Vos espaces n'ont pas pu être chargés »).
 
 ## Écrire un scénario
 

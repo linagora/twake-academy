@@ -64,7 +64,11 @@ const trouverDossier = async () => {
 
 try {
 	await ensureSession(page, URL_MAIL);
-	for (let i = 0; i < 60 && !(session.url && session.compte); i++) await page.waitForTimeout(500);
+	// Les premières requêtes JMAP partent parfois avant que suivreJmap écoute : la page est alors rechargée une fois.
+	for (let essai = 0; essai < 2 && !(session.url && session.compte); essai++) {
+		if (essai) await page.reload({ waitUntil: 'domcontentloaded' });
+		for (let i = 0; i < 60 && !(session.url && session.compte); i++) await page.waitForTimeout(500);
+	}
 	if (!session.url) throw new Error('Aucune requête JMAP de l’application vue.');
 	const existants = await trouverDossier();
 	if (existants.length > 1) throw new Error(`Plusieurs dossiers « ${dossier} » : à vérifier à la main.`);

@@ -18,3 +18,8 @@ ffmpeg -i /tmp/5941020.mp4 -t 30 -an -vf "scale=1280:720:force_original_aspect_r
 
 Visio suit sa propre langue (paramètres d'une réunion › Général › Langue de l'application), pas celle du compte Twake :
 avant la prise anglaise, la passer en anglais ; après, la remettre en français.
+
+## Compte de démo
+
+Rien à créer dans le compte : la même webcam factice sert. Le 2026-11-28, Twake Visio s'affiche en anglais sur le compte
+de démo (sa propre langue, page d'accueil « Create a meeting ») : la passer en français avant une prise française.

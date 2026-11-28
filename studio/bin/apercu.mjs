@@ -2,8 +2,9 @@
 // Aperçus produit d'un module (apercus/<module>.yml) : chaque vue est capturée en plein écran, sans cadre ni flou,
 // et enregistrée à côté de la page (src/content/docs/<langue>/<page>/<fichier>). Lecture seule : seuls des clics de
 // navigation sont joués ; la langue du compte est remise en français à la fin si l'aperçu l'a changée.
+// --sortie <dossier> : captures enregistrées dans ce dossier plutôt qu'à côté de la page (essai, preuve).
 import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
 import { loadApercu } from '../lib/apercu.mjs';
@@ -15,13 +16,13 @@ import { rectToBox } from '../lib/geometry.mjs';
 import { changerLangue } from '../lib/langue.mjs';
 import { localiser } from '../lib/scenario.mjs';
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' }, vue: { type: 'string', multiple: true } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string', default: 'fr' }, vue: { type: 'string', multiple: true }, sortie: { type: 'string' } } });
 const locale = values.langue;
 const brut = await loadApercu(positionals[0]);
 const apercu = localiser(brut, locale);
 const vues = apercu.vues.filter((v) => !values.vue || values.vue.includes(v.fichier));
 if (!vues.length || (values.vue && vues.length !== values.vue.length)) throw new Error(`Vue inconnue : ${values.vue}`);
-const dir = join(SITE_DOCS, locale, ...apercu.page.split('/'));
+const dir = values.sortie ? resolve(values.sortie) : join(SITE_DOCS, locale, ...apercu.page.split('/'));
 await mkdir(dir, { recursive: true });
 
 const initScript = retraitScript(apercu.retirer);
