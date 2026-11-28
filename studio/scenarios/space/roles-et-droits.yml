@@ -1,0 +1,202 @@
+# Space › Gérer les rôles et les droits dans un espace. Tourné sur le compte de Michel (le compte de démo n'a pas accès à
+# Space, 403), dans l'espace de démo (donnees/space-demo.md). Deuxième membre : le compte de démo de Twake Academy
+# (twake-academy@linagora.com, notre compte : le prévenir ne gêne personne ; accord de Michel du 2026-11-28). Il est
+# ajouté comme lecteur pendant la préparation (hors film), passe éditeur à l'écran, puis la remise en état le retire de
+# l'espace et vérifie son absence. Michel reste le seul administrateur, jamais modifié.
+# Les adresses sous les noms des membres (dont celle de Michel) sont floutées ; la liste de suggestions de l'annuaire
+# (vraies personnes) est floutée si elle s'ouvre. Les autres espaces du menu (noms de clients) sont retirés de l'affichage.
+# Libellés relevés le 2026-11-28 sur https://space.linagora.com/ (français) ; anglais vérifiés par les prises anglaises du même jour.
+# Fenêtres et menus de Space visés par leurs classes MUI (.MuiDialog-paper, .MuiPopover-root) : le cadre caché de
+# l'onglet Chat, préchargé hors écran, contient sa propre fenêtre (role=dialog) qui fausserait « { role: dialog } ».
+id: space/roles-et-droits
+url:
+  fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+  en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+titre: { fr: Rôles et droits dans un espace, en: Roles and permissions in a space }
+page: { fr: /fr/modules/space/roles-et-droits/, en: /en/modules/space/roles-et-droits/ }
+apercu: menu
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'a[href*="/spaces/"]:not([href*="479efd41-1a0f-4328-b7e6-fefcb3ad00ab"])'
+    en: 'a[href*="/spaces/"]:not([href*="dcdc3ad5-882e-4f2a-833e-3326a9fbe52c"])'
+masques:
+  # Adresse de chaque membre, sous son nom (celle de Michel comprise) : floutée à chaque image.
+  - { css: '[role="dialog"] ul[aria-label] .MuiListItemText-root p' }
+  # Suggestions de l'annuaire (vraies personnes), si la liste s'ouvre : floutées.
+  - { css: '[role="listbox"]' }
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  # La fenêtre des membres ouverte par le contrôle de l'état de départ peut mettre un moment à se fermer.
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    si: { css: '.MuiDialog-paper[role="dialog"]' }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { css: '.MuiDialog-paper[role="dialog"]' }
+    absent: true
+  # Le compte de démo rejoint l'espace comme lecteur (rôle proposé par défaut), hors film.
+  - action: cliquer
+    cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+  - action: attendre
+    cible: { css: '.MuiDialog-paper[role="dialog"]' }
+  - action: saisir
+    cible: { role: combobox, name: { fr: Ajouter des personnes ou des groupes, en: Add people or groups } }
+    texte: twake-academy@linagora.com
+  - action: cliquer
+    cible: { role: option, name: twake-academy@linagora.com, exact: false }
+    delai: 20
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { role: button, name: { fr: Rôle, en: Role }, dans: { role: form } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Inviter, en: Invite }, dans: { role: form } }
+  - action: attendre
+    cible: { role: button, name: { fr: Rôle de twake, en: Role of twake }, exact: false, dans: { role: list, name: { fr: Membres, en: Members } } }
+    delai: 20
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { css: '.MuiDialog-paper[role="dialog"]' }
+    absent: true
+  # Bandeau « Autoriser les notifications des appels et des apps ? » de Twake Space (vu en cours de prise le
+  # 2026-11-28) : refusé par « Plus tard » s'il s'affiche (le navigateur du studio refuse déjà les notifications).
+  - action: cliquer
+    cible: { role: button, name: { fr: Plus tard, en: Not now } }
+    si: { role: button, name: { fr: Plus tard, en: Not now } }
+etapes:
+  - id: inviter
+    titre: { fr: Ouvrez la liste des membres, en: Open the list of members }
+    voix:
+      fr: Dans l'espace, cliquez sur Inviter des personnes, en haut à droite.
+      en: In the space, click Invite people, at the top right.
+    action: cliquer
+    cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+    duree: 3
+  - id: membres
+    titre: { fr: Ouvrez la liste des membres, en: Open the list of members }
+    suite: true
+    voix:
+      fr: La fenêtre liste les membres de l'espace, chacun avec son rôle.
+      en: The window lists the space's members, each with their role.
+    action: montrer
+    cible: { role: list, name: { fr: Membres, en: Members } }
+    delai: 15
+    duree: 3
+  - id: role
+    titre: { fr: Cliquez sur son rôle, en: Click their role }
+    voix:
+      fr: Cliquez sur le rôle du membre à changer.
+      en: Click the role of the member to change.
+    action: cliquer
+    cible: { role: button, name: { fr: Rôle de twake, en: Role of twake }, exact: false, dans: { role: list, name: { fr: Membres, en: Members } } }
+    duree: 2
+  - id: menu
+    titre: { fr: Choisissez le nouveau rôle, en: Choose the new role }
+    voix:
+      fr: Choisissez le nouveau rôle. Un lecteur lit le fil et vote, un éditeur y publie aussi, et un administrateur gère l'espace et ses membres.
+      en: Choose the new role. A viewer reads the feed and votes, an editor also posts in it, and an admin manages the space and its members.
+    action: montrer
+    cible: { css: '.MuiPopover-root [role="menu"]' }
+    duree: 4
+  - id: editeur
+    titre: { fr: Choisissez le nouveau rôle, en: Choose the new role }
+    suite: true
+    voix:
+      fr: Ici, Éditeur.
+      en: Here, Editor.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Éditeur, en: Editor } }
+    duree: 2
+  - id: applique
+    titre: { fr: Le rôle est changé, en: The role is changed }
+    voix:
+      fr: Le changement s'applique aussitôt.
+      en: The change applies right away.
+    action: montrer
+    cible: { role: button, name: { fr: Rôle de twake, en: Role of twake }, exact: false, dans: { role: list, name: { fr: Membres, en: Members } } }
+    duree: 3
+# Toujours jouée (même si la préparation a échoué après l'ajout) : le compte de démo est retiré de l'espace.
+# « Retirer » ne vise que lui (nom commençant par « twake ») ; Michel n'est jamais touché.
+remise_en_etat:
+  - action: touche
+    touche: Escape
+    si: { css: '.MuiPopover-root [role="menu"]' }
+  - { action: attendre, secondes: 1 }
+  # Espace rechargé ; une coupure du réseau d'Athena (requête de l'application coupée) peut l'empêcher de se charger :
+  # jusqu'à trois chargements.
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+    delai: 20
+    facultatif: true
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+    delai: 20
+    facultatif: true
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+    delai: 60
+  - { action: attendre, secondes: 2 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+  - action: attendre
+    cible: { role: list, name: { fr: Membres, en: Members } }
+    delai: 15
+  - { action: attendre, secondes: 2 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Retirer twake, en: Remove twake }, exact: false, dans: { role: list, name: { fr: Membres, en: Members } } }
+    si: { role: button, name: { fr: Retirer twake, en: Remove twake }, exact: false, dans: { role: list, name: { fr: Membres, en: Members } } }
+  - { action: attendre, secondes: 2 }
+  # Confirmation éventuelle (bouton « Retirer » seul, jamais « Retirer Michel-Marie MAUDET »).
+  - action: cliquer
+    cible: { role: button, name: { fr: Retirer, en: Remove } }
+    si: { role: button, name: { fr: Retirer, en: Remove } }
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { role: button, name: { fr: Rôle de twake, en: Role of twake }, exact: false }
+    absent: true
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    si: { css: '.MuiDialog-paper[role="dialog"]' }
+  - { action: attendre, secondes: 1 }
+# Le compte de démo, membre de l'espace pendant la prise : absent avant la prise, et après la remise en état (liste des
+# membres relue après rechargement).
+changements:
+  - nom: { fr: le compte de démo (twake-academy) membre de l’espace « Démo Academy », en: the demo account (twake-academy) as a member of the “Academy demo” space }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+        delai: 20
+        facultatif: true
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+        delai: 20
+        facultatif: true
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } }
+      - action: attendre
+        cible: { role: button, name: { fr: Rôle de Michel-Marie MAUDET, en: Role of Michel-Marie MAUDET }, dans: { role: list, name: { fr: Membres, en: Members } } }
+        delai: 15
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { role: button, name: { fr: Rôle de twake, en: Role of twake }, exact: false }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Fermer, en: Close }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+      - { action: attendre, secondes: 1 }

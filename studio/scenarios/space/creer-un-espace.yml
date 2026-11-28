@@ -1,0 +1,139 @@
+# Space › Créer un espace projet. Tourné sur le compte de Michel (le compte de démo n'a pas accès à Space, 403), depuis
+# l'espace de démo (donnees/space-demo.md). Formulaire rempli, jamais validé : un espace créé ne s'efface pas tout à fait
+# (son salon de discussion, son dossier du Drive), donc « Créer » est montré sans être cliqué (règles du compte de Michel
+# du 2026-11-28 : ce qui ne peut pas être supprimé ensuite n'est pas créé). La remise en état ferme la fenêtre.
+# Les autres espaces du menu (noms de clients) sont retirés de l'affichage.
+# Libellés relevés le 2026-11-28 sur https://space.linagora.com/ (français) ; anglais vérifiés par les prises anglaises du même jour.
+# Fenêtres et menus de Space visés par leurs classes MUI (.MuiDialog-paper, .MuiPopover-root) : le cadre caché de
+# l'onglet Chat, préchargé hors écran, contient sa propre fenêtre (role=dialog) qui fausserait « { role: dialog } ».
+id: space/creer-un-espace
+url:
+  fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+  en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+titre: { fr: Créer un espace projet, en: Create a project space }
+page: { fr: /fr/modules/space/creer-un-espace/, en: /en/modules/space/creer-un-espace/ }
+apercu: applications
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'a[href*="/spaces/"]:not([href*="479efd41-1a0f-4328-b7e6-fefcb3ad00ab"])'
+    en: 'a[href*="/spaces/"]:not([href*="dcdc3ad5-882e-4f2a-833e-3326a9fbe52c"])'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  # Bandeau « Autoriser les notifications des appels et des apps ? » de Twake Space (vu en cours de prise le
+  # 2026-11-28) : refusé par « Plus tard » s'il s'affiche (le navigateur du studio refuse déjà les notifications).
+  - action: cliquer
+    cible: { role: button, name: { fr: Plus tard, en: Not now } }
+    si: { role: button, name: { fr: Plus tard, en: Not now } }
+  # Aucune fenêtre restée ouverte d'une prise précédente.
+  - action: verifier
+    cible: { css: '.MuiDialog-paper[role="dialog"]' }
+    absent: true
+etapes:
+  - id: creer
+    titre: { fr: Créez un espace, en: Create a space }
+    voix:
+      fr: Dans Twake Space, cliquez sur le plus, en haut du menu de gauche, pour créer un espace.
+      en: In Twake Space, click the plus button at the top of the left menu to create a space.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer un espace, en: Create a space } }
+    duree: 3
+  - id: nom
+    titre: { fr: Nommez l’espace, en: Name the space }
+    voix:
+      fr: Saisissez le nom de l'espace,
+      en: Enter the space name,
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Nom de l'espace, en: Space name } }
+    texte: { fr: Projet Horizon, en: Horizon project }
+    duree: 2
+  - id: description
+    titre: { fr: Nommez l’espace, en: Name the space }
+    suite: true
+    voix:
+      fr: et, si vous le souhaitez, une description.
+      en: and, if you like, a description.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Description (facultative), en: Describe (optional) } }
+    texte: { fr: Espace de démonstration du projet Horizon., en: Demo space for the Horizon project. }
+    duree: 2
+  - id: personnaliser
+    titre: { fr: Choisissez sa couleur, en: Choose its colour }
+    voix:
+      fr: Le cercle à gauche du nom change la couleur de l'espace.
+      en: The circle to the left of the name changes the space's colour.
+    action: cliquer
+    cible: { role: button, name: { fr: Personnaliser l'espace, en: Personalize space } }
+    duree: 2
+  - id: couleur
+    titre: { fr: Choisissez sa couleur, en: Choose its colour }
+    suite: true
+    voix:
+      fr: Choisissez une couleur, puis cliquez sur Appliquer.
+      en: Choose a colour, then click Apply.
+    action: cliquer
+    cible: { role: radio, name: '#2dd4ab' }
+    duree: 1
+  - id: appliquer
+    titre: { fr: Choisissez sa couleur, en: Choose its colour }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Appliquer, en: Apply } }
+    duree: 2
+  - id: suivant
+    titre: { fr: Cliquez sur Suivant, en: Click Next }
+    voix:
+      fr: Cliquez sur Suivant.
+      en: Click Next.
+    action: cliquer
+    cible: { role: button, name: { fr: Suivant, en: Next } }
+    duree: 2
+  - id: applications
+    titre: { fr: Choisissez les applications, en: Choose the apps }
+    voix:
+      fr: Choisissez ensuite les applications de l'espace. Les fichiers, le chat, les projets et les tâches sont cochés d'avance.
+      en: Then choose the space's apps. Files, chat, and projects and tasks are ticked already.
+    action: montrer
+    cible: { role: group, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    duree: 3
+  - id: agenda
+    titre: { fr: Choisissez les applications, en: Choose the apps }
+    suite: true
+    voix:
+      fr: Ajoutez par exemple l'agenda.
+      en: Add the calendar, for example.
+    action: cocher
+    cible: { role: checkbox, name: { fr: Agenda, en: Calendar } }
+    coche: true
+    duree: 2
+  - id: valider
+    titre: { fr: Créez l’espace, en: Create the space }
+    voix:
+      fr: Il ne reste qu'à cliquer sur Créer. L'espace s'ouvre alors sur son fil, et chaque application prépare sa partie de l'espace.
+      en: All that's left is to click Create. The space then opens on its feed, and each app prepares its part of it.
+    # Montré sans être cliqué : aucun espace n'est créé.
+    action: montrer
+    cible: { role: button, name: { fr: Créer, en: Create }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    duree: 4
+# Toujours jouée : la fenêtre se ferme sans rien créer, où qu'en soit la prise (couleur ou applications).
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog, name: { fr: Personnaliser l'espace, en: Personalize space } } }
+    si: { role: dialog, name: { fr: Personnaliser l'espace, en: Personalize space } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    si: { css: '.MuiDialog-paper[role="dialog"]' }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { css: '.MuiDialog-paper[role="dialog"]' }
+    absent: true
+# Rien n'est créé ni changé dans le compte : pas de « changements ». (Contrôle fait à part après chaque prise : la
+# liste des espaces de Michel ne compte aucun « Projet Horizon » / « Horizon project ».)

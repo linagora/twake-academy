@@ -1,0 +1,283 @@
+# Space › Publier une annonce ou un sondage. Tourné sur le compte de Michel (le compte de démo n'a pas accès à Space,
+# 403), dans l'espace de démo (donnees/space-demo.md), dont Michel est le seul membre : la publication ne prévient
+# personne. L'annonce et le sondage de la prise sont publiés, puis supprimés (menu « Plus d'actions » du message ›
+# « Supprimer », réservé à son auteur) et leur absence contrôlée (règles du compte de Michel du 2026-11-28 : ce qui ne
+# prévient personne est créé, puis supprimé et contrôlé). L'annonce et le sondage de démo restent tels quels.
+# Les autres espaces du menu (noms de clients) sont retirés de l'affichage.
+# Libellés relevés le 2026-11-28 sur https://space.linagora.com/ (français) ; anglais vérifiés par les prises anglaises du même jour.
+# Fenêtres et menus de Space visés par leurs classes MUI (.MuiDialog-paper, .MuiPopover-root) : le cadre caché de
+# l'onglet Chat, préchargé hors écran, contient sa propre fenêtre (role=dialog) qui fausserait « { role: dialog } ».
+id: space/publier-annonce-sondage
+url:
+  fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+  en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+titre: { fr: Publier une annonce ou un sondage, en: Post an announcement or a poll }
+page: { fr: /fr/modules/space/publier-annonce-sondage/, en: /en/modules/space/publier-annonce-sondage/ }
+apercu: annonce-publiee
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'a[href*="/spaces/"]:not([href*="479efd41-1a0f-4328-b7e6-fefcb3ad00ab"])'
+    en: 'a[href*="/spaces/"]:not([href*="dcdc3ad5-882e-4f2a-833e-3326a9fbe52c"])'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  # Bandeau « Autoriser les notifications des appels et des apps ? » de Twake Space (vu en cours de prise le
+  # 2026-11-28) : refusé par « Plus tard » s'il s'affiche (le navigateur du studio refuse déjà les notifications).
+  - action: cliquer
+    cible: { role: button, name: { fr: Plus tard, en: Not now } }
+    si: { role: button, name: { fr: Plus tard, en: Not now } }
+  - action: verifier
+    cible: { css: '.MuiDialog-paper[role="dialog"]' }
+    absent: true
+etapes:
+  # Annonce
+  - id: ajouter
+    titre: { fr: Ouvrez le menu Ajouter, en: Open the Add menu }
+    voix:
+      fr: Dans le fil de l'espace, cliquez sur Ajouter, le plus à gauche de la zone de message.
+      en: In the space's feed, click Add, the plus button to the left of the message box.
+    action: cliquer
+    cible: { role: button, name: { fr: Ajouter, en: Add }, dans: { css: '[role="tabpanel"]' } }
+    duree: 3
+  - id: annonce
+    titre: { fr: Choisissez Annonce, en: Choose Announcement }
+    voix:
+      fr: Choisissez Annonce.
+      en: Then choose Announcement.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Annonce, en: Announcement } }
+    duree: 2
+  - id: titre
+    titre: { fr: Rédigez l’annonce, en: Write the announcement }
+    voix:
+      fr: Saisissez le titre dans la bannière. Le bouton en bas à droite de la bannière change sa couleur.
+      en: Enter the headline in the banner. The button at the bottom right of the banner changes its colour.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Titre, en: Headline }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    texte: { fr: Atelier utilisateurs jeudi à 10 h, en: User workshop on Thursday at 10 am }
+    duree: 3
+  - id: couleur
+    titre: { fr: Rédigez l’annonce, en: Write the announcement }
+    suite: true
+    zoom: false
+    action: montrer
+    cible: { role: button, name: { fr: Couleur de la bannière, en: Banner color }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    duree: 1
+  - id: message
+    titre: { fr: Rédigez l’annonce, en: Write the announcement }
+    suite: true
+    voix:
+      fr: Rédigez ensuite le message,
+      en: Then write the message,
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: Message, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    texte: { fr: Merci de confirmer votre présence avant mercredi., en: Please confirm you will attend by Wednesday. }
+    duree: 2
+  - id: epingler
+    titre: { fr: Rédigez l’annonce, en: Write the announcement }
+    suite: true
+    voix:
+      fr: et épinglez l'annonce en haut du fil pour la garder en vue.
+      en: and pin the announcement to the top of the feed to keep it in sight.
+    zoom: false
+    action: cocher
+    cible: { role: switch, name: { fr: Épingler en haut du fil, en: Pin to the top of the feed } }
+    coche: true
+    duree: 2
+  - id: publier
+    titre: { fr: Publiez, en: Publish }
+    voix:
+      fr: Cliquez sur Publier.
+      en: Click Publish.
+    # Prononciation : la voix disait « Poublier » (relevé par transcription).
+    diction:
+      fr: Cliquez sur Publié.
+      en: Click Publish.
+    action: cliquer
+    cible: { role: button, name: { fr: Publier, en: Publish }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    duree: 2
+  - id: annonce-publiee
+    titre: { fr: L’annonce est publiée, en: The announcement is posted }
+    voix:
+      fr: L'annonce s'affiche dans le fil, épinglée en haut. Chaque membre confirme sa lecture, et l'annonce compte les lectures confirmées.
+      en: The announcement shows in the feed, pinned at the top. Each member acknowledges it, and the announcement counts the acknowledgements.
+    action: montrer
+    cible: { css: { fr: 'article:has-text("Atelier utilisateurs jeudi à 10 h")', en: 'article:has-text("User workshop on Thursday at 10 am")' } }
+    delai: 20
+    duree: 4
+  # Sondage
+  - id: ajouter-sondage
+    titre: { fr: Choisissez Sondage, en: Choose Poll }
+    voix:
+      fr: Pour un sondage, cliquez de nouveau sur Ajouter, puis choisissez Sondage.
+      en: For a poll, click Add again, then choose Poll.
+    action: cliquer
+    cible: { role: button, name: { fr: Ajouter, en: Add }, dans: { css: '[role="tabpanel"]' } }
+    duree: 2
+  - id: sondage
+    titre: { fr: Choisissez Sondage, en: Choose Poll }
+    suite: true
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Sondage, en: Poll } }
+    duree: 2
+  - id: question
+    titre: { fr: Rédigez le sondage, en: Write the poll }
+    voix:
+      fr: Saisissez la question,
+      en: Write the question,
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: Question, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    texte: { fr: "Quel jour pour le comité de pilotage ?", en: "Which day for the steering committee?" }
+    duree: 2
+  - id: option-1
+    titre: { fr: Rédigez le sondage, en: Write the poll }
+    suite: true
+    voix:
+      fr: puis les options.
+      en: then the options.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: Option 1, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    texte: { fr: Mardi, en: Tuesday }
+    duree: 1
+  - id: option-2
+    titre: { fr: Rédigez le sondage, en: Write the poll }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: Option 2, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    texte: { fr: Jeudi, en: Thursday }
+    duree: 1
+  - id: reglages
+    titre: { fr: Rédigez le sondage, en: Write the poll }
+    suite: true
+    voix:
+      fr: Ajoutez-en d'autres au besoin, et autorisez plusieurs réponses ou des votes anonymes.
+      en: Add more if needed, and allow multiple answers or anonymous votes.
+    zoom: false
+    action: montrer
+    cible: { role: switch, name: { fr: Autoriser plusieurs réponses, en: Allow multiple answers }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    duree: 3
+  - id: envoyer
+    titre: { fr: Envoyez le sondage, en: Send the poll }
+    voix:
+      fr: Cliquez sur Envoyer le sondage.
+      en: Click Send poll.
+    action: cliquer
+    cible: { role: button, name: { fr: Envoyer le sondage, en: Send poll }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    duree: 2
+  - id: sondage-publie
+    titre: { fr: Le sondage est publié, en: The poll is posted }
+    voix:
+      fr: Les membres votent dans le fil, et chaque option affiche son pourcentage. Vous arrêtez les votes avec Clore le sondage.
+      en: Members vote in the feed, and each option shows its percentage. You stop the voting with Close the poll.
+    # Prononciation : la voix disait « Claude » ou « Chlor » pour « Clore ».
+    diction:
+      fr: Les membres votent dans le fil, et chaque option affiche son pourcentage. Vous arrêtez les votes avec Clôre le sondage.
+      en: Members vote in the feed, and each option shows its percentage. You stop the voting with Close the poll.
+    action: montrer
+    cible:
+      role: button
+      name: { fr: Clore le sondage, en: Close the poll }
+      dans: { css: { fr: 'article:has-text("Quel jour pour le comité de pilotage")', en: 'article:has-text("Which day for the steering committee")' } }
+    delai: 20
+    duree: 4
+# Toujours jouée : referme un menu ou une fenêtre restés ouverts, sans rien publier (Annuler).
+remise_en_etat:
+  - action: touche
+    touche: Escape
+    si: { css: '.MuiPopover-root [role="menu"]' }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+    si: { css: '.MuiDialog-paper[role="dialog"]' }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { css: '.MuiDialog-paper[role="dialog"]' }
+    absent: true
+# L'annonce et le sondage de la prise : supprimés par leur menu, puis contrôlés absents après rechargement du fil.
+changements:
+  - nom: { fr: l’annonce « Atelier utilisateurs jeudi à 10 h », en: the “User workshop on Thursday at 10 am” announcement }
+    defaire:
+      - action: cliquer
+        cible:
+          role: button
+          name: { fr: Plus d'actions, en: More actions }
+          dans: { css: { fr: 'article:has-text("Atelier utilisateurs jeudi à 10 h")', en: 'article:has-text("User workshop on Thursday at 10 am")' } }
+        si: { css: { fr: 'article:has-text("Atelier utilisateurs jeudi à 10 h")', en: 'article:has-text("User workshop on Thursday at 10 am")' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { css: '.MuiPopover-root [role="menu"]' }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+        si: { css: '.MuiDialog-paper[role="dialog"]' }
+      - { action: attendre, secondes: 2 }
+    controle:
+      # Fil rechargé ; une coupure du réseau d'Athena (requête de l'application coupée) peut l'empêcher de se charger :
+      # jusqu'à trois chargements.
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+        delai: 20
+        facultatif: true
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+        delai: 20
+        facultatif: true
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { texte: { fr: Atelier utilisateurs jeudi à 10 h, en: User workshop on Thursday at 10 am }, exact: false }
+        absent: true
+  - nom: { fr: le sondage « Quel jour pour le comité de pilotage ? », en: the “Which day for the steering committee?” poll }
+    defaire:
+      - action: cliquer
+        cible:
+          role: button
+          name: { fr: Plus d'actions, en: More actions }
+          dans: { css: { fr: 'article:has-text("Quel jour pour le comité de pilotage")', en: 'article:has-text("Which day for the steering committee")' } }
+        si: { css: { fr: 'article:has-text("Quel jour pour le comité de pilotage")', en: 'article:has-text("Which day for the steering committee")' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { css: '.MuiPopover-root [role="menu"]' }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { css: '.MuiDialog-paper[role="dialog"]' } }
+        si: { css: '.MuiDialog-paper[role="dialog"]' }
+      - { action: attendre, secondes: 2 }
+    controle:
+      # Fil rechargé ; une coupure du réseau d'Athena (requête de l'application coupée) peut l'empêcher de se charger :
+      # jusqu'à trois chargements.
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+        delai: 20
+        facultatif: true
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+        delai: 20
+        facultatif: true
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { texte: { fr: Quel jour pour le comité de pilotage, en: Which day for the steering committee }, exact: false }
+        absent: true
