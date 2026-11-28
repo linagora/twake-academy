@@ -87,6 +87,11 @@ function etape(e, chemin, erreurs, filmee, anime) {
 	}
 	cible(e.cible, `${chemin}.cible`, erreurs);
 	if (e.action === 'saisir') texte(e.texte, `${chemin}.texte`, erreurs);
+	// coller : texte saisi d'un coup (adresse dans un champ de destinataire : pas de suggestion lettre après lettre).
+	if (e.coller !== undefined && (e.action !== 'saisir' || typeof e.coller !== 'boolean')) erreurs.push(`${chemin}.coller : true ou false, seulement pour saisir`);
+	// fichiers : le clic ouvre un sélecteur de fichiers, servi avec ces fichiers (chemins depuis studio/, sans « .. »).
+	if (e.fichiers !== undefined && !(e.action === 'cliquer' && Array.isArray(e.fichiers) && e.fichiers.length && e.fichiers.every((f) => typeof f === 'string' && f && !f.startsWith('/') && !f.split('/').includes('..'))))
+		erreurs.push(`${chemin}.fichiers : liste de chemins depuis studio/ (sans « .. »), seulement pour cliquer`);
 	if (e.action === 'verifier' && e.coche !== undefined && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
 	// absent : la cible ne doit pas être visible (ex. aucune fenêtre de rédaction restée ouverte d'un tournage précédent).
 	if (e.action === 'verifier' && e.absent !== undefined && typeof e.absent !== 'boolean') erreurs.push(`${chemin}.absent : true ou false attendu`);
@@ -182,6 +187,7 @@ function valChangements(value, erreurs) {
 		controle.forEach((e, j) => {
 			const ce = `${chemin}.controle[${j}]`;
 			if (e?.action && !ACTIONS_CONTROLE.includes(e.action)) erreurs.push(`${ce}.action : un contrôle ne modifie rien (${ACTIONS_CONTROLE.join(', ')})`);
+			if (e?.fichiers !== undefined) erreurs.push(`${ce}.fichiers : un contrôle ne modifie rien (aucun envoi de fichier)`);
 			if (e?.action === 'jmap' && Array.isArray(e.appels) && !e.appels.every((a) => JMAP_LECTURE.test(a?.[0] ?? ''))) erreurs.push(`${ce}.appels : lecture seulement (…/get, …/query, …/changes)`);
 			if (e?.controle !== undefined && (typeof e.controle !== 'object' || Array.isArray(e.controle) || e.controle === null)) erreurs.push(`${ce}.controle : { chemin: valeur } attendu`);
 		});

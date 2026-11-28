@@ -295,3 +295,18 @@ test('capture.encadre : cible de l’encadré rouge, distincte de la cible du ge
 	assert.deepEqual(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, encadre: { texte: Nom } }')), []);
 	assert.ok(erreurs(valide.replace('capture: { fichier: 01-ouvrir.png }', 'capture: { fichier: 01-ouvrir.png, encadre: { nimporte: 1 } }')).some((e) => e.includes('encadre')));
 });
+
+test('coller : booléen, seulement pour saisir', () => {
+	assert.deepEqual(erreurs(valide.replace('    action: saisir\n', '    coller: true\n    action: saisir\n')), []);
+	assert.ok(erreurs(valide.replace('    action: saisir\n', '    coller: oui\n    action: saisir\n')).some((e) => e.includes('etapes[1].coller')));
+	assert.ok(erreurs(valide.replace('    action: cliquer\n', '    coller: true\n    action: cliquer\n')).some((e) => e.includes('etapes[0].coller')));
+});
+
+test('fichiers : chemins depuis studio/, seulement pour cliquer, jamais dans un contrôle', () => {
+	assert.deepEqual(erreurs(valide.replace('    action: cliquer\n', '    fichiers: [donnees/contacts.vcf]\n    action: cliquer\n')), []);
+	for (const mauvais of ['[]', '[/etc/passwd]', '[../secret.vcf]', '[donnees/../../x]', 'donnees/contacts.vcf'])
+		assert.ok(erreurs(valide.replace('    action: cliquer\n', `    fichiers: ${mauvais}\n    action: cliquer\n`)).some((e) => e.includes('etapes[0].fichiers')), mauvais);
+	assert.ok(erreurs(valide.replace('    action: saisir\n', '    fichiers: [donnees/contacts.vcf]\n    action: saisir\n')).some((e) => e.includes('etapes[1].fichiers')));
+	const avecControle = `${valide}changements:\n  - { nom: x, controle: [{ action: cliquer, cible: { css: button }, fichiers: [donnees/contacts.vcf] }] }\n`;
+	assert.ok(erreurs(avecControle).some((e) => e.includes('un contrôle ne modifie rien')));
+});

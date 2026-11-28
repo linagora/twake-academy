@@ -2,7 +2,7 @@
 // La remise en état s'exécute toujours, même après un échec ou un abandon ; les changements déclarés (changements) sont
 // ensuite défaits puis contrôlés, et tout ce qui n'a pas été remis est nommé dans RemiseEnEtatError.
 import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { ensureSession, naviguer } from './browser.mjs';
 import { choisir, decrire, localiserCible } from './cible.mjs';
@@ -138,10 +138,15 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 	const trouve = e.cible ? await trouver(page, e.cible, e.delai ? e.delai * 1000 : timeout) : undefined;
 	let pos = position;
 	switch (e.action) {
-		case 'cliquer':
+		case 'cliquer': {
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
+			// fichiers : le clic ouvre le sélecteur de fichiers du système, servi par Playwright (rien ne s'affiche à l'écran).
+			const choix = e.fichiers ? page.waitForEvent('filechooser', { timeout }) : null;
+			choix?.catch(() => {});
 			await page.mouse.click(pos.x, pos.y);
+			if (choix) await (await choix).setFiles(e.fichiers.map((f) => resolve(STUDIO_DIR, f)));
 			break;
+		}
 		case 'montrer':
 		case 'survoler':
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
@@ -156,7 +161,10 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 				break;
 			}
 			await page.keyboard.press('ControlOrMeta+A');
-			await page.keyboard.type(e.texte, { delay: fluide ? 45 : 0 });
+			// coller : le texte arrive d'un coup, comme collé. Un champ de destinataire ne cherche alors que l'adresse
+			// complète : aucune suggestion intermédiaire (vraies personnes de l'annuaire) ne s'affiche lettre après lettre.
+			if (e.coller) await page.keyboard.insertText(e.texte);
+			else await page.keyboard.type(e.texte, { delay: fluide ? 45 : 0 });
 			break;
 		case 'cocher':
 			// Ne clique que si l'état diffère : une remise en état jouée avant l'activation ne doit pas activer.

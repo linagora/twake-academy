@@ -7,7 +7,9 @@
 	<button>Doublon</button><div role="group" aria-label="Deux"><button onclick="document.body.dataset.deux='oui'">Doublon</button></div>
 	<section id="panneau" hidden aria-label="Absence">
 		<label><input type="checkbox" role="switch" id="actif"> Activer</label>
-		<label>Message <input id="message" type="text"></label>
+		<label>Message <input id="message" type="text" oninput="document.body.dataset.saisies=String(Number(document.body.dataset.saisies ?? 0) + 1)"></label>
+		<button onclick="document.getElementById('fichier').click()">Importer</button>
+		<input id="fichier" type="file" hidden onchange="document.body.dataset.fichier=[...this.files].map((f) => f.name).join(',')">
 		<label>Date de début <input id="debut" type="date"></label>
 		<button onclick="document.body.dataset.enregistre=String(document.getElementById('actif').checked)">Enregistrer</button>
 		<button onclick="document.getElementById('actif').checked=false;document.body.dataset.remise='oui'">Désactiver</button>

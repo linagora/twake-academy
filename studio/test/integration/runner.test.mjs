@@ -133,6 +133,31 @@ test('saisir dans un champ date le remplit sans sélectionner toute la page', as
 	}
 });
 
+test('saisir avec coller : le texte arrive d’un coup (une seule saisie, aucune suggestion lettre après lettre)', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes[2] = { ...s.etapes[2], texte: 'camille.martin@example.com', coller: true };
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'film', recorder: { start: async () => 0, stop: async () => {}, actif: false }, timeout: 1000, log: silence });
+		assert.equal(await page.locator('#message').inputValue(), 'camille.martin@example.com');
+		assert.equal(await page.evaluate(() => document.body.dataset.saisies), '1');
+	} finally {
+		await context.close();
+	}
+});
+
+test('cliquer avec fichiers : le sélecteur de fichiers est servi, rien ne s’affiche', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes.splice(2, 0, { id: 'importer', titre: 'Importer', action: 'cliquer', cible: { role: 'button', name: 'Importer' }, fichiers: ['test/fixtures/scenario.yml'], duree: 0.2 });
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.fichier), 'scenario.yml');
+	} finally {
+		await context.close();
+	}
+});
+
 test('vider efface un champ saisi pendant le scénario', async () => {
 	const { context, page } = await ouvrir();
 	const s = await scenario();
