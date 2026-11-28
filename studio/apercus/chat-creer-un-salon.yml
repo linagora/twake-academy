@@ -1,9 +1,11 @@
 # Captures de la page action « Créer un salon et inviter des membres » (modules/chat/creer-un-salon), à partir du
 # salon de démo (donnees/chat-demo.md). Un salon Matrix ne se supprime pas (on ne peut que le quitter) : aucun salon
-# n'est créé. Formulaires remplis, jamais validés : « Créer » et « Ajouter » ne sont jamais cliqués, la fermeture de
+# n'est créé. Le champ de recherche des personnes reste vide (la liste de vrais interlocuteurs est retirée de
+# l'affichage). Formulaires remplis, jamais validés : « Créer » et « Ajouter » ne sont jamais cliqués, la fermeture de
 # la page abandonne le formulaire. La personne cherchée est un contact fictif (donnees/contacts-carnet-demo.md), jamais
 # choisie ; les listes de personnes (vrais interlocuteurs) sont retirées de l'affichage. Jamais de touche Entrée.
-# Vues pas encore jouées (session SSO expirée le 2026-11-28) : à relire image par image avant tout commit.
+# Vues jouées le 2026-11-28 en français et en anglais ; captures relues image par image. Le cadre de 03-personnes.png
+# (champ de recherche) et de 06-ajouter-membres.png (recherche des contacts) a été ajouté ensuite sur l'image.
 id: chat-creer-un-salon
 page: modules/chat/creer-un-salon
 langue_compte:
@@ -24,8 +26,7 @@ vues:
       - { action: cliquer, cible: { css: '[data-testid="create-room"]' } }
       - { action: cliquer, cible: { texte: { fr: Nouveau groupe, en: New group chat } } }
       - { action: attendre, cible: { css: '[data-testid="create-group-next"]' } }
-      - { action: saisir, cible: { css: '[data-testid="create-room-view"] input' }, texte: karim.haddad@example.org }
-    zone: [362, 50, 1200, 700]
+    zone: [362, 50, 1558, 110]
   - fichier: 04-groupe.png
     url:
       fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
@@ -37,14 +38,14 @@ vues:
       - { action: cliquer, cible: { css: '[data-testid="create-group-next"]' } }
       - { action: attendre, cible: { css: '[data-testid="create-submit"]' } }
       - { action: saisir, cible: { role: textbox, name: { fr: Nom du groupe, en: Group name } }, texte: { fr: Comité de pilotage Horizon, en: Horizon steering committee } }
-    zone: [362, 50, 1200, 900]
+    zone: [362, 50, 1200, 540]
   - fichier: 06-ajouter-membres.png
     url:
       fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
       en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
     gestes:
       - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
-      - { action: cliquer, cible: { css: '[data-testid="info-toggle"]' } }
+      - { action: cliquer, cible: { css: 'main [data-testid="pane-title-button"]' } }
       - { action: cliquer, cible: { css: '[data-testid="invite-member"]' } }
       - { action: attendre, cible: { css: '[data-testid="add-members-dialog"]' } }
       - { action: saisir, cible: { css: '[data-testid="add-members-dialog"] input' }, texte: karim.haddad@example.org }

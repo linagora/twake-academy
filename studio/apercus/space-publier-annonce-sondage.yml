@@ -2,7 +2,7 @@
 # l'espace de démo (donnees/space-demo.md, Michel seul membre). Formulaires remplis, jamais envoyés : « Publier » et
 # « Envoyer le sondage » ne sont jamais cliqués, la fermeture de la page abandonne la fenêtre. Le résultat publié
 # vient de l'annonce et du sondage déjà présents dans l'espace de démo.
-# Vues pas encore jouées (session SSO expirée le 2026-11-28) : à relire image par image avant tout commit.
+# Vues jouées le 2026-11-28 en français et en anglais ; captures relues image par image.
 id: space-publier-annonce-sondage
 page: modules/space/publier-annonce-sondage
 langue_compte:

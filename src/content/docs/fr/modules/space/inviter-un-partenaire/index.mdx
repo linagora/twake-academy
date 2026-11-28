@@ -1,6 +1,6 @@
 ---
 title: Inviter un partenaire externe
-description: Ouvrir un espace à un partenaire, avec le rôle qui convient dans cet espace.
+description: L’invitation de partenaires externes dans un espace arrive en mars 2027 ; aujourd’hui, vous y invitez les membres de votre organisation.
 audience: public
 sidebar:
   order: 2
@@ -12,13 +12,17 @@ videos:
 import { Steps } from '@astrojs/starlight/components';
 import Videos from '../../../../../../components/Videos.astro';
 
+:::note
+Cette fonctionnalité sera disponible en mars 2027. Aujourd’hui, un espace s’ouvre aux personnes et aux groupes de l’annuaire de votre organisation, comme ci-dessous.
+:::
+
 <Videos />
 
 **En bref** : dans l’espace, **Inviter des personnes** › nom › rôle › **Inviter** · environ 1 minute.
 
-Twake Space ouvre un espace aux entités et aux partenaires externes, avec des rôles et des droits propres à chaque espace. Vous invitez des personnes ou des groupes de l’annuaire de votre organisation : votre partenaire doit donc y avoir un compte. [À COMPLÉTER : comment un administrateur ouvre un compte à un partenaire externe]
+Twake Space ouvrira les espaces aux partenaires externes, avec des rôles et des droits propres à chaque espace. En attendant, vous y invitez les personnes et les groupes de l’annuaire de votre organisation. Seuls les administrateurs d’un espace y invitent des membres.
 
-Seuls les administrateurs d’un espace y invitent des membres.
+## Inviter un membre de votre organisation
 
 <Steps>
 
@@ -26,20 +30,24 @@ Seuls les administrateurs d’un espace y invitent des membres.
 
    ![L’en-tête d’un espace de démonstration, avec le bouton Inviter des personnes encadré parmi les boutons en haut à droite](./01-inviter.png "Inviter des personnes")
 
-2. Dans **Ajouter des personnes ou des groupes**, saisissez au moins deux lettres du nom de votre partenaire, puis choisissez-le dans la liste, sous **Personnes**. Vous pouvez en ajouter plusieurs.
+2. Dans **Ajouter des personnes ou des groupes**, saisissez au moins deux lettres du nom de votre collègue, puis choisissez-le dans la liste, sous **Personnes**. Vous pouvez en ajouter plusieurs, ou choisir un groupe entier, sous **Groupes**.
 
-   ![La fenêtre Inviter des membres dans « Démo Academy », avec le champ Ajouter des personnes ou des groupes encadré](./02-rechercher.png "Rechercher le partenaire")
-
-   [À COMPLÉTER : capture du champ rempli avec un partenaire fictif]
+   ![La fenêtre Inviter des membres dans « Démo Academy », avec le champ Ajouter des personnes ou des groupes encadré](./02-rechercher.png "Rechercher la personne")
 
 3. Choisissez son rôle dans la liste à droite du champ : **Lecteur** (proposé par défaut), **Éditeur** ou **Administrateur**. Voir [les rôles et les droits dans un espace](/fr/modules/space/roles-et-droits/).
 
    ![La même fenêtre, avec la liste des rôles encadrée, sur Lecteur](./03-role.png "Choisir le rôle")
 
-4. Cliquez sur **Inviter**. Votre partenaire rejoint la liste des membres de l’espace, avec son rôle.
+4. Cliquez sur **Inviter**. La personne rejoint la liste des membres de l’espace, avec son rôle.
 
 </Steps>
 
+## Et un partenaire externe ?
+
+Une personne qui n’est pas dans l’annuaire de votre organisation n’est pas encore trouvée : la recherche répond « Personne ne correspond. ». L’invitation des partenaires externes arrive en mars 2027.
+
+![La fenêtre Inviter des membres dans « Démo Academy », avec l’adresse fictive d’un partenaire externe saisie dans le champ encadré, et la réponse « Personne ne correspond. »](./04-partenaire.png "Un partenaire externe n’est pas encore trouvé")
+
 :::tip[Bon à savoir]
-Si la recherche répond « Personne ne correspond. », votre partenaire n’est pas dans l’annuaire de votre organisation : demandez à votre administrateur de lui ouvrir un compte. La même fenêtre invite aussi un groupe entier de l’annuaire, sous **Groupes** : ses membres reçoivent tous le rôle choisi.
+Un groupe invité dans l’espace y donne à tous ses membres le rôle choisi.
 :::

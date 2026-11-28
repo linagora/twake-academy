@@ -3,7 +3,7 @@
 # Le partenaire est un contact fictif (donnees/contacts-carnet-demo.md) : l'annuaire de l'organisation ne le
 # connaît pas, la recherche répond « Personne ne correspond. ». Jamais de touche Entrée dans le champ.
 # L'adresse de Michel, sous son nom dans la liste des membres, est retirée de l'affichage.
-# Vues pas encore jouées (session SSO expirée le 2026-11-28) : à relire image par image avant tout commit.
+# Vues jouées le 2026-11-28 en français et en anglais ; captures relues image par image.
 id: space-inviter-un-partenaire
 page: modules/space/inviter-un-partenaire
 langue_compte:
@@ -18,7 +18,7 @@ vues:
     url:
       fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
       en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
-    style: '[role="dialog"] .MuiAutocomplete-root { outline: 3px solid #e2001a; outline-offset: 3px; border-radius: 10px; box-shadow: 0 0 0 7px rgba(226,0,26,.18); }'
+    style: '[role="dialog"] .MuiAutocomplete-root { outline: 3px solid #e2001a; outline-offset: 3px; border-radius: 10px; }'
     gestes:
       - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
       - { action: cliquer, cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } } }

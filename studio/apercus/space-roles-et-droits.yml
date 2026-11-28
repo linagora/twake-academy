@@ -2,7 +2,7 @@
 # (donnees/space-demo.md, Michel seul membre) : le menu des rôles de Michel, ouvert sans rien choisir (un choix
 # s'appliquerait aussitôt ; Michel étant le seul administrateur, le serveur le refuserait de toute façon).
 # L'adresse de Michel, sous son nom dans la liste des membres, est retirée de l'affichage.
-# Vue pas encore jouée (session SSO expirée le 2026-11-28) : à relire avant tout commit.
+# Vue jouée le 2026-11-28 en français et en anglais ; captures relues.
 id: space-roles-et-droits
 page: modules/space/roles-et-droits
 langue_compte:
@@ -17,7 +17,7 @@ vues:
     url:
       fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
       en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
-    style: '[role="menu"] { outline: 3px solid #e2001a; outline-offset: 2px; border-radius: 10px; box-shadow: 0 0 0 6px rgba(226,0,26,.18); }'
+    style: '.MuiMenu-paper, .MuiPopover-paper { outline: 3px solid #e2001a; outline-offset: 3px; }'
     gestes:
       - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
       - { action: cliquer, cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } } }

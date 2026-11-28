@@ -1,8 +1,8 @@
 # Captures de la page action « Créer un espace projet » (modules/space/creer-un-espace), sur l'espace de démo
 # (donnees/space-demo.md). Formulaire rempli, jamais validé : « Suivant » ne fait que passer à l'étape des
 # applications, « Créer » n'est jamais cliqué, et la fermeture de la page abandonne le formulaire. Aucun espace créé.
-# Libellés relevés le 2026-11-28 dans le client déployé (space.linagora.com). Vues pas encore jouées : la session
-# SSO du studio avait expiré. À relire image par image avant tout commit.
+# Libellés relevés le 2026-11-28 dans le client déployé (space.linagora.com). Vues jouées le 2026-11-28 en
+# français et en anglais ; captures relues image par image.
 # La cible de chaque capture est encadrée en CSS, dans le style des captures de tournage.
 id: space-creer-un-espace
 page: modules/space/creer-un-espace
@@ -17,7 +17,7 @@ vues:
     url:
       fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
       en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
-    style: '[role="dialog"] .MuiOutlinedInput-root:has(input[maxlength="255"]) { outline: 3px solid #e2001a; outline-offset: 3px; border-radius: 10px; box-shadow: 0 0 0 7px rgba(226,0,26,.18); }'
+    style: '[role="dialog"] .MuiOutlinedInput-root:has(input[maxlength="255"]) { outline: 3px solid #e2001a; outline-offset: 3px; border-radius: 10px; }'
     gestes:
       - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
       - { action: cliquer, cible: { role: button, name: { fr: Créer un espace, en: Create a space } } }
@@ -29,7 +29,7 @@ vues:
     url:
       fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
       en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
-    style: '[role="dialog"] [role="group"] { outline: 3px solid #e2001a; outline-offset: 8px; border-radius: 10px; box-shadow: 0 0 0 12px rgba(226,0,26,.18); }'
+    style: '[role="dialog"] [role="group"] { outline: 3px solid #e2001a; outline-offset: 8px; border-radius: 10px; }'
     gestes:
       - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
       - { action: cliquer, cible: { role: button, name: { fr: Créer un espace, en: Create a space } } }
