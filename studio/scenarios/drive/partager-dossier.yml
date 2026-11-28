@@ -1,0 +1,261 @@
+# Drive › Partager un dossier et y laisser déposer des documents : le sous-dossier Projet Horizon du dossier de démo
+# (donnees/drive-dossier-demo.md).
+# Libellés relevés le 2026-11-28 sur le compte de démo (Drive, fenêtre de partage « Inviter des utilisateurs »).
+# Partage nominatif : l'adresse fictive camille.martin@example.com est saisie et choisie, le rôle et le bouton Partager
+# montrés, sans jamais cliquer dessus ; l'adresse est retirée du champ avant la suite. Aucune invitation n'est envoyée.
+# Lien public en édition : créé par la prise, puis désactivé à l'écran (section « Arrêter le partage par lien » de la
+# page) ; defaire le désactive encore s'il reste, et le contrôle relit la fenêtre de partage (accord de Michel le
+# 2026-11-28 : un lien de partage ne prévient personne, un partage nominatif n'est jamais validé).
+id: drive/partager-dossier
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Partager un dossier avec des personnes, en: Share a folder with people }
+page: { fr: /fr/modules/drive/partager-dossier/, en: /en/modules/drive/partager-dossier/ }
+apercu: lien
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+# Favoris et drives d'équipe du menu, et toute suggestion autre que la première (l'adresse saisie) : retirés de l'affichage.
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+  - 'main > div[class*="banners-"]'
+  - '.MuiAutocomplete-option:not(:first-child)'
+masques: []
+preparation:
+  # Le contrôle de l'état de départ a ouvert Projet Horizon : retour au dossier de démo.
+  - { action: aller }
+  - action: attendre
+    cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: dossier
+    titre: { fr: Ouvrez le dossier à partager, en: Open the folder to share }
+    voix:
+      fr: Dans Twake Drive, ouvrez le dossier à partager, ici Projet Horizon. Pour en créer un, cliquez sur Créer, puis sur Dossier.
+      en: In Twake Drive, open the folder to share, here Horizon project. To create one, click Create, then Folder.
+    # Un clic simple sélectionne la ligne : le dossier s'ouvre au double clic, sur son nom.
+    action: cliquer
+    double: true
+    cible:
+      css: { fr: 'tr a[href="#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6"] span.MuiTypography-root', en: 'tr a[href="#/folder/390f665f0d9a32efbc6029472fd1343c"] span.MuiTypography-root' }
+    duree: 3
+  - id: partager
+    titre: { fr: Partagez le dossier, en: Share the folder }
+    voix:
+      fr: En haut à droite, cliquez sur Partager.
+      en: At the top right, click Share.
+    action: cliquer
+    cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+    delai: 40
+    duree: 2
+  - id: adresse
+    titre: { fr: Invitez un collègue, en: Invite a colleague }
+    voix:
+      fr: Pour un collègue, saisissez son adresse dans le champ Ajouter des contacts, puis choisissez-la dans la liste.
+      en: For a colleague, enter their address in the Add contacts field, then pick it from the list.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Inviter des utilisateurs, en: Invite users } }
+    texte: camille.martin@example.com
+    delai: 15
+    duree: 2
+  - id: choisir
+    titre: { fr: Invitez un collègue, en: Invite a colleague }
+    suite: true
+    action: cliquer
+    cible: { css: '[role="option"]:has-text("camille.martin@example.com")' }
+    delai: 10
+    duree: 2
+  - id: role
+    titre: { fr: Invitez un collègue, en: Invite a colleague }
+    suite: true
+    voix:
+      fr: Vérifiez ensuite le rôle. Éditeur permet d'ajouter et de modifier des fichiers ; Lecteur permet seulement de les consulter.
+      en: Then check the role. Editor lets them add and change files; Viewer only lets them view files.
+    action: montrer
+    cible: { role: button, name: { fr: Éditeur, en: Editor }, dans: { role: combobox } }
+    duree: 3
+  - id: bouton-partager
+    titre: { fr: Invitez un collègue, en: Invite a colleague }
+    suite: true
+    voix:
+      fr: Cliquez ensuite sur Partager.
+      en: Then click Share.
+    action: montrer
+    cible: { role: button, name: { fr: Partager, en: Share }, dans: { role: dialog } }
+    duree: 2
+  # Rien n'est partagé : l'adresse est retirée du champ, le bouton Partager redevient grisé.
+  - id: retirer-adresse
+    titre: { fr: Invitez un collègue, en: Invite a colleague }
+    suite: true
+    zoom: false
+    action: vider
+    cible: { role: textbox, name: { fr: Inviter des utilisateurs, en: Invite users } }
+    duree: 1
+  - id: rien-partage
+    titre: { fr: Invitez un collègue, en: Invite a colleague }
+    suite: true
+    zoom: false
+    action: verifier
+    cible: { css: { fr: '[role="dialog"] button[disabled]:has-text("Partager")', en: '[role="dialog"] button[disabled]:has-text("Share")' } }
+    duree: 1
+  - id: acces-public
+    titre: { fr: Ouvrez le dossier par un lien, en: Open the folder through a link }
+    voix:
+      fr: Pour un interlocuteur externe, sans compte, ouvrez le menu Restreint, sous Accès public, puis choisissez Éditeur.
+      en: For an external contact without an account, open the Restricted menu, under Public access, then choose Editor.
+    action: cliquer
+    cible: { texte: { fr: Restreint, en: Restricted }, dans: { role: dialog } }
+    duree: 2
+  - id: editeur
+    titre: { fr: Ouvrez le dossier par un lien, en: Open the folder through a link }
+    suite: true
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Éditeur, en: Editor } }
+    duree: 2
+  - id: lien
+    titre: { fr: Copiez le lien, en: Copy the link }
+    voix:
+      fr: Le lien est créé, et toute personne qui le reçoit peut modifier le dossier et y déposer des fichiers.
+      en: The link is created, and anyone who receives it can edit the folder and drop files in it.
+    action: montrer
+    cible: { texte: { fr: Toute personne qui reçoit ce lien peut modifier le fichier., en: Anyone who receives this link can edit the file. } }
+    delai: 20
+    duree: 3
+  - id: copier
+    titre: { fr: Copiez le lien, en: Copy the link }
+    suite: true
+    voix:
+      fr: Cliquez sur Copier le lien, puis collez-le dans un e-mail à votre interlocuteur. Il y déposera ses documents avec le bouton Importer.
+      en: Click Copy link, then paste it into an e-mail to your contact. They will drop their documents in it with the Upload button.
+    action: cliquer
+    cible: { role: button, name: { fr: Copier le lien, en: Copy link } }
+    duree: 3
+  - id: fermer
+    titre: { fr: Arrêtez le partage par lien, en: Stop sharing through the link }
+    voix:
+      fr: Pour arrêter le partage par lien, cliquez sur le bouton du dossier, qui s'appelle désormais Partagé.
+      en: To stop sharing through the link, click the folder button, which now reads Shared by me.
+    action: touche
+    touche: Escape
+    zoom: false
+    duree: 1
+  - id: partage
+    titre: { fr: Arrêtez le partage par lien, en: Stop sharing through the link }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Partagé, en: Shared by me } }
+    delai: 15
+    duree: 2
+  - id: menu-acces
+    titre: { fr: Arrêtez le partage par lien, en: Stop sharing through the link }
+    suite: true
+    voix:
+      fr: Ouvrez ensuite le menu Éditeur, sous Accès public, et choisissez Désactiver le lien.
+      en: Then open the Editor menu, under Public access, and choose Deactivate link.
+    action: cliquer
+    cible: { role: button, name: { fr: Éditeur, en: Editor }, dans: { css: '[role="dialog"] li' } }
+    delai: 10
+    duree: 2
+  - id: desactiver
+    titre: { fr: Arrêtez le partage par lien, en: Stop sharing through the link }
+    suite: true
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Désactiver le lien, en: Deactivate link } }
+    duree: 2
+  - id: restreint
+    titre: { fr: Arrêtez le partage par lien, en: Stop sharing through the link }
+    suite: true
+    voix:
+      fr: L'accès redevient restreint aux personnes invitées.
+      en: Access is restricted again to the people you invited.
+    action: montrer
+    cible: { texte: { fr: "Seuls les utilisateurs ajoutés par e-mail peuvent l'ouvrir", en: Only users added via email can open it } }
+    delai: 15
+    duree: 3
+remise_en_etat:
+  - action: touche
+    touche: Escape
+  - { action: attendre, secondes: 1 }
+  - action: touche
+    touche: Escape
+  - { action: attendre, secondes: 1 }
+changements:
+  # Le lien public du dossier : désactivé s'il reste, puis contrôlé (bouton « Partager », pas « Partagé », et accès
+  # restreint dans la fenêtre de partage).
+  - nom: { fr: le lien de partage du dossier « Projet Horizon », en: the sharing link of the “Horizon project” folder }
+    defaire:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/#/folder/390f665f0d9a32efbc6029472fd1343c' }
+      - action: attendre
+        cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: '[data-test-id="share-button"]' }
+      - action: attendre
+        cible: { role: dialog }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Éditeur, en: Editor }, dans: { css: '[role="dialog"] li' } }
+        si: { role: button, name: { fr: Éditeur, en: Editor }, dans: { css: '[role="dialog"] li' } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Lecteur, en: Viewer }, dans: { css: '[role="dialog"] li' } }
+        si: { role: button, name: { fr: Lecteur, en: Viewer }, dans: { css: '[role="dialog"] li' } }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Désactiver le lien, en: Deactivate link } }
+        si: { role: menuitem, name: { fr: Désactiver le lien, en: Deactivate link } }
+      - action: attendre
+        cible: { texte: { fr: "Seuls les utilisateurs ajoutés par e-mail peuvent l'ouvrir", en: Only users added via email can open it } }
+        delai: 15
+      - action: touche
+        touche: Escape
+    controle:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/#/folder/390f665f0d9a32efbc6029472fd1343c' }
+      - action: attendre
+        cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { role: button, name: { fr: Partagé, en: Shared by me } }
+        absent: true
+      - action: cliquer
+        cible: { css: '[data-test-id="share-button"]' }
+      - action: attendre
+        cible: { role: dialog }
+      - { action: attendre, secondes: 3 }
+      - action: attendre
+        cible: { texte: { fr: "Seuls les utilisateurs ajoutés par e-mail peuvent l'ouvrir", en: Only users added via email can open it } }
+        delai: 20
+      - action: verifier
+        cible: { texte: { fr: Toute personne qui reçoit ce lien, en: Anyone who receives this link }, exact: false }
+        absent: true
+      - action: touche
+        touche: Escape
+  # Le partage nominatif n'est jamais validé : le contrôle relit la liste des personnes invitées (aucune).
+  - nom: { fr: le partage de « Projet Horizon » avec camille.martin@example.com, en: the sharing of “Horizon project” with camille.martin@example.com }
+    controle:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6', en: 'https://mmaudet-drive.twake.linagora.com/#/folder/390f665f0d9a32efbc6029472fd1343c' }
+      - action: attendre
+        cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: '[data-test-id="share-button"]' }
+      - action: attendre
+        cible: { role: dialog }
+      - { action: attendre, secondes: 3 }
+      - action: attendre
+        cible: { texte: { fr: "Personne n'a encore été ajouté", en: No one has been added yet } }
+        delai: 20
+      - action: verifier
+        cible: { texte: camille.martin@example.com, exact: false, dans: { role: dialog } }
+        absent: true
+      - action: touche
+        touche: Escape

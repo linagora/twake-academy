@@ -1,0 +1,188 @@
+# OnlyOffice › Résumer un document avec Scribe : le compte rendu du dossier de démo du Drive
+# (donnees/drive-dossier-demo.md), ouvert dans OnlyOffice. L'éditeur et le panneau de Scribe s'affichent dans des
+# cadres : le studio y cherche les cibles.
+# Libellés relevés le 2026-11-28 sur le compte de démo (OnlyOffice 9.4, panneau « Demander à Twake AI »).
+# Le document n'est pas modifié : Insérer et Copier sont montrés, jamais cliqués ; le contrôle relit sa taille dans le
+# Drive. Changement du compte : la conversation de Scribe créée par Résumer (« Résume le texte. »), supprimée de
+# l'historique après la prise et contrôlée (accord de Michel le 2026-11-28 : un assistant ne prévient personne).
+id: bureautique/resumer-scribe
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966
+  en: https://mmaudet-drive.twake.linagora.com/#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e
+titre: { fr: Résumer un document avec Scribe, en: Summarize a document with Scribe }
+page: { fr: /fr/modules/bureautique/resumer-scribe/, en: /en/modules/bureautique/resumer-scribe/ }
+apercu: resume
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+masques: []
+preparation:
+  # Le contrôle de l'état de départ a ouvert le dossier, puis l'historique de Scribe : retour au document, panneau fermé.
+  - { action: aller }
+  - action: attendre
+    cible: { role: tab, name: { fr: Collaboration, en: Collaboration } }
+    delai: 60
+  - action: attendre
+    cible: { role: button, name: { fr: Partager, en: Share } }
+    delai: 30
+  # Bulle « Nouveau » d'OnlyOffice : elle apparaît quelques secondes après l'ouverture.
+  - { action: attendre, secondes: 6 }
+  - action: cliquer
+    cible: { role: button, name: OK }
+    si: { role: button, name: OK }
+  # Panneau de Scribe refermé (il peut s'ouvrir au chargement ; le bouton porte aria-pressed quand il est ouvert).
+  - action: cliquer
+    cible: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+    si: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: panneau
+    titre: { fr: Ouvrez le panneau de Scribe, en: Open the Scribe panel }
+    voix:
+      fr: Ouvrez le document depuis Twake Drive, puis cliquez sur l'icône Aide à la rédaction, en haut à droite.
+      en: Open the document from Twake Drive, then click the Help me write icon at the top right.
+    action: cliquer
+    cible: { role: button, name: { fr: Aide à la rédaction, en: Help me write } }
+    duree: 3
+  - id: panneau-pret
+    titre: { fr: Ouvrez le panneau de Scribe, en: Open the Scribe panel }
+    suite: true
+    voix:
+      fr: Le panneau Demander à Twake AI s'ouvre à droite.
+      en: The Ask Twake AI panel opens on the right.
+    zoom: false
+    action: attendre
+    cible: { role: button, name: { fr: Résumer, en: Summary } }
+    delai: 30
+    duree: 2
+  - id: resumer
+    titre: { fr: Demandez un résumé, en: Ask for a summary }
+    voix:
+      fr: Dans le panneau, cliquez sur Résumer.
+      en: In the panel, click Summary.
+    # Prononciation : la synthèse faisait sonner le R de « Résumer ».
+    diction:
+      fr: Dans le panneau, cliquez sur Résumé.
+      en: In the panel, click Summary.
+    action: cliquer
+    cible: { role: button, name: { fr: Résumer, en: Summary } }
+    duree: 2
+  - id: resume
+    titre: { fr: Le résumé, en: The summary }
+    voix:
+      fr: Scribe rédige le résumé et l'affiche dans le panneau.
+      en: Scribe writes the summary and shows it in the panel.
+    zoom: false
+    action: attendre
+    cible: { role: button, name: { fr: Insérer, en: Insert } }
+    delai: 150
+    duree: 3
+  - id: inserer
+    titre: { fr: Insérez-le ou copiez-le, en: Insert or copy it }
+    voix:
+      fr: Insérer le place dans le document.
+      en: Insert puts it into the document.
+    action: montrer
+    cible: { role: button, name: { fr: Insérer, en: Insert } }
+    duree: 3
+  - id: copier
+    titre: { fr: Insérez-le ou copiez-le, en: Insert or copy it }
+    suite: true
+    voix:
+      fr: L'icône Copier, à sa gauche, le copie. Relisez toujours la réponse avant de l'insérer.
+      en: On its left, the Copy icon copies it. Always read the answer before inserting it.
+    # Prononciation : « Copy », avec une majuscule, était mal lu.
+    diction:
+      fr: L'icône Copier, à sa gauche, le copie. Relisez toujours la réponse avant de l'insérer.
+      en: On its left, the copy icon copies the summary. Always read the answer before inserting it.
+    action: montrer
+    cible: { role: button, name: { fr: Copier, en: Copy } }
+    duree: 4
+remise_en_etat:
+  - action: touche
+    touche: Escape
+  # Panneau de Scribe refermé (il peut s'ouvrir au chargement ; le bouton porte aria-pressed quand il est ouvert).
+  - action: cliquer
+    cible: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+    si: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+
+  - { action: attendre, secondes: 2 }
+changements:
+  # La conversation créée par Résumer : supprimée de l'historique (Plus d'actions › Supprimer, confirmé), puis contrôlée.
+  - nom: { fr: la conversation de Scribe « Résume le texte. », en: the Scribe conversation “Summarize the text.” }
+    defaire:
+      # Panneau rouvert à neuf : refermé s'il est ouvert (il peut s'ouvrir au chargement, parfois vide ou tombé sur une
+      # coupure réseau), puis ouvert (le bouton porte aria-pressed quand le panneau est ouvert).
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+        si: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Aide à la rédaction"]:not([aria-pressed="true"])', en: 'button[aria-label="Help me write"]:not([aria-pressed="true"])' } }
+        si: { css: { fr: 'button[aria-label="Aide à la rédaction"]:not([aria-pressed="true"])', en: 'button[aria-label="Help me write"]:not([aria-pressed="true"])' } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Historique, en: History } }
+        delai: 30
+      - action: attendre
+        cible: { role: list, name: { fr: Historique, en: History } }
+        delai: 20
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: { fr: 'li:has-text("Résume le texte.")', en: 'li:has-text("Summarize the text.")' } }, index: 0 }
+      # Le menu monte du bas du panneau : on attend qu'il soit en place avant de viser Supprimer.
+      - { action: attendre, secondes: 1.5 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete } }
+        delai: 10
+      # Confirmation, si l'application la demande.
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+        si: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { role: tab, name: { fr: Collaboration, en: Collaboration } }
+        delai: 60
+      - action: attendre
+        cible: { role: button, name: { fr: Partager, en: Share } }
+        delai: 30
+      - { action: attendre, secondes: 6 }
+      # Panneau rouvert à neuf : refermé s'il est ouvert (il peut s'ouvrir au chargement, parfois vide ou tombé sur une
+      # coupure réseau), puis ouvert (le bouton porte aria-pressed quand le panneau est ouvert).
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+        si: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Aide à la rédaction"]:not([aria-pressed="true"])', en: 'button[aria-label="Help me write"]:not([aria-pressed="true"])' } }
+        si: { css: { fr: 'button[aria-label="Aide à la rédaction"]:not([aria-pressed="true"])', en: 'button[aria-label="Help me write"]:not([aria-pressed="true"])' } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Historique, en: History } }
+        delai: 30
+      - action: attendre
+        cible: { role: heading, name: { fr: Historique, en: History } }
+        delai: 20
+      - { action: attendre, secondes: 4 }
+      - action: verifier
+        cible: { css: { fr: 'li:has-text("Résume le texte.")', en: 'li:has-text("Summarize the text.")' } }
+        absent: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+        si: { css: { fr: 'button[aria-label="Aide à la rédaction"][aria-pressed="true"]', en: 'button[aria-label="Help me write"][aria-pressed="true"]' } }
+  # Le document lui-même : rien n'y est inséré. Sa taille dans le dossier de démo est celle du fichier de démo.
+  - nom: { fr: le contenu du compte rendu de démo, en: the content of the demo minutes }
+    controle:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad' }
+      - action: attendre
+        cible: { css: { fr: 'tr:has(a[href*="01a1fdb5-bc27-7810-8a77-19dd008cb966"])', en: 'tr:has(a[href*="01a1fdb5-ec30-7635-8a9e-ae44199ef45e"])' } }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { css: { fr: 'tr:has(a[href*="01a1fdb5-bc27-7810-8a77-19dd008cb966"]):not(:has-text("36.83 kB"))', en: 'tr:has(a[href*="01a1fdb5-ec30-7635-8a9e-ae44199ef45e"]):not(:has-text("36.78 kB"))' } }
+        absent: true

@@ -1,0 +1,77 @@
+# Drive › Retrouver une version précédente : le compte rendu du dossier de démo (donnees/drive-dossier-demo.md).
+# Libellés relevés le 2026-11-28 sur le compte de démo.
+# La prise ne change rien : elle ouvre le menu du fichier et la fenêtre des versions, et montre l'icône de
+# téléchargement sans cliquer. Il faut au fichier une version précédente : avant les prises, le compte rendu de démo
+# reçoit une version précédente (même contenu, réimporté par l'API de fichiers), retirée après les prises et contrôlée
+# (aucune ancienne version, empreinte du fichier inchangée).
+id: drive/versions
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Retrouver une version précédente, en: Get back a previous version }
+page: { fr: /fr/modules/drive/versions/, en: /en/modules/drive/versions/ }
+apercu: liste
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+# Favoris et drives d'équipe du menu, et bandeau « Installez Twake Drive pour ordinateur » : retirés de l'affichage.
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+  - 'main > div[class*="banners-"]'
+masques: []
+preparation:
+  - action: attendre
+    cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: menu
+    titre: { fr: Affichez les versions, en: Show the versions }
+    # Plan fixe : la liste entière reste visible (nom du fichier, menu ouvert).
+    zoom: false
+    voix:
+      fr: Dans Twake Drive, cliquez sur les trois points à droite du fichier, puis sur Versions.
+      en: In Twake Drive, click the three dots to the right of the file, then History.
+    action: cliquer
+    cible:
+      css: { fr: 'tr:has(a[href*="01a1fdb5-bc27-7810-8a77-19dd008cb966"]) button', en: 'tr:has(a[href*="01a1fdb5-ec30-7635-8a9e-ae44199ef45e"]) button' }
+    duree: 2
+  - id: versions
+    titre: { fr: Affichez les versions, en: Show the versions }
+    # Plan fixe : la liste entière reste visible (nom du fichier, menu ouvert).
+    zoom: false
+    suite: true
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Versions, en: History } }
+    duree: 2
+  - id: liste
+    titre: { fr: Les versions du fichier, en: The file’s versions }
+    voix:
+      fr: La fenêtre liste les versions du fichier, de la plus récente à la plus ancienne, avec leur date, leur heure et leur taille. La première est la version actuelle.
+      en: The window lists the file’s versions, from the most recent to the oldest, with their date, time and size. The first one is the current version.
+    action: montrer
+    cible: { css: '[role="dialog"] ul' }
+    delai: 20
+    duree: 4
+  - id: telecharger
+    titre: { fr: Téléchargez une version précédente, en: Download a previous version }
+    voix:
+      fr: "Cliquez sur l'icône de téléchargement de la version voulue : elle est enregistrée sur votre ordinateur."
+      en: "Click the download icon of the version you want: it is saved on your computer."
+    action: montrer
+    cible: { css: '[role="dialog"] li:nth-of-type(2) [data-testid="history-row-download"]' }
+    duree: 3
+  - id: supprimer
+    titre: { fr: Bon à savoir, en: Good to know }
+    voix:
+      fr: L'icône corbeille, à côté, supprime une version précédente.
+      en: The trash icon next to it deletes a previous version.
+    action: montrer
+    cible: { role: button, name: { fr: Supprimer cette version, en: Delete this version }, dans: { css: '[role="dialog"] li:nth-of-type(2)' } }
+    duree: 3
+remise_en_etat:
+  - action: touche
+    touche: Escape
+  - { action: attendre, secondes: 1 }

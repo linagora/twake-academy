@@ -1,0 +1,220 @@
+# Drive › Partager un fichier par lien sécurisé : la charte du dossier de démo (donnees/drive-dossier-demo.md), lien en
+# lecture, date limite et mot de passe de démonstration.
+# Libellés relevés le 2026-11-28 sur le compte de démo (Drive, fenêtre de partage « Inviter des utilisateurs »).
+# Changement du compte : le lien de partage de la charte, créé par la prise, désactivé après (defaire) et contrôlé
+# (accord de Michel le 2026-11-28 : un lien de partage ne prévient personne).
+id: drive/lien-securise
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Partager par lien sécurisé, en: Share via a secure link }
+page: { fr: /fr/modules/drive/lien-securise/, en: /en/modules/drive/lien-securise/ }
+apercu: copier
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+# Favoris et drives d'équipe du menu, et bandeau « Installez Twake Drive pour ordinateur » : retirés de l'affichage.
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+  - 'main > div[class*="banners-"]'
+masques: []
+preparation:
+  # Les partages se chargent après la liste : le bouton Partager du dossier reste grisé jusque-là, et l'entrée
+  # Partager du menu d'un fichier n'apparaît qu'ensuite.
+  - action: attendre
+    cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+etapes:
+  - id: menu
+    titre: { fr: Partagez le fichier, en: Share the file }
+    # Plan fixe : la liste entière reste visible (nom du fichier, menu ouvert).
+    zoom: false
+    voix:
+      fr: Dans Twake Drive, cliquez sur les trois points à droite du fichier, puis sur Partager.
+      en: In Twake Drive, click the three dots to the right of the file, then Share.
+    action: cliquer
+    cible: { css: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button' }
+    duree: 2
+  - id: partager
+    titre: { fr: Partagez le fichier, en: Share the file }
+    # Plan fixe : la liste entière reste visible (nom du fichier, menu ouvert).
+    zoom: false
+    suite: true
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Partager, en: Share } }
+    delai: 15
+    duree: 2
+  - id: restreint
+    titre: { fr: Créez un lien en lecture, en: Create a view link }
+    voix:
+      fr: Sous Accès public, ouvrez le menu Restreint, puis choisissez Lecteur.
+      en: Under Public access, open the Restricted menu, then choose Viewer.
+    action: cliquer
+    cible: { texte: { fr: Restreint, en: Restricted }, dans: { role: dialog } }
+    duree: 2
+  - id: lecteur
+    titre: { fr: Créez un lien en lecture, en: Create a view link }
+    suite: true
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Lecteur, en: Viewer } }
+    duree: 2
+  - id: lien
+    titre: { fr: Créez un lien en lecture, en: Create a view link }
+    suite: true
+    voix:
+      fr: Le lien est créé, et toute personne qui le reçoit peut consulter le fichier.
+      en: The link is created, and anyone who receives it can view the file.
+    action: montrer
+    cible: { texte: { fr: Toute personne qui reçoit ce lien peut voir le fichier., en: Anyone who receives this link can view the file. } }
+    delai: 20
+    duree: 3
+  - id: parametres
+    titre: { fr: Ouvrez les paramètres du lien, en: Open the link settings }
+    voix:
+      fr: Cliquez sur la roue dentée, Paramètres du lien de partage.
+      en: Click the gear icon, Sharing link settings.
+    action: cliquer
+    cible: { role: button, name: { fr: Paramètres du lien de partage, en: Sharing link settings } }
+    duree: 2
+  - id: date
+    titre: { fr: Choisissez une date limite, en: Choose a deadline }
+    voix:
+      fr: Activez Restreindre l'accès après une date limite. La date limite proposée tombe un mois plus tard ; modifiez-la au besoin.
+      en: Turn on Remove access after a deadline. The suggested deadline is one month later; change it if needed.
+    action: cocher
+    cible: { role: checkbox, name: { fr: "Restreindre l'accès après une date limite", en: Remove access after a deadline } }
+    coche: true
+    delai: 10
+    duree: 2
+  - id: date-limite
+    titre: { fr: Choisissez une date limite, en: Choose a deadline }
+    suite: true
+    action: montrer
+    cible: { css: '[role="dialog"] input[type="text"]', index: 0 }
+    duree: 3
+  - id: mot-de-passe
+    titre: { fr: Protégez le lien par un mot de passe, en: Protect the link with a password }
+    voix:
+      fr: Activez Limiter l'accès par un mot de passe, puis saisissez le mot de passe.
+      en: Turn on Limit access with a password, then enter the password.
+    action: cocher
+    cible: { role: checkbox, name: { fr: "Limiter l'accès par un mot de passe", en: Limit access with a password } }
+    coche: true
+    duree: 2
+  - id: saisie-mot-de-passe
+    titre: { fr: Protégez le lien par un mot de passe, en: Protect the link with a password }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Mot de passe, en: Password } }
+    texte: Horizon-2027
+    delai: 10
+    duree: 2
+  - id: valider
+    titre: { fr: Validez, en: Confirm }
+    voix:
+      fr: Cliquez sur Valider.
+      en: Click Confirm.
+    # Prononciation : la synthèse faisait sonner le R de « Valider ».
+    diction:
+      fr: Cliquez sur Validé.
+      en: Click Confirm.
+    action: cliquer
+    cible: { role: button, name: { fr: Valider, en: Confirm } }
+    duree: 2
+  - id: protege
+    titre: { fr: Copiez le lien, en: Copy the link }
+    voix:
+      fr: Sous Accès public, le lien est désormais protégé par mot de passe et indique sa date d'expiration.
+      en: Under Public access, the link is now password-protected and shows its expiry date.
+    # Prononciation : le trait d'union de « password-protected » était lu « dash ».
+    diction:
+      fr: Sous Accès public, le lien est désormais protégé par mot de passe et indique sa date d'expiration.
+      en: Under Public access, the link is now password protected and shows its expiry date.
+    action: montrer
+    cible: { texte: { fr: Protégé par mot de passe, en: Password-protected }, exact: false }
+    delai: 15
+    duree: 3
+  - id: copier
+    titre: { fr: Copiez le lien, en: Copy the link }
+    suite: true
+    voix:
+      fr: Cliquez sur Copier le lien, puis envoyez-le à votre interlocuteur, et le mot de passe par un autre canal, par exemple par téléphone.
+      en: Click Copy link, then send it to the other person, and the password through another channel, by phone for instance.
+    action: cliquer
+    cible: { role: button, name: { fr: Copier le lien, en: Copy link } }
+    duree: 3
+  - id: interlocuteur
+    titre: { fr: Ce que voit votre interlocuteur, en: What the other person sees }
+    voix:
+      fr: Votre interlocuteur ouvre le lien, saisit le mot de passe, puis clique sur Continuer pour accéder au fichier.
+      en: The other person opens the link, enters the password, then clicks Continue to access the file.
+    action: montrer
+    cible: { texte: { fr: Protégé par mot de passe, en: Password-protected }, exact: false }
+    zoom: false
+    duree: 3
+remise_en_etat:
+  - action: touche
+    touche: Escape
+  - { action: attendre, secondes: 1 }
+  - action: touche
+    touche: Escape
+  - { action: attendre, secondes: 1 }
+# Le lien créé par la prise : désactivé (Accès public › Lecteur › Désactiver le lien), puis contrôlé dans la fenêtre de
+# partage rouverte (accès restreint, aucun lien). Le contrôle est joué aussi avant la prise : un lien déjà présent sur la
+# charte arrête tout, sans y toucher.
+changements:
+  - nom: { fr: le lien de partage de « Charte graphique.pdf », en: the sharing link of “Brand guidelines.pdf” }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button' }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Partager, en: Share } }
+        delai: 15
+      - action: attendre
+        cible: { role: dialog }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Lecteur, en: Viewer }, dans: { css: '[role="dialog"] li' } }
+        si: { role: button, name: { fr: Lecteur, en: Viewer }, dans: { css: '[role="dialog"] li' } }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Désactiver le lien, en: Deactivate link } }
+        si: { role: menuitem, name: { fr: Désactiver le lien, en: Deactivate link } }
+      - action: attendre
+        cible: { texte: { fr: "Seuls les utilisateurs ajoutés par e-mail peuvent l'ouvrir", en: Only users added via email can open it } }
+        delai: 15
+      - action: touche
+        touche: Escape
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { css: '[data-test-id="share-button"]:not([disabled])' }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: 'tr:has(a[href*="01a1fdb5-e253-7401-ad19-2a57205ae7bc"]) button' }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Partager, en: Share } }
+        delai: 15
+      - action: attendre
+        cible: { role: dialog }
+      - { action: attendre, secondes: 3 }
+      - action: attendre
+        cible: { texte: { fr: "Seuls les utilisateurs ajoutés par e-mail peuvent l'ouvrir", en: Only users added via email can open it } }
+        delai: 20
+      - action: verifier
+        cible: { role: button, name: { fr: Lecteur, en: Viewer }, dans: { css: '[role="dialog"] li' } }
+        absent: true
+      - action: verifier
+        cible: { texte: { fr: Protégé par mot de passe, en: Password-protected }, exact: false }
+        absent: true
+      - action: touche
+        touche: Escape
