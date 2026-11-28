@@ -10,20 +10,13 @@ videos:
   - youtube: V0qaqZKBOhI
     miniature: ./miniature-premiers-pas.png
     titre: { fr: "Premiers pas avec Twake Space", en: "Getting started with Twake Space" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Créer un espace projet", en: "Create a project space" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Inviter un partenaire externe", en: "Invite an external partner" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Publier une annonce ou un sondage", en: "Post an announcement or a poll" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Rôles et droits dans un espace", en: "Roles and permissions in a space" }
 sidebar:
   order: 1
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
 import Client from '../../../../../components/Client.astro';
 
 <Videos />
@@ -50,6 +43,10 @@ import Client from '../../../../../components/Client.astro';
 Twake Space is the alternative to chats and groups in Microsoft Teams and SharePoint. A space brings together a feed, a chat, a Drive, a shared mailbox and a calendar. Every employee finds all their spaces from a single entry point, and announcements, polls, decisions and meeting minutes are in one place.
 
 ![The feed of a Twake Space demo space: a pinned announcement and a poll](./apercu-web.png "A Twake Space feed: pinned announcement and poll")
+
+## What would you like to do?
+
+<ModuleActions module="space" />
 
 ## Features
 

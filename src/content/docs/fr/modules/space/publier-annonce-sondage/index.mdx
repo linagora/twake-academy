@@ -1,0 +1,63 @@
+---
+title: Publier une annonce ou un sondage
+description: Informer tout l’espace d’un coup, ou faire décider l’équipe, depuis le fil de l’espace.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Publier une annonce ou un sondage", en: "Post an announcement or a poll" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : **Fil** de l’espace › **Ajouter** (+) › **Annonce** ou **Sondage** · environ 1 minute.
+
+Annonces, sondages, décisions et comptes rendus se retrouvent au même endroit : le fil de l’espace. Les éditeurs et les administrateurs de l’espace y publient ; les lecteurs lisent, votent et confirment leur lecture.
+
+## Publier une annonce
+
+<Steps>
+
+1. Dans le **Fil** de l’espace, cliquez sur **Ajouter** (+), à gauche de la zone **Message**.
+
+   ![Le bas du fil d’un espace, avec le bouton Ajouter (+) encadré à gauche de la zone Message](./01-ajouter.png "Ouvrir le menu Ajouter")
+
+2. Choisissez **Annonce**.
+
+   ![Le menu Ajouter ouvert : Importer des fichiers, Photos ou vidéos, Sondage, Question oui/non, Annonce, Demande d’avis et Formulaire ; Annonce est encadrée](./02-annonce.png "Choisir Annonce")
+
+3. La fenêtre **Nouvelle annonce** demande à chacun d’en prendre connaissance. Saisissez le **Titre**, choisissez la **Couleur de la bannière**, puis rédigez le **Message**. Cochez **Épingler en haut du fil** pour la garder en vue.
+
+   [À COMPLÉTER : capture de la fenêtre Nouvelle annonce remplie]
+
+4. Cliquez sur **Publier**. L’annonce s’affiche dans le fil ; épinglée, elle reste aussi en haut du fil. Chaque membre confirme sa lecture avec **J’ai pris connaissance**, et l’annonce compte les lectures confirmées.
+
+   ![Une annonce épinglée dans le fil d’un espace de démonstration : son rappel en haut du fil, puis la carte « Annonce · Épinglée » avec son titre, son message et « 0 lecture confirmée »](./03-annonce-publiee.png "L’annonce publiée et épinglée")
+
+</Steps>
+
+## Publier un sondage
+
+<Steps>
+
+1. Dans le **Fil**, cliquez sur **Ajouter** (+), puis choisissez **Sondage**.
+
+   ![Le menu Ajouter ouvert, avec Sondage encadré](./04-sondage.png "Choisir Sondage")
+
+2. Dans **Nouveau sondage**, saisissez la **Question**, puis les **Options** (**Ajouter une option** pour en avoir plus de deux). Cochez au besoin **Autoriser plusieurs réponses** ou **Votes anonymes**.
+
+   [À COMPLÉTER : capture de la fenêtre Nouveau sondage remplie]
+
+3. Cliquez sur **Envoyer le sondage**. Les membres votent dans le fil, et chaque option affiche son pourcentage. Vous arrêtez les votes avec **Clore le sondage**.
+
+   ![Un sondage à choix unique dans le fil d’un espace de démonstration : la question « Quel créneau pour l’atelier utilisateurs ? », trois créneaux à 0 %, et le bouton Clore le sondage](./05-sondage-publie.png "Le sondage publié")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Le même menu **Ajouter** propose une **Question oui/non**, avec une échéance si vous la fixez, une **Demande d’avis**, où les membres notent de 1 à 5 étoiles et peuvent laisser un commentaire, et un **Formulaire**, où ils répondent à chaque question par un texte ou par un choix.
+:::

@@ -1,0 +1,40 @@
+# Captures de la page action « Créer un espace projet » (modules/space/creer-un-espace), sur l'espace de démo
+# (donnees/space-demo.md). Formulaire rempli, jamais validé : « Suivant » ne fait que passer à l'étape des
+# applications, « Créer » n'est jamais cliqué, et la fermeture de la page abandonne le formulaire. Aucun espace créé.
+# Libellés relevés le 2026-11-28 dans le client déployé (space.linagora.com). Vues pas encore jouées : la session
+# SSO du studio avait expiré. À relire image par image avant tout commit.
+# La cible de chaque capture est encadrée en CSS, dans le style des captures de tournage.
+id: space-creer-un-espace
+page: modules/space/creer-un-espace
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'a[href*="/spaces/"]:not([href*="479efd41-1a0f-4328-b7e6-fefcb3ad00ab"])'
+    en: 'a[href*="/spaces/"]:not([href*="dcdc3ad5-882e-4f2a-833e-3326a9fbe52c"])'
+vues:
+  - fichier: 02-nom.png
+    url:
+      fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+      en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+    style: '[role="dialog"] .MuiOutlinedInput-root:has(input[maxlength="255"]) { outline: 3px solid #e2001a; outline-offset: 3px; border-radius: 10px; box-shadow: 0 0 0 7px rgba(226,0,26,.18); }'
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
+      - { action: cliquer, cible: { role: button, name: { fr: Créer un espace, en: Create a space } } }
+      - { action: attendre, cible: { role: dialog } }
+      - { action: saisir, cible: { css: '[role="dialog"] input[maxlength="255"]' }, texte: { fr: Projet Horizon, en: Horizon project } }
+      - { action: saisir, cible: { css: '[role="dialog"] textarea[maxlength="1000"]' }, texte: { fr: Espace de démonstration du projet Horizon., en: Demo space for the Horizon project. } }
+    zone: [560, 300, 800, 480]
+  - fichier: 03-applications.png
+    url:
+      fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+      en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+    style: '[role="dialog"] [role="group"] { outline: 3px solid #e2001a; outline-offset: 8px; border-radius: 10px; box-shadow: 0 0 0 12px rgba(226,0,26,.18); }'
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
+      - { action: cliquer, cible: { role: button, name: { fr: Créer un espace, en: Create a space } } }
+      - { action: attendre, cible: { role: dialog } }
+      - { action: saisir, cible: { css: '[role="dialog"] input[maxlength="255"]' }, texte: { fr: Projet Horizon, en: Horizon project } }
+      - { action: cliquer, cible: { role: button, name: { fr: Suivant, en: Next } } }
+      - { action: attendre, cible: { texte: { fr: Applications à activer, en: Apps to enable } } }
+    zone: [560, 240, 800, 600]

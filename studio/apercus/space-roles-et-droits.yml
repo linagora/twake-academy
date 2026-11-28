@@ -1,0 +1,27 @@
+# Capture de la page action « Rôles et droits dans un espace » (modules/space/roles-et-droits), sur l'espace de démo
+# (donnees/space-demo.md, Michel seul membre) : le menu des rôles de Michel, ouvert sans rien choisir (un choix
+# s'appliquerait aussitôt ; Michel étant le seul administrateur, le serveur le refuserait de toute façon).
+# L'adresse de Michel, sous son nom dans la liste des membres, est retirée de l'affichage.
+# Vue pas encore jouée (session SSO expirée le 2026-11-28) : à relire avant tout commit.
+id: space-roles-et-droits
+page: modules/space/roles-et-droits
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'a[href*="/spaces/"]:not([href*="479efd41-1a0f-4328-b7e6-fefcb3ad00ab"])'
+    en: 'a[href*="/spaces/"]:not([href*="dcdc3ad5-882e-4f2a-833e-3326a9fbe52c"])'
+  - '[role="dialog"] ul[aria-label] .MuiListItemText-root p'
+vues:
+  - fichier: 03-menu-roles.png
+    url:
+      fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+      en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+    style: '[role="menu"] { outline: 3px solid #e2001a; outline-offset: 2px; border-radius: 10px; box-shadow: 0 0 0 6px rgba(226,0,26,.18); }'
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
+      - { action: cliquer, cible: { role: button, name: { fr: Inviter des personnes, en: Invite people } } }
+      - { action: attendre, cible: { role: dialog } }
+      - { action: cliquer, cible: { role: button, name: { fr: Rôle de Michel-Marie MAUDET, en: Role of Michel-Marie MAUDET } } }
+      - { action: attendre, cible: { role: menu } }
+    zone: [560, 280, 800, 560]

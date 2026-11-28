@@ -1,0 +1,41 @@
+# Captures de la page action « Publier une annonce ou un sondage » (modules/space/publier-annonce-sondage), sur
+# l'espace de démo (donnees/space-demo.md, Michel seul membre). Formulaires remplis, jamais envoyés : « Publier » et
+# « Envoyer le sondage » ne sont jamais cliqués, la fermeture de la page abandonne la fenêtre. Le résultat publié
+# vient de l'annonce et du sondage déjà présents dans l'espace de démo.
+# Vues pas encore jouées (session SSO expirée le 2026-11-28) : à relire image par image avant tout commit.
+id: space-publier-annonce-sondage
+page: modules/space/publier-annonce-sondage
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: 'a[href*="/spaces/"]:not([href*="479efd41-1a0f-4328-b7e6-fefcb3ad00ab"])'
+    en: 'a[href*="/spaces/"]:not([href*="dcdc3ad5-882e-4f2a-833e-3326a9fbe52c"])'
+vues:
+  - fichier: 06-formulaire-annonce.png
+    url:
+      fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+      en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
+      - { action: cliquer, cible: { css: '[role="tabpanel"] button[aria-label="Ajouter"], [role="tabpanel"] button[aria-label="Add"]' } }
+      - { action: attendre, cible: { role: menu } }
+      - { action: cliquer, cible: { role: menuitem, name: { fr: Annonce, en: Announcement } } }
+      - { action: attendre, cible: { role: dialog } }
+      - { action: saisir, cible: { role: textbox, name: { fr: Titre, en: Headline } }, texte: { fr: Atelier utilisateurs jeudi à 10 h, en: User workshop on Thursday at 10 am } }
+      - { action: saisir, cible: { css: '[role="dialog"] textarea:not([aria-hidden="true"])' }, texte: { fr: Merci de confirmer votre présence avant mercredi., en: Please confirm you will attend by Wednesday. } }
+    zone: [560, 140, 800, 800]
+  - fichier: 07-formulaire-sondage.png
+    url:
+      fr: https://space.linagora.com/spaces/479efd41-1a0f-4328-b7e6-fefcb3ad00ab/feed
+      en: https://space.linagora.com/spaces/dcdc3ad5-882e-4f2a-833e-3326a9fbe52c/feed
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Quel créneau pour l'atelier utilisateurs ?", en: Which slot for the user workshop? } }, delai: 40 }
+      - { action: cliquer, cible: { css: '[role="tabpanel"] button[aria-label="Ajouter"], [role="tabpanel"] button[aria-label="Add"]' } }
+      - { action: attendre, cible: { role: menu } }
+      - { action: cliquer, cible: { role: menuitem, name: { fr: Sondage, en: Poll } } }
+      - { action: attendre, cible: { role: dialog } }
+      - { action: saisir, cible: { role: textbox, name: Question }, texte: { fr: "Quel jour pour le comité de pilotage ?", en: "Which day for the steering committee?" } }
+      - { action: saisir, cible: { role: textbox, name: Option 1 }, texte: { fr: Mardi, en: Tuesday } }
+      - { action: saisir, cible: { role: textbox, name: Option 2 }, texte: { fr: Jeudi, en: Thursday } }
+    zone: [560, 140, 800, 800]

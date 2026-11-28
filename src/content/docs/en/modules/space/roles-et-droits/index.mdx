@@ -1,0 +1,49 @@
+---
+title: Manage roles and permissions in a space
+description: Give each member of the space the role that suits them, from viewer to admin.
+audience: public
+sidebar:
+  order: 4
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Rôles et droits dans un espace", en: "Roles and permissions in a space" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: in the space, **Invite people** › the member's role · about 1 minute.
+
+Each member of a space, person or group, has one of these three roles in it:
+
+| Role | What it allows |
+|---|---|
+| **Viewer** | Read the feed, vote in polls, answer questions and feedback requests, acknowledge announcements, react. A viewer does not post in the feed. |
+| **Editor** | Everything a viewer does, plus posting in the feed (messages, announcements, polls…) and scheduling a meeting of the space. |
+| **Admin** | Manage the space: invite and remove members, change their roles, edit the space's name, description and apps, archive or delete it. |
+
+The role applies to that space only: the same person can be an admin of one space and a viewer of another. [TO BE COMPLETED: matching permissions in the Chat, the Drive and the space's other apps]
+
+<Steps>
+
+1. Open the space, then click **Invite people**, at the top right. You can also use the **More actions** menu (**•••**) › **Manage people**.
+
+   ![The header of a demo space, with the Invite people button highlighted](./01-inviter.png "Open the list of members")
+
+2. The window lists the members, each with their role. Click the role of the member to change.
+
+   ![The Invite members to “Academy demo” window, with the Admin role of the only member highlighted](./02-role.png "A member's role")
+
+3. Choose the new role: **Viewer**, **Editor** or **Admin**. The change applies as soon as you choose it.
+
+   [TO BE COMPLETED: screenshot of the open role menu]
+
+</Steps>
+
+:::tip[Good to know]
+A space needs at least one admin: if it has only one, make someone else an admin before changing the first one's role. The **More actions** menu (**•••**) › **Manage space** also shows the members, filtered by role, with **Add members**. The members of a space are managed in Twake Space, its chat included.
+:::
+
+The permissions of each role come from the [Twake Space documentation](https://github.com/linagora/twake-space).

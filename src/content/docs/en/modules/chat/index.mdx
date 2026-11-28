@@ -10,20 +10,13 @@ videos:
   - youtube: 0jCtQzDXi6k
     miniature: ./miniature-premiers-pas.png
     titre: { fr: "Premiers pas avec Twake Chat", en: "Getting started with Twake Chat" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Discuter par équipe ou projet", en: "Chat by team or project" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Réagir, répondre et créer un thread", en: "React, reply and start a thread" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Partager un fichier du Drive", en: "Share a file from the Drive" }
-  - youtube: A_COMPLETER
-    titre: { fr: "Écrire avec Scribe", en: "Write with Scribe" }
 sidebar:
   order: 7
 ---
 
 import Essentiel from '../../../../../components/Essentiel.astro';
 import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
 
 <Videos />
 
@@ -43,6 +36,10 @@ import Videos from '../../../../../components/Videos.astro';
 Twake Chat is built on Matrix, an open, decentralized protocol based on federation. Bridges to Telegram, Discord, Signal and other messaging apps let you centralize your communications.
 
 ![Twake Chat on a demo room: a few fictitious messages and the message bar with Scribe](./apercu-web.png "A Twake Chat room, with Scribe in the compose bar")
+
+## What would you like to do?
+
+<ModuleActions module="chat" />
 
 ## Features
 

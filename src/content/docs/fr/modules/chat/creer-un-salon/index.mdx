@@ -1,0 +1,59 @@
+---
+title: Créer un salon et inviter des membres
+description: Ouvrir une discussion de groupe où tous les membres écrivent, et y ajouter des collègues.
+audience: public
+sidebar:
+  order: 1
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+**En bref** : **Nouvelle conversation** › **Nouveau groupe** › personnes › **Suivant** › nom › **Créer** · environ 1 minute.
+
+Dans Twake Chat, un salon où tous les membres écrivent s’appelle un **groupe**. Pour d’autres usages (annonces, plusieurs salons d’une même équipe, diffusion), voir [discuter par équipe ou par projet](/fr/modules/chat/discuter-par-equipe/).
+
+## Créer le groupe
+
+<Steps>
+
+1. Dans Twake Chat, cliquez sur **Nouvelle conversation** : le crayon en haut de la liste **Discussions**.
+
+   ![La liste Discussions de Twake Chat, avec le bouton Nouvelle conversation (crayon) encadré en haut à droite](./01-nouvelle-conversation.png "Nouvelle conversation")
+
+2. Choisissez **Nouveau groupe** : « Tous ses membres peuvent écrire. »
+
+   ![Les types de conversation : Nouveau groupe, Nouveau fil, Nouvel espace et Nouvelle diffusion ; Nouveau groupe est encadré](./02-nouveau-groupe.png "Nouveau groupe")
+
+3. À l’étape **Ajouter des personnes**, recherchez vos collègues et sélectionnez-les. Vous pouvez aussi n’ajouter personne pour l’instant : le groupe démarre avec vous, et vous inviterez plus tard. Cliquez sur **Suivant**.
+
+   [À COMPLÉTER : capture de l’étape Ajouter des personnes, avec un contact fictif]
+
+4. À l’étape **Créer un groupe**, saisissez le **Nom du groupe** et, si vous le souhaitez, une **Description**. Choisissez ensuite :
+   - **Chiffrement de bout en bout** : seuls les membres peuvent lire les messages. Une fois activé, il ne peut plus être désactivé ;
+   - **Groupe public** : toute personne de ce serveur peut trouver et rejoindre le groupe. Un groupe chiffré ne peut pas être public.
+
+   [À COMPLÉTER : capture de l’étape Créer un groupe remplie]
+
+5. Cliquez sur **Créer**. Le groupe s’ouvre, prêt pour le premier message.
+
+</Steps>
+
+## Inviter des membres dans un groupe existant
+
+<Steps>
+
+1. Ouvrez le groupe, puis cliquez sur son nom en haut de la conversation (**Afficher les infos**) : le panneau **Infos du groupe** s’ouvre.
+
+   ![L’en-tête d’un salon de démonstration, avec son nom et « 1 membre » encadrés](./05-infos.png "Afficher les infos du groupe")
+
+2. Dans la liste des membres, cliquez sur **Ajouter des membres**.
+
+3. Dans **Rechercher des contacts**, tapez le nom de la personne, sélectionnez-la, puis cliquez sur **Ajouter**. Elle reçoit une invitation à rejoindre le groupe.
+
+   [À COMPLÉTER : capture de la fenêtre Ajouter des membres, avec un contact fictif]
+
+</Steps>
+
+:::tip[Bon à savoir]
+Dans le chat d’un espace de Twake Space, les membres se gèrent dans Twake Space, pas dans le chat. **Supprimer la conversation** ne la retire que de votre liste : les autres membres la gardent. Pour ne plus la recevoir, quittez-la (**Quitter**).
+:::

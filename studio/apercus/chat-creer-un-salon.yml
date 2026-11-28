@@ -1,0 +1,51 @@
+# Captures de la page action « Créer un salon et inviter des membres » (modules/chat/creer-un-salon), à partir du
+# salon de démo (donnees/chat-demo.md). Un salon Matrix ne se supprime pas (on ne peut que le quitter) : aucun salon
+# n'est créé. Formulaires remplis, jamais validés : « Créer » et « Ajouter » ne sont jamais cliqués, la fermeture de
+# la page abandonne le formulaire. La personne cherchée est un contact fictif (donnees/contacts-carnet-demo.md), jamais
+# choisie ; les listes de personnes (vrais interlocuteurs) sont retirées de l'affichage. Jamais de touche Entrée.
+# Vues pas encore jouées (session SSO expirée le 2026-11-28) : à relire image par image avant tout commit.
+id: chat-creer-un-salon
+page: modules/chat/creer-un-salon
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+  - '[data-testid="create-room-view"] li'
+  - '[data-testid="add-members-dialog"] li'
+vues:
+  - fichier: 03-personnes.png
+    url:
+      fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+      en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
+      - { action: cliquer, cible: { css: '[data-testid="create-room"]' } }
+      - { action: cliquer, cible: { texte: { fr: Nouveau groupe, en: New group chat } } }
+      - { action: attendre, cible: { css: '[data-testid="create-group-next"]' } }
+      - { action: saisir, cible: { css: '[data-testid="create-room-view"] input' }, texte: karim.haddad@example.org }
+    zone: [362, 50, 1200, 700]
+  - fichier: 04-groupe.png
+    url:
+      fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+      en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
+      - { action: cliquer, cible: { css: '[data-testid="create-room"]' } }
+      - { action: cliquer, cible: { texte: { fr: Nouveau groupe, en: New group chat } } }
+      - { action: cliquer, cible: { css: '[data-testid="create-group-next"]' } }
+      - { action: attendre, cible: { css: '[data-testid="create-submit"]' } }
+      - { action: saisir, cible: { role: textbox, name: { fr: Nom du groupe, en: Group name } }, texte: { fr: Comité de pilotage Horizon, en: Horizon steering committee } }
+    zone: [362, 50, 1200, 900]
+  - fichier: 06-ajouter-membres.png
+    url:
+      fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+      en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+    gestes:
+      - { action: attendre, cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }, delai: 40 }
+      - { action: cliquer, cible: { css: '[data-testid="info-toggle"]' } }
+      - { action: cliquer, cible: { css: '[data-testid="invite-member"]' } }
+      - { action: attendre, cible: { css: '[data-testid="add-members-dialog"]' } }
+      - { action: saisir, cible: { css: '[data-testid="add-members-dialog"] input' }, texte: karim.haddad@example.org }
+    zone: [560, 200, 800, 680]

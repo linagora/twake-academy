@@ -1,0 +1,63 @@
+---
+title: Post an announcement or a poll
+description: Inform the whole space at once, or let the team decide, from the space's feed.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Publier une annonce ou un sondage", en: "Post an announcement or a poll" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: the space's **Feed** › **Add** (+) › **Announcement** or **Poll** · about 1 minute.
+
+Announcements, polls, decisions and meeting minutes all live in one place: the space's feed. The space's editors and admins post in it; viewers read, vote and acknowledge.
+
+## Post an announcement
+
+<Steps>
+
+1. In the space's **Feed**, click **Add** (+), to the left of the **Text message** box.
+
+   ![The bottom of a space's feed, with the Add (+) button highlighted to the left of the Text message box](./01-ajouter.png "Open the Add menu")
+
+2. Choose **Announcement**.
+
+   ![The Add menu open: Upload files, Photos or Videos, Poll, Yes/no question, Announcement, Feedback and Form; Announcement is highlighted](./02-annonce.png "Choose Announcement")
+
+3. The **New announcement** window asks everyone to acknowledge. Enter the **Headline**, choose the **Banner color**, then write the **Message**. Tick **Pin to the top of the feed** to keep it in sight.
+
+   [TO BE COMPLETED: screenshot of the New announcement window filled in]
+
+4. Click **Publish**. The announcement shows in the feed; when pinned, it also stays at the top of the feed. Each member acknowledges it with **Acknowledge**, and the announcement counts the acknowledgements.
+
+   ![A pinned announcement in the feed of a demo space: its reminder at the top of the feed, then the “Announcement · Pinned” card with its headline, its message and “0 acknowledged”](./03-annonce-publiee.png "The announcement, posted and pinned")
+
+</Steps>
+
+## Post a poll
+
+<Steps>
+
+1. In the **Feed**, click **Add** (+), then choose **Poll**.
+
+   ![The Add menu open, with Poll highlighted](./04-sondage.png "Choose Poll")
+
+2. In **New poll**, enter the **Question**, then the **Options** (**Add option** for more than two). Tick **Allow multiple answers** or **Anonymous votes** if needed.
+
+   [TO BE COMPLETED: screenshot of the New poll window filled in]
+
+3. Click **Send poll**. Members vote in the feed, and each option shows its percentage. You stop the voting with **Close the poll**.
+
+   ![A single-choice poll in the feed of a demo space: the question “Which slot for the user workshop?”, three slots at 0%, and the Close the poll button](./05-sondage-publie.png "The poll, posted")
+
+</Steps>
+
+:::tip[Good to know]
+The same **Add** menu offers a **Yes/no question**, with a deadline if you set one, **Feedback**, where members rate from 1 to 5 stars and can leave a comment, and a **Form**, where they answer each question in text or by picking an option.
+:::

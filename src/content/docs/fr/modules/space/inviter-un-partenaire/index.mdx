@@ -1,0 +1,45 @@
+---
+title: Inviter un partenaire externe
+description: Ouvrir un espace à un partenaire, avec le rôle qui convient dans cet espace.
+audience: public
+sidebar:
+  order: 2
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Inviter un partenaire externe", en: "Invite an external partner" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : dans l’espace, **Inviter des personnes** › nom › rôle › **Inviter** · environ 1 minute.
+
+Twake Space ouvre un espace aux entités et aux partenaires externes, avec des rôles et des droits propres à chaque espace. Vous invitez des personnes ou des groupes de l’annuaire de votre organisation : votre partenaire doit donc y avoir un compte. [À COMPLÉTER : comment un administrateur ouvre un compte à un partenaire externe]
+
+Seuls les administrateurs d’un espace y invitent des membres.
+
+<Steps>
+
+1. Ouvrez l’espace, puis cliquez sur **Inviter des personnes**, en haut à droite.
+
+   ![L’en-tête d’un espace de démonstration, avec le bouton Inviter des personnes encadré parmi les boutons en haut à droite](./01-inviter.png "Inviter des personnes")
+
+2. Dans **Ajouter des personnes ou des groupes**, saisissez au moins deux lettres du nom de votre partenaire, puis choisissez-le dans la liste, sous **Personnes**. Vous pouvez en ajouter plusieurs.
+
+   ![La fenêtre Inviter des membres dans « Démo Academy », avec le champ Ajouter des personnes ou des groupes encadré](./02-rechercher.png "Rechercher le partenaire")
+
+   [À COMPLÉTER : capture du champ rempli avec un partenaire fictif]
+
+3. Choisissez son rôle dans la liste à droite du champ : **Lecteur** (proposé par défaut), **Éditeur** ou **Administrateur**. Voir [les rôles et les droits dans un espace](/fr/modules/space/roles-et-droits/).
+
+   ![La même fenêtre, avec la liste des rôles encadrée, sur Lecteur](./03-role.png "Choisir le rôle")
+
+4. Cliquez sur **Inviter**. Votre partenaire rejoint la liste des membres de l’espace, avec son rôle.
+
+</Steps>
+
+:::tip[Bon à savoir]
+Si la recherche répond « Personne ne correspond. », votre partenaire n’est pas dans l’annuaire de votre organisation : demandez à votre administrateur de lui ouvrir un compte. La même fenêtre invite aussi un groupe entier de l’annuaire, sous **Groupes** : ses membres reçoivent tous le rôle choisi.
+:::

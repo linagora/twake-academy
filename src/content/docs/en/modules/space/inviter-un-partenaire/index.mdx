@@ -1,0 +1,45 @@
+---
+title: Invite an external partner
+description: Open a space to a partner, with the right role in that space.
+audience: public
+sidebar:
+  order: 2
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Inviter un partenaire externe", en: "Invite an external partner" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: in the space, **Invite people** › name › role › **Invite** · about 1 minute.
+
+Twake Space opens a space to entities and external partners, with roles and permissions specific to each space. You invite people or groups from your organization's directory: your partner therefore needs an account there. [TO BE COMPLETED: how an administrator opens an account for an external partner]
+
+Only the admins of a space invite members to it.
+
+<Steps>
+
+1. Open the space, then click **Invite people**, at the top right.
+
+   ![The header of a demo space, with the Invite people button highlighted among the buttons at the top right](./01-inviter.png "Invite people")
+
+2. In **Add people or groups**, type at least two letters of your partner's name, then pick them in the list, under **People**. You can add several.
+
+   ![The Invite members to “Academy demo” window, with the Add people or groups field highlighted](./02-rechercher.png "Search for the partner")
+
+   [TO BE COMPLETED: screenshot of the field filled in with a fictitious partner]
+
+3. Choose their role in the list to the right of the field: **Viewer** (the default), **Editor** or **Admin**. See [roles and permissions in a space](/en/modules/space/roles-et-droits/).
+
+   ![The same window, with the role list highlighted, on Viewer](./03-role.png "Choose the role")
+
+4. Click **Invite**. Your partner joins the list of the space's members, with their role.
+
+</Steps>
+
+:::tip[Good to know]
+If the search answers “No one matches.”, your partner is not in your organization's directory: ask your administrator to open an account for them. The same window also invites a whole group from the directory, under **Groups**: all its members get the chosen role.
+:::
