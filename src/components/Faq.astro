@@ -1,0 +1,419 @@
+---
+/**
+ * Gabarit FAQ (`gabarit: faq`) : styles et script des pages dont src/plugins/faq.mjs a mis
+ * les questions en accordéons. Rendu par PageFrame sur ces pages seulement.
+ */
+---
+
+<script>
+	import { initFaq } from '../scripts/faq';
+	initFaq();
+</script>
+
+<style is:global>
+	/* Les éléments ci-dessous fixent leur display : l'attribut hidden doit l'emporter. */
+	:is(.kb-faq-outils, .kb-faq-theme, .kb-faq-question, .kb-faq-aide) [hidden],
+	.kb-faq-theme[hidden],
+	.kb-faq-question[hidden],
+	.kb-interne[hidden] {
+		display: none !important;
+	}
+
+	/* ---------- Barre d'outils : filtre, état, pastilles ---------- */
+
+	.sl-markdown-content .kb-faq-outils {
+		margin-top: 28px;
+	}
+	.kb-faq-filtre {
+		max-width: 46rem;
+	}
+	.kb-faq-filtre input {
+		box-sizing: border-box;
+		width: 100%;
+		height: 52px;
+		padding: 0 16px 0 48px;
+		border: 1px solid transparent;
+		border-radius: 14px;
+		background: var(--kb-bg-chip)
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23455269' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")
+			no-repeat 16px center / 20px;
+		color: var(--kb-ink);
+		font: inherit;
+		font-size: 16px;
+	}
+	.kb-faq-filtre input::placeholder {
+		color: var(--kb-slate);
+		opacity: 1;
+	}
+	.kb-faq-filtre input:hover {
+		background-color: #e9ebf0;
+	}
+	.kb-faq-filtre input:focus {
+		background-color: #fff;
+		border-color: var(--kb-muted);
+	}
+	.kb-faq-statut {
+		margin: 0;
+		font-size: 14px;
+		color: var(--kb-slate);
+	}
+	.kb-faq-statut:not(:empty) {
+		margin-top: 12px;
+	}
+	.kb-faq-vide {
+		margin-top: 12px;
+	}
+	.kb-faq-themes ul {
+		list-style: none;
+		margin: 20px 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.kb-faq-themes a {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+		padding: 0 16px;
+		border: 1px solid var(--kb-border);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--kb-navy);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.3;
+		text-decoration: none;
+	}
+	/* Cible portée à 44 px sans changer le rendu. */
+	.kb-faq-themes a::after {
+		content: '';
+		position: absolute;
+		inset: -2px 0;
+	}
+	.kb-faq-themes a:hover {
+		border-color: var(--kb-navy);
+	}
+
+	/* ---------- Boutons ---------- */
+
+	.kb-faq-bouton {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 0 18px;
+		border: 1px solid var(--kb-border);
+		border-radius: 999px;
+		background: #fff;
+		color: var(--kb-navy);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.3;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.kb-faq-bouton:hover {
+		border-color: var(--kb-navy);
+		color: var(--kb-navy);
+	}
+	.kb-faq-bouton--principal {
+		border-color: var(--kb-navy);
+		background: var(--kb-navy);
+		color: #fff;
+	}
+	.kb-faq-bouton--principal:hover {
+		background: var(--kb-navy-2);
+		color: #fff;
+	}
+	.kb-faq-bouton--principal::before {
+		content: '';
+		width: 18px;
+		height: 18px;
+		flex: 0 0 18px;
+		background: currentColor;
+		-webkit-mask: var(--kb-faq-icone-recherche) no-repeat center / contain;
+		mask: var(--kb-faq-icone-recherche) no-repeat center / contain;
+	}
+
+	:root {
+		--kb-faq-icone-recherche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+		--kb-faq-icone-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+		--kb-faq-icone-fleche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E");
+		--kb-faq-icone-lien: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E");
+		--kb-faq-icone-coche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+	}
+
+	/* ---------- Thèmes et questions ---------- */
+
+	.sl-markdown-content .kb-faq-theme {
+		margin-top: 48px;
+	}
+	.sl-markdown-content .kb-faq-outils + .kb-faq-theme {
+		margin-top: 40px;
+	}
+	.sl-markdown-content .kb-faq-theme > .sl-heading-wrapper h2 {
+		margin-top: 0;
+	}
+	.sl-markdown-content .kb-faq-theme > * + * {
+		margin-top: 12px;
+	}
+	.sl-markdown-content .kb-faq-theme > .kb-faq-question + .kb-faq-question {
+		margin-top: 8px;
+	}
+
+	.sl-markdown-content details.kb-faq-question {
+		max-width: 46rem;
+		padding: 0;
+		border: 1px solid var(--kb-border);
+		border-radius: 16px;
+		background: #fff;
+	}
+	.sl-markdown-content details.kb-faq-question:hover,
+	.sl-markdown-content details.kb-faq-question[open] {
+		border-color: #cfd3db;
+	}
+	.sl-markdown-content .kb-faq-question > summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		min-height: 56px;
+		margin: 0;
+		padding: 14px 20px;
+		border-radius: 15px;
+		list-style: none;
+		cursor: pointer;
+		color: var(--kb-navy);
+	}
+	.sl-markdown-content details.kb-faq-question[open] > summary {
+		margin: 0;
+		border-end-start-radius: 0;
+		border-end-end-radius: 0;
+	}
+	.sl-markdown-content .kb-faq-question > summary::-webkit-details-marker {
+		display: none;
+	}
+	/* Marqueur de Starlight remplacé par un chevron à droite (comme « Sur cette page »). */
+	.sl-markdown-content .kb-faq-question > summary::before {
+		content: none;
+	}
+	.sl-markdown-content .kb-faq-question > summary::after {
+		content: '';
+		width: 20px;
+		height: 20px;
+		flex: 0 0 20px;
+		background: var(--kb-slate);
+		-webkit-mask: var(--kb-faq-icone-chevron) no-repeat center / contain;
+		mask: var(--kb-faq-icone-chevron) no-repeat center / contain;
+		transition: transform 0.2s ease;
+	}
+	.sl-markdown-content details.kb-faq-question[open] > summary::after {
+		transform: rotate(180deg);
+	}
+	.sl-markdown-content .kb-faq-question > summary:hover {
+		background: var(--kb-bg-soft);
+	}
+	.sl-markdown-content .kb-faq-question > summary:focus-visible {
+		outline: 2px solid var(--kb-red);
+		outline-offset: 2px;
+	}
+	.sl-markdown-content .kb-faq-question > summary h3 {
+		margin: 0;
+		font-family: var(--sl-font);
+		font-size: 17px;
+		font-weight: 600;
+		letter-spacing: 0;
+		line-height: 1.4;
+		color: var(--kb-navy);
+	}
+
+	.sl-markdown-content .kb-faq-reponse {
+		margin-top: 0;
+		padding: 4px 20px 16px;
+	}
+	.sl-markdown-content .kb-faq-reponse > :first-child {
+		margin-top: 0;
+	}
+	/* Question entièrement interne : l'accordéon passe sous la pastille « Interne » (flottante). */
+	.sl-markdown-content .kb-interne > .kb-faq-question {
+		clear: both;
+	}
+	.sl-markdown-content .kb-faq-reponse > .kb-interne {
+		margin-block: 16px 0;
+		padding: 20px 24px;
+	}
+
+	/* Pied de réponse : « Lire le guide » à gauche, « Copier le lien » à droite. */
+	.sl-markdown-content .kb-faq-pied {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 16px;
+		margin-top: 16px;
+		padding-top: 12px;
+		border-top: 1px solid var(--kb-border);
+	}
+	.sl-markdown-content .kb-faq-pied > * {
+		margin-block: 0;
+	}
+	.sl-markdown-content .kb-faq-guide {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+	}
+	.kb-faq-guide__label {
+		margin-inline-end: 4px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--kb-slate);
+	}
+	.sl-markdown-content .kb-faq-guide a {
+		display: inline-block;
+		padding: 11px 14px;
+		border-radius: 12px;
+		background: var(--kb-bg-chip);
+		color: var(--kb-navy);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.4;
+		text-decoration: none;
+	}
+	.sl-markdown-content .kb-faq-guide a::first-letter {
+		text-transform: uppercase;
+	}
+	.sl-markdown-content .kb-faq-guide a::after {
+		content: '';
+		display: inline-block;
+		width: 16px;
+		height: 16px;
+		margin-inline-start: 6px;
+		vertical-align: -3px;
+		background: currentColor;
+		-webkit-mask: var(--kb-faq-icone-fleche) no-repeat center / contain;
+		mask: var(--kb-faq-icone-fleche) no-repeat center / contain;
+	}
+	.sl-markdown-content .kb-faq-guide a:hover {
+		background: #e9ebf0;
+		color: var(--kb-red-dark);
+	}
+	.kb-faq-copier {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		margin-inline-start: auto;
+		padding: 0 12px;
+		border: 0;
+		border-radius: 12px;
+		background: transparent;
+		color: var(--kb-navy);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.kb-faq-copier::before {
+		content: '';
+		width: 18px;
+		height: 18px;
+		flex: 0 0 18px;
+		background: currentColor;
+		-webkit-mask: var(--kb-faq-icone-lien) no-repeat center / contain;
+		mask: var(--kb-faq-icone-lien) no-repeat center / contain;
+	}
+	.kb-faq-copier:hover {
+		background: var(--kb-bg-chip);
+	}
+	.kb-faq-copier[data-etat='copie']::before {
+		-webkit-mask-image: var(--kb-faq-icone-coche);
+		mask-image: var(--kb-faq-icone-coche);
+	}
+	.kb-faq-copier[data-etat='echec'] {
+		color: var(--kb-red-dark);
+	}
+
+	/* ---------- « Vous n'avez pas trouvé ? » ---------- */
+
+	.sl-markdown-content .kb-faq-aide {
+		max-width: 46rem;
+		margin-top: 56px;
+		padding: 28px;
+		border: 1px solid var(--kb-border);
+		border-radius: 20px;
+		background: var(--kb-bg-soft);
+	}
+	.kb-faq-aide__titre {
+		margin: 0;
+		font-family: var(--kb-font-heading);
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.015em;
+		line-height: 1.25;
+		color: var(--kb-navy);
+	}
+	.kb-faq-aide__texte {
+		margin: 8px 0 0;
+		font-size: 15px;
+		color: var(--kb-slate);
+	}
+	.kb-faq-aide__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 18px;
+	}
+
+	@media (max-width: 50rem) {
+		.sl-markdown-content .kb-faq-question > summary {
+			padding: 12px 16px;
+		}
+		.sl-markdown-content .kb-faq-reponse {
+			padding: 4px 16px 14px;
+		}
+		.sl-markdown-content .kb-faq-reponse > .kb-interne {
+			padding: 16px;
+		}
+		.kb-faq-copier {
+			margin-inline-start: -12px;
+		}
+		.sl-markdown-content .kb-faq-aide {
+			padding: 20px;
+		}
+	}
+
+	/* ---------- Impression : toutes les réponses ouvertes, sans les outils ---------- */
+
+	@media print {
+		.kb-faq-outils,
+		.kb-faq-aide,
+		.kb-faq-copier {
+			display: none !important;
+		}
+		.sl-markdown-content details.kb-faq-question {
+			border: 0;
+			break-inside: avoid;
+		}
+		.sl-markdown-content .kb-faq-question > summary {
+			padding: 0;
+		}
+		.sl-markdown-content .kb-faq-question > summary::after {
+			display: none;
+		}
+		.sl-markdown-content .kb-faq-reponse {
+			padding: 8px 0 0;
+		}
+	}
+	/* Sans JavaScript, dans les navigateurs qui le permettent : réponses visibles à l'impression. */
+	@media print {
+		details.kb-faq-question::details-content {
+			content-visibility: visible;
+			display: block;
+		}
+	}
+</style>

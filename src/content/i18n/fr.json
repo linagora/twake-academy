@@ -129,5 +129,22 @@
 	"pagefind.searching": "Recherche de [SEARCH_TERM]…",
 	"kb.user.menu": "Compte",
 	"kb.user.switchSpace": "Changer d'espace",
-	"kb.user.signOut": "Se déconnecter"
+	"kb.user.signOut": "Se déconnecter",
+	"kb.faq.filtre.label": "Filtrer les questions",
+	"kb.faq.filtre.placeholder": "Filtrer les questions…",
+	"kb.faq.resultats_one": "{{count}} question correspond",
+	"kb.faq.resultats_other": "{{count}} questions correspondent",
+	"kb.faq.aucun": "Aucune question ne contient « {{query}} ».",
+	"kb.faq.chercherSite": "Chercher dans tout le site",
+	"kb.faq.themes": "Thèmes",
+	"kb.faq.guide_one": "Lire le guide",
+	"kb.faq.guide_other": "Lire les guides",
+	"kb.faq.copier": "Copier le lien",
+	"kb.faq.copie": "Lien copié",
+	"kb.faq.copieImpossible": "Copie impossible : le lien est dans la barre d’adresse",
+	"kb.faq.aide.titre": "Vous n’avez pas trouvé ?",
+	"kb.faq.aide.texte": "Cherchez dans tout le site, ou parcourez les guides, module par module.",
+	"kb.faq.aide.chercher": "Rechercher dans tout le site",
+	"kb.faq.aide.modules": "Guides des modules",
+	"kb.faq.aide.administration": "Guides d’administration"
 }

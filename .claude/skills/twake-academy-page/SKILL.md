@@ -20,6 +20,7 @@ Lis d'abord `CLAUDE.md`, puis `docs/SPEC.md` et `docs/DESIGN.md` si la tâche to
 - Page module : `src/content/docs/<langue>/modules/<module>/index.mdx`.
 - Page action : `src/content/docs/<langue>/modules/<module>/<action>/index.mdx`. Le modèle est `docs/modeles/page-action.mdx` ; l'exemple de référence, `src/content/docs/fr/modules/mail/message-absence/`.
 - Guide : `src/content/docs/<langue>/guides/`. Interne : `avant-vente/`, `projets/`, `contribuer/`.
+- Questions fréquentes : `src/content/docs/<langue>/faq/index.mdx` (`gabarit: faq`). Thème en `##`, question en `###`, réponse en deux ou trois phrases, puis un dernier paragraphe seul « Voir [page](/fr/…/). » (ou « Voir [A](…) et [B](…). ») qui devient le lien « Lire le guide ». Un bloc `<Interne>` se place après ce paragraphe ; une question entièrement interne s'écrit dans un bloc `<Interne>`. Le site en fait des accordéons avec filtre et pastilles de thèmes (`src/plugins/faq.mjs`).
 - Traduction anglaise : même chemin sous `en/`, mêmes noms de fichiers. Sans traduction, la page française s'affiche avec un bandeau.
 
 ## Plan d'une page module

@@ -2,6 +2,7 @@
 title: Questions fréquentes
 description: Des réponses courtes aux questions courantes sur Twake.ai, chacune avec le lien de la page qui détaille le sujet.
 audience: public
+gabarit: faq
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
@@ -11,7 +12,14 @@ import Interne from '../../../../components/Interne.astro';
 
 {/* Une réponse tient en deux ou trois phrases et renvoie à la page du site qui détaille.
     Elle ne dit que ce que le site ou la présentation V7 disent déjà ; pas de lien vers une page en brouillon (draft: true).
-    Thème en ##, question en ### : leurs ancres se partagent. Même ordre et mêmes liens dans en/faq/index.mdx. */}
+    Même ordre et mêmes liens dans en/faq/index.mdx.
+
+    Gabarit FAQ (gabarit: faq, src/plugins/faq.mjs) : thème en ##, question en ###, puis la réponse.
+    Chaque question devient un accordéon fermé ; son ancre (…/faq/#<question>) l'ouvre et se partage.
+    Renvoi vers la page qui détaille : dernier paragraphe de la réponse, seul, sous la forme
+    « Voir [page](/fr/…/). » ou « Voir [page A](/fr/…/) et [page B](/fr/…/). » : il devient le lien « Lire le guide ».
+    Un bloc Interne se place après ce paragraphe ; une question entièrement interne s'écrit dans un bloc Interne.
+    (Ne pas écrire la balise elle-même dans ce commentaire : check:leaks la lirait comme un vrai bloc.) */}
 
 Les questions sont regroupées par thème. Chaque réponse tient en quelques phrases et renvoie à la page qui détaille le sujet.
 
@@ -19,51 +27,73 @@ Les questions sont regroupées par thème. Chaque réponse tient en quelques phr
 
 ### Qu’est-ce que Twake.ai ?
 
-Twake.ai est un espace de travail complet, édité par LINAGORA. Il réunit la messagerie, le chat, la visio avec transcription par l’IA, le Drive et l’édition à plusieurs, l’agenda partagé, les tâches, les notes et un gestionnaire de mots de passe, avec une seule connexion et une recherche dans toutes les applications. Tout le code est open source, sans composant propriétaire caché. Voir [toutes les fonctionnalités](/fr/modules/) et [ce qui nous distingue](/fr/pourquoi-twake/ce-qui-nous-distingue/).
+Twake.ai est un espace de travail complet, édité par LINAGORA. Il réunit la messagerie, le chat, la visio avec transcription par l’IA, le Drive et l’édition à plusieurs, l’agenda partagé, les tâches, les notes et un gestionnaire de mots de passe, avec une seule connexion et une recherche dans toutes les applications. Tout le code est open source, sans composant propriétaire caché.
+
+Voir [toutes les fonctionnalités](/fr/modules/) et [ce qui nous distingue](/fr/pourquoi-twake/ce-qui-nous-distingue/).
 
 ### Faut-il un identifiant pour chaque application ?
 
-Non. Tous les services de Twake.ai s’appuient sur une seule identité, fournie par Twake IAM : vous vous connectez une fois, et les mêmes règles d’accès s’appliquent partout. La connexion peut demander un second facteur, comme un code reçu par e-mail ou par SMS. Votre organisation peut aussi garder son propre fournisseur d’identité, par exemple Entra ID ou Active Directory. Voir [authentification et accès](/fr/securite/authentification/).
+Non. Tous les services de Twake.ai s’appuient sur une seule identité, fournie par Twake IAM : vous vous connectez une fois, et les mêmes règles d’accès s’appliquent partout. La connexion peut demander un second facteur, comme un code reçu par e-mail ou par SMS. Votre organisation peut aussi garder son propre fournisseur d’identité, par exemple Entra ID ou Active Directory.
+
+Voir [authentification et accès](/fr/securite/authentification/).
 
 ### Comment activer mon compte ?
 
-Quand un administrateur de votre organisation crée votre compte depuis le tableau de bord d’administration, vous recevez une invitation par e-mail, valable sept jours. Vous activez votre compte depuis le lien reçu et choisissez votre mot de passe ; votre identifiant Twake, qui sert d’adresse de mail et de chat, ne peut plus être modifié ensuite. Voir [le cycle de vie d’un compte](/fr/administration/utilisateurs-equipes/#le-cycle-de-vie-dun-compte).
+Quand un administrateur de votre organisation crée votre compte depuis le tableau de bord d’administration, vous recevez une invitation par e-mail, valable sept jours. Vous activez votre compte depuis le lien reçu et choisissez votre mot de passe ; votre identifiant Twake, qui sert d’adresse de mail et de chat, ne peut plus être modifié ensuite.
+
+Voir [le cycle de vie d’un compte](/fr/administration/utilisateurs-equipes/#le-cycle-de-vie-dun-compte).
 
 ### Comment changer la langue de l’interface ?
 
-Dans Twake Mail, cliquez sur votre photo de profil, en haut à droite, puis sur **Gérer mon profil** et sur le champ **Langue**. Cette langue vaut aussi pour Twake Drive, Twake Calendar, Twake Contacts, Twake Chat, Twake Space, Twake AI et OnlyOffice ; Twake Visio et Docs ont leur propre réglage, et Grist suit la langue du navigateur. Voir [changer la langue de Twake Mail](/fr/modules/mail/langue/).
+Dans Twake Mail, cliquez sur votre photo de profil, en haut à droite, puis sur **Gérer mon profil** et sur le champ **Langue**. Cette langue vaut aussi pour Twake Drive, Twake Calendar, Twake Contacts, Twake Chat, Twake Space, Twake AI et OnlyOffice ; Twake Visio et Docs ont leur propre réglage, et Grist suit la langue du navigateur.
+
+Voir [changer la langue de Twake Mail](/fr/modules/mail/langue/).
 
 ## Messagerie
 
 ### Comment activer un message d’absence ?
 
-Dans Twake Mail, ouvrez **Paramètres** › **Réponse automatique**, activez l’interrupteur, choisissez les dates, rédigez le sujet et le message, puis cliquez sur **Sauvegarder les modifications**. Sans date choisie, la réponse démarre aussitôt et dure jusqu’à ce que vous la désactiviez. Voir [activer un message d’absence](/fr/modules/mail/message-absence/).
+Dans Twake Mail, ouvrez **Paramètres** › **Réponse automatique**, activez l’interrupteur, choisissez les dates, rédigez le sujet et le message, puis cliquez sur **Sauvegarder les modifications**. Sans date choisie, la réponse démarre aussitôt et dure jusqu’à ce que vous la désactiviez.
+
+Voir [activer un message d’absence](/fr/modules/mail/message-absence/).
 
 ### Peut-on avoir plusieurs signatures ?
 
-Oui. Dans Twake Mail, chaque signature est rattachée à une identité : un nom d’expéditeur, une adresse et une signature. Créez-en une dans **Paramètres** › **Profils** › **Créer une nouvelle identité**, puis choisissez-la dans le champ **De** de votre message. Voir [créer des signatures multiples](/fr/modules/mail/signatures/).
+Oui. Dans Twake Mail, chaque signature est rattachée à une identité : un nom d’expéditeur, une adresse et une signature. Créez-en une dans **Paramètres** › **Profils** › **Créer une nouvelle identité**, puis choisissez-la dans le champ **De** de votre message.
+
+Voir [créer des signatures multiples](/fr/modules/mail/signatures/).
 
 ### Comment donner accès à ma boîte à un collègue ?
 
-Dans **Paramètres** › **Délégation**, onglet **Mes délégués**, cliquez sur **Ajouter** et choisissez votre collègue : il obtient un accès complet à votre boîte et en est prévenu par e-mail. Seules les personnes de votre organisation, sur le même domaine de messagerie que vous, peuvent recevoir cet accès. Voir [déléguer sa boîte aux lettres](/fr/modules/mail/delegation/).
+Dans **Paramètres** › **Délégation**, onglet **Mes délégués**, cliquez sur **Ajouter** et choisissez votre collègue : il obtient un accès complet à votre boîte et en est prévenu par e-mail. Seules les personnes de votre organisation, sur le même domaine de messagerie que vous, peuvent recevoir cet accès.
+
+Voir [déléguer sa boîte aux lettres](/fr/modules/mail/delegation/).
 
 ### Comment ouvrir une boîte d’équipe ?
 
-Une boîte d’équipe est créée par les administrateurs de votre messagerie, et vous l’ouvrez depuis votre propre Twake Mail, sans changer de compte. En haut à droite de la liste des messages, cliquez sur **Vue : mes e-mails**, puis choisissez la boîte sous **Boîtes d’équipe**. Voir [travailler dans une boîte partagée](/fr/modules/mail/boite-partagee/).
+Une boîte d’équipe est créée par les administrateurs de votre messagerie, et vous l’ouvrez depuis votre propre Twake Mail, sans changer de compte. En haut à droite de la liste des messages, cliquez sur **Vue : mes e-mails**, puis choisissez la boîte sous **Boîtes d’équipe**.
+
+Voir [travailler dans une boîte partagée](/fr/modules/mail/boite-partagee/).
 
 ### Peut-on récupérer un message supprimé ?
 
-Oui. La corbeille à double fond de Twake Mail permet de restaurer un message supprimé : vous indiquez des critères pour retrouver les messages à récupérer. Les administrateurs peuvent aussi restaurer la corbeille d’un utilisateur. Voir [disponibilité et sauvegardes](/fr/securite/disponibilite/).
+Oui. La corbeille à double fond de Twake Mail permet de restaurer un message supprimé : vous indiquez des critères pour retrouver les messages à récupérer. Les administrateurs peuvent aussi restaurer la corbeille d’un utilisateur.
+
+Voir [disponibilité et sauvegardes](/fr/securite/disponibilite/).
 
 ## Agenda et contacts
 
 ### Comment partager mon agenda, ou en confier la gestion ?
 
-Dans le volet de gauche, ouvrez le menu de l’agenda et choisissez **Partager**. Dans l’onglet **Accès**, choisissez le droit à accorder, puis votre collègue, et cliquez sur **Enregistrer**. **Voir tous les événements** permet de consulter vos rendez-vous. **Éditeur** ou **Administrateur** permet aussi de les créer et de les modifier à votre place ; vous en restez l’organisateur. Vos événements privés restent visibles par vous seul. Voir [partager son agenda](/fr/modules/agenda/partager-agenda/) et [déléguer son agenda](/fr/modules/agenda/deleguer-agenda/).
+Dans le volet de gauche, ouvrez le menu de l’agenda et choisissez **Partager**. Dans l’onglet **Accès**, choisissez le droit à accorder, puis votre collègue, et cliquez sur **Enregistrer**. **Voir tous les événements** permet de consulter vos rendez-vous. **Éditeur** ou **Administrateur** permet aussi de les créer et de les modifier à votre place ; vous en restez l’organisateur. Vos événements privés restent visibles par vous seul.
+
+Voir [partager son agenda](/fr/modules/agenda/partager-agenda/) et [déléguer son agenda](/fr/modules/agenda/deleguer-agenda/).
 
 ### Comment réserver une salle de réunion ?
 
-Dans Twake Calendar, les salles sont des ressources, déclarées par l’administrateur de votre organisation. Dans le formulaire complet d’un rendez-vous (**Plus d’options**), choisissez la salle dans le champ **Ressource** : une salle sans administrateur accepte la réservation d’elle-même, sinon son administrateur doit l’accepter. Si le volet **Ressources** n’apparaît pas, les salles ne sont pas encore proposées sur votre plateforme. Voir [réserver une salle](/fr/modules/agenda/reserver-salle/).
+Dans Twake Calendar, les salles sont des ressources, déclarées par l’administrateur de votre organisation. Dans le formulaire complet d’un rendez-vous (**Plus d’options**), choisissez la salle dans le champ **Ressource** : une salle sans administrateur accepte la réservation d’elle-même, sinon son administrateur doit l’accepter. Si le volet **Ressources** n’apparaît pas, les salles ne sont pas encore proposées sur votre plateforme.
+
+Voir [réserver une salle](/fr/modules/agenda/reserver-salle/).
 
 <Interne>
 
@@ -73,89 +103,127 @@ Sur l’instance de LINAGORA, les ressources sont pour l’instant masquées par
 
 ### Comment importer mes contacts depuis un autre outil ?
 
-Exportez d’abord vos contacts au format vCard (fichier `.vcf`) depuis votre ancien outil. Dans Twake Contacts, ouvrez le carnet d’adresses qui les recevra, cliquez sur **Importer**, puis choisissez le fichier : un e-mail récapitulatif vous prévient à la fin de l’import. Voir [importer des contacts](/fr/modules/contacts/importer-contacts/).
+Exportez d’abord vos contacts au format vCard (fichier `.vcf`) depuis votre ancien outil. Dans Twake Contacts, ouvrez le carnet d’adresses qui les recevra, cliquez sur **Importer**, puis choisissez le fichier : un e-mail récapitulatif vous prévient à la fin de l’import.
+
+Voir [importer des contacts](/fr/modules/contacts/importer-contacts/).
 
 ## Fichiers et partage
 
 ### Comment envoyer un fichier à une personne extérieure à mon organisation ?
 
-Dans Twake Drive, ouvrez **Partager** sur le fichier, puis, sous **Accès public**, passez de **Restreint** à **Lecteur** : un lien est créé. La roue dentée **Paramètres du lien de partage** lui fixe une date limite et un mot de passe. Envoyez ce mot de passe par un autre canal que le lien. Pour recevoir des documents, partagez plutôt un dossier avec le rôle **Éditeur**. Voir [partager un fichier par lien sécurisé](/fr/modules/drive/lien-securise/) et [partager un dossier et y laisser déposer des documents](/fr/modules/drive/partager-dossier/).
+Dans Twake Drive, ouvrez **Partager** sur le fichier, puis, sous **Accès public**, passez de **Restreint** à **Lecteur** : un lien est créé. La roue dentée **Paramètres du lien de partage** lui fixe une date limite et un mot de passe. Envoyez ce mot de passe par un autre canal que le lien. Pour recevoir des documents, partagez plutôt un dossier avec le rôle **Éditeur**.
+
+Voir [partager un fichier par lien sécurisé](/fr/modules/drive/lien-securise/) et [partager un dossier et y laisser déposer des documents](/fr/modules/drive/partager-dossier/).
 
 ### J’ai supprimé un fichier par erreur : comment le récupérer ?
 
-Un fichier supprimé dans Twake Drive est déplacé dans la corbeille. Ouvrez **Corbeille** dans le menu de gauche, puis, dans le menu **…** du fichier, choisissez **Restaurer** : il retrouve son dossier d’origine. **Supprimer définitivement** et **Vider la corbeille**, en revanche, l’effacent pour de bon. Voir [retrouver un fichier supprimé](/fr/modules/drive/corbeille/).
+Un fichier supprimé dans Twake Drive est déplacé dans la corbeille. Ouvrez **Corbeille** dans le menu de gauche, puis, dans le menu **…** du fichier, choisissez **Restaurer** : il retrouve son dossier d’origine. **Supprimer définitivement** et **Vider la corbeille**, en revanche, l’effacent pour de bon.
+
+Voir [retrouver un fichier supprimé](/fr/modules/drive/corbeille/).
 
 ### Comment revenir à une version précédente d’un fichier ?
 
-Twake Drive conserve automatiquement les 20 dernières versions de vos fichiers. Dans le menu **…** du fichier, **Versions** les liste, de la plus récente à la plus ancienne, et chacune se télécharge. Voir [retrouver une version précédente](/fr/modules/drive/versions/).
+Twake Drive conserve automatiquement les 20 dernières versions de vos fichiers. Dans le menu **…** du fichier, **Versions** les liste, de la plus récente à la plus ancienne, et chacune se télécharge.
+
+Voir [retrouver une version précédente](/fr/modules/drive/versions/).
 
 ### Puis-je ouvrir et modifier mes fichiers Word, Excel ou PowerPoint ?
 
-Oui. La bureautique de Twake.ai repose sur OnlyOffice, compatible avec les formats DOCX, XLSX et PPTX sans perte de mise en forme : les documents s’ouvrent depuis le Drive, dans le navigateur, et plusieurs personnes peuvent les modifier en même temps. Les macros VBA ne sont pas reprises. Voir [OnlyOffice](/fr/modules/bureautique/) et [coéditer un document à plusieurs](/fr/modules/bureautique/coediter/).
+Oui. La bureautique de Twake.ai repose sur OnlyOffice, compatible avec les formats DOCX, XLSX et PPTX sans perte de mise en forme : les documents s’ouvrent depuis le Drive, dans le navigateur, et plusieurs personnes peuvent les modifier en même temps. Les macros VBA ne sont pas reprises.
+
+Voir [OnlyOffice](/fr/modules/bureautique/) et [coéditer un document à plusieurs](/fr/modules/bureautique/coediter/).
 
 ### Twake Notes ou Docs : quelle différence ?
 
-Twake Notes est l’éditeur de notes propre à Twake.ai. Docs est l’éditeur collaboratif de La Suite numérique de l’État, lui aussi intégré au Drive. Dans les deux cas, une note est un fichier du Drive, qui se range et se partage avec vos autres documents. Voir [Twake Notes](/fr/modules/notes/) et [Docs](/fr/modules/docs/).
+Twake Notes est l’éditeur de notes propre à Twake.ai. Docs est l’éditeur collaboratif de La Suite numérique de l’État, lui aussi intégré au Drive. Dans les deux cas, une note est un fichier du Drive, qui se range et se partage avec vos autres documents.
+
+Voir [Twake Notes](/fr/modules/notes/) et [Docs](/fr/modules/docs/).
 
 ## Réunions et discussions
 
 ### Comment planifier une visioconférence ?
 
-Dans Twake Visio, **Créer une réunion** › **Créer une réunion pour une date ultérieure** donne un lien permanent, à envoyer à vos invités, qui rejoignent la réunion sans avoir à se connecter. Vous pouvez aussi ajouter la visio à un rendez-vous de Twake Calendar, sur la ligne **Visioconférence** › **Ajouter une visioconférence**. Voir [planifier une réunion](/fr/modules/visio/planifier-reunion/).
+Dans Twake Visio, **Créer une réunion** › **Créer une réunion pour une date ultérieure** donne un lien permanent, à envoyer à vos invités, qui rejoignent la réunion sans avoir à se connecter. Vous pouvez aussi ajouter la visio à un rendez-vous de Twake Calendar, sur la ligne **Visioconférence** › **Ajouter une visioconférence**.
+
+Voir [planifier une réunion](/fr/modules/visio/planifier-reunion/).
 
 ### Twake Visio ou BigBlueButton : lequel choisir ?
 
-Pour une réunion d’équipe, Twake Visio suffit. Pour un webinar, une formation ou un atelier en sous-groupes, choisissez BigBlueButton : 150 participants par défaut, des sous-groupes et le partage natif de présentations. Voir [BigBlueButton](/fr/modules/bigbluebutton/) et [Twake Visio](/fr/modules/visio/).
+Pour une réunion d’équipe, Twake Visio suffit. Pour un webinar, une formation ou un atelier en sous-groupes, choisissez BigBlueButton : 150 participants par défaut, des sous-groupes et le partage natif de présentations.
+
+Voir [BigBlueButton](/fr/modules/bigbluebutton/) et [Twake Visio](/fr/modules/visio/).
 
 ### Les conversations de Twake Chat sont-elles chiffrées ?
 
-Elles peuvent l’être. À la création d’un groupe, l’option **Chiffrement de bout en bout** réserve la lecture des messages à ses membres : même l’administrateur de la plateforme ne peut pas lire une conversation chiffrée. Une fois activé, le chiffrement ne peut plus être désactivé. Dans un salon chiffré, l’aide à l’écriture Scribe est désactivée par défaut. Voir [créer un salon et inviter des membres](/fr/modules/chat/creer-un-salon/) et [chiffrement](/fr/securite/chiffrement/).
+Elles peuvent l’être. À la création d’un groupe, l’option **Chiffrement de bout en bout** réserve la lecture des messages à ses membres : même l’administrateur de la plateforme ne peut pas lire une conversation chiffrée. Une fois activé, le chiffrement ne peut plus être désactivé. Dans un salon chiffré, l’aide à l’écriture Scribe est désactivée par défaut.
+
+Voir [créer un salon et inviter des membres](/fr/modules/chat/creer-un-salon/) et [chiffrement](/fr/securite/chiffrement/).
 
 ### Peut-on inviter un partenaire externe dans un espace Twake Space ?
 
-Pas encore : cette fonctionnalité sera disponible en mars 2027, avec des rôles et des droits propres à chaque espace. Aujourd’hui, les administrateurs d’un espace y invitent les personnes et les groupes de l’annuaire de votre organisation. Voir [inviter un partenaire externe](/fr/modules/space/inviter-un-partenaire/).
+Pas encore : cette fonctionnalité sera disponible en mars 2027, avec des rôles et des droits propres à chaque espace. Aujourd’hui, les administrateurs d’un espace y invitent les personnes et les groupes de l’annuaire de votre organisation.
+
+Voir [inviter un partenaire externe](/fr/modules/space/inviter-un-partenaire/).
 
 ## IA
 
 ### Où trouve-t-on l’IA dans Twake.ai ?
 
-Twake AI est intégré à toute la plateforme : Scribe aide à rédiger dans le mail, le chat et la bureautique ; l’assistant répond en s’appuyant sur les fichiers de votre Drive ; Transcript enregistre et transcrit les visios, puis en fait le compte rendu. Dans Twake Mail, par exemple, l’icône étincelle **Assistant IA** rédige un message à partir d’une phrase. Voir [Twake AI](/fr/modules/ia/) et [rédiger un e-mail avec l’assistant IA](/fr/modules/mail/assistant-ia/).
+Twake AI est intégré à toute la plateforme : Scribe aide à rédiger dans le mail, le chat et la bureautique ; l’assistant répond en s’appuyant sur les fichiers de votre Drive ; Transcript enregistre et transcrit les visios, puis en fait le compte rendu. Dans Twake Mail, par exemple, l’icône étincelle **Assistant IA** rédige un message à partir d’une phrase.
+
+Voir [Twake AI](/fr/modules/ia/) et [rédiger un e-mail avec l’assistant IA](/fr/modules/mail/assistant-ia/).
 
 ### Où sont hébergés les modèles d’IA, et que deviennent mes données ?
 
-L’IA de Twake.ai fonctionne sur des modèles ouverts, hébergés en France. Quand vous créez votre propre assistant, le modèle **Twake**, choisi par défaut, travaille sur vos données sans les faire sortir de votre espace de travail ; la fenêtre propose aussi d’autres fournisseurs. Dans l’offre ECS, LINAGORA s’engage en outre par contrat à ce qu’aucune donnée ne serve à entraîner des modèles d’IA tiers. Voir [protection des données et RGPD](/fr/securite/protection-donnees/) et [créer son propre assistant](/fr/modules/ia/creer-assistant/).
+L’IA de Twake.ai fonctionne sur des modèles ouverts, hébergés en France. Quand vous créez votre propre assistant, le modèle **Twake**, choisi par défaut, travaille sur vos données sans les faire sortir de votre espace de travail ; la fenêtre propose aussi d’autres fournisseurs. Dans l’offre ECS, LINAGORA s’engage en outre par contrat à ce qu’aucune donnée ne serve à entraîner des modèles d’IA tiers.
+
+Voir [protection des données et RGPD](/fr/securite/protection-donnees/) et [créer son propre assistant](/fr/modules/ia/creer-assistant/).
 
 ### Comment obtenir le compte rendu d’une réunion ?
 
-Pendant la réunion Twake Visio, ouvrez **Afficher les outils de réunion**, choisissez **Transcrire après la réunion**, puis cliquez sur **Commencer à transcrire la réunion**. Une fois la réunion terminée, la transcription, le compte rendu et l’enregistrement audio arrivent dans votre Drive, dans le dossier **_Reunions**. Voir [obtenir le compte rendu IA d’une réunion](/fr/modules/visio/compte-rendu-ia/).
+Pendant la réunion Twake Visio, ouvrez **Afficher les outils de réunion**, choisissez **Transcrire après la réunion**, puis cliquez sur **Commencer à transcrire la réunion**. Une fois la réunion terminée, la transcription, le compte rendu et l’enregistrement audio arrivent dans votre Drive, dans le dossier **_Reunions**.
+
+Voir [obtenir le compte rendu IA d’une réunion](/fr/modules/visio/compte-rendu-ia/).
 
 ### Puis-je utiliser Twake.ai depuis un agent IA ?
 
-Oui, avec MCP Twake.ai : la commande `npx mcp-twake-ai setup` connecte des agents comme Claude Code, Claude Desktop, Cursor ou VS Code à Mail, à l’agenda et aux contacts, au Drive, au Chat, à Space et à Project. L’agent lit sans délai, mais chaque écriture attend votre approbation, et aucun secret n’est écrit dans sa configuration. Voir [MCP Twake.ai](/fr/modules/mcp/).
+Oui, avec MCP Twake.ai : la commande `npx mcp-twake-ai setup` connecte des agents comme Claude Code, Claude Desktop, Cursor ou VS Code à Mail, à l’agenda et aux contacts, au Drive, au Chat, à Space et à Project. L’agent lit sans délai, mais chaque écriture attend votre approbation, et aucun secret n’est écrit dans sa configuration.
+
+Voir [MCP Twake.ai](/fr/modules/mcp/).
 
 ## Synchronisation et mobile
 
 ### Existe-t-il des applications mobiles ?
 
-Oui. Twake.ai a ses applications natives pour iOS et Android : Workplace, Mail et Chat, disponibles sur Google Play et sur l’App Store. Twake Sync synchronise aussi vos contacts et vos agendas avec les applications natives du téléphone. Voir [applications mobiles](/fr/modules/applications-mobiles/).
+Oui. Twake.ai a ses applications natives pour iOS et Android : Workplace, Mail et Chat, disponibles sur Google Play et sur l’App Store. Twake Sync synchronise aussi vos contacts et vos agendas avec les applications natives du téléphone.
+
+Voir [applications mobiles](/fr/modules/applications-mobiles/).
 
 ### Puis-je utiliser Outlook, Thunderbird ou l’agenda de mon téléphone ?
 
-Oui. Twake Calendar est accessible depuis les clients natifs, mobiles et de bureau, dont Outlook et Thunderbird : la fenêtre **Partager** d’un agenda donne son adresse CalDAV, pour le synchroniser avec un autre logiciel ou un téléphone. Le logiciel Outlook installé sur le poste continue de fonctionner, en IMAP et avec la synchronisation de l’agenda, mais sans MAPI : les fonctions propres à Exchange sont à prévoir. Voir [partager et synchroniser un agenda](/fr/modules/agenda/#partager-et-synchroniser-un-agenda) et [prérequis et dépendances à Microsoft](/fr/deployer/prerequis/).
+Oui. Twake Calendar est accessible depuis les clients natifs, mobiles et de bureau, dont Outlook et Thunderbird : la fenêtre **Partager** d’un agenda donne son adresse CalDAV, pour le synchroniser avec un autre logiciel ou un téléphone. Le logiciel Outlook installé sur le poste continue de fonctionner, en IMAP et avec la synchronisation de l’agenda, mais sans MAPI : les fonctions propres à Exchange sont à prévoir.
+
+Voir [partager et synchroniser un agenda](/fr/modules/agenda/#partager-et-synchroniser-un-agenda) et [prérequis et dépendances à Microsoft](/fr/deployer/prerequis/).
 
 ### Puis-je retrouver mes fichiers du Drive sur mon ordinateur ?
 
-Oui, avec Twake Desktop, le client de synchronisation de Twake Drive : vos fichiers restent accessibles sur votre ordinateur et sont sauvegardés sur le web, en temps réel, avec l’historique des versions. Il se télécharge depuis la page [twake.app/download](https://twake.app/download). Voir [Twake Drive sur le web, sur ordinateur et sur mobile](/fr/modules/drive/#sur-le-web-sur-ordinateur-et-sur-mobile).
+Oui, avec Twake Desktop, le client de synchronisation de Twake Drive : vos fichiers restent accessibles sur votre ordinateur et sont sauvegardés sur le web, en temps réel, avec l’historique des versions. Il se télécharge depuis la page [twake.app/download](https://twake.app/download).
+
+Voir [Twake Drive sur le web, sur ordinateur et sur mobile](/fr/modules/drive/#sur-le-web-sur-ordinateur-et-sur-mobile).
 
 ### Puis-je modifier mes documents sur l’ordinateur, sans navigateur ?
 
-Oui. OnlyOffice Desktop Editors, l’application de bureau gratuite d’OnlyOffice, ouvre les documents du dossier synchronisé par Twake Desktop. Chaque enregistrement envoie la nouvelle version au Drive. Voir [travailler sur l’ordinateur avec OnlyOffice Desktop](/fr/modules/bureautique/ordinateur/).
+Oui. OnlyOffice Desktop Editors, l’application de bureau gratuite d’OnlyOffice, ouvre les documents du dossier synchronisé par Twake Desktop. Chaque enregistrement envoie la nouvelle version au Drive.
+
+Voir [travailler sur l’ordinateur avec OnlyOffice Desktop](/fr/modules/bureautique/ordinateur/).
 
 ## Sécurité et données
 
 ### Où sont hébergées mes données ?
 
-Cela dépend du mode de déploiement. En SaaS, opéré par LINAGORA, vos données sont hébergées en France, sur un stockage certifié HDS ; une infrastructure dédiée est proposée quand la qualification SecNumCloud est nécessaire ; installé sur site, Twake.ai garde vos données dans votre infrastructure. Ces certifications sont celles de l’hébergeur partenaire, pas de LINAGORA. Voir [hébergement et certifications](/fr/securite/hebergement/).
+Cela dépend du mode de déploiement. En SaaS, opéré par LINAGORA, vos données sont hébergées en France, sur un stockage certifié HDS ; une infrastructure dédiée est proposée quand la qualification SecNumCloud est nécessaire ; installé sur site, Twake.ai garde vos données dans votre infrastructure. Ces certifications sont celles de l’hébergeur partenaire, pas de LINAGORA.
+
+Voir [hébergement et certifications](/fr/securite/hebergement/).
 
 <Interne>
 
@@ -165,19 +233,27 @@ La qualification SecNumCloud de LINAGORA est en cours, pas acquise : ne jamais l
 
 ### Twake.ai est-il conforme au RGPD ?
 
-Oui. Le code est ouvert et auditable, les données restent dans des formats et des protocoles ouverts, et les liens de partage sont restreints par défaut. Dans l’offre ECS, LINAGORA agit comme sous-traitant au sens du RGPD et fournit les outils d’effacement, de rectification et de portabilité des données. Voir [protection des données et RGPD](/fr/securite/protection-donnees/).
+Oui. Le code est ouvert et auditable, les données restent dans des formats et des protocoles ouverts, et les liens de partage sont restreints par défaut. Dans l’offre ECS, LINAGORA agit comme sous-traitant au sens du RGPD et fournit les outils d’effacement, de rectification et de portabilité des données.
+
+Voir [protection des données et RGPD](/fr/securite/protection-donnees/).
 
 ### Les échanges sont-ils chiffrés ?
 
-Oui, à plusieurs niveaux. Dans l’offre ECS, les flux passent en TLS 1.2 ou plus récent et les données sont chiffrées en AES-256 sur les supports de stockage ; les salons de Twake Chat peuvent en outre être chiffrés de bout en bout, et Twake Pass chiffre les mots de passe sur l’appareil de l’utilisateur. Voir [chiffrement](/fr/securite/chiffrement/).
+Oui, à plusieurs niveaux. Dans l’offre ECS, les flux passent en TLS 1.2 ou plus récent et les données sont chiffrées en AES-256 sur les supports de stockage ; les salons de Twake Chat peuvent en outre être chiffrés de bout en bout, et Twake Pass chiffre les mots de passe sur l’appareil de l’utilisateur.
+
+Voir [chiffrement](/fr/securite/chiffrement/).
 
 ### Puis-je récupérer mes données si je quitte Twake.ai ?
 
-Oui : la plateforme est réversible à tout moment, en formats ouverts. Vos données restent accessibles par des standards, JMAP pour le mail, CalDAV et CardDAV pour l’agenda et les contacts, Matrix pour le chat, et les formats de fichiers Office ne changent pas. Voir [protection des données et RGPD](/fr/securite/protection-donnees/).
+Oui : la plateforme est réversible à tout moment, en formats ouverts. Vos données restent accessibles par des standards, JMAP pour le mail, CalDAV et CardDAV pour l’agenda et les contacts, Matrix pour le chat, et les formats de fichiers Office ne changent pas.
+
+Voir [protection des données et RGPD](/fr/securite/protection-donnees/).
 
 ### Quels sont les engagements de disponibilité ?
 
-Dans l’offre ECS, la disponibilité garantie est de 99,8 %, mesurée chaque mois. En cas de panne d’une zone de disponibilité, la bascule vers une autre zone se fait avec une perte de données maximale (RPO) inférieure à 15 minutes et une reprise (RTO) en moins d’une heure, pour la messagerie et le Drive. Voir [disponibilité et sauvegardes](/fr/securite/disponibilite/).
+Dans l’offre ECS, la disponibilité garantie est de 99,8 %, mesurée chaque mois. En cas de panne d’une zone de disponibilité, la bascule vers une autre zone se fait avec une perte de données maximale (RPO) inférieure à 15 minutes et une reprise (RTO) en moins d’une heure, pour la messagerie et le Drive.
+
+Voir [disponibilité et sauvegardes](/fr/securite/disponibilite/).
 
 <Interne>
 
@@ -189,19 +265,27 @@ Ces RPO et RTO valent pour la panne d’une zone, pas pour un sinistre complet :
 
 ### Peut-on installer Twake.ai sur nos propres serveurs ?
 
-Oui : la suite s’installe dans votre centre de données ou votre cloud privé, et vos équipes l’administrent ; un déploiement hybride est aussi possible, selon la sensibilité des populations. Une installation sur site s’appuie sur Kubernetes, un stockage objet, PostgreSQL, Cassandra et OpenSearch. Voir [prérequis et dépendances à Microsoft](/fr/deployer/prerequis/) et [architecture](/fr/technologie/architecture/).
+Oui : la suite s’installe dans votre centre de données ou votre cloud privé, et vos équipes l’administrent ; un déploiement hybride est aussi possible, selon la sensibilité des populations. Une installation sur site s’appuie sur Kubernetes, un stockage objet, PostgreSQL, Cassandra et OpenSearch.
+
+Voir [prérequis et dépendances à Microsoft](/fr/deployer/prerequis/) et [architecture](/fr/technologie/architecture/).
 
 ### Comment migrer depuis Exchange ou Microsoft 365 ?
 
-La migration est outillée depuis Exchange, Outlook, OneDrive, SharePoint et Teams : boîtes et archives, hiérarchies de dossiers, contacts, agendas, fichiers et liens partagés. Twake Migrator, l’outil de migration des données, sert aux deux méthodes de bascule, en bloc ou par vagues. Les deux garantissent l’intégrité des données, la continuité de service et une traçabilité complète. Vos logiciels de messagerie n’ont pas à être reconfigurés, si le secret IMAP est récupéré dans Twake IAM. Voir [outillage de migration](/fr/deployer/outillage-migration/) et [vos enjeux](/fr/pourquoi-twake/enjeux/).
+La migration est outillée depuis Exchange, Outlook, OneDrive, SharePoint et Teams : boîtes et archives, hiérarchies de dossiers, contacts, agendas, fichiers et liens partagés. Twake Migrator, l’outil de migration des données, sert aux deux méthodes de bascule, en bloc ou par vagues. Les deux garantissent l’intégrité des données, la continuité de service et une traçabilité complète. Vos logiciels de messagerie n’ont pas à être reconfigurés, si le secret IMAP est récupéré dans Twake IAM.
+
+Voir [outillage de migration](/fr/deployer/outillage-migration/) et [vos enjeux](/fr/pourquoi-twake/enjeux/).
 
 ### Combien de temps dure une migration ?
 
-La bascule se fait en quatre phases, chacune avec sa durée : le cadrage (1 à 6 semaines), la migration et la bascule (2 semaines à 6 mois), la phase probatoire (2 semaines à 6 mois), puis le service régulier, tout au long du contrat. Un chef de projet dédié, un comité de pilotage et un comité de suivi vous accompagnent. Voir [méthodologie de migration](/fr/deployer/methodologie-migration/).
+La bascule se fait en quatre phases, chacune avec sa durée : le cadrage (1 à 6 semaines), la migration et la bascule (2 semaines à 6 mois), la phase probatoire (2 semaines à 6 mois), puis le service régulier, tout au long du contrat. Un chef de projet dédié, un comité de pilotage et un comité de suivi vous accompagnent.
+
+Voir [méthodologie de migration](/fr/deployer/methodologie-migration/).
 
 ### Twake.ai couvre-t-il tout Microsoft 365 ?
 
-Pas encore tout. D’après l’évaluation d’octobre 2026, Twake.ai est équivalent pour la messagerie, les fichiers, les réunions et webinaires, les listes, l’identité et l’IA. Les écarts sont mineurs pour la bureautique (pas de macros VBA), SharePoint, le chat et les notes. La téléphonie, Purview et la Power Platform sont couverts en partie, et la gestion des terminaux de façon limitée. Chaque livraison de la feuille de route 2027 cible l’un de ces écarts. Voir [couverture fonctionnelle face à Microsoft 365](/fr/pourquoi-twake/couverture-m365/) et [feuille de route 2027](/fr/pourquoi-twake/feuille-de-route/).
+Pas encore tout. D’après l’évaluation d’octobre 2026, Twake.ai est équivalent pour la messagerie, les fichiers, les réunions et webinaires, les listes, l’identité et l’IA. Les écarts sont mineurs pour la bureautique (pas de macros VBA), SharePoint, le chat et les notes. La téléphonie, Purview et la Power Platform sont couverts en partie, et la gestion des terminaux de façon limitée. Chaque livraison de la feuille de route 2027 cible l’un de ces écarts.
+
+Voir [couverture fonctionnelle face à Microsoft 365](/fr/pourquoi-twake/couverture-m365/) et [feuille de route 2027](/fr/pourquoi-twake/feuille-de-route/).
 
 <Interne>
 
@@ -211,4 +295,6 @@ Face à l’objection « ce n’est pas une alternative à l’identique », mon
 
 ### Comment le secteur public peut-il commander Twake.ai ?
 
-Par l’ECS, l’environnement collaboratif souverain qui repose sur Twake.ai : l’accord-cadre de la centrale d’achat CANUT permet de commander sans nouvelle mise en concurrence, en cinq étapes. Il s’adresse aux adhérents de la CANUT : collectivités territoriales et bailleurs sociaux, établissements sociaux et médico-sociaux, établissements d’enseignement, agences publiques et autres structures éligibles. Voir [l’ECS pour le secteur public](/fr/deployer/ecs/).
+Par l’ECS, l’environnement collaboratif souverain qui repose sur Twake.ai : l’accord-cadre de la centrale d’achat CANUT permet de commander sans nouvelle mise en concurrence, en cinq étapes. Il s’adresse aux adhérents de la CANUT : collectivités territoriales et bailleurs sociaux, établissements sociaux et médico-sociaux, établissements d’enseignement, agences publiques et autres structures éligibles.
+
+Voir [l’ECS pour le secteur public](/fr/deployer/ecs/).

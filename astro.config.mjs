@@ -8,6 +8,7 @@ import { listClientIds, loadClient } from './src/config/clients.mjs';
 import { DEFAULT_LOCALE, LOCALES } from './src/config/locales.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { audienceBlocksPlugin } from './src/plugins/audience-blocks.mjs';
+import { faqIntegration, faqPlugin } from './src/plugins/faq.mjs';
 import { figureCaptionsPlugin } from './src/plugins/figure-captions.mjs';
 import { internalLinksPlugin } from './src/plugins/internal-links.mjs';
 import { publishedIds } from './scripts/lib/content.mjs';
@@ -19,6 +20,8 @@ const build = currentBuild();
 const clientId = clientIdOf(build);
 const client = clientId ? loadClient(clientId) : undefined;
 const CLIENTS_SITE_URL = process.env.CLIENTS_SITE_URL || 'https://academy-clients.twake.example';
+// Espace client : préfixe des liens et pages publiées (liens Markdown, liens ajoutés par le gabarit FAQ).
+const clientLinks = client ? { base: `/${client.id}`, published: publishedIds(build, client) } : {};
 
 // URLs des deux sites, à fournir au build (voir docs/DECISIONS.md).
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://academy.twake.example';
@@ -69,9 +72,11 @@ export default defineConfig({
 				audienceBlocksPlugin(build, listClientIds()),
 				// Espace client : liens Markdown préfixés, ou rendus en texte s'ils visent une page absente.
 				// La liste des pages est lue au démarrage : en dev, relancer après l'ajout d'une page.
-				internalLinksPlugin(client ? { base: `/${client.id}`, published: publishedIds(build, client) } : {}),
+				internalLinksPlugin(clientLinks),
 				// Image seule avec un titre : figure légendée.
 				figureCaptionsPlugin(),
+				// Page `gabarit: faq` : questions en accordéons, filtre, pastilles des thèmes (src/plugins/faq.mjs).
+				faqPlugin(clientLinks),
 			],
 		}),
 	},
@@ -193,6 +198,8 @@ export default defineConfig({
 			},
 			filter: (page) => !isTestPage(page),
 		}),
+		// Après starlight() : retire les liens d'ancre de Starlight des titres de question (<summary>).
+		faqIntegration(),
 		videoPlaceholderWarnings(build),
 	],
 });

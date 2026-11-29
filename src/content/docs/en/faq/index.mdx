@@ -2,6 +2,7 @@
 title: Frequently asked questions
 description: Short answers to common questions about Twake.ai, each with a link to the page that covers the topic in detail.
 audience: public
+gabarit: faq
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 2
@@ -11,7 +12,14 @@ import Interne from '../../../../components/Interne.astro';
 
 {/* An answer is two or three sentences and links to the site page that covers it in detail.
     It only says what the site or the V7 deck already say; no link to a draft page (draft: true).
-    Theme as ##, question as ###: their anchors can be shared. Same order and same links as fr/faq/index.mdx. */}
+    Same order and same links as fr/faq/index.mdx.
+
+    FAQ template (gabarit: faq, src/plugins/faq.mjs): theme as ##, question as ###, then the answer.
+    Each question becomes a closed accordion; its anchor (…/faq/#<question>) opens it and can be shared.
+    Link to the page that covers the topic: last paragraph of the answer, on its own, in the form
+    “See [page](/en/…/).” or “See [page A](/en/…/) and [page B](/en/…/).”: it becomes the “Read the guide” link.
+    An Interne block goes after that paragraph; a fully internal question is written inside an Interne block.
+    (Do not write the tag itself in this comment: check:leaks would read it as a real block.) */}
 
 The questions are grouped by theme. Each answer takes a few sentences and links to the page that covers the topic in detail.
 
@@ -19,51 +27,73 @@ The questions are grouped by theme. Each answer takes a few sentences and links 
 
 ### What is Twake.ai?
 
-Twake.ai is a complete workspace, published by LINAGORA. It brings together email, chat, video meetings with AI transcription, the Drive and collaborative editing, shared calendars, tasks, notes and a password manager, with a single sign-in and search across all apps. All the code is open source, with no hidden proprietary component. See [all the features](/en/modules/) and [what sets us apart](/en/pourquoi-twake/ce-qui-nous-distingue/).
+Twake.ai is a complete workspace, published by LINAGORA. It brings together email, chat, video meetings with AI transcription, the Drive and collaborative editing, shared calendars, tasks, notes and a password manager, with a single sign-in and search across all apps. All the code is open source, with no hidden proprietary component.
+
+See [all the features](/en/modules/) and [what sets us apart](/en/pourquoi-twake/ce-qui-nous-distingue/).
 
 ### Do I need a separate login for each app?
 
-No. Every Twake.ai service relies on a single identity, provided by Twake IAM: you sign in once, and the same access rules apply everywhere. Sign-in can ask for a second factor, such as a code sent by email or SMS. Your organization can also keep its own identity provider, for example Entra ID or Active Directory. See [authentication and access](/en/securite/authentification/).
+No. Every Twake.ai service relies on a single identity, provided by Twake IAM: you sign in once, and the same access rules apply everywhere. Sign-in can ask for a second factor, such as a code sent by email or SMS. Your organization can also keep its own identity provider, for example Entra ID or Active Directory.
+
+See [authentication and access](/en/securite/authentification/).
 
 ### How do I activate my account?
 
-When an administrator of your organization creates your account from the administration dashboard, you receive an invitation by email, valid for seven days. You activate your account from the link you received and choose your password; your Twake ID, which serves as your mail and chat address, cannot be changed afterwards. See [the lifecycle of an account](/en/administration/utilisateurs-equipes/#the-lifecycle-of-an-account).
+When an administrator of your organization creates your account from the administration dashboard, you receive an invitation by email, valid for seven days. You activate your account from the link you received and choose your password; your Twake ID, which serves as your mail and chat address, cannot be changed afterwards.
+
+See [the lifecycle of an account](/en/administration/utilisateurs-equipes/#the-lifecycle-of-an-account).
 
 ### How do I change the interface language?
 
-In Twake Mail, click your profile picture, at the top right, then **Manage profile** and the **Language** field. This language also applies to Twake Drive, Twake Calendar, Twake Contacts, Twake Chat, Twake Space, Twake AI and OnlyOffice; Twake Visio and Docs have their own setting, and Grist follows the language of your browser. See [change the language of Twake Mail](/en/modules/mail/langue/).
+In Twake Mail, click your profile picture, at the top right, then **Manage profile** and the **Language** field. This language also applies to Twake Drive, Twake Calendar, Twake Contacts, Twake Chat, Twake Space, Twake AI and OnlyOffice; Twake Visio and Docs have their own setting, and Grist follows the language of your browser.
+
+See [change the language of Twake Mail](/en/modules/mail/langue/).
 
 ## Mail
 
 ### How do I turn on an out-of-office message?
 
-In Twake Mail, open **Settings** › **Vacation**, turn on the **Vacation responder** switch, pick the dates, write the subject and the message, then click **Save changes**. If you pick no dates, the reply starts at once and lasts until you turn it off. See [turn on an out-of-office message](/en/modules/mail/message-absence/).
+In Twake Mail, open **Settings** › **Vacation**, turn on the **Vacation responder** switch, pick the dates, write the subject and the message, then click **Save changes**. If you pick no dates, the reply starts at once and lasts until you turn it off.
+
+See [turn on an out-of-office message](/en/modules/mail/message-absence/).
 
 ### Can I have several signatures?
 
-Yes. In Twake Mail, each signature belongs to an identity: a sender name, an address and a signature. Create one in **Settings** › **Profiles** › **Create new identity**, then choose it in the **From** field of your message. See [create multiple signatures](/en/modules/mail/signatures/).
+Yes. In Twake Mail, each signature belongs to an identity: a sender name, an address and a signature. Create one in **Settings** › **Profiles** › **Create new identity**, then choose it in the **From** field of your message.
+
+See [create multiple signatures](/en/modules/mail/signatures/).
 
 ### How do I give a colleague access to my mailbox?
 
-In **Settings** › **Delegation**, **My delegates** tab, click **Add** and pick your colleague: they get full access to your mailbox and are notified by email. Only people in your organization, on the same email domain as you, can be given this access. See [delegate your mailbox](/en/modules/mail/delegation/).
+In **Settings** › **Delegation**, **My delegates** tab, click **Add** and pick your colleague: they get full access to your mailbox and are notified by email. Only people in your organization, on the same email domain as you, can be given this access.
+
+See [delegate your mailbox](/en/modules/mail/delegation/).
 
 ### How do I open a team mailbox?
 
-A team mailbox is created by your mail administrators, and you open it from your own Twake Mail, without switching accounts. At the top right of the message list, click **Viewing my email**, then choose the mailbox under **Team mailboxes**. See [work in a shared mailbox](/en/modules/mail/boite-partagee/).
+A team mailbox is created by your mail administrators, and you open it from your own Twake Mail, without switching accounts. At the top right of the message list, click **Viewing my email**, then choose the mailbox under **Team mailboxes**.
+
+See [work in a shared mailbox](/en/modules/mail/boite-partagee/).
 
 ### Can I recover a deleted message?
 
-Yes. The Twake Mail double-bottom trash lets you restore a deleted message: you give criteria to find the messages to recover. Administrators can also restore a user’s trash. See [availability and backups](/en/securite/disponibilite/).
+Yes. The Twake Mail double-bottom trash lets you restore a deleted message: you give criteria to find the messages to recover. Administrators can also restore a user’s trash.
+
+See [availability and backups](/en/securite/disponibilite/).
 
 ## Calendar and contacts
 
 ### How do I share my calendar, or hand over its management?
 
-In the left pane, open the calendar’s menu and choose **Share**. In the **Access** tab, choose the right to grant, then your colleague, and click **Save**. **View all events** lets them view your events. **Editor** or **Administrator** also lets them create and change your events on your behalf; you remain the organizer. Your private events stay visible to you alone. See [share your calendar](/en/modules/agenda/partager-agenda/) and [delegate your calendar](/en/modules/agenda/deleguer-agenda/).
+In the left pane, open the calendar’s menu and choose **Share**. In the **Access** tab, choose the right to grant, then your colleague, and click **Save**. **View all events** lets them view your events. **Editor** or **Administrator** also lets them create and change your events on your behalf; you remain the organizer. Your private events stay visible to you alone.
+
+See [share your calendar](/en/modules/agenda/partager-agenda/) and [delegate your calendar](/en/modules/agenda/deleguer-agenda/).
 
 ### How do I book a meeting room?
 
-In Twake Calendar, rooms are resources, declared by your organization’s administrator. In the full form of an event (**More options**), pick the room in the **Resource** field: a room without an administrator accepts the booking by itself, otherwise its administrator has to approve it. If the **Resources** pane does not appear, rooms are not offered on your platform yet. See [book a room](/en/modules/agenda/reserver-salle/).
+In Twake Calendar, rooms are resources, declared by your organization’s administrator. In the full form of an event (**More options**), pick the room in the **Resource** field: a room without an administrator accepts the booking by itself, otherwise its administrator has to approve it. If the **Resources** pane does not appear, rooms are not offered on your platform yet.
+
+See [book a room](/en/modules/agenda/reserver-salle/).
 
 <Interne>
 
@@ -73,89 +103,127 @@ On the LINAGORA instance, resources are hidden for now by the Twake Calendar con
 
 ### How do I import my contacts from another tool?
 
-First export your contacts in vCard format (a `.vcf` file) from your previous tool. In Twake Contacts, open the address book that will receive them, click **Import**, then choose the file: a summary email lets you know when the import is over. See [import contacts](/en/modules/contacts/importer-contacts/).
+First export your contacts in vCard format (a `.vcf` file) from your previous tool. In Twake Contacts, open the address book that will receive them, click **Import**, then choose the file: a summary email lets you know when the import is over.
+
+See [import contacts](/en/modules/contacts/importer-contacts/).
 
 ## Files and sharing
 
 ### How do I send a file to someone outside my organization?
 
-In Twake Drive, open **Share** on the file, then, under **Public access**, switch from **Restricted** to **Viewer**: a link is created. The gear icon, **Sharing link settings**, gives it a deadline and a password. Send that password through another channel than the link. To receive documents, share a folder with the **Editor** role instead. See [share a file via a secure link](/en/modules/drive/lien-securise/) and [share a folder and let others drop documents in it](/en/modules/drive/partager-dossier/).
+In Twake Drive, open **Share** on the file, then, under **Public access**, switch from **Restricted** to **Viewer**: a link is created. The gear icon, **Sharing link settings**, gives it a deadline and a password. Send that password through another channel than the link. To receive documents, share a folder with the **Editor** role instead.
+
+See [share a file via a secure link](/en/modules/drive/lien-securise/) and [share a folder and let others drop documents in it](/en/modules/drive/partager-dossier/).
 
 ### I deleted a file by mistake: how do I get it back?
 
-A file deleted in Twake Drive is moved to the trash. Open **Bin** in the left menu, then, in the file’s **…** menu, choose **Restore**: it goes back to its original folder. **Delete permanently** and **Empty trash**, however, erase it for good. See [recover a deleted file](/en/modules/drive/corbeille/).
+A file deleted in Twake Drive is moved to the trash. Open **Bin** in the left menu, then, in the file’s **…** menu, choose **Restore**: it goes back to its original folder. **Delete permanently** and **Empty trash**, however, erase it for good.
+
+See [recover a deleted file](/en/modules/drive/corbeille/).
 
 ### How do I go back to a previous version of a file?
 
-Twake Drive automatically keeps the last 20 versions of your files. In the file’s **…** menu, **History** lists them, from the most recent to the oldest, and each one can be downloaded. See [get back a previous version](/en/modules/drive/versions/).
+Twake Drive automatically keeps the last 20 versions of your files. In the file’s **…** menu, **History** lists them, from the most recent to the oldest, and each one can be downloaded.
+
+See [get back a previous version](/en/modules/drive/versions/).
 
 ### Can I open and edit my Word, Excel or PowerPoint files?
 
-Yes. The Twake.ai office suite is based on OnlyOffice, compatible with the DOCX, XLSX and PPTX formats with no loss of formatting: documents open from the Drive, in the browser, and several people can edit them at the same time. VBA macros are not supported. See [OnlyOffice](/en/modules/bureautique/) and [co-edit a document together](/en/modules/bureautique/coediter/).
+Yes. The Twake.ai office suite is based on OnlyOffice, compatible with the DOCX, XLSX and PPTX formats with no loss of formatting: documents open from the Drive, in the browser, and several people can edit them at the same time. VBA macros are not supported.
+
+See [OnlyOffice](/en/modules/bureautique/) and [co-edit a document together](/en/modules/bureautique/coediter/).
 
 ### Twake Notes or Docs: what is the difference?
 
-Twake Notes is the Twake.ai note editor. Docs is the collaborative editor from La Suite numérique, the French State’s suite, also integrated into the Drive. In both cases, a note is a Drive file, filed and shared with your other documents. See [Twake Notes](/en/modules/notes/) and [Docs](/en/modules/docs/).
+Twake Notes is the Twake.ai note editor. Docs is the collaborative editor from La Suite numérique, the French State’s suite, also integrated into the Drive. In both cases, a note is a Drive file, filed and shared with your other documents.
+
+See [Twake Notes](/en/modules/notes/) and [Docs](/en/modules/docs/).
 
 ## Meetings and conversations
 
 ### How do I schedule a video meeting?
 
-In Twake Visio, **Create a meeting** › **Create a meeting for a later date** gives you a permanent link to send to your guests, who join the meeting without needing to sign in. You can also add the video meeting to a Twake Calendar event, on the **Video meeting** line › **Add Visio conference**. See [schedule a meeting](/en/modules/visio/planifier-reunion/).
+In Twake Visio, **Create a meeting** › **Create a meeting for a later date** gives you a permanent link to send to your guests, who join the meeting without needing to sign in. You can also add the video meeting to a Twake Calendar event, on the **Video meeting** line › **Add Visio conference**.
+
+See [schedule a meeting](/en/modules/visio/planifier-reunion/).
 
 ### Twake Visio or BigBlueButton: which one should I choose?
 
-For a team meeting, Twake Visio is enough. For a webinar, a training session or a workshop in breakout groups, choose BigBlueButton: 150 participants by default, breakout groups and native sharing of presentations. See [BigBlueButton](/en/modules/bigbluebutton/) and [Twake Visio](/en/modules/visio/).
+For a team meeting, Twake Visio is enough. For a webinar, a training session or a workshop in breakout groups, choose BigBlueButton: 150 participants by default, breakout groups and native sharing of presentations.
+
+See [BigBlueButton](/en/modules/bigbluebutton/) and [Twake Visio](/en/modules/visio/).
 
 ### Are Twake Chat conversations encrypted?
 
-They can be. When you create a group, the **End-to-end encryption** option makes its messages readable by its members only: even the platform administrator cannot read an encrypted conversation. Once on, encryption cannot be turned off. In an encrypted room, the Scribe writing help is off by default. See [create a room and invite members](/en/modules/chat/creer-un-salon/) and [encryption](/en/securite/chiffrement/).
+They can be. When you create a group, the **End-to-end encryption** option makes its messages readable by its members only: even the platform administrator cannot read an encrypted conversation. Once on, encryption cannot be turned off. In an encrypted room, the Scribe writing help is off by default.
+
+See [create a room and invite members](/en/modules/chat/creer-un-salon/) and [encryption](/en/securite/chiffrement/).
 
 ### Can I invite an external partner to a Twake Space space?
 
-Not yet: this feature will be available in March 2027, with roles and permissions specific to each space. Today, the admins of a space invite the people and groups of your organization’s directory. See [invite an external partner](/en/modules/space/inviter-un-partenaire/).
+Not yet: this feature will be available in March 2027, with roles and permissions specific to each space. Today, the admins of a space invite the people and groups of your organization’s directory.
+
+See [invite an external partner](/en/modules/space/inviter-un-partenaire/).
 
 ## AI
 
 ### Where is AI in Twake.ai?
 
-Twake AI is built into the whole platform: Scribe helps you write in mail, chat and the office suite; the assistant answers from the files in your Drive; Transcript records and transcribes video calls, then writes their minutes. In Twake Mail, for example, the sparkle icon **AI assistant** writes a message from one sentence. See [Twake AI](/en/modules/ia/) and [write an e-mail with the AI assistant](/en/modules/mail/assistant-ia/).
+Twake AI is built into the whole platform: Scribe helps you write in mail, chat and the office suite; the assistant answers from the files in your Drive; Transcript records and transcribes video calls, then writes their minutes. In Twake Mail, for example, the sparkle icon **AI assistant** writes a message from one sentence.
+
+See [Twake AI](/en/modules/ia/) and [write an e-mail with the AI assistant](/en/modules/mail/assistant-ia/).
 
 ### Where are the AI models hosted, and what happens to my data?
 
-Twake.ai’s AI runs on open models hosted in France. When you create your own assistant, the **Twake** model, selected by default, works on your data without letting it leave your workplace; the window also offers other providers. In the ECS offer, LINAGORA also commits by contract that no data is used to train third-party AI models. See [data protection and GDPR](/en/securite/protection-donnees/) and [create your own assistant](/en/modules/ia/creer-assistant/).
+Twake.ai’s AI runs on open models hosted in France. When you create your own assistant, the **Twake** model, selected by default, works on your data without letting it leave your workplace; the window also offers other providers. In the ECS offer, LINAGORA also commits by contract that no data is used to train third-party AI models.
+
+See [data protection and GDPR](/en/securite/protection-donnees/) and [create your own assistant](/en/modules/ia/creer-assistant/).
 
 ### How do I get the minutes of a meeting?
 
-During the Twake Visio meeting, open **Show more tools**, choose **Transcribe after the meeting**, then click **Start transcribing the meeting**. Once the meeting is over, the transcript, the minutes and the audio recording arrive in your Drive, in the **_Reunions** folder. See [get AI-generated meeting minutes](/en/modules/visio/compte-rendu-ia/).
+During the Twake Visio meeting, open **Show more tools**, choose **Transcribe after the meeting**, then click **Start transcribing the meeting**. Once the meeting is over, the transcript, the minutes and the audio recording arrive in your Drive, in the **_Reunions** folder.
+
+See [get AI-generated meeting minutes](/en/modules/visio/compte-rendu-ia/).
 
 ### Can I use Twake.ai from an AI agent?
 
-Yes, with Twake.ai MCP: the `npx mcp-twake-ai setup` command connects agents such as Claude Code, Claude Desktop, Cursor or VS Code to Mail, calendar and contacts, Drive, Chat, Space and Project. The agent reads immediately, but every write waits for your approval, and no secret is written in its configuration. See [Twake.ai MCP](/en/modules/mcp/).
+Yes, with Twake.ai MCP: the `npx mcp-twake-ai setup` command connects agents such as Claude Code, Claude Desktop, Cursor or VS Code to Mail, calendar and contacts, Drive, Chat, Space and Project. The agent reads immediately, but every write waits for your approval, and no secret is written in its configuration.
+
+See [Twake.ai MCP](/en/modules/mcp/).
 
 ## Sync and mobile
 
 ### Are there mobile apps?
 
-Yes. Twake.ai has native apps for iOS and Android: Workplace, Mail and Chat, available on Google Play and the App Store. Twake Sync also syncs your contacts and calendars with the phone’s native apps. See [mobile apps](/en/modules/applications-mobiles/).
+Yes. Twake.ai has native apps for iOS and Android: Workplace, Mail and Chat, available on Google Play and the App Store. Twake Sync also syncs your contacts and calendars with the phone’s native apps.
+
+See [mobile apps](/en/modules/applications-mobiles/).
 
 ### Can I use Outlook, Thunderbird or my phone’s calendar?
 
-Yes. Twake Calendar can be reached from native mobile and desktop clients, including Outlook and Thunderbird: a calendar’s **Share** dialog gives its CalDAV address, to sync it with other software or a phone. The Outlook software installed on the computer keeps working, over IMAP and with calendar sync, but without MAPI: Exchange-specific features are to be planned for. See [share and sync a calendar](/en/modules/agenda/#share-and-sync-a-calendar) and [prerequisites and Microsoft dependencies](/en/deployer/prerequis/).
+Yes. Twake Calendar can be reached from native mobile and desktop clients, including Outlook and Thunderbird: a calendar’s **Share** dialog gives its CalDAV address, to sync it with other software or a phone. The Outlook software installed on the computer keeps working, over IMAP and with calendar sync, but without MAPI: Exchange-specific features are to be planned for.
+
+See [share and sync a calendar](/en/modules/agenda/#share-and-sync-a-calendar) and [prerequisites and Microsoft dependencies](/en/deployer/prerequis/).
 
 ### Can I get my Drive files on my computer?
 
-Yes, with Twake Desktop, the Twake Drive sync client: your files stay available on your computer and are backed up on the web, in real time, with the version history. It can be downloaded from the [twake.app/download](https://twake.app/download) page. See [Twake Drive on the web, on the desktop and on mobile](/en/modules/drive/#on-the-web-on-the-desktop-and-on-mobile).
+Yes, with Twake Desktop, the Twake Drive sync client: your files stay available on your computer and are backed up on the web, in real time, with the version history. It can be downloaded from the [twake.app/download](https://twake.app/download) page.
+
+See [Twake Drive on the web, on the desktop and on mobile](/en/modules/drive/#on-the-web-on-the-desktop-and-on-mobile).
 
 ### Can I edit my documents on my computer, without a browser?
 
-Yes. OnlyOffice Desktop Editors, the free OnlyOffice desktop app, opens the documents of the folder synced by Twake Desktop. Each save sends the new version to the Drive. See [work on your computer with OnlyOffice Desktop](/en/modules/bureautique/ordinateur/).
+Yes. OnlyOffice Desktop Editors, the free OnlyOffice desktop app, opens the documents of the folder synced by Twake Desktop. Each save sends the new version to the Drive.
+
+See [work on your computer with OnlyOffice Desktop](/en/modules/bureautique/ordinateur/).
 
 ## Security and data
 
 ### Where is my data hosted?
 
-It depends on the deployment mode. As SaaS, operated by LINAGORA, your data is hosted in France, on HDS-certified storage; a dedicated infrastructure is offered when SecNumCloud qualification is required; installed on premises, Twake.ai keeps your data in your infrastructure. These certifications are those of the partner hosting provider, not of LINAGORA. See [hosting and certifications](/en/securite/hebergement/).
+It depends on the deployment mode. As SaaS, operated by LINAGORA, your data is hosted in France, on HDS-certified storage; a dedicated infrastructure is offered when SecNumCloud qualification is required; installed on premises, Twake.ai keeps your data in your infrastructure. These certifications are those of the partner hosting provider, not of LINAGORA.
+
+See [hosting and certifications](/en/securite/hebergement/).
 
 <Interne>
 
@@ -165,19 +233,27 @@ LINAGORA’s SecNumCloud qualification is under way, not obtained: never present
 
 ### Is Twake.ai GDPR-compliant?
 
-Yes. The code is open and auditable, data stays in open formats and protocols, and sharing links are restricted by default. In the ECS offer, LINAGORA acts as a processor under the GDPR and provides the tools for erasure, rectification and portability of data. See [data protection and GDPR](/en/securite/protection-donnees/).
+Yes. The code is open and auditable, data stays in open formats and protocols, and sharing links are restricted by default. In the ECS offer, LINAGORA acts as a processor under the GDPR and provides the tools for erasure, rectification and portability of data.
+
+See [data protection and GDPR](/en/securite/protection-donnees/).
 
 ### Are exchanges encrypted?
 
-Yes, at several levels. In the ECS offer, traffic uses TLS 1.2 or later and data is encrypted with AES-256 on storage media; Twake Chat rooms can also be encrypted end to end, and Twake Pass encrypts passwords on the user’s device. See [encryption](/en/securite/chiffrement/).
+Yes, at several levels. In the ECS offer, traffic uses TLS 1.2 or later and data is encrypted with AES-256 on storage media; Twake Chat rooms can also be encrypted end to end, and Twake Pass encrypts passwords on the user’s device.
+
+See [encryption](/en/securite/chiffrement/).
 
 ### Can I get my data back if I leave Twake.ai?
 
-Yes: the platform is reversible at any time, in open formats. Your data remains reachable through standards, JMAP for mail, CalDAV and CardDAV for calendar and contacts, Matrix for chat, and Office file formats do not change. See [data protection and GDPR](/en/securite/protection-donnees/).
+Yes: the platform is reversible at any time, in open formats. Your data remains reachable through standards, JMAP for mail, CalDAV and CardDAV for calendar and contacts, Matrix for chat, and Office file formats do not change.
+
+See [data protection and GDPR](/en/securite/protection-donnees/).
 
 ### What are the availability commitments?
 
-In the ECS offer, guaranteed availability is 99.8%, measured monthly. If an availability zone fails, failover to another zone happens with a maximum data loss (RPO) under 15 minutes and recovery (RTO) in under an hour, for mail and Drive. See [availability and backups](/en/securite/disponibilite/).
+In the ECS offer, guaranteed availability is 99.8%, measured monthly. If an availability zone fails, failover to another zone happens with a maximum data loss (RPO) under 15 minutes and recovery (RTO) in under an hour, for mail and Drive.
+
+See [availability and backups](/en/securite/disponibilite/).
 
 <Interne>
 
@@ -189,19 +265,27 @@ These RPO and RTO apply to the failure of one zone, not to a full disaster: if t
 
 ### Can we install Twake.ai on our own servers?
 
-Yes: the suite is installed in your data centre or private cloud, and your teams administer it; a hybrid deployment is also possible, depending on the sensitivity of user groups. An on-premises installation relies on Kubernetes, object storage, PostgreSQL, Cassandra and OpenSearch. See [prerequisites and Microsoft dependencies](/en/deployer/prerequis/) and [architecture](/en/technologie/architecture/).
+Yes: the suite is installed in your data centre or private cloud, and your teams administer it; a hybrid deployment is also possible, depending on the sensitivity of user groups. An on-premises installation relies on Kubernetes, object storage, PostgreSQL, Cassandra and OpenSearch.
+
+See [prerequisites and Microsoft dependencies](/en/deployer/prerequis/) and [architecture](/en/technologie/architecture/).
 
 ### How do we migrate from Exchange or Microsoft 365?
 
-Migration is tooled from Exchange, Outlook, OneDrive, SharePoint and Teams: mailboxes and archives, folder hierarchies, contacts, calendars, files and shared links. Twake Migrator, the data migration tool, serves both switchover methods, all at once or in waves. Both guarantee data integrity, service continuity and full traceability. Your mail software needs no reconfiguration, if the IMAP secret is retrieved in Twake IAM. See [migration tooling](/en/deployer/outillage-migration/) and [your challenges](/en/pourquoi-twake/enjeux/).
+Migration is tooled from Exchange, Outlook, OneDrive, SharePoint and Teams: mailboxes and archives, folder hierarchies, contacts, calendars, files and shared links. Twake Migrator, the data migration tool, serves both switchover methods, all at once or in waves. Both guarantee data integrity, service continuity and full traceability. Your mail software needs no reconfiguration, if the IMAP secret is retrieved in Twake IAM.
+
+See [migration tooling](/en/deployer/outillage-migration/) and [your challenges](/en/pourquoi-twake/enjeux/).
 
 ### How long does a migration take?
 
-The switchover runs in four phases, each with its own duration: scoping (1 to 6 weeks), migration and switchover (2 weeks to 6 months), the probation phase (2 weeks to 6 months), then regular service, throughout the contract. A dedicated project manager, a steering committee and a monitoring committee support you. See [migration methodology](/en/deployer/methodologie-migration/).
+The switchover runs in four phases, each with its own duration: scoping (1 to 6 weeks), migration and switchover (2 weeks to 6 months), the probation phase (2 weeks to 6 months), then regular service, throughout the contract. A dedicated project manager, a steering committee and a monitoring committee support you.
+
+See [migration methodology](/en/deployer/methodologie-migration/).
 
 ### Does Twake.ai cover all of Microsoft 365?
 
-Not all of it yet. According to the October 2026 assessment, Twake.ai is equivalent for mail, files, meetings and webinars, lists, identity and AI. The gaps are minor for the office suite (no VBA macros), SharePoint, chat and notes. Telephony, Purview and the Power Platform are partly covered, and device management only to a limited extent. Each delivery of the 2027 roadmap targets one of these gaps. See [functional coverage against Microsoft 365](/en/pourquoi-twake/couverture-m365/) and [2027 roadmap](/en/pourquoi-twake/feuille-de-route/).
+Not all of it yet. According to the October 2026 assessment, Twake.ai is equivalent for mail, files, meetings and webinars, lists, identity and AI. The gaps are minor for the office suite (no VBA macros), SharePoint, chat and notes. Telephony, Purview and the Power Platform are partly covered, and device management only to a limited extent. Each delivery of the 2027 roadmap targets one of these gaps.
+
+See [functional coverage against Microsoft 365](/en/pourquoi-twake/couverture-m365/) and [2027 roadmap](/en/pourquoi-twake/feuille-de-route/).
 
 <Interne>
 
@@ -211,4 +295,6 @@ When you hear the objection “it is not a like-for-like alternative”, show th
 
 ### How can the public sector order Twake.ai?
 
-Through the ECS, the sovereign collaborative environment built on Twake.ai: the framework agreement of the CANUT purchasing body lets you order without a new competitive tender, in five steps. It is open to CANUT members: local authorities and social housing providers, social and medico-social institutions, educational institutions, public agencies and other eligible bodies. See [the ECS for the public sector](/en/deployer/ecs/).
+Through the ECS, the sovereign collaborative environment built on Twake.ai: the framework agreement of the CANUT purchasing body lets you order without a new competitive tender, in five steps. It is open to CANUT members: local authorities and social housing providers, social and medico-social institutions, educational institutions, public agencies and other eligible bodies.
+
+See [the ECS for the public sector](/en/deployer/ecs/).

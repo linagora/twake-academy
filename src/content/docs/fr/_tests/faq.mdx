@@ -1,0 +1,48 @@
+---
+title: Test de fuite — gabarit FAQ
+description: Page technique du test de fuite. Page publique au gabarit FAQ, avec une question et un thème entièrement internes.
+audience: public
+gabarit: faq
+sidebar:
+  hidden: true
+head:
+  - tag: meta
+    attrs: { name: robots, content: noindex }
+---
+
+import Interne from '../../../../components/Interne.astro';
+
+Cette page est publique. Les blocs internes ne doivent exister que dans le build interne
+(texte, ancres, pastilles des thèmes et index de recherche compris).
+
+## Thème public
+
+### Question publique ?
+
+Réponse publique.
+
+Voir [les questions fréquentes](/fr/faq/).
+
+<Interne>
+
+Note interne SENTINELLE-INTERNE-7f3a.
+
+</Interne>
+
+<Interne>
+
+### Question interne SENTINELLE-INTERNE-7f3a ?
+
+Réponse interne SENTINELLE-INTERNE-7f3a.
+
+</Interne>
+
+<Interne>
+
+## Thème interne SENTINELLE-INTERNE-7f3a
+
+### Autre question interne ?
+
+Réponse interne.
+
+</Interne>

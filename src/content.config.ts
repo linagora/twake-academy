@@ -39,6 +39,9 @@ export const collections = {
 				videos: z.array(video(image)).optional(),
 				// Diapos de la présentation générée (docs/superpowers/specs/2026-11-21-presentation-generee-design.md).
 				diapos: diaposSchema.optional(),
+				// `faq` : « ## Thème », « ### Question », réponse → questions en accordéons, filtre et pastilles
+				// des thèmes (src/plugins/faq.mjs, src/components/Faq.astro).
+				gabarit: z.enum(['faq']).optional(),
 			}),
 		}),
 	}),

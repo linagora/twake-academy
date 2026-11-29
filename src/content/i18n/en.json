@@ -129,5 +129,22 @@
 	"pagefind.searching": "Searching for [SEARCH_TERM]…",
 	"kb.user.menu": "Account",
 	"kb.user.switchSpace": "Switch space",
-	"kb.user.signOut": "Sign out"
+	"kb.user.signOut": "Sign out",
+	"kb.faq.filtre.label": "Filter questions",
+	"kb.faq.filtre.placeholder": "Filter questions…",
+	"kb.faq.resultats_one": "{{count}} matching question",
+	"kb.faq.resultats_other": "{{count}} matching questions",
+	"kb.faq.aucun": "No question contains “{{query}}”.",
+	"kb.faq.chercherSite": "Search the whole site",
+	"kb.faq.themes": "Topics",
+	"kb.faq.guide_one": "Read the guide",
+	"kb.faq.guide_other": "Read the guides",
+	"kb.faq.copier": "Copy link",
+	"kb.faq.copie": "Link copied",
+	"kb.faq.copieImpossible": "Could not copy: the link is in the address bar",
+	"kb.faq.aide.titre": "Didn’t find your answer?",
+	"kb.faq.aide.texte": "Search the whole site, or browse the guides, module by module.",
+	"kb.faq.aide.chercher": "Search the whole site",
+	"kb.faq.aide.modules": "Module guides",
+	"kb.faq.aide.administration": "Administration guides"
 }

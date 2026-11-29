@@ -27,7 +27,8 @@ const crumbs = segments.slice(0, -1).flatMap((_, index) => {
 const [otherLocale, other] = LOCALE_ENTRIES.find(([code]) => code !== locale) ?? [];
 const otherLang = other?.lang;
 const isPublicPage = entry.data.audience === 'public';
-const tocItems = toc?.items.filter((item) => item.slug !== '_top') ?? [];
+// Gabarit FAQ : les pastilles des thèmes, juste en dessous, remplacent « Sur cette page » sur mobile.
+const tocItems = entry.data.gabarit === 'faq' ? [] : (toc?.items.filter((item) => item.slug !== '_top') ?? []);
 const module = getModule(entry.data.module);
 // Espace client : adresse de l'instance du client pour ce module (clients/<id>/client.yml).
 const instanceUrl = module ? CLIENT?.instance[module.key] : undefined;
