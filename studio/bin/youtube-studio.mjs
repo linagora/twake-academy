@@ -3,21 +3,27 @@
 // (lib/youtube-navigateur.mjs) : pas de quota d'API.
 //   npm run youtube-studio -- publier <module/action> --langue fr|en [--video <id>]
 // Sans --video, cherche d'abord une vidéo de la chaîne au même titre ou au nom du fichier (liste des contenus de Studio),
-// sinon téléverse le .mp4. Aucun appel à l'API YouTube. Pose titre, description, langue, public visé, miniature et playlist du module,
-// publie les sous-titres (.vtt) dans la langue de la vidéo, puis la passe en Publique si tous les contrôles sont bons.
-// Relancée, elle complète ce qui manque sans rien dupliquer. Toujours sous le verrou du navigateur :
+// sinon téléverse le .mp4. Aucun appel à l'API YouTube. Pose titre, description, langue, public visé, « Oui » à
+// « Utilisation de l'IA » (voix de synthèse), miniature et playlist du module, publie les sous-titres (.vtt) dans la
+// langue de la vidéo, puis la passe en Publique si tous les contrôles sont bons. Relancée, elle complète ce qui manque
+// sans rien dupliquer.
+//   npm run youtube-studio -- declarer-ia [--video <id>]
+// Répond « Oui » à « Utilisation de l'IA » sur chaque vidéo citée dans le frontmatter des pages du site (youtube:),
+// ou sur la seule vidéo --video ; ne change rien d'autre. Ignore une vidéo déjà à « Oui » et toute vidéo d'une autre
+// chaîne. Toujours sous le verrou du navigateur :
 //   flock -w 3600 ~/.cache/twake-academy-youtube.lock npm run youtube-studio -- publier …
-// Codes de sortie : 0 publique et complète · 2 laissée privée (ou publique incomplète) · 3 session Google expirée ·
-// 4 pas sur la chaîne Twake AI (arrêt avant toute écriture suivante) · 1 autre erreur.
+// Codes de sortie : 0 publique et complète (declarer-ia : aucun échec) · 2 laissée privée, ou publique incomplète
+// (declarer-ia : au moins un échec) · 3 session Google expirée · 4 pas sur la chaîne Twake AI (arrêt avant toute
+// écriture suivante) · 1 autre erreur.
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { nomLivrable, OUT_DIR } from '../lib/config.mjs';
+import { nomLivrable, OUT_DIR, SITE_DOCS } from '../lib/config.mjs';
 import { startXvfb, stopProcess } from '../lib/display.mjs';
 import { loadScenario, localiser } from '../lib/scenario.mjs';
 import { CHAINE, ouvrirYoutube, YOUTUBE } from '../lib/youtube-navigateur.mjs';
-import { attenduDe, cheminsLivrables, decisionPublier, lireReponseLecteur, normaliser, premierSousTitre, TELECHARGEMENTS, videoExistante } from '../lib/youtube-studio.mjs';
+import { attenduDe, cheminsLivrables, decisionPublier, idsYoutube, lireReponseLecteur, normaliser, premierSousTitre, TELECHARGEMENTS, videoExistante } from '../lib/youtube-studio.mjs';
 
 const STUDIO = 'https://studio.youtube.com';
 const CAPTURES = join(OUT_DIR, 'youtube');
@@ -31,6 +37,9 @@ const S = {
 	enregistrer: 'ytcp-button#save',
 	nonEnfants: 'ytkc-made-for-kids-select tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_NOT_MFK"]',
 	ouiEnfants: 'ytkc-made-for-kids-select tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_MFK"]',
+	// « Utilisation de l'IA » (contenu modifié ou synthétique), dans les paramètres avancés.
+	iaOui: 'ytkp-altered-content-select tp-yt-paper-radio-button[name="VIDEO_HAS_ALTERED_CONTENT_YES"]',
+	iaNon: 'ytkp-altered-content-select tp-yt-paper-radio-button[name="VIDEO_HAS_ALTERED_CONTENT_NO"]',
 	miniatureFichier: 'ytcp-thumbnail-uploader input#file-loader',
 	miniatureApercu: 'ytcp-thumbnail-uploader button#preview-button',
 	avance: 'ytcp-video-metadata-editor ytcp-button#toggle-button',
@@ -105,10 +114,16 @@ async function assurerChaine(page) {
 }
 
 /** Ce que le lecteur sait de la vidéo (page de lecture lue avec la session de la chaîne, sans l'afficher). */
-async function lecteur(context, videoId) {
+async function pageDeLecture(context, videoId) {
 	const res = await context.request.get(`https://www.youtube.com/watch?v=${videoId}&hl=fr`);
 	const info = lireReponseLecteur(await res.text());
 	if (!info) throw new Error(`Page de lecture de ${videoId} sans réponse du lecteur (HTTP ${res.status()})`);
+	return info;
+}
+
+/** Même chose, avec arrêt si la vidéo est celle d'une autre chaîne. */
+async function lecteur(context, videoId) {
+	const info = await pageDeLecture(context, videoId);
 	if (info.chaine && info.chaine !== CHAINE.id) throw new Arret(`La vidéo ${videoId} appartient à la chaîne ${info.chaine}, pas à ${CHAINE.nom}. Arrêt.`, 4);
 	return info;
 }
@@ -184,6 +199,10 @@ async function ouvrirDetails(page, videoId) {
 	if ((await page.locator(S.avanceZone).count()) === 0 || !(await page.locator(S.avanceZone).isVisible())) {
 		await page.locator(S.avance).click();
 		await page.locator(S.langueVideo).waitFor({ state: 'visible', timeout: 15000 });
+		// Les paramètres avancés finissent de s'initialiser après leur affichage : un choix fait trop tôt est effacé
+		// (« Utilisation de l'IA », vu le 2026-11-29), et « Enregistrer » redevient inactif sans rien envoyer.
+		await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+		await page.waitForTimeout(2500);
 	}
 }
 
@@ -242,6 +261,7 @@ async function lireDetails(page) {
 			titre: q(S.titre)?.innerText ?? '',
 			description: q(S.description)?.innerText ?? '',
 			enfants: coche(S.nonEnfants) ? false : coche(S.ouiEnfants) ? true : null,
+			ia: coche(S.iaOui) ? true : coche(S.iaNon) ? false : null,
 			miniature: !!apercu && apercu.getBoundingClientRect().width > 0,
 			brouillon: /brouillon|draft/i.test(banniere),
 			visibiliteTexte: q(S.visibiliteTexte)?.innerText.trim() ?? null,
@@ -258,6 +278,20 @@ async function remplir(page, selecteur, texte, nom) {
 	await champ.fill(texte);
 	await page.waitForTimeout(500);
 	if (normaliser(await champ.innerText()) !== normaliser(texte)) throw new Error(`${nom} : le texte relu dans YouTube Studio diffère du texte voulu (rien n'est enregistré)`);
+}
+
+/** « Oui » à « Utilisation de l'IA » (page Détails ouverte, paramètres avancés dépliés). */
+async function repondreOuiIa(page) {
+	await garde(page);
+	const oui = page.locator(S.iaOui);
+	await oui.scrollIntoViewIfNeeded();
+	await oui.click();
+	await page.locator(`${S.iaOui}[aria-checked="true"]`).waitFor({ timeout: 10000 });
+	// « Enregistrer » ne s'active qu'un instant après le clic : sans cette attente, rien ne partirait.
+	await page.waitForFunction((s) => document.querySelector(s)?.getAttribute('aria-disabled') === 'false', S.enregistrer, { timeout: 15000 });
+	await page.waitForTimeout(1000);
+	const tenu = await page.evaluate((S) => document.querySelector(S.iaOui)?.getAttribute('aria-checked') === 'true' && document.querySelector(S.enregistrer)?.getAttribute('aria-disabled') === 'false', S);
+	if (!tenu) throw new Error('« Oui » effacé par la page avant l’enregistrement');
 }
 
 async function enregistrer(page) {
@@ -290,6 +324,10 @@ async function completerDetails(page, videoId, attendu, fichiers) {
 		await garde(page);
 		await page.locator(S.nonEnfants).click();
 		faits.push('public visé');
+	}
+	if (d.ia !== true) {
+		await repondreOuiIa(page);
+		faits.push('utilisation de l’IA : Oui');
 	}
 	if (!d.miniature) {
 		await garde(page);
@@ -466,13 +504,89 @@ async function publier(id, langueVideo, videoId) {
 	}
 }
 
+/** Vidéos citées dans le frontmatter des pages du site (FR et EN), avec les pages qui les citent. */
+async function videosDesPages() {
+	const pages = new Map();
+	for (const f of (await readdir(SITE_DOCS, { recursive: true })).filter((f) => f.endsWith('.mdx')).sort()) {
+		for (const id of idsYoutube(await readFile(join(SITE_DOCS, f), 'utf8'))) pages.set(id, [...(pages.get(id) ?? []), f]);
+	}
+	return pages;
+}
+
+/** « Oui » à « Utilisation de l'IA » sur chaque vidéo, sans rien changer d'autre. */
+async function declarerIa(ids) {
+	const bilan = { oui: 0, deja: 0, echec: 0, horsChaine: 0 };
+	await mkdir(CAPTURES, { recursive: true });
+	const xvfb = await startXvfb({ display: YOUTUBE.display }).catch((error) => {
+		if (/déjà utilisé/.test(error.message)) throw new Error(`L'écran ${YOUTUBE.display} du navigateur YouTube est déjà utilisé : une commande à la fois, sous flock -w 3600 ${YOUTUBE.verrou}`);
+		throw error;
+	});
+	const { context, page } = await ouvrirYoutube();
+	try {
+		await assurerChaine(page);
+		for (const [i, id] of ids.entries()) {
+			const rang = `[${i + 1}/${ids.length}] ${id}`;
+			try {
+				// Seulement les vidéos de la chaîne Twake AI, reconnue positivement dans la page de lecture.
+				const info = await pageDeLecture(context, id);
+				if (info.chaine !== CHAINE.id) {
+					bilan.horsChaine++;
+					console.log(`${rang} : ignorée, ${info.chaine ? `vidéo de la chaîne ${info.chaine}` : `chaîne inconnue (${info.raison ?? 'vidéo indisponible'})`}`);
+					continue;
+				}
+				await ouvrirDetails(page, id);
+				const avant = await lireDetails(page);
+				if (avant.ia === true) {
+					bilan.deja++;
+					console.log(`${rang} « ${avant.titre} » : déjà « Oui »`);
+					continue;
+				}
+				// Rien d'autre ne doit partir avec l'enregistrement.
+				if ((await page.locator(S.enregistrer).getAttribute('aria-disabled')) !== 'true') throw new Error('modifications en attente avant la réponse : rien n’est enregistré');
+				await repondreOuiIa(page);
+				// L'enregistrement doit partir pour de bon : réponse de Studio à la mise à jour des métadonnées.
+				const miseAJour = page.waitForResponse((r) => /\/youtubei\/v1\/video_manager\/metadata_update/.test(r.url()), { timeout: 60000 });
+				if (!(await enregistrer(page))) throw new Error('« Enregistrer » resté inactif après la réponse');
+				const reponse = await miseAJour.catch(() => null);
+				if (!reponse?.ok()) throw new Error(`enregistrement non envoyé ou refusé (${reponse ? `HTTP ${reponse.status()}` : 'aucune requête metadata_update'})`);
+				await ouvrirDetails(page, id);
+				const apres = await lireDetails(page);
+				if (apres.ia !== true) throw new Error('« Oui » enregistré, mais pas relu');
+				if (normaliser(apres.titre) !== normaliser(avant.titre) || normaliser(apres.description) !== normaliser(avant.description) || apres.visibilite !== avant.visibilite) {
+					throw new Error('titre, description ou visibilité différents après l’enregistrement : à vérifier à la main');
+				}
+				bilan.oui++;
+				console.log(`${rang} « ${apres.titre} » : passée à « Oui »${avant.ia === false ? ' (était « Non »)' : ''}`);
+			} catch (error) {
+				if (error instanceof Arret) throw error;
+				bilan.echec++;
+				console.log(`${rang} : échec (${error.message.split('\n')[0]})`);
+				if ((await chaineActive(page).catch(() => null)) === CHAINE.id) await page.screenshot({ path: join(CAPTURES, `${id}-erreur.png`) }).catch(() => {});
+			}
+		}
+	} finally {
+		await context.close().catch(() => {});
+		await stopProcess(xvfb);
+	}
+	console.log(`Total : ${ids.length} vidéo(s) · ${bilan.oui} passée(s) à « Oui » · ${bilan.deja} déjà à « Oui » · ${bilan.echec} en échec · ${bilan.horsChaine} hors de la chaîne ${CHAINE.nom}`);
+	if (bilan.echec) console.log(`Captures des échecs : ${CAPTURES}/<id>-erreur.png (à supprimer une fois lues)`);
+	return bilan.echec ? 2 : 0;
+}
+
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string' }, video: { type: 'string' } } });
 try {
+	if (values.video && !/^[\w-]{11}$/.test(values.video)) throw new Error(`--video ${values.video} : identifiant YouTube attendu (11 caractères)`);
+	if (positionals[0] === 'declarer-ia') {
+		const pages = await videosDesPages();
+		if (values.video && !pages.has(values.video)) console.log(`${values.video} n'est cité par aucune page du site`);
+		const ids = values.video ? [values.video] : [...pages.keys()];
+		console.log(`${ids.length} vidéo(s) à vérifier`);
+		process.exit(await declarerIa(ids));
+	}
 	if (positionals[0] !== 'publier' || !positionals[1] || !['fr', 'en'].includes(values.langue)) {
-		console.error('Commande : publier <module/action> --langue fr|en [--video <id>]');
+		console.error('Commandes : publier <module/action> --langue fr|en [--video <id>] · declarer-ia [--video <id>]');
 		process.exit(1);
 	}
-	if (values.video && !/^[\w-]{11}$/.test(values.video)) throw new Error(`--video ${values.video} : identifiant YouTube attendu (11 caractères)`);
 	process.exit(await publier(positionals[1], values.langue, values.video));
 } catch (error) {
 	console.error(error.message);

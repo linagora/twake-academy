@@ -96,9 +96,21 @@ export function lireReponseLecteur(html) {
 }
 
 /**
+ * Identifiants YouTube cités dans le frontmatter d'une page du site (`videos: - youtube: <id>`), sans les vidéos à
+ * venir (A_COMPLETER). Le corps de la page n'est pas lu : ses exemples de code ne comptent pas.
+ */
+export function idsYoutube(texte) {
+	const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(String(texte))?.[1] ?? '';
+	// « A_COMPLETER » fait lui aussi 11 caractères, comme un identifiant.
+	return [...frontmatter.matchAll(/^\s*(?:-\s+)?youtube:\s*["']?([\w-]{11})["']?\s*$/gm)].map((m) => m[1]).filter((id) => id !== 'A_COMPLETER');
+}
+
+/**
  * Ce qui manque à la vidéo, d'après l'état relu dans YouTube Studio et le lecteur :
- * { lisible, titre, description, langue, langueMetadonnees, enfants, sousTitres: [langues publiées à la main],
- *   miniature, playlists: [titres] }. Liste vide : rien ne manque.
+ * { lisible, titre, description, langue, langueMetadonnees, enfants, ia, sousTitres: [langues publiées à la main],
+ *   miniature, playlists: [titres] }. `ia` : réponse à « Utilisation de l'IA » (contenu modifié ou synthétique), qui
+ * doit être « Oui » : les voix des vidéos sont générées (voix clonée de Michel en français, Gradium en anglais).
+ * Liste vide : rien ne manque.
  */
 export function manques(etat, attendu) {
 	const m = [];
@@ -107,6 +119,7 @@ export function manques(etat, attendu) {
 	if (normaliser(etat.description) !== normaliser(attendu.description)) m.push('description');
 	if (etat.langue !== attendu.langue || etat.langueMetadonnees !== attendu.langue) m.push('langue');
 	if (etat.enfants !== false) m.push('public visé');
+	if (etat.ia !== true) m.push('utilisation de l’IA');
 	if (!etat.sousTitres?.includes(attendu.langue)) m.push('sous-titres');
 	if (!etat.miniature) m.push('miniature');
 	if (!etat.playlists?.includes(attendu.playlist)) m.push('playlist');

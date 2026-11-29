@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { attenduDe, cheminsLivrables, decisionPublier, lireReponseLecteur, manques, normaliser, premierSousTitre, videoExistante } from '../lib/youtube-studio.mjs';
+import { attenduDe, cheminsLivrables, decisionPublier, idsYoutube, lireReponseLecteur, manques, normaliser, premierSousTitre, videoExistante } from '../lib/youtube-studio.mjs';
 
 const scenario = { id: 'mail/boite-partagee', titre: 'Work in a shared mailbox', page: '/en/modules/mail/boite-partagee/', etapes: [{ titre: 'Switch mailbox' }, { titre: 'Choose a mailbox' }] };
 const attendu = attenduDe(scenario, 'en');
@@ -76,7 +76,7 @@ test('réponse du lecteur : lisible, chaîne, pistes publiées (les automatiques
 	assert.equal(lireReponseLecteur('<html>connexion</html>'), null);
 });
 
-const complet = { lisible: true, titre: attendu.titre, description: `${attendu.description}\n`, langue: 'en', langueMetadonnees: 'en', enfants: false, sousTitres: ['en'], miniature: true, playlists: ['Twake Mail — Tutorials'], visibilite: 'privee' };
+const complet = { lisible: true, titre: attendu.titre, description: `${attendu.description}\n`, langue: 'en', langueMetadonnees: 'en', enfants: false, ia: true, sousTitres: ['en'], miniature: true, playlists: ['Twake Mail — Tutorials'], visibilite: 'privee' };
 
 test('décision : tout est posé, la vidéo passe en Publique', () => {
 	assert.deepEqual(manques(complet, attendu), []);
@@ -92,6 +92,8 @@ test('décision : un seul contrôle manquant et la vidéo reste privée', () => 
 		[{ langueMetadonnees: null }, 'langue'],
 		[{ enfants: null }, 'public visé'],
 		[{ enfants: true }, 'public visé'],
+		[{ ia: false }, 'utilisation de l’IA'],
+		[{ ia: null }, 'utilisation de l’IA'],
 		[{ sousTitres: ['fr'] }, 'sous-titres'],
 		[{ miniature: false }, 'miniature'],
 		[{ playlists: ['Twake Mail — Tutoriels'] }, 'playlist'],
@@ -106,4 +108,25 @@ test('décision : un seul contrôle manquant et la vidéo reste privée', () => 
 test('décision : une vidéo déjà publique le reste, sans republication', () => {
 	assert.deepEqual(decisionPublier({ ...complet, visibilite: 'publique' }, attendu), { publier: false, deja: true, manques: [] });
 	assert.deepEqual(decisionPublier({ ...complet, visibilite: 'publique', playlists: [] }, attendu), { publier: false, deja: true, manques: ['playlist'] });
+});
+
+test('identifiants YouTube des pages : frontmatter seulement, sans les vidéos à venir', () => {
+	const page = `---
+title: Travailler dans une boîte partagée
+videos:
+  - youtube: Qo17px_H5Rw
+    miniature: ./miniature.png
+  - youtube: A_COMPLETER
+  - youtube: "-nidBxydc6k"
+---
+
+Exemple de frontmatter :
+
+\`\`\`yaml
+videos:
+  - youtube: abcdefghijk
+\`\`\`
+`;
+	assert.deepEqual(idsYoutube(page), ['Qo17px_H5Rw', '-nidBxydc6k']);
+	assert.deepEqual(idsYoutube('Pas de frontmatter\n  - youtube: Qo17px_H5Rw'), []);
 });
