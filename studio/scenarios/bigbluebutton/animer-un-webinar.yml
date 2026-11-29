@@ -20,7 +20,7 @@ masques:
   # Liste « Caméra » de la fenêtre de la webcam : elle affiche le chemin local du fichier de la webcam factice.
   - { css: '#setCam' }
   # Fenêtre « Détails de la session » : elle affiche le lien de la salle.
-  - { role: dialog, name: { fr: Détails de la session, en: Session details } }
+  - { role: dialog, name: { fr: Détails de la session, en: Session Details } }
 preparation:
   - { action: attendre, secondes: 3 }
   - action: cliquer

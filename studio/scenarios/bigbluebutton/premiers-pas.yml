@@ -12,7 +12,7 @@ page: { fr: /fr/modules/bigbluebutton/, en: /en/modules/bigbluebutton/ }
 apercu: reunion
 masques:
   # Fenêtre « Détails de la session » : elle affiche le lien de la salle.
-  - { role: dialog, name: { fr: Détails de la session, en: Session details } }
+  - { role: dialog, name: { fr: Détails de la session, en: Session Details } }
 preparation:
   - { action: attendre, secondes: 3 }
   # Session Greenlight perdue : « S'identifier » passe par le SSO (reconnexion automatique du compte de démo).

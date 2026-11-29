@@ -168,6 +168,13 @@ changements:
         cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
         delai: 30
       - { action: attendre, secondes: 3 }
+      # Les rendez-vous arrivent après la grille de l'agenda : sans cette attente, le rendez-vous de la prise pouvait
+      # être encore absent au moment du « si » et rester dans l'agenda (prise anglaise du 2026-11-29). Facultatif : aucun
+      # rendez-vous si la prise s'est arrêtée avant de l'enregistrer.
+      - action: attendre
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
+        delai: 30
+        facultatif: true
       - action: cliquer
         cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
         si: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
@@ -176,16 +183,19 @@ changements:
         cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
         si: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
       - { action: attendre, secondes: 1 }
+      # « Supprimer l'événement » / « Delete event » supprime sans confirmation (relevé du 2026-11-29) ; si une
+      # confirmation s'affiche malgré tout, elle est acceptée.
       - action: cliquer
         cible: { css: 'button:has-text("Supprimer"), button:has-text("Delete")', dans: { css: '[role="dialog"], [role="alertdialog"]' }, index: -1 }
         si: { css: '[role="dialog"], [role="alertdialog"]' }
+        facultatif: true
       - { action: attendre, secondes: 3 }
     controle:
       - { action: aller, url: https://calendar-ng.linagora.com/calendar }
       - action: attendre
         cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
         delai: 30
-      - { action: attendre, secondes: 4 }
+      - { action: attendre, secondes: 8 }
       - action: verifier
         cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
         absent: true

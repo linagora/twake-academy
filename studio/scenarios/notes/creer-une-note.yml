@@ -136,16 +136,22 @@ changements:
         cible: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"])) button', index: 0 }
         si: { css: 'tbody tr:has(a[href*="/#/n/"]):not(:has(a[href*="01a22115-5ac3-7ee0-b6d8-d1bd6cd829c1"])):not(:has(a[href*="01a2211b-b8fd-7ee0-af06-45c4f89247e4"])) button', index: 0 }
       - { action: attendre, secondes: 1 }
+      # Libellés anglais relevés le 2026-11-29 : « Remove » dans le menu de la ligne et dans la confirmation (« Delete »
+      # n'existe qu'à la corbeille).
       - action: cliquer
-        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
-        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        cible: { role: menuitem, name: { fr: Supprimer, en: Remove } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Remove } }
       - { action: attendre, secondes: 1 }
       - action: cliquer
-        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        cible: { role: button, name: { fr: Supprimer, en: Remove }, dans: { role: dialog } }
         si: { role: dialog }
       - { action: attendre, secondes: 4 }
       - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/#/trash' }
       - { action: attendre, secondes: 8 }
+      - action: attendre
+        cible: { css: 'tbody tr:has(a[href*="/#/n/"])', index: 0 }
+        delai: 30
+        facultatif: true
       - action: cliquer
         cible: { css: 'tbody tr:has(a[href*="/#/n/"]) button', index: 0 }
         si: { css: 'tbody tr:has(a[href*="/#/n/"]) button', index: 0 }
