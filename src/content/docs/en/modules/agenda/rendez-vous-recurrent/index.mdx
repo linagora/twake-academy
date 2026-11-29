@@ -1,0 +1,53 @@
+---
+title: Repeat an event and set a reminder
+description: Create in one go an event that comes back every week, and get notified a few minutes before.
+audience: public
+sidebar:
+  order: 8
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Répéter un rendez-vous et programmer un rappel", en: "Repeat an event and set a reminder" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: **Create** › **More options** › **Repeat** and **Notification** › **Save** · about 2 minutes.
+
+<Steps>
+
+1. In Twake Calendar, click **Create**, at the top left, type the title, then click **More options** to show the full form. Set the date and times of the first occurrence and, in **Calendar**, the calendar the event goes in.
+
+2. Tick **Repeat**. Set the rhythm in **Every**: a number, then **Day(s)**, **Week(s)**, **Month(s)** or **Year(s)**. For a weekly rhythm, the day buttons (**M**, **T**, **W**, **T**, **F**, **S**, **S**) pick the day or days: the day of the first occurrence is already selected. Under **How many times to repeat**, choose **Always**, **Until** (a date) or **After** a number of **occurrences**: here, 4.
+
+   ![The form of the “Horizon project follow-up” event, with the Repeat box ticked and its settings highlighted: every week, on Sunday, ending after 4 occurrences](./02-repeter.png "Repeat the event")
+
+3. Open the **Notification** list (**No notification** by default) and choose when to be notified: from **1 minute before** to **1 week before**.
+
+   ![The Notification list open, from 1 minute before to 1 week before, with 15 minutes before highlighted](./03-notification.png "Choose the reminder")
+
+4. Click **Save**.
+
+   ![The bottom of the form, with the demo calendar chosen, the 15 minutes before notification and the Save button highlighted](./04-enregistrer.png "Save the event")
+
+5. The event shows in your calendar, at the same time, every week.
+
+   ![The demo week in Twake Calendar, with the occurrence of the Horizon project follow-up event highlighted on Sunday](./05-agenda.png "The event in the calendar")
+
+6. Click one of the occurrences: the preview shows the reminder (here, “15 minutes before by email”) and the repetition, for example “Recurrent Event · every week on Sunday for 4 occurrences”.
+
+   ![The preview of an occurrence of the event, with the 15 minutes before by email reminder and the Recurrent Event label highlighted](./06-apercu.png "The preview of the recurring event")
+
+</Steps>
+
+## Edit or delete a recurring event
+
+When you edit or delete an occurrence (the pencil, or the **Delete event** bin, at the top of the preview), Twake Calendar asks what the change applies to: **This event** only, or **All the events** in the series. Choose, then click **Ok**.
+
+![The Delete the recurrent event window, with the All the events choice highlighted below This event, and the Cancel and Ok buttons](./07-supprimer.png "Delete the series or a single occurrence")
+
+:::tip[Good to know]
+The reminder is sent by email. To adjust how it is sent, see the **Send me reminders by email** option, in the calendar settings, **Notifications** tab ([Adjust the calendar display](/en/modules/agenda/options-affichage/)).
+:::

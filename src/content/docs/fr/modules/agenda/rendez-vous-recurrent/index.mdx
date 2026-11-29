@@ -1,0 +1,53 @@
+---
+title: Répéter un rendez-vous et programmer un rappel
+description: Créer en une fois un rendez-vous qui revient chaque semaine, et être prévenu quelques minutes avant.
+audience: public
+sidebar:
+  order: 8
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Répéter un rendez-vous et programmer un rappel", en: "Repeat an event and set a reminder" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : **Créer** › **Plus d’options** › **Répéter** et **Notification** › **Enregistrer** · environ 2 minutes.
+
+<Steps>
+
+1. Dans Twake Calendar, cliquez sur **Créer**, en haut à gauche, saisissez le titre, puis cliquez sur **Plus d’options** pour afficher le formulaire complet. Réglez la date et les heures du premier rendez-vous et, dans **Calendrier**, l’agenda où le ranger.
+
+2. Cochez **Répéter**. Réglez le rythme dans **Tous les** : un nombre, puis **jour(s)**, **semaine(s)**, **mois** ou **année(s)**. Pour un rythme hebdomadaire, les boutons des jours (**L**, **M**, **M**, **J**, **V**, **S**, **D**) choisissent le ou les jours : celui du premier rendez-vous est déjà sélectionné. Sous **Fin :**, choisissez **Jamais**, **Le** (une date) ou **Après** un nombre d’**occurrences** : ici, 4.
+
+   ![Le formulaire du rendez-vous « Suivi du projet Horizon », avec la case Répéter cochée et ses réglages encadrés : toutes les semaines, le dimanche, fin après 4 occurrences](./02-repeter.png "Répéter le rendez-vous")
+
+3. Ouvrez la liste **Notification** (par défaut **Aucune notification**) et choisissez quand être prévenu : de **1 minute avant** à **1 semaine avant**.
+
+   ![La liste Notification ouverte, de 1 minute avant à 1 semaine avant, avec 15 minutes avant encadré](./03-notification.png "Choisir le rappel")
+
+4. Cliquez sur **Enregistrer**.
+
+   ![Le bas du formulaire, avec l’agenda de démonstration choisi, la notification 15 minutes avant et le bouton Enregistrer encadrés](./04-enregistrer.png "Enregistrer le rendez-vous")
+
+5. Le rendez-vous s’affiche dans votre agenda, à la même heure, chaque semaine.
+
+   ![La semaine de démonstration de Twake Calendar, avec l’occurrence du rendez-vous Suivi du projet Horizon encadrée le dimanche](./05-agenda.png "Le rendez-vous dans l’agenda")
+
+6. Cliquez sur l’une des occurrences : l’aperçu indique le rappel (ici, « 15 minutes avant par e-mail ») et la répétition, par exemple « Événement récurrent · toutes les semaines le dimanche pour 4 occurrences ».
+
+   ![L’aperçu d’une occurrence du rendez-vous, avec le rappel 15 minutes avant par e-mail et la mention Événement récurrent encadrée](./06-apercu.png "L’aperçu du rendez-vous récurrent")
+
+</Steps>
+
+## Modifier ou supprimer un rendez-vous récurrent
+
+Quand vous modifiez ou supprimez une occurrence (le crayon ou la corbeille **Supprimer l’événement**, en haut de l’aperçu), Twake Calendar demande sur quoi porte le changement : **Cet événement** seulement, ou **Tous les événements** de la série. Choisissez, puis cliquez sur **OK**.
+
+![La fenêtre Supprimer l’événement récurrent, avec le choix Tous les événements encadré sous Cet événement, et les boutons Annuler et OK](./07-supprimer.png "Supprimer la série ou une seule occurrence")
+
+:::tip[Bon à savoir]
+Le rappel part par e-mail. Pour régler son envoi, voyez l’option **M’envoyer les rappels par e-mail**, dans les paramètres de l’agenda, onglet **Notifications** ([Régler l’affichage de l’agenda](/fr/modules/agenda/options-affichage/)).
+:::
