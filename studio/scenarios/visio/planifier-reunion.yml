@@ -173,7 +173,13 @@ changements:
       # rendez-vous si la prise s'est arrêtée avant de l'enregistrer.
       - action: attendre
         cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
-        delai: 30
+        delai: 90
+        facultatif: true
+      # Toujours absent (agenda lent, film anglais du 2026-11-29 à 9 h 25) : la page est rechargée, puis attendue encore.
+      - { action: aller, url: https://calendar-ng.linagora.com/calendar }
+      - action: attendre
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }
+        delai: 60
         facultatif: true
       - action: cliquer
         cible: { css: { fr: '.fc-event:has-text("Démo Academy")', en: '.fc-event:has-text("Academy demo")' }, index: 0 }

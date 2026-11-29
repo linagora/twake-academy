@@ -9,7 +9,7 @@ id: notes/premiers-pas
 url: https://mmaudet-notes.twake.linagora.com/
 titre: { fr: Premiers pas avec Twake Notes, en: Getting started with Twake Notes }
 page: { fr: /fr/modules/notes/, en: /en/modules/notes/ }
-apercu: ouvrir
+apercu: rediger
 langue_compte:
   url: https://mmaudet-settings.twake.linagora.com/#/profile
   libelles: { fr: Français, en: English }
