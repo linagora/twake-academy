@@ -114,6 +114,8 @@ async function deplacer(page, from, to, fluide) {
 }
 
 async function executer(page, e, { timeout, fluide, position, jmap, url }) {
+	// `si` vaut pour toute action, `aller` et `jmap` compris.
+	if (e.si && !(await visible(page, e.si))) return { position };
 	if (e.action === 'jmap') {
 		// La session JMAP est relevée sur les requêtes de l'application : on lui laisse le temps d'en faire une.
 		for (const fin = Date.now() + timeout; !(jmap?.url && jmap?.compte) && Date.now() < fin; ) await sleep(250);
@@ -130,7 +132,6 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 		await ensureSession(page, adresse);
 		return { position };
 	}
-	if (e.si && !(await visible(page, e.si))) return { position };
 	if (e.action === 'verifier' && e.absent) {
 		if (await visible(page, e.cible)) throw new VerificationEchouee(`Vérification échouée : ${decrire(e.cible)} ne devrait pas être affiché`);
 		return { position };

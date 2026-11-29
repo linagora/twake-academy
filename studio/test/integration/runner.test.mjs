@@ -816,6 +816,23 @@ test('aller recharge une adresse : un contrôle lit l’état après rechargemen
 	}
 });
 
+test('aller avec si : la page n’est rechargée que si la cible est affichée', async () => {
+	const { context, page } = await ouvrir();
+	await page.evaluate(() => (document.body.dataset.marque = 'oui'));
+	const s = await scenario();
+	s.etapes = [{ id: 'recharger', titre: 'Recharger', action: 'aller', url, si: { css: '#absente' }, duree: 0.2 }];
+	s.remise_en_etat = [];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.marque), 'oui');
+		s.etapes[0].si = { role: 'button', name: 'Paramètres' };
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.marque ?? null), null);
+	} finally {
+		await context.close();
+	}
+});
+
 test('cliquer double : un double clic, que la page reçoit', async () => {
 	const { context, page } = await ouvrir();
 	await page.evaluate(() => {
