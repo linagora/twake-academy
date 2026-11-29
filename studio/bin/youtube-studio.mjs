@@ -175,7 +175,8 @@ async function televerser(page, context, mp4) {
 	const videoId = await lien.jsonValue();
 	console.log(`Téléversement en cours : ${videoId}`);
 	for (const debut = Date.now(); ; await sleep(15000)) {
-		const erreur = await page.locator(S.erreurEnvoi).innerText({ timeout: 1000 }).catch(() => '');
+		// Seul un message affiché compte : l'assistant garde un « Petit problème… » masqué même quand l'envoi réussit.
+		const erreur = await page.locator(S.erreurEnvoi).filter({ visible: true }).first().innerText({ timeout: 1000 }).catch(() => '');
 		if (erreur.trim()) throw new Error(`Téléversement refusé par YouTube : ${erreur.trim()}`);
 		// Pendant l'envoi, la page de lecture n'a parfois pas encore de réponse du lecteur : on attend.
 		const info = await lecteur(context, videoId).catch((e) => {
