@@ -1,0 +1,65 @@
+---
+title: Modifier, déplacer ou supprimer un contact
+description: "Tenir vos carnets d’adresses à jour : corriger une fiche, la ranger dans un autre carnet ou l’effacer."
+audience: public
+sidebar:
+  order: 5
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Modifier, déplacer ou supprimer un contact", en: "Edit, move or delete a contact" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : fiche du contact › **Modifier** › **Enregistrer** ; **Plus d’actions** › **Déplacer le contact** ; **Supprimer** · environ 1 minute.
+
+## Modifier un contact
+
+<Steps>
+
+1. Dans Twake Contacts, ouvrez le carnet d’adresses, puis cliquez sur le nom du contact : sa fiche s’ouvre. Cliquez sur **Modifier**, en haut à droite.
+
+   ![La fiche d’un contact fictif, avec le bouton Modifier encadré en haut](./01-fiche.png "Ouvrir la fiche du contact")
+
+2. Les champs de la fiche deviennent modifiables : **Prénom**, **Nom**, **Carnet d’adresses**, **Téléphone**, **E-mail**, **Identifiant Matrix**, **Adresse**. Corrigez ce qui doit l’être ; **Ajouter**, sous le formulaire, ajoute un téléphone, un e-mail ou une adresse. Cliquez ensuite sur **Enregistrer**, en haut à droite.
+
+   ![Le formulaire de modification, avec le nouveau numéro de téléphone saisi et le bouton Enregistrer encadrés](./02-modifier.png "Modifier et enregistrer")
+
+3. La fiche affiche les nouvelles coordonnées.
+
+   ![La fiche du contact, avec le nouveau numéro de téléphone encadré](./03-modifie.png "La fiche à jour")
+
+</Steps>
+
+## Déplacer ou copier un contact
+
+<Steps>
+
+1. Dans la liste du carnet, cliquez sur **Plus d’actions** (**•••**), au bout de la ligne du contact. Le menu propose **Copier le contact** et **Déplacer le contact**, mais aussi **Envoyer un e-mail**, **Créer un événement** et **Exporter**.
+
+   ![Le menu Plus d’actions d’un contact fictif, avec Copier le contact et Déplacer le contact encadrés](./04-menu.png "Le menu d’un contact")
+
+2. La fenêtre **Déplacer le contact** rappelle le carnet où il se trouve. Choisissez le **Carnet d’adresses de destination**, puis cliquez sur **Déplacer**.
+
+   ![La fenêtre Déplacer le contact : Thomas Martin, actuellement dans Démo Academy, la liste Carnet d’adresses de destination et les boutons Annuler et Déplacer](./05-deplacer.png "Choisir le carnet d’arrivée")
+
+</Steps>
+
+## Supprimer un contact
+
+<Steps>
+
+1. Dans la fiche du contact, cliquez sur l’icône de corbeille **Supprimer**, à côté de **Modifier**. Vous pouvez aussi choisir **Supprimer** dans le menu **Plus d’actions** de sa ligne.
+
+2. Twake Contacts demande confirmation : « Ce contact sera définitivement supprimé de ce compte. » Cliquez sur **Supprimer**.
+
+   ![La fenêtre Supprimer ce contact ?, avec le nom et l’adresse du contact fictif, et le bouton Supprimer encadré](./06-supprimer.png "Confirmer la suppression")
+
+</Steps>
+
+:::caution[Attention]
+La suppression est définitive : le contact ne passe pas par une corbeille. En cas de doute, enregistrez-le d’abord avec **Exporter**, dans le menu **Plus d’actions**.
+:::

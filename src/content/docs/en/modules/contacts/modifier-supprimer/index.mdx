@@ -1,0 +1,65 @@
+---
+title: Edit, move or delete a contact
+description: "Keep your address books up to date: correct a contact card, file it in another address book or remove it."
+audience: public
+sidebar:
+  order: 5
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Modifier, déplacer ou supprimer un contact", en: "Edit, move or delete a contact" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: contact card › **Edit** › **Save**; **More actions** › **Move contact**; **Delete** · about 1 minute.
+
+## Edit a contact
+
+<Steps>
+
+1. In Twake Contacts, open the address book, then click the contact’s name: their card opens. Click **Edit**, at the top right.
+
+   ![The card of a fictitious contact, with the Edit button highlighted at the top](./01-fiche.png "Open the contact card")
+
+2. The card’s fields become editable: **First name**, **Last name**, **Address book**, **Phone**, **Email**, **Matrix id**, **Address**. Correct what needs correcting; **Add**, below the form, adds a phone, an email or an address. Then click **Save**, at the top right.
+
+   ![The edit form, with the new phone number and the Save button highlighted](./02-modifier.png "Edit and save")
+
+3. The card shows the new details.
+
+   ![The contact card, with the new phone number highlighted](./03-modifie.png "The updated card")
+
+</Steps>
+
+## Move or copy a contact
+
+<Steps>
+
+1. In the address book list, click **More actions** (**•••**) at the end of the contact’s row. The menu offers **Copy contact** and **Move contact**, as well as **Send email**, **Create event** and **Export**.
+
+   ![The More actions menu of a fictitious contact, with Copy contact and Move contact highlighted](./04-menu.png "A contact’s menu")
+
+2. The **Move contact** window reminds you which address book the contact is in. Choose the **Destination address book**, then click **Move**.
+
+   ![The Move contact window: Thomas Martin, currently in Academy demo, the Destination address book list and the Cancel and Move buttons](./05-deplacer.png "Choose the destination address book")
+
+</Steps>
+
+## Delete a contact
+
+<Steps>
+
+1. On the contact card, click the **Delete** bin icon, next to **Edit**. You can also choose **Delete** in the **More actions** menu of the contact’s row.
+
+2. Twake Contacts asks for confirmation: “This contact will be permanently deleted from this account.” Click **Delete**.
+
+   ![The Delete this contact? window, with the fictitious contact’s name and address, and the Delete button highlighted](./06-supprimer.png "Confirm the deletion")
+
+</Steps>
+
+:::caution[Warning]
+Deletion is permanent: the contact does not go to a bin. If in doubt, save it first with **Export**, in the **More actions** menu.
+:::
