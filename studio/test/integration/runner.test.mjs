@@ -77,6 +77,21 @@ test('échec de la remise en état : RemiseEnEtatError', async () => {
 	}
 });
 
+test('échec de la remise en état après une prise complète : les repères du film restent sur l’erreur', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.remise_en_etat = [{ action: 'verifier', cible: { role: 'switch', name: 'Activer' }, coche: false }];
+	try {
+		await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 1000, log: silence }), (e) => {
+			assert.ok(e instanceof RemiseEnEtatError);
+			assert.deepEqual(e.reperes?.etapes.map((x) => x.id), s.etapes.map((x) => x.id));
+			return true;
+		});
+	} finally {
+		await context.close();
+	}
+});
+
 test('abandon (signal) : arrêt avant la première étape, remise en état tentée', async () => {
 	const { context, page } = await ouvrir();
 	const controller = new AbortController();
@@ -86,7 +101,7 @@ test('abandon (signal) : arrêt avant la première étape, remise en état tent�
 		// et l'erreur porte l'abandon comme cause.
 		await assert.rejects(
 			runScenario({ page, scenario: await scenario(), locale: 'fr', mode: 'repetition', signal: controller.signal, timeout: 1000, log: silence }),
-			(e) => e instanceof RemiseEnEtatError && /abort/i.test(String(e.cause?.message))
+			(e) => e instanceof RemiseEnEtatError && /abort/i.test(String(e.cause?.message)) && e.reperes === undefined
 		);
 	} finally {
 		await context.close();

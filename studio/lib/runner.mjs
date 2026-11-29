@@ -402,7 +402,13 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 		else restes.push({ quoi: r.changement.nom, detail: r.verifie ? `encore présent après la remise en état (${r.detail})` : `contrôle impossible, état inconnu (${r.detail})`, erreur: r.erreur });
 	}
 	await garde?.retirer();
-	if (restes.length) throw new RemiseEnEtatError(restes, premiere);
+	if (restes.length) {
+		const erreur = new RemiseEnEtatError(restes, premiere);
+		// Prise complète (toutes les étapes jouées, film arrêté proprement) : seules la remise en état ou un contrôle
+		// ont échoué. Les repères restent montables, une fois le compte vérifié à la main.
+		if (!premiere) erreur.reperes = reperes;
+		throw erreur;
+	}
 	if (premiere) throw premiere;
 	return reperes;
 }

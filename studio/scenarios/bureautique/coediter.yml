@@ -239,19 +239,20 @@ changements:
       - action: cliquer
         cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
       - { action: attendre, secondes: 8 }
+      # (La vue OnlyOffice est elle-même une .MuiDialog-paper : la fenêtre de partage se reconnaît à son champ e-mail.)
       # Un clic parti avant que le partage soit chargé n'ouvre rien : second clic, puis page rechargée et troisième
       # clic, seulement tant que la fenêtre manque (juste après une prise, le partage met du temps à se recharger).
       - action: cliquer
-        cible: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
-        si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
-      - { action: attendre, secondes: 15, si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' } }
+        cible: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
+        si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
+      - { action: attendre, secondes: 15, si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' } }
       - action: aller
         url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
-        si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
-      - { action: attendre, secondes: 20, si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' } }
+        si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
+      - { action: attendre, secondes: 20, si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' } }
       - action: cliquer
-        cible: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
-        si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
+        cible: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
+        si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
       - action: attendre
         cible: { css: '.MuiDialog-paper:has(input[type="email"])' }
         delai: 40
@@ -272,19 +273,20 @@ changements:
       - action: cliquer
         cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
       - { action: attendre, secondes: 8 }
+      # (La vue OnlyOffice est elle-même une .MuiDialog-paper : la fenêtre de partage se reconnaît à son champ e-mail.)
       # Un clic parti avant que le partage soit chargé n'ouvre rien : second clic, puis page rechargée et troisième
       # clic, seulement tant que la fenêtre manque (juste après une prise, le partage met du temps à se recharger).
       - action: cliquer
-        cible: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
-        si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
-      - { action: attendre, secondes: 15, si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' } }
+        cible: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
+        si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
+      - { action: attendre, secondes: 15, si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' } }
       - action: aller
         url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
-        si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
-      - { action: attendre, secondes: 20, si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' } }
+        si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
+      - { action: attendre, secondes: 20, si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' } }
       - action: cliquer
-        cible: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
-        si: { css: 'body:not(:has(.MuiDialog-paper)) [data-testid="onlyoffice-sharing-button"]' }
+        cible: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
+        si: { css: 'body:not(:has(input[type="email"])) [data-testid="onlyoffice-sharing-button"]' }
       - action: attendre
         cible: { css: '.MuiDialog-paper:has(input[type="email"])' }
         delai: 40

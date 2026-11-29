@@ -160,6 +160,10 @@ try {
 		if (error.cause && !error.restes.some((r) => r.erreur === error.cause)) console.error(error.cause.message);
 		restes.push(...error.restes);
 		code = error.cause instanceof LangueIncorrecte ? 4 : 1;
+		if (values.mode === 'film' && error.reperes) {
+			await writeFile(join(sortie, 'reperes.json'), JSON.stringify(error.reperes, null, '\t'));
+			console.error('Film complet, repères enregistrés : montage possible, une fois le compte vérifié et remis à la main.');
+		}
 	} else {
 		console.error(error.message);
 		code = error instanceof SessionExpiree ? 3 : error instanceof LangueIncorrecte ? 4 : 1;

@@ -58,7 +58,7 @@ Toutes depuis `studio/`.
 
 Codes de sortie de `tournage` : `0` succès ; `1` échec (la remise en état a été faite) ; **`2` compte non remis en état : vérifier le compte à la main** ; `3` session expirée (relancer `npm run login` ; compte de démo : la reconnexion automatique a échoué) ; `4` langue de l'interface incorrecte, même après la remise de la langue du compte : prise arrêtée avant l'image fautive, remise en état faite.
 
-Avec le code 2, la fin de la sortie nomme chaque chose non remise : langue du compte, élément de `changements` encore présent (ou déjà présent avant la prise), geste de la remise en état en échec.
+Avec le code 2, la fin de la sortie nomme chaque chose non remise : langue du compte, élément de `changements` encore présent (ou déjà présent avant la prise), geste de la remise en état en échec. En `--mode film`, si toutes les étapes ont été jouées et le film arrêté proprement, les repères (`reperes.json`) sont tout de même enregistrés : le montage reste possible une fois le compte vérifié et remis à la main.
 
 ```text
 !!! COMPTE DEMO NON REMIS EN ÉTAT : vérifiez-le à la main avant toute autre commande.
