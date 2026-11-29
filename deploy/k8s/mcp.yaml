@@ -45,7 +45,8 @@ spec:
           livenessProbe:
             httpGet: { path: /_sante, port: http }
             periodSeconds: 30
-          # Mesuré en local : 680 Mo au repos (modèle ONNX et tokenizer de 250 000 mots), 700 Mo après 200 requêtes.
+          # Mesuré : 510 Mio dans un conteneur (docker stats), 680 à 700 Mo de RSS en local après 200 requêtes
+          # (modèle ONNX et tokenizer de 250 000 mots) ; une requête prend quelques millisecondes de CPU.
           resources:
             requests: { cpu: 50m, memory: 768Mi }
             limits: { cpu: "1", memory: 1Gi }
