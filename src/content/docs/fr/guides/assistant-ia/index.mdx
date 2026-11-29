@@ -1,0 +1,73 @@
+---
+title: Interroger Twake Academy depuis votre assistant IA
+description: Branchez Twake Academy dans Claude Code, OpenCode ou tout client MCP, et posez vos questions sur Twake.ai en langage naturel.
+audience: public
+sidebar:
+  label: Depuis votre assistant IA
+  order: 1
+---
+
+Twake Academy se consulte aussi depuis votre assistant IA. Vous ajoutez une adresse dans Claude Code, OpenCode, Claude Desktop ou tout autre client compatible MCP (Model Context Protocol), puis vous posez votre question comme à un collègue. L’assistant cherche dans les pages du site et vous répond en citant les liens des pages.
+
+**En bref** : adresse du serveur `https://twake-academy.twake.app/mcp` · sans compte ni jeton · environ 1 minute
+
+## L’ajouter à votre assistant
+
+### Claude Code
+
+```bash
+claude mcp add --transport http twake-academy https://twake-academy.twake.app/mcp
+```
+
+Ajoutez `--scope user` pour l’avoir dans tous vos projets.
+
+### OpenCode
+
+```bash
+opencode mcp add twake-academy --url https://twake-academy.twake.app/mcp
+```
+
+Ou, dans le fichier `opencode.json` :
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "twake-academy": {
+        "type": "remote",
+        "url": "https://twake-academy.twake.app/mcp"
+      }
+    }
+  }
+}
+```
+
+### Claude Desktop et claude.ai
+
+Ajoutez un connecteur personnalisé nommé « Twake Academy », avec l’adresse `https://twake-academy.twake.app/mcp`, sans authentification.
+
+### Un autre client
+
+Tout client MCP qui accepte un serveur distant en **Streamable HTTP** : donnez-lui l’adresse `https://twake-academy.twake.app/mcp`, sans en-tête ni jeton. Pour un client qui ne connaît que les serveurs locaux, le paquet `mcp-remote` fait le pont : `npx mcp-remote https://twake-academy.twake.app/mcp`.
+
+## Exemples de questions
+
+- « Dans Twake.ai, comment envoyer un gros fichier à un client ? »
+- « Mon collègue peut-il lire mes mails pendant mes congés ? »
+- « Pourrons-nous récupérer toutes nos données si nous quittons Twake.ai ? »
+- « Montre-moi les vidéos sur Twake Calendar. »
+
+## Ce que fait le serveur
+
+| Outil | Ce qu’il fait |
+| --- | --- |
+| `rechercher` | Trouve les passages du site qui répondent à une question, en français ou en anglais, avec le lien direct vers chaque section |
+| `lire_page` | Renvoie le texte complet d’une page du site |
+| `lister_videos` | Liste les démos vidéo publiées, par module |
+
+Le serveur ne consulte que le contenu public du site, en français et en anglais : pages, questions fréquentes et vidéos. Il est en lecture seule et n’enregistre pas les questions posées. La recherche combine les mots de votre question et leur sens, grâce à un petit modèle multilingue ([multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small)) hébergé avec le serveur : aucune question ne part vers un service extérieur. C’est votre assistant qui rédige la réponse.
+
+:::tip[Bon à savoir]
+Ce serveur ne fait que consulter la documentation de Twake Academy. Pour qu’un agent IA agisse dans vos applications Twake (Mail, Agenda, Drive, Chat…), voyez [MCP Twake.ai](/fr/modules/mcp/).
+:::

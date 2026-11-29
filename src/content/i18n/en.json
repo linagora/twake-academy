@@ -143,8 +143,9 @@
 	"kb.faq.copie": "Link copied",
 	"kb.faq.copieImpossible": "Could not copy: the link is in the address bar",
 	"kb.faq.aide.titre": "Didn’t find your answer?",
-	"kb.faq.aide.texte": "Search the whole site, or browse the guides, module by module.",
+	"kb.faq.aide.texte": "Search the whole site, browse the guides module by module, or ask your AI assistant.",
 	"kb.faq.aide.chercher": "Search the whole site",
 	"kb.faq.aide.modules": "Module guides",
-	"kb.faq.aide.administration": "Administration guides"
+	"kb.faq.aide.administration": "Administration guides",
+	"kb.faq.aide.assistant": "From your AI assistant"
 }

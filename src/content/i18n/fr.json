@@ -143,8 +143,9 @@
 	"kb.faq.copie": "Lien copié",
 	"kb.faq.copieImpossible": "Copie impossible : le lien est dans la barre d’adresse",
 	"kb.faq.aide.titre": "Vous n’avez pas trouvé ?",
-	"kb.faq.aide.texte": "Cherchez dans tout le site, ou parcourez les guides, module par module.",
+	"kb.faq.aide.texte": "Cherchez dans tout le site, parcourez les guides module par module, ou posez votre question à votre assistant IA.",
 	"kb.faq.aide.chercher": "Rechercher dans tout le site",
 	"kb.faq.aide.modules": "Guides des modules",
-	"kb.faq.aide.administration": "Guides d’administration"
+	"kb.faq.aide.administration": "Guides d’administration",
+	"kb.faq.aide.assistant": "Depuis votre assistant IA"
 }
