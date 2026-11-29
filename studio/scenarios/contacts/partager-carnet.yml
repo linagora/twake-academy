@@ -10,7 +10,7 @@
 id: contacts/partager-carnet
 url: https://contacts.linagora.com/
 titre: { fr: Partager un carnet d’adresses, en: Share an address book }
-page: { fr: /fr/modules/contacts/, en: /en/modules/contacts/ }
+page: { fr: /fr/modules/contacts/partager-carnet/, en: /en/modules/contacts/partager-carnet/ }
 apercu: role
 langue_compte:
   url: https://mmaudet-settings.twake.linagora.com/#/profile
