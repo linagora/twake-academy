@@ -45,7 +45,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Mail
 - 🎬 **Premiers pas : prise en main de Twake Mail** (prévue) — l'écran, rédiger, répondre et transférer, rechercher (CNB diapos 4-10, vidéo « Rédiger, répondre, transférer ») ⓡ
-- ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Rédiger, répondre et transférer un e-mail (aucun envoi ; vidéo à tourner).
+- ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Rédiger, répondre et transférer un e-mail (aucun envoi) ; vidéo publiée le 2026-11-29.
 - ✅ Activer un message d'absence · ✅ Créer des signatures multiples · ✅ Rédiger un e-mail avec l'assistant IA
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Rechercher des messages · Mettre en favori et filtrer ses messages · Organiser ses dossiers · Configurer des règles de tri · Transférer ses mails vers une autre adresse · Déléguer sa boîte aux lettres (tout le parcours, délégué = compte de démo) · Travailler dans une boîte partagée · Changer la langue de Twake Mail. Vidéos à tourner : recherche, règles de tri, transfert, délégation, boîte partagée.
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Joindre et ouvrir des pièces jointes · Archiver un message. Vidéos à tourner.
@@ -66,7 +66,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Drive
 - 🎬 **Premiers pas : prise en main de Twake Drive** — Mon disque, ajouter des fichiers, Partagés avec moi, corbeille (CNB + vidéo) ⓡ
-- ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Importer et organiser ses fichiers (vidéo à tourner).
+- ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Importer et organiser ses fichiers (vidéo publiée le 2026-11-29).
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Partager un dossier et y laisser déposer des documents · Partager un fichier par lien sécurisé · Retrouver un fichier supprimé · Retrouver une version précédente. Vidéos à tourner (sauf la corbeille, sans vidéo).
 - 📄 Synchroniser ses fichiers sur l'ordinateur (Twake Desktop) : page écrite, en brouillon jusqu'aux captures de la séance sur le Mac (écran de connexion, choix du dossier, panneau en anglais).
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Retrouver un fichier (recherche, Récents, favoris, Partages). Vidéos à tourner.
@@ -130,8 +130,8 @@ Chaque page module a désormais une section « Les fonctionnalités » / « Feat
 | Visio | Créer une réunion (instantanée, planifiée) · Arrière-plans et effets · Outils de réunion (transcription, enregistrement) · Échanges pendant la réunion | ✅ Premiers pas · ✅ Compte rendu IA d'une réunion · ✅ Planifier une réunion · ✅ Flouter ou remplacer son arrière-plan (« Lancer une réunion depuis le navigateur » retirée : c'est la vidéo Premiers pas ; le webinar passe dans BigBlueButton) | 4 |
 | OnlyOffice | Tableur et présentations · Coédition et révision (onglet Collaboration) · Scribe (capture ajoutée dans sa section) | ✅ Premiers pas · ✅ Coéditer un document à plusieurs · ✅ Résumer un document avec Scribe · 🎬 Travailler sur l'ordinateur avec OnlyOffice Desktop | 4 |
 | Assistant IA | L'assistant · Créer ses propres assistants · Scribe dans les éditeurs · Transcript dans Visio | ✅ Premiers pas · ✅ Résumer et rédiger avec l'IA · ✅ Créer son propre assistant (la vidéo MCP passe sur la page MCP) | 3 |
-| Docs | Créer une note depuis le Drive · Partager et télécharger (.docx, .pdf) · Épingler, copier en Markdown ou HTML | ✅ Premiers pas · 🎬 Créer une note Docs depuis le Drive · 🎬 Exporter une note en .docx ou en .pdf | 3 |
-| Grist | Ajouter pages, vues et tables · Typer ses colonnes · Historique du document | ✅ Premiers pas · 🎬 Ajouter des pages et des vues · 🎬 Configurer une colonne à choix | 3 |
+| Docs | Créer une note depuis le Drive · Partager et télécharger (.docx, .pdf) · Épingler, copier en Markdown ou HTML | ✅ Premiers pas · 🎬 Créer une note Docs depuis le Drive · ✅ Exporter une note en .docx ou en .pdf | 3 |
+| Grist | Ajouter pages, vues et tables · Typer ses colonnes · Historique du document | ✅ Premiers pas · ✅ Ajouter des pages et des vues · 🎬 Configurer une colonne à choix | 3 |
 | MCP | (page déjà illustrée) | ✅ Premiers pas avec MCP Twake.ai (schéma animé) · ✅ Un agent IA qui agit dans Twake : démonstration avec Hermes (enregistrement d'écran) | 2 |
 
 Total : 52 vidéos de module, dont les 12 « Premiers pas », publiées sur YouTube en FR et en EN (2026-11-22) ; 40 restent à produire, en FR et en EN. S'y ajoutent les 3 vidéos des pages action de Mail et la présentation générale (publiées), et les 5 guides transverses.
