@@ -1,0 +1,264 @@
+---
+/**
+ * Carte d'une application mobile : icône, nom, ce qu'elle fait, puis un QR code par store avec le lien
+ * vers la même fiche (sur un ordinateur, on scanne ; sur un téléphone, on touche le lien).
+ * Les QR codes sont dessinés au build en SVG (bibliothèque `qr`) : ni JavaScript, ni image, ni service extérieur.
+ * Usage, une ligne par application, dans <AppsMobiles> :
+ *   <AppMobile nom="Twake Mail" module="mail" page="/fr/modules/mail/" appStore="https://apps.apple.com/app/…" googlePlay="https://play.google.com/store/apps/details?id=…">Ce que fait l'application.</AppMobile>
+ * `module` : icône du module (src/data/modules.ts) ; sans module, `icone` : un pictogramme de src/data/pictos.ts.
+ * `page` : page du module, liée depuis le nom. Une application absente d'un store n'a pas l'attribut de ce store.
+ */
+import encodeQR from 'qr';
+import ModuleIcon from './ModuleIcon.astro';
+import Icon from './Icon.astro';
+import { getModule } from '../data/modules';
+import { PICTOS } from '../data/pictos';
+
+interface Props {
+	nom: string;
+	module?: string;
+	icone?: string;
+	page?: string;
+	/** Fiche App Store, sans code pays (https://apps.apple.com/app/…/id…) : elle s'ouvre dans le store du lecteur. */
+	appStore?: string;
+	/** Fiche Google Play (https://play.google.com/store/apps/details?id=…). */
+	googlePlay?: string;
+}
+const { nom, module, icone, page, appStore, googlePlay } = Astro.props;
+
+if (module && !getModule(module)) throw new Error(`AppMobile : module inconnu « ${module} » (src/data/modules.ts)`);
+if (icone && !PICTOS[icone]) throw new Error(`AppMobile : pictogramme inconnu « ${icone} » (src/data/pictos.ts)`);
+if (!appStore && !googlePlay) throw new Error(`AppMobile : « ${nom} » n'a ni appStore ni googlePlay`);
+const verifier = (url: string | undefined, prefixe: string) => {
+	if (url && !url.startsWith(prefixe)) throw new Error(`AppMobile : « ${url} » ne commence pas par ${prefixe}`);
+};
+verifier(appStore, 'https://apps.apple.com/');
+verifier(googlePlay, 'https://play.google.com/store/apps/details?id=');
+
+const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
+const t = en
+	? {
+			appStore: ['iPhone and iPad', 'App Store'],
+			googlePlay: ['Android', 'Google Play'],
+			qrAppStore: `QR code: ${nom} on the App Store`,
+			qrGooglePlay: `QR code: ${nom} on Google Play`,
+			separateur: ': ',
+		}
+	: {
+			appStore: ['iPhone et iPad', 'App Store'],
+			googlePlay: ['Android', 'Google Play'],
+			qrAppStore: `QR code : ${nom} sur l’App Store`,
+			qrGooglePlay: `QR code : ${nom} sur Google Play`,
+			separateur: ' : ',
+		};
+
+// Correction d'erreur moyenne (15 %) et zone de silence de 4 modules, comme le prévoit la norme.
+const qr = (url: string) => encodeQR(url, 'svg', { ecc: 'medium', border: 4 }).replace('<svg ', '<svg aria-hidden="true" shape-rendering="crispEdges" ');
+// Libellé : plateforme, puis store (« iPhone et iPad · App Store »), sur deux lignes à l'écran.
+const stores: { url: string; libelle: string[]; alt: string; svg: string }[] = [];
+if (appStore) stores.push({ url: appStore, libelle: t.appStore, alt: t.qrAppStore, svg: qr(appStore) });
+if (googlePlay) stores.push({ url: googlePlay, libelle: t.googlePlay, alt: t.qrGooglePlay, svg: qr(googlePlay) });
+---
+
+<div class="kb-app">
+	<div class="kb-app__tete">
+		{
+			module ? (
+				<ModuleIcon module={module} size={44} />
+			) : (
+				<span class="kb-app__picto" aria-hidden="true">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={PICTOS[icone ?? 'mobile']} />
+				</span>
+			)
+		}
+		<h2 class="kb-app__nom">{page ? <a href={page}>{nom}</a> : nom}</h2>
+	</div>
+	<div class="kb-app__texte"><slot /></div>
+	<ul class="kb-app__stores" role="list" data-pagefind-ignore>
+		{
+			stores.map(({ url, libelle, alt, svg }) => (
+				<li class="kb-app__store">
+					<span class="kb-app__qr" role="img" aria-label={alt} set:html={svg} />
+					<a class="kb-app__lien" href={url}>
+						<span class="sr-only">{`${nom}${t.separateur}`}</span>
+						<span class="kb-app__plateforme">{libelle[0]}</span>
+						<span class="sr-only"> · </span>
+						<span class="kb-app__boutique">
+							{libelle[1]}
+							<Icon name="external" size={15} />
+						</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</div>
+
+<style>
+	.kb-app {
+		container-type: inline-size;
+		display: flex;
+		flex-direction: column;
+		padding: 24px;
+		border: 1px solid var(--kb-border);
+		border-radius: 16px;
+		background: #fff;
+	}
+	.kb-app__tete {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+	}
+	.kb-app__picto {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 44px;
+		width: 44px;
+		height: 44px;
+		border-radius: 13px;
+		background: var(--kb-pink-50);
+		color: var(--kb-red);
+	}
+	.kb-app__picto svg {
+		width: 22px;
+		height: 22px;
+	}
+	.kb-app__nom {
+		margin: 0;
+		font-family: var(--kb-font-heading);
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.25;
+		color: var(--kb-navy);
+	}
+	.kb-app__nom a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+	}
+	.kb-app__nom a:hover {
+		color: var(--kb-red);
+	}
+	.kb-app__texte {
+		flex: 1;
+		margin: 12px 0 0;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--kb-slate);
+	}
+	.kb-app__texte :global(p) {
+		margin: 0;
+	}
+	.kb-app__texte :global(a) {
+		color: var(--kb-navy);
+		font-weight: 500;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+	}
+	.kb-app__texte :global(a:hover) {
+		color: var(--kb-red);
+	}
+	.kb-app__stores {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 16px 24px;
+		margin: 20px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.kb-app__store {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		width: 176px;
+		margin: 0;
+	}
+	/* Noir sur blanc, zone de silence comprise dans le dessin : lisible par tous les appareils photo. */
+	.kb-app__qr {
+		display: block;
+		flex: 0 0 auto;
+		width: 144px;
+		height: 144px;
+		border: 1px solid var(--kb-border);
+		border-radius: 8px;
+		background: #fff;
+		color: #000;
+	}
+	.kb-app__qr :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+		fill: currentColor;
+	}
+	.kb-app__lien {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		min-height: 44px;
+		padding: 8px 12px;
+		border: 1px solid var(--kb-border);
+		border-radius: 12px;
+		line-height: 1.3;
+		text-align: center;
+		text-decoration: none;
+		color: var(--kb-navy);
+	}
+	.kb-app__plateforme {
+		font-size: 13px;
+		color: var(--kb-slate);
+	}
+	.kb-app__boutique {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 15px;
+		font-weight: 600;
+	}
+	.kb-app__boutique :global(svg) {
+		flex: 0 0 auto;
+	}
+	.kb-app__lien:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-app__lien:hover .kb-app__boutique {
+		color: var(--kb-red);
+	}
+	@media (max-width: 50rem) {
+		.kb-app {
+			padding: 18px;
+		}
+	}
+	/* Carte étroite (téléphone) : chaque store sur une ligne, QR code réduit à gauche, lien à droite. */
+	@container (max-width: 27rem) {
+		.kb-app__stores {
+			flex-direction: column;
+			gap: 12px;
+		}
+		.kb-app__store {
+			flex-direction: row;
+			gap: 14px;
+			width: auto;
+		}
+		.kb-app__qr {
+			width: 104px;
+			height: 104px;
+		}
+		.kb-app__lien {
+			flex: 1;
+			align-items: flex-start;
+			align-self: stretch;
+			padding: 10px 14px;
+			text-align: left;
+		}
+	}
+</style>

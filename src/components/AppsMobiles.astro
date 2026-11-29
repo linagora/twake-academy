@@ -1,0 +1,29 @@
+---
+/**
+ * Grille des cartes d'applications mobiles (page « Applications mobiles ») : deux colonnes quand la
+ * place le permet, une seule sur téléphone. Chaque carte est un <AppMobile /> (usage dans ce composant).
+ */
+---
+
+<div class="kb-apps not-content">
+	<div class="kb-apps__grille">
+		<slot />
+	</div>
+</div>
+
+<style>
+	.kb-apps {
+		container-type: inline-size;
+		margin: 28px 0;
+	}
+	.kb-apps__grille {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+	@container (min-width: 44rem) {
+		.kb-apps__grille {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>
