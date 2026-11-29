@@ -2,7 +2,7 @@
 // @twakeai (par VNC, double facteur compris). Les scripts pilotent ensuite YouTube Studio dans ce profil, sans
 // passer par l'API et son quota quotidien.
 //   npm run youtube-navigateur -- connexion   écran :97 + VNC 5904 ; Entrée (ou Ctrl+C) quand la chaîne est ouverte
-//   npm run youtube-navigateur -- verifier    la session ouvre-t-elle YouTube Studio ? (capture dans out/youtube/)
+//   npm run youtube-navigateur -- verifier    la session ouvre-t-elle YouTube Studio sur la chaîne Twake AI ?
 // La page de connexion de Google refuse un navigateur piloté par script : la connexion se fait dans un Chrome lancé tel
 // quel, sans pilotage ; les scripts rouvrent ensuite le même profil avec Playwright (lib/youtube-navigateur.mjs).
 import { spawn } from 'node:child_process';
@@ -10,11 +10,10 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
-import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
-import { ensureSecretsDir, OUT_DIR, VNC_PASSWORD_FILE } from '../lib/config.mjs';
+import { ensureSecretsDir, VNC_PASSWORD_FILE } from '../lib/config.mjs';
 import { startVnc, startXvfb, stopProcess } from '../lib/display.mjs';
-import { ARGS, envChrome, ouvrirYoutube, YOUTUBE } from '../lib/youtube-navigateur.mjs';
+import { ARGS, CHAINE, envChrome, ouvrirYoutube, YOUTUBE } from '../lib/youtube-navigateur.mjs';
 
 const commande = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -47,16 +46,17 @@ Appuyez sur Entrée ici (ou Ctrl+C) quand c'est fait.`);
 		const { context, page } = await ouvrirYoutube();
 		let code = 0;
 		try {
-			await page.goto(YOUTUBE.studio, { waitUntil: 'domcontentloaded' });
+			// Page de la chaîne Twake AI, sans capture : le compte Google ouvre sinon la chaîne personnelle de Michel.
+			await page.goto(`https://studio.youtube.com/channel/${CHAINE.id}`, { waitUntil: 'domcontentloaded' });
 			await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
 			const hote = new URL(page.url()).host;
-			const dossier = join(OUT_DIR, 'youtube');
-			await mkdir(dossier, { recursive: true });
-			await page.screenshot({ path: join(dossier, 'verifier.png') });
 			if (hote !== 'studio.youtube.com') {
 				console.log(`Pas connecté : la page est sur ${hote}. Relancez « npm run youtube-navigateur -- connexion ».`);
 				code = 3;
-			} else console.log(`YouTube Studio ouvert. Capture : ${join(dossier, 'verifier.png')}`);
+			} else if (!page.url().includes(CHAINE.id)) {
+				console.log(`Connecté, mais YouTube Studio n'ouvre pas la chaîne ${CHAINE.nom} (${CHAINE.id}).`);
+				code = 4;
+			} else console.log(`YouTube Studio ouvert sur la chaîne ${CHAINE.nom}.`);
 		} finally {
 			await context.close().catch(() => {});
 			await stopProcess(xvfb);
