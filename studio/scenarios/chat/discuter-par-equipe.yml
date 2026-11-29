@@ -1,0 +1,146 @@
+# Chat › Discuter par équipe ou par projet, depuis le salon de démo (donnees/chat-demo.md). Aucune conversation n'est
+# créée (un salon Matrix ne se supprime pas) : les types de conversation sont montrés, le formulaire d'un espace est
+# rempli, le curseur va sur « Créer » sans cliquer, puis « Annuler » referme le formulaire. Rien n'est donc à défaire.
+# Retirés de l'affichage : les autres conversations de la liste (espace Twake Space « Démo Academy », annonces de
+# l'organisation) et, sous les types, l'annuaire des personnes de LINAGORA (vraies personnes). Le menu « Dans
+# l'espace », qui nommerait les espaces du compte, n'est jamais ouvert. Libellés relevés le 2026-11-28 sur le compte de
+# démo (Twake Chat, chat-ng.linagora.com).
+id: chat/discuter-par-equipe
+url:
+  fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+  en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+titre: { fr: Discuter par équipe ou projet, en: Chat by team or project }
+page: { fr: /fr/modules/chat/discuter-par-equipe/, en: /en/modules/chat/discuter-par-equipe/ }
+apercu: types
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+  # Annuaire sous les types de conversation : chaque groupe (lettre et liste de personnes).
+  - '[data-testid="create-hub"] div:has(> ul [data-testid="create-contact"])'
+  - '[data-testid="create-contact"]'
+  # Lignes « Message supprimé » laissées par une prise d'une autre page.
+  - '[data-testid="message"]:has([data-testid="notice-deleted"])'
+  # Bouton flottant « Un problème ? » (retours de Twake Chat) : il recouvre la droite de la zone de message, dont la
+  # croix qui annule une réponse (prise du 2026-11-28).
+  - '[data-testid="twake-feedback-button"]'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: nouvelle
+    titre: { fr: Nouvelle conversation, en: New conversation }
+    voix:
+      fr: Dans Twake Chat, cliquez sur Nouvelle conversation, le crayon en haut de la liste Discussions.
+      en: In Twake Chat, click New conversation, the pencil at the top of the Chats list.
+    action: cliquer
+    cible: { role: button, name: { fr: Nouvelle conversation, en: New conversation } }
+    duree: 3
+  - id: types
+    titre: { fr: Choisissez le type de conversation, en: Choose the kind of conversation }
+    voix:
+      fr: Choisissez le type de conversation qui convient à l'équipe ou au projet.
+      en: Choose the kind of conversation that suits the team or the project.
+    action: montrer
+    cible: { css: '[data-testid="create-hub"] ul:has([data-testid="create-group"])' }
+    duree: 3
+  - id: groupe
+    titre: { fr: Choisissez le type de conversation, en: Choose the kind of conversation }
+    suite: true
+    voix:
+      fr: Dans un groupe, tous les membres écrivent. C'est l'équipe qui échange au quotidien.
+      en: In a group chat, everyone can write. It suits the team that talks every day.
+    zoom: false
+    action: montrer
+    cible: { css: '[data-testid="create-group"]' }
+    duree: 3
+  - id: fil
+    titre: { fr: Choisissez le type de conversation, en: Choose the kind of conversation }
+    suite: true
+    voix:
+      fr: Dans un fil, seuls vous et les modérateurs publient, pour des annonces que l'équipe lit.
+      en: In a feed, only you and the moderators post announcements for the team to read.
+    zoom: false
+    action: montrer
+    cible: { role: button, name: { fr: Nouveau fil, en: New feed }, exact: false }
+    duree: 3
+  - id: espace
+    titre: { fr: Choisissez le type de conversation, en: Choose the kind of conversation }
+    suite: true
+    voix:
+      fr: Un espace réunit des personnes et plusieurs salons, un par sujet.
+      en: A Space brings people and several rooms together, one per topic.
+    zoom: false
+    action: montrer
+    cible: { role: button, name: { fr: Nouvel espace, en: New Space }, exact: false }
+    duree: 3
+  - id: diffusion
+    titre: { fr: Choisissez le type de conversation, en: Choose the kind of conversation }
+    suite: true
+    voix:
+      fr: Une diffusion s'adresse à des abonnés, avec une page web publique si vous le souhaitez.
+      en: A broadcast is for followers, with a public web page if you wish.
+    zoom: false
+    action: montrer
+    cible: { role: button, name: { fr: Nouvelle diffusion, en: New broadcast }, exact: false }
+    duree: 3
+  - id: choisir-espace
+    titre: { fr: "Nommez-la, puis créez-la", en: "Name it, then create it" }
+    voix:
+      fr: Choisissez par exemple Nouvel espace.
+      en: For example, choose New Space.
+    action: cliquer
+    cible: { role: button, name: { fr: Nouvel espace, en: New Space }, exact: false }
+    duree: 2
+  - id: nom
+    titre: { fr: "Nommez-la, puis créez-la", en: "Name it, then create it" }
+    suite: true
+    voix:
+      fr: Donnez-lui un nom, puis cliquez sur Créer.
+      en: Give it a name, then click Create.
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="create-name"]' }
+    texte: { fr: Équipe Horizon, en: Horizon team }
+    duree: 2
+  - id: creer
+    titre: { fr: "Nommez-la, puis créez-la", en: "Name it, then create it" }
+    suite: true
+    zoom: false
+    action: montrer
+    cible: { css: '[data-testid="create-submit"]' }
+    duree: 2
+  - id: annuler
+    titre: { fr: "Nommez-la, puis créez-la", en: "Name it, then create it" }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="create-cancel-button"]' }
+    duree: 1
+  - id: filtres
+    titre: { fr: Retrouvez vos conversations, en: Find your conversations }
+    voix:
+      fr: Pour retrouver vos conversations, filtrez la liste Discussions. Non lus, diffusions, messages directs ou espaces.
+      en: To find your conversations, filter the Chats list. Unread, broadcasts, direct messages or spaces.
+    action: montrer
+    cible: { role: button, name: { fr: Direct, en: Direct } }
+    duree: 5
+# Toujours jouée : referme le formulaire (Annuler, en pied : la flèche de l'en-tête porte le même nom) ou le panneau
+# Créer (Retour), sans rien créer.
+remise_en_etat:
+  - action: cliquer
+    cible: { css: '[data-testid="create-cancel-button"]' }
+    si: { css: '[data-testid="create-cancel-button"]' }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { css: '[data-testid="create-back"]' }
+    si: { css: '[data-testid="create-back"]' }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { css: '[data-testid="create-hub"], [data-testid="create-room-view"]' }
+    absent: true

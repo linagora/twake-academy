@@ -1,0 +1,88 @@
+# Chat › Écrire avec Scribe, dans le salon de démo (donnees/chat-demo.md : salon privé non chiffré, le compte seul
+# membre). Un brouillon fictif, sans accents, est réécrit par Scribe › Corriger, puis effacé : rien n'est envoyé (un
+# message supprimé laisserait dans le salon la ligne « Message supprimé », que rien n'efface). Le brouillon reste dans
+# l'onglet (Twake Chat ne l'enregistre jamais sur le serveur) : la remise en état le vide, rien n'est à défaire.
+# Les autres conversations de la liste (espace Twake Space « Démo Academy », annonces de l'organisation) sont retirées
+# de l'affichage. Libellés relevés le 2026-11-28 sur le compte de démo (Twake Chat, chat-ng.linagora.com).
+# PAS ENCORE TOURNÉ (2026-11-28) : sur le compte de démo, Scribe échoue (« Twake Assistant n'a pas pu réécrire le
+# message ») ; Twake Chat cherche la pile Twake du compte à l'adresse tirée de l'identifiant (twake-academy…), qui
+# n'existe pas, alors que l'instance du compte s'appelle twakeacademy. Les gestes jusqu'à « Corriger » ont été relevés ;
+# l'étape « resultat » attend la réécriture.
+id: chat/ecrire-avec-scribe
+url:
+  fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+  en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+titre: { fr: Écrire avec Scribe, en: Write with Scribe }
+page: { fr: /fr/modules/chat/ecrire-avec-scribe/, en: /en/modules/chat/ecrire-avec-scribe/ }
+apercu: resultat
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+  # Bouton flottant « Un problème ? » (retours de Twake Chat) : il recouvre la droite de la zone de message, dont la
+  # croix qui annule une réponse (prise du 2026-11-28).
+  - '[data-testid="twake-feedback-button"]'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: brouillon
+    titre: { fr: Écrivez votre message, en: Write your message }
+    voix:
+      fr: Dans Twake Chat, écrivez votre message dans la zone Message, sans l'envoyer.
+      en: In Twake Chat, write your message in the Message box, without sending it.
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="composer-input"]' }
+    texte:
+      fr: bonjour a tous, le comite de pilotage est decale a jeudi 10h, merci de prevenir vos equipes
+      en: hello everyone, the steering commitee is moved to thursday 10am, please tell you teams
+    duree: 4
+  - id: scribe
+    titre: { fr: Ouvrez Scribe, en: Open Scribe }
+    voix:
+      fr: Cliquez sur Scribe, au-dessus de la zone de message.
+      en: Click Scribe, above the message box.
+    action: cliquer
+    cible: { css: '[data-testid="scribe-toggle"]' }
+    duree: 3
+  - id: options
+    titre: { fr: Choisissez ce que Scribe doit faire, en: Choose what Scribe should do }
+    voix:
+      fr: Choisissez ce que Scribe doit faire. Corriger, améliorer, changer le ton, traduire ou résumer.
+      en: Choose what Scribe should do. Correct, improve, change the tone, translate or summarize.
+    action: montrer
+    cible: { role: button, name: { fr: Ton, en: Tone } }
+    duree: 4
+  - id: corriger
+    titre: { fr: Choisissez ce que Scribe doit faire, en: Choose what Scribe should do }
+    suite: true
+    voix:
+      fr: Ici, Corriger.
+      en: Here, Correct.
+    action: cliquer
+    cible: { role: button, name: { fr: Corriger, en: Correct } }
+    duree: 2
+  - id: resultat
+    titre: { fr: "Relisez, puis envoyez", en: "Read it over, then send it" }
+    voix:
+      fr: Scribe réécrit votre texte dans la zone de message. Relisez-le, retouchez-le au besoin, puis envoyez-le.
+      en: Scribe rewrites your text in the message box. Read it over, adjust it if needed, then send it.
+    action: montrer
+    # Le texte corrigé écrit « comité » / « committee » (le brouillon : « comite » / « commitee ») : la réécriture est arrivée.
+    cible: { css: { fr: '[data-testid="composer-input"]:has-text("comité")', en: '[data-testid="composer-input"]:has-text("committee")' } }
+    delai: 90
+    duree: 5
+# Toujours jouée : referme Scribe et vide la zone de message, sans rien envoyer.
+remise_en_etat:
+  - action: touche
+    touche: Escape
+  - action: vider
+    cible: { css: '[data-testid="composer-input"]' }
+    facultatif: true
+  - { action: attendre, secondes: 2 }

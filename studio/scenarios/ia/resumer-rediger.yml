@@ -1,8 +1,11 @@
-# Assistant IA › Résumer et rédiger avec l'IA : une conversation par prise, sur un compte rendu fictif (projet Horizon des
-# données de démo), Drive retiré de la question : la réponse ne puise dans aucun fichier. La conversation est supprimée
-# après la prise (la liste des conversations, aux titres réels, est retirée de l'affichage pendant la prise ; règle
-# validée par Michel le 2026-11-21, voir premiers-pas.yml) : son titre commence par « Résume ce compte rendu » /
-# « Summarize these minutes ». Libellés relevés le 2026-11-28.
+# Assistant IA › Résumer et rédiger avec l'IA. À tourner avec le compte de démo (STUDIO_COMPTE=demo) : son assistant
+# par défaut s'appelle « Twake Assistant » (relevé du 2026-11-28). Une conversation par prise, sur un compte rendu fictif
+# (projet Horizon des données de démo), Drive retiré de la question : la réponse ne puise dans aucun fichier. La
+# conversation de la prise est supprimée ensuite (menu « Plus d'actions » de sa ligne dans Récents › Supprimer) et son
+# absence contrôlée, avant la prise comme après ; son titre commence par « Résume ce compte rendu » / « Summarize these
+# minutes ». Le compte de démo n'a pas de conversation réelle : la liste Récents reste affichée.
+# Libellés relevés le 2026-11-28 sur le compte de démo ; puce Drive et zone de saisie visées par leurs attributs, les
+# mêmes dans les deux langues.
 id: ia/resumer-rediger
 url: https://mmaudet-assistant.twake.linagora.com/
 titre: { fr: Résumer et rédiger avec l’IA, en: Summarize and write with AI }
@@ -11,14 +14,17 @@ apercu: resume
 langue_compte:
   url: https://mmaudet-settings.twake.linagora.com/#/profile
   libelles: { fr: Français, en: English }
-retirer:
-  - '[class*="sidebar-conversations"]'
 masques: []
 preparation:
   - action: attendre
     cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
     delai: 40
-  - { action: attendre, secondes: 4 }
+  # La liste des assistants et la puce Drive se chargent parfois mal (accueil « Votre assistant Twake », sans puce) :
+  # la prise attend que l'accueil nomme Twake Assistant.
+  - action: attendre
+    cible: { texte: { fr: Votre assistant Twake Assistant, en: Your Twake Assistant assistant } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
 etapes:
   - id: nouveau
     titre: { fr: Ouvrez une conversation, en: Start a conversation }
@@ -27,34 +33,33 @@ etapes:
       en: In Twake AI, click New chat.
     action: cliquer
     cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
-    capture: { fichier: 01-nouveau-chat.png, zone: [0, 48, 640, 360] }
     duree: 3
   - id: drive
     titre: { fr: Retirez le Drive, en: Remove the Drive }
     voix:
-      fr: Pour travailler sur votre propre texte, retirez le Drive de la question.
-      en: To work on your own text, remove the Drive from the question.
+      fr: Par défaut, les réponses s'appuient sur votre Drive. Pour travailler sur votre propre texte, retirez le Drive de la question avec sa croix.
+      en: By default, answers are based on your Drive. To work on your own text, remove the Drive from the question with its cross.
     zoom: false
     # Croix de la puce « Drive » (svg « Retirer le dossier » / « Remove folder », sans rôle exploitable).
     action: cliquer
-    cible: { rect: [783, 931, 24, 24] }
-    capture: { fichier: 02-retirer-drive.png, zone: [660, 880, 840, 200] }
+    cible: { css: 'svg[class*="folder-chip-remove"]' }
     duree: 3
   - id: texte
-    titre: { fr: Collez votre texte, en: Paste your text }
+    titre: { fr: Demandez un résumé, en: Ask for a summary }
     voix:
-      fr: Écrivez votre demande, suivie du texte à résumer, puis appuyez sur Entrée.
-      en: Write your request, followed by the text to summarize, then press Enter.
+      fr: Écrivez votre demande, puis le texte à résumer, et appuyez sur Entrée.
+      en: Type your request, followed by the text to summarize, then press Enter.
     zoom: false
     action: saisir
-    cible: { role: textbox, name: { fr: Demander à Twake AI, en: Ask Twake AI } }
+    cible: { css: 'textarea[class*="conversationBar-input"]' }
+    # Texte court (environ 240 caractères, une douzaine de secondes de frappe) : il garde trois sujets et la date de la
+    # formation, que l'étape « rediger » reprend.
     texte:
-      fr: "Résume ce compte rendu en trois points : Comité de pilotage du projet Horizon, 1er décembre. La migration des boîtes aux lettres est presque terminée ; les derniers comptes seront migrés le 15 décembre. La formation des référents aura lieu le 4 décembre en salle Atlas. Le budget reste dans l’enveloppe prévue. Deux applications métier doivent encore être testées avec le nouvel agenda. Prochain comité le 15 décembre."
-      en: "Summarize these minutes in three points: Horizon project steering committee, 1 December. The mailbox migration is almost complete; the last accounts will be migrated on 15 December. Training for key users will take place on 4 December in the Atlas room. The budget remains within the planned envelope. Two business applications still need to be tested with the new calendar. Next committee on 15 December."
-    capture: { fichier: 03-demande.png, apres: true, zone: [660, 760, 840, 320] }
+      fr: "Résume ce compte rendu en trois points : Comité Horizon du 1er décembre. Migration des boîtes presque terminée, derniers comptes le 15 décembre. Formation des référents le 4 décembre, salle Atlas. Budget respecté. Prochain comité le 15 décembre."
+      en: "Summarize these minutes in three points: Horizon committee, 1 December. Mailbox migration almost done, last accounts on 15 December. Key user training on 4 December, Atlas room. Budget on track. Next committee on 15 December."
     duree: 4
   - id: envoyer
-    titre: { fr: Collez votre texte, en: Paste your text }
+    titre: { fr: Demandez un résumé, en: Ask for a summary }
     suite: true
     action: touche
     touche: Enter
@@ -64,18 +69,20 @@ etapes:
     voix:
       fr: Twake AI résume le texte en quelques secondes.
       en: Twake AI summarizes the text in a few seconds.
+    # Réponse terminée : ses boutons (Copier, Réessayer) ne s'affichent qu'une fois l'écriture finie.
+    zoom: false
     action: attendre
-    secondes: 25
-    capture: { fichier: 04-resume.png, apres: true, zone: [660, 48, 840, 1032] }
+    cible: { role: button, name: { fr: Réessayer, en: Retry } }
+    delai: 90
     duree: 4
   - id: rediger
     titre: { fr: Faites-le rédiger, en: Have it write }
     voix:
-      fr: Demandez-lui ensuite de rédiger, par exemple un e-mail à l'équipe.
-      en: Then ask it to write, for example an e-mail to the team.
+      fr: Dans la même conversation, demandez-lui ensuite de rédiger, par exemple un e-mail à l'équipe.
+      en: In the same conversation, ask it to write, for example an e-mail to the team.
     zoom: false
     action: saisir
-    cible: { role: textbox, name: { fr: Demander à Twake AI, en: Ask Twake AI } }
+    cible: { css: 'textarea[class*="conversationBar-input"]' }
     texte:
       fr: Rédige un court e-mail à l’équipe pour annoncer la date de la formation.
       en: Write a short e-mail to the team announcing the training date.
@@ -89,10 +96,66 @@ etapes:
   - id: email
     titre: { fr: Le texte rédigé, en: The written text }
     voix:
-      fr: Relisez le texte proposé, puis copiez-le là où vous en avez besoin.
-      en: Review the suggested text, then copy it wherever you need it.
+      fr: Relisez le texte proposé.
+      en: Now, review the suggested text.
+    zoom: false
     action: attendre
-    secondes: 25
-    capture: { fichier: 05-email.png, apres: true, zone: [660, 48, 840, 1032] }
-    duree: 4
+    cible: { role: button, name: { fr: Réessayer, en: Retry } }
+    delai: 90
+    duree: 3
+  - id: copier
+    titre: { fr: Le texte rédigé, en: The written text }
+    suite: true
+    voix:
+      fr: Sous la réponse, l'icône Copier le copie,
+      en: Below the answer, the Copy icon copies it,
+    action: montrer
+    cible: { role: button, name: { fr: Copier, en: Copy }, index: -1 }
+    duree: 3
+  - id: reessayer
+    titre: { fr: Le texte rédigé, en: The written text }
+    suite: true
+    voix:
+      fr: et le bouton Réessayer en propose une autre version.
+      en: and Retry suggests another one.
+    action: montrer
+    cible: { role: button, name: { fr: Réessayer, en: Retry } }
+    duree: 3
 remise_en_etat: []
+changements:
+  - nom: { fr: la conversation « Résume ce compte rendu… », en: the “Summarize these minutes…” conversation }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+        delai: 40
+      - { action: attendre, secondes: 5 }
+      - action: survoler
+        cible: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Résume ce compte rendu")', en: '[class*="sidebar-conversations"] li:has-text("Summarize these minutes")' }, index: 0 }
+        si: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Résume ce compte rendu")', en: '[class*="sidebar-conversations"] li:has-text("Summarize these minutes")' }, index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible:
+          role: button
+          name: { fr: Plus d'actions, en: More actions }
+          dans: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Résume ce compte rendu")', en: '[class*="sidebar-conversations"] li:has-text("Summarize these minutes")' }, index: 0 }
+        si: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Résume ce compte rendu")', en: '[class*="sidebar-conversations"] li:has-text("Summarize these minutes")' }, index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Page rechargée : la liste lue est celle gardée par le serveur ; elle se charge après le bouton Nouveau chat.
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+        delai: 40
+      - { action: attendre, secondes: 6 }
+      - action: verifier
+        cible: { css: '[class*="sidebar-conversations"] li:has-text("Résume ce compte rendu"), [class*="sidebar-conversations"] li:has-text("Summarize these minutes")' }
+        absent: true

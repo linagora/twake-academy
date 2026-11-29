@@ -1,8 +1,12 @@
-# Assistant IA › Créer son propre assistant : l'assistant « Démo Academy » / « Academy demo » est créé (modèle Twake,
-# sans base de connaissances), puis supprimé par la remise en état, qui vérifie son absence et que Twake Agent est de
-# nouveau l'assistant choisi (règles du compte validées par Michel le 2026-11-28 : ce qui ne prévient personne est créé
-# puis supprimé). Les assistants réels du menu (dont un nom de client) et la liste des conversations sont retirés de
-# l'affichage. Libellés relevés le 2026-11-28.
+# Assistant IA › Créer son propre assistant. À tourner avec le compte de démo (STUDIO_COMPTE=demo) : son assistant par
+# défaut s'appelle « Twake Assistant » (« Twake Agent » sur le compte de Michel) et le menu Assistant liste des
+# `menuitem` (relevé du 2026-11-28). L'assistant « Démo Academy » / « Academy demo » est créé (modèle Twake, sans base
+# de connaissances), puis supprimé (corbeille de sa ligne du menu, puis « Supprimer » dans la confirmation) et son
+# absence contrôlée, avant la prise comme après (règles du compte de démo : ce qui ne prévient personne est créé, puis
+# supprimé et contrôlé). La corbeille est cherchée dans la ligne de l'assistant de démo, jamais dans celle de
+# Twake Assistant. Le compte de démo n'a ni autre assistant ni conversation réelle : rien n'est retiré de l'affichage.
+# Libellés relevés le 2026-11-28 sur le compte de démo (français) ; champs de la fenêtre visés par leur rang, la même
+# place dans les deux langues.
 id: ia/creer-assistant
 url: https://mmaudet-assistant.twake.linagora.com/
 titre: { fr: Créer son propre assistant, en: Create your own assistant }
@@ -11,97 +15,88 @@ apercu: pret
 langue_compte:
   url: https://mmaudet-settings.twake.linagora.com/#/profile
   libelles: { fr: Français, en: English }
-retirer:
-  - '[class*="sidebar-conversations"]'
-  # Encadré « Bientôt disponible » : sans la liste des conversations, il remonte sous le menu des assistants.
-  - '[class*="coming-soon"]'
-  - fr: '[role="menu"] li[role="menuitemradio"]:not(:has(button[aria-label$="Twake Agent"])):not(:has(button[aria-label$="Démo Academy"]))'
-    en: '[role="menu"] li[role="menuitemradio"]:not(:has(button[aria-label$="Twake Agent"])):not(:has(button[aria-label$="Academy demo"]))'
 masques: []
 preparation:
   - action: attendre
     cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
     delai: 40
-  - { action: attendre, secondes: 3 }
-  # Un assistant de démo resté d'une prise précédente : on refuse de tourner.
-  - action: cliquer
-    cible: { texte: Assistant }
-  - { action: attendre, secondes: 1 }
-  - action: verifier
-    cible: { texte: { fr: Démo Academy, en: Academy demo } }
-    absent: true
-  - { action: touche, touche: Escape }
-  - { action: attendre, secondes: 1 }
+  # La liste des assistants se charge parfois mal (menu réduit à « AI assistant », accueil « Votre assistant Twake ») :
+  # la prise attend que l'accueil nomme Twake Assistant.
+  - action: attendre
+    cible: { texte: { fr: Votre assistant Twake Assistant, en: Your Twake Assistant assistant } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
 etapes:
   - id: menu
     titre: { fr: Ouvrez la liste des assistants, en: Open the list of assistants }
     voix:
-      fr: Dans Twake AI, cliquez sur Assistant pour afficher vos assistants.
-      en: In Twake AI, click Assistant to show your assistants.
+      fr: Dans Twake AI, cliquez sur Assistant, dans le volet de gauche, pour afficher vos assistants.
+      en: Click Assistant, in the left pane of Twake AI, to show the list of your assistants.
     action: cliquer
-    cible: { texte: Assistant }
+    cible: { role: button, name: Assistant }
     duree: 3
   - id: creer
     titre: { fr: Créez un assistant, en: Create an assistant }
     voix:
-      fr: Puis cliquez sur Créer un assistant.
+      fr: Cliquez ensuite sur Créer un assistant.
       en: Then click Create Assistant.
     action: cliquer
     cible: { role: menuitem, name: { fr: Créer un assistant, en: Create Assistant } }
-    capture: { fichier: 01-creer.png, zone: [0, 48, 640, 360] }
     duree: 3
   - id: nom
     titre: { fr: Nommez-le, en: Name it }
     voix:
-      fr: Donnez-lui un nom.
-      en: Give it a name.
+      fr: Donnez-lui un nom,
+      en: Give it a name,
     zoom: false
     action: saisir
-    cible: { role: textbox, name: { fr: Nom, en: Name } }
+    cible: { role: textbox, dans: { role: dialog }, index: 0 }
     texte: { fr: Démo Academy, en: Academy demo }
     duree: 2
   - id: instructions
     titre: { fr: Donnez-lui vos instructions, en: Give it your instructions }
     voix:
-      fr: Puis décrivez son rôle et la façon dont il doit répondre.
-      en: Then describe its role and how it should answer.
+      fr: puis, dans Instructions, décrivez son rôle et la façon dont il doit répondre.
+      en: then, under Instructions, describe its role and how it should answer.
     zoom: false
     action: saisir
-    cible: { role: textbox, name: Instructions }
+    cible: { role: textbox, dans: { role: dialog }, index: 1 }
     texte:
       fr: Tu aides l’équipe du projet Horizon. Réponds en français, en trois points au plus, sur un ton professionnel.
       en: You help the Horizon project team. Answer in English, in three points at most, in a professional tone.
-    # Fenêtre centrée, à la même place en français et en anglais, sans nom accessible (relevé du 2026-11-28).
-    capture:
-      fichier: 02-nom-instructions.png
-      apres: true
-      zone: [536, 159, 848, 762]
-      englobe:
-        - { role: textbox, name: { fr: Nom, en: Name } }
-        - { role: textbox, name: Instructions }
+    duree: 3
+  - id: options
+    titre: { fr: Ajoutez au besoin une image et des fichiers, en: Add a picture and files if needed }
+    voix:
+      fr: Vous pouvez aussi lui donner une image et des fichiers de votre Drive. Cliquez ensuite sur Suivant.
+      en: You can also give it a picture and files from your Drive. Then click Next.
+    zoom: false
+    action: montrer
+    cible: { role: button, name: { fr: Depuis Drive, en: From Drive }, dans: { role: dialog } }
     duree: 3
   - id: suivant
-    titre: { fr: Donnez-lui vos instructions, en: Give it your instructions }
+    titre: { fr: Ajoutez au besoin une image et des fichiers, en: Add a picture and files if needed }
     suite: true
     action: cliquer
-    cible: { role: button, name: { fr: Suivant, en: Next } }
+    cible: { role: button, name: { fr: Suivant, en: Next }, dans: { role: dialog } }
     duree: 1
   - id: modele
     titre: { fr: Choisissez le modèle d’IA, en: Choose the AI model }
     voix:
-      fr: Choisissez le modèle d'IA. Twake garde vos données dans votre espace de travail.
-      en: Choose the AI model. Twake keeps your data in your workplace.
+      fr: Choisissez le modèle d'IA. Twake, choisi par défaut, travaille sur vos données sans jamais les faire sortir de votre espace de travail.
+      en: Choose the AI model. Twake, selected by default, works on your data without ever letting it leave your workplace.
     action: montrer
-    cible: { role: button, name: { fr: Twake L'assistant IA intégré, en: Twake The AI assistant integrated }, exact: false }
-    capture: { fichier: 03-modele.png, zone: [536, 223, 848, 634] }
+    cible: { role: button, name: { fr: Twake L'assistant IA intégré, en: Twake The AI assistant integrated }, exact: false, dans: { role: dialog } }
     duree: 4
   - id: valider
     titre: { fr: Créez-le, en: Create it }
     voix:
       fr: Cliquez sur Créer.
       en: Click Create.
+    # Plan fixe : le clic referme la fenêtre, un zoom resterait sur la page qui se recharge.
+    zoom: false
     action: cliquer
-    cible: { role: button, name: { fr: Créer, en: Create } }
+    cible: { role: button, name: { fr: Créer, en: Create }, dans: { role: dialog } }
     duree: 2
   - id: pret
     titre: { fr: Votre assistant est prêt, en: Your assistant is ready }
@@ -111,50 +106,125 @@ etapes:
     action: attendre
     cible: { texte: { fr: Votre assistant Démo Academy, en: Your Academy demo assistant } }
     delai: 20
-    capture: { fichier: 04-pret.png, apres: true, zone: [240, 300, 1680, 280] }
     duree: 4
   - id: liste
-    titre: { fr: Votre assistant est prêt, en: Your assistant is ready }
+    titre: { fr: Passez d’un assistant à l’autre, en: Switch between assistants }
     voix:
-      fr: Il rejoint la liste des assistants, où vous passez de l'un à l'autre.
-      en: It joins the list of assistants, where you can switch from one to another.
+      fr: Il rejoint la liste des assistants, où un clic sur un nom passe de l'un à l'autre.
+      en: It joins the list of assistants, where you click a name to switch from one to another.
     action: cliquer
-    cible: { texte: Assistant }
-    capture: { fichier: 05-liste.png, apres: true, encadre: { texte: { fr: Démo Academy, en: Academy demo } }, zone: [0, 48, 640, 360] }
-    duree: 4
+    cible: { role: button, name: Assistant }
+    duree: 2
+  - id: liste-assistant
+    titre: { fr: Passez d’un assistant à l’autre, en: Switch between assistants }
+    suite: true
+    action: montrer
+    cible: { role: menuitem, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+    duree: 3
+# Toujours jouée : referme le menu ou la fenêtre de création restés ouverts, sans rien créer (Annuler).
 remise_en_etat:
-  - { action: touche, touche: Escape }
-  - { action: attendre, secondes: 1 }
   - action: cliquer
-    cible: { role: button, name: { fr: Annuler, en: Cancel } }
-    si: { role: button, name: { fr: Annuler, en: Cancel } }
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: dialog }
   - { action: attendre, secondes: 1 }
-  - action: cliquer
-    cible: { texte: Assistant }
-  - { action: attendre, secondes: 1 }
-  - action: montrer
-    cible: { texte: { fr: Démo Academy, en: Academy demo } }
-    si: { texte: { fr: Démo Academy, en: Academy demo } }
-  # Les boutons d'un assistant n'apparaissent qu'au survol, et la confirmation s'ouvre avec une animation : sans ces
-  # pauses, les « si » ne voient rien et l'assistant reste (prise du 2026-11-28).
-  - { action: attendre, secondes: 1 }
-  - action: cliquer
-    cible: { role: button, name: { fr: Supprimer Démo Academy, en: Delete Academy demo } }
-    si: { role: button, name: { fr: Supprimer Démo Academy, en: Delete Academy demo } }
-  - { action: attendre, secondes: 2 }
-  - action: cliquer
-    cible: { role: button, name: { fr: Supprimer, en: Delete } }
-    si: { role: button, name: { fr: Supprimer, en: Delete } }
-  - { action: attendre, secondes: 3 }
-  - { action: touche, touche: Escape }
-  - { action: attendre, secondes: 1 }
-  - action: cliquer
-    cible: { texte: Assistant }
+  - action: touche
+    touche: Escape
+    si: { role: menu }
   - { action: attendre, secondes: 1 }
   - action: verifier
-    cible: { texte: { fr: Démo Academy, en: Academy demo } }
+    cible: { role: dialog }
     absent: true
-  - action: verifier
-    cible: { role: menuitemradio, name: Twake Agent, exact: false }
-    coche: true
-  - { action: touche, touche: Escape }
+changements:
+  - nom: { fr: l’assistant « Démo Academy », en: the “Academy demo” assistant }
+    # Deux passes : la liste des assistants se charge parfois mal ; la seconde rattrape une première passe à vide.
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+        delai: 40
+      # Assistants chargés : l'accueil nomme l'assistant choisi (Twake Assistant, ou celui de la prise).
+      - action: attendre
+        cible: { css: ':text-matches("^(Votre assistant (Twake Assistant|Démo Academy)|Your (Twake Assistant|Academy demo) assistant)$")', index: 0 }
+        delai: 40
+        facultatif: true
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: Assistant }
+      - action: attendre
+        cible: { role: menuitem, name: Twake Assistant, exact: false }
+        delai: 15
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      # Les boutons d'une ligne n'apparaissent qu'au survol, et la confirmation s'ouvre avec une animation : pauses.
+      - action: survoler
+        cible: { role: menuitem, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+        si: { role: menuitem, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+      - { action: attendre, secondes: 1 }
+      # Corbeille (icône rouge) de la ligne de l'assistant de démo seulement.
+      - action: cliquer
+        cible: { css: { fr: '[role="menu"] li:has-text("Démo Academy") button:has(svg.u-error)', en: '[role="menu"] li:has-text("Academy demo") button:has(svg.u-error)' } }
+        si: { css: { fr: '[role="menu"] li:has-text("Démo Academy") button:has(svg.u-error)', en: '[role="menu"] li:has-text("Academy demo") button:has(svg.u-error)' } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+      - action: touche
+        touche: Escape
+        si: { role: menu }
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+        delai: 40
+      # Assistants chargés : l'accueil nomme l'assistant choisi (Twake Assistant, ou celui de la prise).
+      - action: attendre
+        cible: { css: ':text-matches("^(Votre assistant (Twake Assistant|Démo Academy)|Your (Twake Assistant|Academy demo) assistant)$")', index: 0 }
+        delai: 40
+        facultatif: true
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: Assistant }
+      - action: attendre
+        cible: { role: menuitem, name: Twake Assistant, exact: false }
+        delai: 15
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      # Les boutons d'une ligne n'apparaissent qu'au survol, et la confirmation s'ouvre avec une animation : pauses.
+      - action: survoler
+        cible: { role: menuitem, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+        si: { role: menuitem, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+      - { action: attendre, secondes: 1 }
+      # Corbeille (icône rouge) de la ligne de l'assistant de démo seulement.
+      - action: cliquer
+        cible: { css: { fr: '[role="menu"] li:has-text("Démo Academy") button:has(svg.u-error)', en: '[role="menu"] li:has-text("Academy demo") button:has(svg.u-error)' } }
+        si: { css: { fr: '[role="menu"] li:has-text("Démo Academy") button:has(svg.u-error)', en: '[role="menu"] li:has-text("Academy demo") button:has(svg.u-error)' } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+      - action: touche
+        touche: Escape
+        si: { role: menu }
+    controle:
+      # Page rechargée : la liste lue est celle gardée par le serveur. Twake Assistant doit être de nouveau l'assistant
+      # choisi (titre de l'accueil, coche verte de sa ligne).
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+        delai: 40
+      - action: attendre
+        cible: { texte: { fr: Votre assistant Twake Assistant, en: Your Twake Assistant assistant } }
+        delai: 30
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: Assistant }
+      - action: attendre
+        cible: { role: menuitem, name: Twake Assistant, exact: false }
+        delai: 15
+      - action: verifier
+        cible: { role: menuitem, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+        absent: true
+      - action: verifier
+        cible: { css: '[role="menu"] li:has-text("Twake Assistant") svg.u-success' }
+      - { action: touche, touche: Escape }

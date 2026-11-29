@@ -28,3 +28,9 @@ HTML : titre en gras, liste à puces), non chiffrés, le compte de démo seul me
 La présentation de Twake Chat (« Personnalisez Twake Chat ») a été fermée et la mesure d'audience refusée, pour qu'elles
 ne recouvrent pas les captures. Recréer : mêmes appels, vérifier ensuite que le salon n'a ni `m.room.encryption` ni autre
 membre ; reporter les identifiants dans `DONNEES_DEMO` (`lib/compte.mjs`).
+
+Autres conversations de la liste du compte de démo (relevé du 2026-11-28) : l'espace « Twake Release Notes » de
+l'organisation (vraies personnes) et, quand le compte est membre de l'espace Twake Space « Démo Academy » de Michel,
+l'espace Matrix « Démo Academy » et son salon « Démo Academy - General ». Les scénarios Chat les retirent de l'affichage
+(`[data-testid="room-list"] li` autres que le salon de démo). Rien n'est envoyé dans les salons de démo : un message
+supprimé y laisserait la ligne « Message supprimé » ; une réaction retirée ne laisse rien.

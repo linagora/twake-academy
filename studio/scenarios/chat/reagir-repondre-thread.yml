@@ -1,0 +1,214 @@
+# Chat › Réagir, répondre et créer un thread, dans le salon de démo (donnees/chat-demo.md : salon privé non chiffré, le
+# compte seul membre), sur ses messages de démo. Seule la réaction est faite pour de bon : un 👍 sur le message du
+# compte rendu, retiré ensuite (un clic sur la réaction l'enlève, sans laisser de trace) et contrôlé absent. La réponse
+# et la première réponse du fil sont écrites sans être envoyées : un message supprimé laisserait dans le salon la ligne
+# « Message supprimé », que rien n'efface. Le curseur montre le bouton d'envoi sans cliquer ; les brouillons, gardés
+# par Twake Chat dans l'onglet seulement (jamais sur le serveur), sont vidés par la remise en état. Ouvrir un thread
+# sans y répondre n'écrit rien (relevé du 2026-11-28 : aucune requête d'écriture).
+# Les autres conversations de la liste (espace Twake Space « Démo Academy », annonces de l'organisation) sont retirées
+# de l'affichage. Libellés et attributs relevés le 2026-11-28 sur le compte de démo (Twake Chat, chat-ng.linagora.com) ;
+# le bouton ••• d'un message s'appelle « Actions du message » / « Message actions » (« Plus d'actions » est le menu
+# de la fenêtre du fil).
+id: chat/reagir-repondre-thread
+url:
+  fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+  en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+titre: { fr: "Réagir, répondre et créer un thread", en: "React, reply and start a thread" }
+page: { fr: /fr/modules/chat/reagir-repondre-thread/, en: /en/modules/chat/reagir-repondre-thread/ }
+apercu: menu
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+  # Bouton flottant « Un problème ? » (retours de Twake Chat) : il recouvre la droite de la zone de message, dont la
+  # croix qui annule une réponse (prise du 2026-11-28).
+  - '[data-testid="twake-feedback-button"]'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  # Brouillon d'une prise précédente (gardé par l'onglet) : la zone de message est vidée.
+  - action: vider
+    cible: { css: '[data-testid="composer-input"]', index: 0 }
+  - { action: attendre, secondes: 1 }
+etapes:
+  # Réagir
+  - id: survol
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    voix:
+      fr: Dans Twake Chat, survolez le message, puis cliquez sur Actions du message, les trois points.
+      en: In Twake Chat, hover the message, then click Message actions, the three dots.
+    action: survoler
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l")', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop")' } }
+    duree: 2
+  - id: menu
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    suite: true
+    # Plans larges sur l'ouverture du menu et les clics « réaction » et « Répondre » : le menu s'ouvre vers le haut, son
+    # sommet (réactions rapides, « Répondre ») sortait du cadre zoomé et le zoom arrivait après le clic (prise du 2026-11-29).
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l") [data-testid="message-more"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop") [data-testid="message-more"]' } }
+    duree: 2
+  - id: reagir
+    titre: { fr: Réagissez, en: React }
+    voix:
+      fr: Pour réagir, cliquez sur l'un des emojis des réactions rapides, au-dessus du menu.
+      en: To react, click one of the quick reaction emojis, above the menu.
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="message-menu-quick"] [data-testid="quick-reaction"][aria-label$="👍"]' }
+    duree: 3
+  - id: reaction
+    titre: { fr: Réagissez, en: React }
+    suite: true
+    voix:
+      fr: Votre réaction s'affiche avec le message, et chacun voit combien de personnes ont réagi.
+      en: Your reaction shows with the message, and everyone sees how many people reacted.
+    action: montrer
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l") [data-testid="reaction"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop") [data-testid="reaction"]' }, index: 0 }
+    delai: 15
+    duree: 4
+  # Répondre
+  - id: survol-repondre
+    titre: { fr: Répondez à ce message, en: Reply to this message }
+    voix:
+      fr: Pour répondre à ce message précisément, rouvrez Actions du message, puis cliquez sur Répondre.
+      en: To answer this very message, open Message actions again, then click Reply.
+    action: survoler
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l")', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop")' } }
+    duree: 1
+  - id: menu-repondre
+    titre: { fr: Répondez à ce message, en: Reply to this message }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l") [data-testid="message-more"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop") [data-testid="message-more"]' } }
+    duree: 1
+  - id: repondre
+    titre: { fr: Répondez à ce message, en: Reply to this message }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="message-reply"]' }
+    duree: 2
+  - id: reponse
+    titre: { fr: Écrivez votre réponse, en: Write your answer }
+    voix:
+      fr: La zone de message indique Réponse à, suivi du nom de l'auteur. Écrivez votre réponse, puis envoyez-la. Elle cite le message d'origine.
+      en: The message box says Replying to, followed by the author's name. Write your answer, then send it. It quotes the original message.
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="composer-input"]', index: 0 }
+    texte: { fr: "Merci, je le relis avant le comité.", en: "Thanks, I will read it before the committee." }
+    duree: 3
+  - id: envoyer
+    titre: { fr: Écrivez votre réponse, en: Write your answer }
+    suite: true
+    zoom: false
+    action: montrer
+    cible: { role: button, name: { fr: Envoyer, en: Send }, index: 0 }
+    duree: 3
+  - id: annuler-reponse
+    titre: { fr: Écrivez votre réponse, en: Write your answer }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="composer-context-cancel"]' }
+    duree: 1
+  - id: vider-reponse
+    titre: { fr: Écrivez votre réponse, en: Write your answer }
+    suite: true
+    zoom: false
+    action: vider
+    cible: { css: '[data-testid="composer-input"]', index: 0 }
+    duree: 1
+  # Thread
+  - id: survol-thread
+    titre: { fr: Créez un thread, en: Start a thread }
+    voix:
+      fr: Pour en discuter à part, sans couper la conversation, choisissez Créer un thread.
+      en: To discuss it apart, without breaking the conversation, choose Start a thread.
+    action: survoler
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l")', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop")' } }
+    duree: 1
+  - id: menu-thread
+    titre: { fr: Créez un thread, en: Start a thread }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l") [data-testid="message-more"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop") [data-testid="message-more"]' } }
+    duree: 1
+  - id: thread
+    titre: { fr: Créez un thread, en: Start a thread }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-testid="message-start-thread"]' }
+    duree: 2
+  - id: fil
+    titre: { fr: Le fil de discussion, en: The thread }
+    voix:
+      fr: Le fil de discussion s'ouvre dans une fenêtre, sur le message d'origine. Écrivez la première réponse dans Répondre dans le fil.
+      en: The thread opens in a window, on the original message. Write the first reply in the Reply in thread box.
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="thread-panel"] [data-testid="composer-input"]' }
+    texte: { fr: Je propose qu’on en parle ici., en: Let’s talk about it here. }
+    duree: 4
+  - id: boutons
+    titre: { fr: Le fil de discussion, en: The thread }
+    suite: true
+    voix:
+      fr: Une fois la réponse envoyée, le message d'origine affiche le nombre de commentaires du fil. Les boutons en haut de la fenêtre l'agrandissent, la réduisent ou la ferment.
+      en: The original message then shows the number of comments in the thread. The buttons at the top of the window expand, minimize or close it.
+    action: montrer
+    cible: { css: '[data-testid="thread-minimize"]' }
+    duree: 4
+# Toujours jouée : vide les brouillons (fil et réponse), referme le fil et le menu, sans rien envoyer.
+remise_en_etat:
+  - action: vider
+    cible: { css: '[data-testid="thread-panel"] [data-testid="composer-input"]' }
+    si: { css: '[data-testid="thread-panel"] [data-testid="composer-input"]' }
+  - action: cliquer
+    cible: { css: '[data-testid="thread-close"]' }
+    si: { css: '[data-testid="thread-close"]' }
+  - { action: attendre, secondes: 1 }
+  - action: touche
+    touche: Escape
+    si: { css: '[data-testid="message-menu-items"]' }
+  - action: cliquer
+    cible: { css: '[data-testid="composer-context-cancel"]' }
+    si: { css: '[data-testid="composer-context-cancel"]' }
+  - action: vider
+    cible: { css: '[data-testid="composer-input"]', index: 0 }
+    facultatif: true
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { css: '[data-testid="thread-panel"]' }
+    absent: true
+changements:
+  - nom: { fr: la réaction 👍 au message du compte rendu, en: the 👍 reaction to the notes message }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      # Un clic sur sa propre réaction la retire.
+      - action: cliquer
+        cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l") [data-testid="reaction"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop") [data-testid="reaction"]' }, index: 0 }
+        si: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("Le compte rendu de l") [data-testid="reaction"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("The notes from the user workshop") [data-testid="reaction"]' }, index: 0 }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Salon rechargé : les réactions lues sont celles du serveur. Aucune réaction sur aucun message du salon de démo.
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: '[data-testid="timeline"] [data-testid="reaction"]' }
+        absent: true
