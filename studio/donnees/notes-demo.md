@@ -38,3 +38,8 @@ Vidéos du 2026-11-28 : « Premiers pas avec Twake Notes » ouvre la note de dé
 corbeille et la supprime définitivement (menu de sa ligne › **Supprimer**, puis dans la corbeille **Supprimer
 définitivement**). Le contrôle vérifie qu'il ne reste, dans le dossier de démo, que la note de démo, et qu'aucune note
 n'est dans la corbeille.
+
+Libellés anglais du Drive (relevés le 2026-11-29) : menu de la ligne **Remove**, confirmation « Delete Academy demo
+(2)? » avec **Remove** ; dans la corbeille **Restore** / **Delete permanently**, confirmation **Delete permanently**.
+Twake Notes met parfois plus d'une minute à s'ouvrir après **Créer › Note** : la note vide « Nouvelle note … » /
+« New note … » est alors déjà dans le dossier, et la remise en état la supprime aussi.

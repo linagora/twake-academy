@@ -89,6 +89,10 @@ Vidéos du 2026-11-28 (`scenarios/visio/*.yml`, `STUDIO_COMPTE=demo`).
 - **Salles de Visio** : chaque réunion instantanée, chaque « réunion pour une date ultérieure » et chaque
   visioconférence ajoutée à un rendez-vous crée une salle permanente, sans nom, que l'interface ne supprime pas. Les
   salles créées par les prises sont supprimées en fin de série par l'API de Visio (`DELETE /api/v1.0/rooms/<id>/`,
-  jeton CSRF du cookie), puis la liste des salles est relue.
+  jeton CSRF du cookie), puis la liste des salles est relue. L'API rend 20 salles par page (ordre alphabétique des
+  identifiants, champ `next`) et ne donne pas de date de création : une liste qui ne suit pas les pages cache les
+  dernières salles.
 - **Rendez-vous « Démo Academy » / « Academy demo »** de `visio/planifier-reunion` : dans « Mon calendrier », au
   créneau proposé par défaut, sans participant ; supprimé à la fin de chaque prise et contrôlé absent.
+  **Supprimer l'événement** / **Delete event** supprime sans demander de confirmation ; les rendez-vous s'affichent
+  quelques secondes après la grille de l'agenda.

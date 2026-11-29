@@ -49,7 +49,8 @@ etapes:
     action: saisir
     cible: { css: { fr: 'textarea[placeholder="Écrivez votre titre"]', en: 'textarea[placeholder="Write your title"]' } }
     texte: { fr: Démo Academ, en: Academy dem }
-    delai: 40
+    # Twake Notes met parfois plus d'une minute à s'ouvrir après « Note » (2026-11-29 au matin).
+    delai: 90
     duree: 3
   - id: titre-fin
     titre: { fr: Saisissez le titre, en: Enter the title }
