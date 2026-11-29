@@ -859,6 +859,30 @@ test('cliquer double : un double clic, que la page reçoit', async () => {
 	try {
 		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
 		assert.equal(await page.evaluate(() => document.body.dataset.double), 'oui');
+
+test('curseur dessiné : un seul, celui de la page principale, qui suit le geste au-dessus d’un cadre', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	await page.evaluate(() => {
+		const f = document.createElement('iframe');
+		f.style.cssText = 'position:fixed;left:400px;top:200px;width:600px;height:400px;border:0';
+		f.srcdoc = '<button style="margin:150px 250px">Dans le cadre</button>';
+		document.body.append(f);
+	});
+	await page.waitForTimeout(500);
+	s.etapes = [{ id: 'survol', titre: 'Survol', duree: 1, action: 'survoler', cible: { role: 'button', name: 'Dans le cadre' } }];
+	s.remise_en_etat = [];
+	try {
+		const reperes = await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		const b = reperes.etapes[0].cible;
+		const pos = await page.evaluate(() => ['left', 'top'].map((k) => parseFloat(document.getElementById('kb-cursor').style[k])));
+		assert.deepEqual(pos.map(Math.round), [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)]);
+		// Le cadre garde son calque (flou, encadré, onde du clic), sans curseur dessiné, même quand le studio le réaffiche.
+		const cadre = page.frames().find((f) => f !== page.mainFrame());
+		const affichage = () => cadre.evaluate(() => getComputedStyle(document.getElementById('kb-cursor')).display);
+		assert.equal(await affichage(), 'none');
+		await cadre.evaluate(() => window.__kb.cursor(true));
+		assert.equal(await affichage(), 'none');
 	} finally {
 		await context.close();
 	}

@@ -99,15 +99,20 @@ export async function masquer(page, masques, timeout) {
 	});
 }
 
+// Le curseur dessiné de la page principale est placé à chaque pas : au-dessus d'un cadre, la page ne reçoit pas le mouvement.
+const placer = (page, p) => page.evaluate(([x, y]) => window.__kb?.pointer?.(x, y), [p.x, p.y]).catch(() => {});
+
 async function deplacer(page, from, to, fluide) {
 	if (!fluide) {
 		await page.mouse.move(to.x, to.y);
+		await placer(page, to);
 		return to;
 	}
 	const duree = moveDuration(from, to);
 	const n = Math.max(2, Math.round(duree / 16));
 	for (const p of cursorPath(from, to, n)) {
 		await page.mouse.move(p.x, p.y);
+		await placer(page, p);
 		await sleep(duree / n);
 	}
 	return to;

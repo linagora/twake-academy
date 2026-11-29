@@ -17,6 +17,10 @@ export const overlayScript = (selecteursInitiaux = []) => `(() => {
 		const cursor = document.createElement('div'); cursor.id = 'kb-cursor';
 		cursor.innerHTML = '<svg viewBox="0 0 28 28" width="28" height="28"><path d="M4 2l18 12-8 1.5L18 25l-4 1.8-4-9.4L4 22z" fill="#0a204a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
 		cursor.style.left = innerWidth / 2 + 'px'; cursor.style.top = innerHeight / 2 + 'px';
+		// Un seul curseur, celui de la page principale : au-dessus d'un cadre (Visio, Docs…), elle ne reçoit plus les
+		// mouvements et son curseur restait figé à côté de celui du cadre. Le studio le place lui-même (pointer).
+		const principal = window === window.top;
+		if (!principal) cursor.style.display = 'none';
 		layer.append(cursor);
 		addEventListener('pointermove', (e) => { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; }, true);
 		addEventListener('pointerdown', (e) => {
@@ -64,7 +68,8 @@ export const overlayScript = (selecteursInitiaux = []) => `(() => {
 			setMasks(boxes) { fixes = boxes; dessiner(); },
 			setSelectors(liste) { selecteurs = liste; dessiner(); },
 			highlight(box) { marks.replaceChildren(); if (box) { const h = document.createElement('div'); h.className = 'kb-highlight'; place(h, { x: box.x - 6, y: box.y - 6, width: box.width + 12, height: box.height + 12 }); marks.append(h); } },
-			cursor(visible) { cursor.style.display = visible ? '' : 'none'; },
+			cursor(visible) { if (principal) cursor.style.display = visible ? '' : 'none'; },
+			pointer(x, y) { cursor.style.left = x + 'px'; cursor.style.top = y + 'px'; },
 		};
 	};
 	if (document.documentElement) ready(); else document.addEventListener('DOMContentLoaded', ready, { once: true });
