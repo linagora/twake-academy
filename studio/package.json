@@ -18,7 +18,8 @@
     "enregistrement": "node bin/enregistrement.mjs",
     "voix": "node bin/voix.mjs",
     "donnees": "node bin/donnees.mjs",
-    "secrets": "node bin/secrets.mjs"
+    "secrets": "node bin/secrets.mjs",
+    "youtube-navigateur": "node bin/youtube-navigateur.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",
