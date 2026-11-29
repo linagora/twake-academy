@@ -50,6 +50,22 @@ ou, dans `opencode.json` (`--global` ou `~/.config/opencode/opencode.json` pour 
 
 OpenCode 1.x n’a pas le niveau `servers` : l’entrée va directement sous `mcp`, avec `"enabled": true`.
 
+### ChatGPT
+
+Sur ChatGPT web : **Plugins** › **+** › **Add custom MCP server**, nom « Twake Academy », **Connection** : `https://twake-academy.twake.app/mcp`, authentification **No authentication**, **I understand and want to continue**, **Create as a plugin**, puis installer le plugin et l’appeler par **@** dans une conversation. Offres Business, Enterprise et Edu ; Pro en lecture seule (nos outils déclarent `readOnlyHint`). Voir l’[aide d’OpenAI](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt).
+
+### Hermes Agent
+
+Dans `~/.hermes/config.yaml` :
+
+```yaml
+mcp_servers:
+  twake-academy:
+    url: "https://twake-academy.twake.app/mcp"
+```
+
+puis `hermes mcp test twake-academy` et une nouvelle session. Voir la [documentation de Hermes](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp).
+
 ### Claude Desktop (et claude.ai)
 
 Paramètres › Connecteurs › **Ajouter un connecteur personnalisé**, nom « Twake Academy », URL `https://twake-academy.twake.app/mcp`, sans authentification.

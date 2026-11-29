@@ -1,13 +1,13 @@
 ---
 title: Ask Twake Academy from your AI assistant
-description: Connect Twake Academy to Claude Code, OpenCode or any MCP client, and ask your questions about Twake.ai in plain language.
+description: Connect Twake Academy to Claude Code, ChatGPT, OpenCode, Hermes or any MCP client, and ask your questions about Twake.ai in plain language.
 audience: public
 sidebar:
   label: From your AI assistant
   order: 1
 ---
 
-You can also use Twake Academy from your AI assistant. Add one address to Claude Code, OpenCode, Claude Desktop or any other MCP (Model Context Protocol) client, then ask your question as you would ask a colleague. The assistant searches the site’s pages and answers with links to them.
+You can also use Twake Academy from your AI assistant. Add one address to Claude Code, ChatGPT, OpenCode, Hermes Agent, Claude Desktop or any other MCP (Model Context Protocol) client, then ask your question as you would ask a colleague. The assistant searches the site’s pages and answers with links to them.
 
 **At a glance**: server address `https://twake-academy.twake.app/mcp` · no account or token · about 1 minute
 
@@ -20,6 +20,18 @@ claude mcp add --transport http twake-academy https://twake-academy.twake.app/mc
 ```
 
 Add `--scope user` to make it available in all your projects.
+
+### ChatGPT
+
+In ChatGPT, in your browser:
+
+1. Open **Plugins**, click **+**, then **Add custom MCP server**.
+2. Name it “Twake Academy” and, under **Connection**, enter the address `https://twake-academy.twake.app/mcp`.
+3. For authentication, choose **No authentication**.
+4. Tick **I understand and want to continue**, click **Create as a plugin**, then install the plugin.
+5. In a conversation, type **@** and pick Twake Academy.
+
+According to [OpenAI’s help](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt), custom MCP servers are available on ChatGPT web for Business, Enterprise and Edu plans; the Pro plan accepts them for read-only use, which is enough here, since the server only reads.
 
 ### OpenCode
 
@@ -42,6 +54,18 @@ Or, in your `opencode.json` file:
   }
 }
 ```
+
+### Hermes Agent
+
+In Hermes’s configuration file, `~/.hermes/config.yaml`, add the server under `mcp_servers` (if that key already exists, add only the `twake-academy` entry):
+
+```yaml
+mcp_servers:
+  twake-academy:
+    url: "https://twake-academy.twake.app/mcp"
+```
+
+No header and no authentication. Check the connection with `hermes mcp test twake-academy`, then start a new session: Hermes now has the Twake Academy tools. All settings are described in the [Hermes Agent documentation](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp).
 
 ### Claude Desktop and claude.ai
 
