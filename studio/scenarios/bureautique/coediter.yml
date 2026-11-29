@@ -232,9 +232,14 @@ changements:
     defaire:
       - action: aller
         url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
+      # Une vue OnlyOffice restée blanche (réseau) est rechargée une fois.
+      - { action: attendre, secondes: 20 }
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
+        si: { css: 'body:not(:has([data-testid="onlyoffice-sharing-button"]))' }
       - action: attendre
         cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
-        delai: 60
+        delai: 90
       - { action: attendre, secondes: 6 }
       - action: cliquer
         cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
@@ -266,9 +271,14 @@ changements:
     controle:
       - action: aller
         url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
+      # Une vue OnlyOffice restée blanche (réseau) est rechargée une fois.
+      - { action: attendre, secondes: 20 }
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-bc27-7810-8a77-19dd008cb966', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/onlyoffice/01a1fdb5-ec30-7635-8a9e-ae44199ef45e' }
+        si: { css: 'body:not(:has([data-testid="onlyoffice-sharing-button"]))' }
       - action: attendre
         cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
-        delai: 60
+        delai: 90
       - { action: attendre, secondes: 6 }
       - action: cliquer
         cible: { css: '[data-testid="onlyoffice-sharing-button"]' }
