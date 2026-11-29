@@ -1,0 +1,480 @@
+// studio/bin/youtube-studio.mjs
+// Publication d'une vidéo sur la chaîne @twakeai par YouTube Studio, dans le navigateur de athena
+// (lib/youtube-navigateur.mjs) : pas de quota d'API.
+//   npm run youtube-studio -- publier <module/action> --langue fr|en [--video <id>]
+// Sans --video, cherche d'abord une vidéo de la chaîne au même titre ou au nom du fichier (liste des contenus de Studio),
+// sinon téléverse le .mp4. Aucun appel à l'API YouTube. Pose titre, description, langue, public visé, miniature et playlist du module,
+// publie les sous-titres (.vtt) dans la langue de la vidéo, puis la passe en Publique si tous les contrôles sont bons.
+// Relancée, elle complète ce qui manque sans rien dupliquer. Toujours sous le verrou du navigateur :
+//   flock -w 3600 ~/.cache/twake-academy-youtube.lock npm run youtube-studio -- publier …
+// Codes de sortie : 0 publique et complète · 2 laissée privée (ou publique incomplète) · 3 session Google expirée ·
+// 4 pas sur la chaîne Twake AI (arrêt avant toute écriture suivante) · 1 autre erreur.
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { nomLivrable, OUT_DIR } from '../lib/config.mjs';
+import { startXvfb, stopProcess } from '../lib/display.mjs';
+import { loadScenario, localiser } from '../lib/scenario.mjs';
+import { CHAINE, ouvrirYoutube, YOUTUBE } from '../lib/youtube-navigateur.mjs';
+import { attenduDe, cheminsLivrables, decisionPublier, lireReponseLecteur, normaliser, premierSousTitre, TELECHARGEMENTS, videoExistante } from '../lib/youtube-studio.mjs';
+
+const STUDIO = 'https://studio.youtube.com';
+const CAPTURES = join(OUT_DIR, 'youtube');
+// Noms des langues dans l'interface de YouTube Studio (le compte Google est en français).
+const NOMS = { fr: 'Français', en: 'Anglais' };
+
+// Sélecteurs de YouTube Studio, relevés le 2026-11-29 (interface en français). Si Studio change, c'est ici.
+const S = {
+	titre: 'ytcp-video-metadata-editor #title-textarea #textbox',
+	description: 'ytcp-video-metadata-editor #description-textarea #textbox',
+	enregistrer: 'ytcp-button#save',
+	nonEnfants: 'ytkc-made-for-kids-select tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_NOT_MFK"]',
+	ouiEnfants: 'ytkc-made-for-kids-select tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_MFK"]',
+	miniatureFichier: 'ytcp-thumbnail-uploader input#file-loader',
+	miniatureApercu: 'ytcp-thumbnail-uploader button#preview-button',
+	avance: 'ytcp-video-metadata-editor ytcp-button#toggle-button',
+	avanceZone: 'ytcp-video-metadata-editor-advanced',
+	langueVideo: 'ytcp-video-metadata-editor-advanced ytcp-form-language-input#language-input',
+	langueMetadonnees: 'ytcp-video-metadata-editor-advanced ytcp-form-language-input:not(#language-input)',
+	playlists: 'ytcp-video-metadata-playlists ytcp-dropdown-trigger',
+	playlistsDialogue: 'ytcp-playlist-dialog',
+	visibiliteTexte: 'ytcp-video-metadata-visibility #visibility-text',
+	visibiliteBouton: 'ytcp-video-metadata-visibility #select-button',
+	visibilitePopup: 'ytcp-video-visibility-edit-popup',
+	banniere: 'ytcp-banner',
+	assistant: 'ytcp-uploads-dialog',
+	fichierVideo: 'ytcp-uploads-dialog input[name="Filedata"]',
+	lienVideo: 'ytcp-uploads-dialog a[href*="youtu.be/"]',
+	erreurEnvoi: 'ytcp-uploads-dialog ytcp-error-section #error-message',
+	langueEntete: 'ytgn-video-languages-section #default-language-title',
+	editerSousTitres: 'ytgn-video-languages-section #m2-editor-button',
+	importerSousTitres: 'ytgn-video-languages-section #upload-default-language-button',
+	importDialogue: 'ytve-captions-editor-upload-dialog',
+	editeur: 'ytve-captions-editor-modal tp-yt-paper-dialog[aria-modal="true"]',
+	comptes: 'ytd-account-item-renderer',
+	pageSuivante: 'ytcp-table-footer #navigate-after',
+	nomFichier: 'ytcp-video-metadata-editor-sidepanel ytcp-video-info',
+};
+// Réponse JSON que la liste des contenus reçoit de Studio, une par page (videoId, title, channelId, status).
+const LISTE_VIDEOS = /\/youtubei\/v1\/creator\/list_creator_videos/;
+
+class Arret extends Error {
+	constructor(message, code) {
+		super(message);
+		this.code = code;
+	}
+}
+const sessionExpiree = () => new Arret('Session Google expirée : Michel doit se reconnecter (npm run youtube-navigateur -- connexion, par VNC). Arrêt.', 3);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const compact = (t) => normaliser(t).replace(/\s+/g, ' ');
+
+async function ouvrir(page, url) {
+	await page.goto(url, { waitUntil: 'domcontentloaded' });
+	await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+	if (new URL(page.url()).host === 'accounts.google.com') throw sessionExpiree();
+}
+
+/** Chaîne active dans YouTube Studio (ytcfg), null hors de Studio ou sur une page d'erreur. */
+async function chaineActive(page) {
+	if (new URL(page.url()).host !== 'studio.youtube.com') return null;
+	await page.waitForFunction(() => typeof window.ytcfg?.get === 'function', null, { timeout: 15000 }).catch(() => {});
+	return page.evaluate(() => window.ytcfg?.get?.('CHANNEL_ID') ?? null);
+}
+
+/** Garde avant chaque écriture : la page est celle de la chaîne Twake AI, sinon tout s'arrête. */
+async function garde(page) {
+	const active = await chaineActive(page);
+	if (active !== CHAINE.id) throw new Arret(`YouTube Studio n'est pas sur la chaîne ${CHAINE.nom} (chaîne active : ${active ?? 'aucune'}, page ${page.url()}). Arrêt sans rien modifier de plus.`, 4);
+}
+
+/** Ouvre YouTube Studio sur la chaîne Twake AI ; le compte ouvre par défaut la chaîne personnelle de Michel. */
+async function assurerChaine(page) {
+	await ouvrir(page, `${STUDIO}/channel/${CHAINE.id}`);
+	if (new URL(page.url()).host !== 'studio.youtube.com') throw sessionExpiree();
+	if ((await chaineActive(page)) === CHAINE.id) return;
+	// « Vous n'êtes pas autorisé » : on change de chaîne par la liste des chaînes du compte (aucune capture ici).
+	await ouvrir(page, 'https://www.youtube.com/account');
+	const item = page.locator(S.comptes).filter({ hasText: '@twakeai' });
+	if ((await item.count()) !== 1) throw new Arret('Chaîne @twakeai introuvable dans la liste des chaînes du compte Google. Arrêt.', 4);
+	await item.click();
+	await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+	await ouvrir(page, `${STUDIO}/channel/${CHAINE.id}`);
+	await garde(page);
+	console.log(`Chaîne ${CHAINE.nom} sélectionnée`);
+}
+
+/** Ce que le lecteur sait de la vidéo (page de lecture lue avec la session de la chaîne, sans l'afficher). */
+async function lecteur(context, videoId) {
+	const res = await context.request.get(`https://www.youtube.com/watch?v=${videoId}&hl=fr`);
+	const info = lireReponseLecteur(await res.text());
+	if (!info) throw new Error(`Page de lecture de ${videoId} sans réponse du lecteur (HTTP ${res.status()})`);
+	if (info.chaine && info.chaine !== CHAINE.id) throw new Arret(`La vidéo ${videoId} appartient à la chaîne ${info.chaine}, pas à ${CHAINE.nom}. Arrêt.`, 4);
+	return info;
+}
+const sousTitresPublies = (info, langue) => info.pistes.some((p) => p.langue === langue && !p.auto);
+
+/**
+ * Vidéos de la chaîne, lues dans la liste des contenus de YouTube Studio (brouillons compris), page après page, dans les
+ * réponses que la page reçoit : la ligne d'un brouillon n'a pas de lien vers sa vidéo.
+ */
+async function videosDeLaChaine(page) {
+	const lots = [];
+	const ecoute = (res) => {
+		if (LISTE_VIDEOS.test(res.url())) lots.push(res.json().catch(() => null));
+	};
+	page.on('response', ecoute);
+	try {
+		await ouvrir(page, `${STUDIO}/channel/${CHAINE.id}/videos/upload`);
+		await garde(page);
+		for (let i = 0; i < 100; i++) {
+			await page.locator('ytcp-video-row').first().waitFor({ timeout: 30000 }).catch(() => {});
+			const suivante = page.locator(S.pageSuivante);
+			if (!(await suivante.count()) || (await suivante.getAttribute('aria-disabled')) === 'true') break;
+			await suivante.click();
+			await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+			await page.waitForTimeout(1500);
+		}
+	} finally {
+		page.off('response', ecoute);
+	}
+	const reponses = (await Promise.all(lots)).filter(Boolean);
+	const parId = new Map();
+	for (const v of reponses.flatMap((r) => r.videos ?? [])) parId.set(v.videoId, { id: v.videoId, titre: v.title ?? '', chaine: v.channelId, televersement: v.status ?? '' });
+	const total = Math.max(0, ...reponses.map((r) => Number(r.videosTotalSize?.size ?? 0)));
+	// Liste incomplète : on ne peut pas affirmer que la vidéo n'est pas déjà là, donc pas de téléversement.
+	if (!reponses.length || parId.size < total) throw new Error(`Liste des vidéos de la chaîne incomplète (${parId.size} lues sur ${total || '?'}) : précisez --video <id>`);
+	return [...parId.values()].filter((v) => v.chaine === CHAINE.id);
+}
+
+/** Téléverse le .mp4 ; attend que la vidéo soit lisible (envoi terminé), puis la laisse en brouillon privé. */
+async function televerser(page, context, mp4) {
+	await ouvrir(page, `${STUDIO}/channel/${CHAINE.id}/videos/upload?d=ud`);
+	await garde(page);
+	await page.locator(S.fichierVideo).setInputFiles(mp4);
+	const lien = await page.waitForFunction(
+		(s) => [...document.querySelectorAll(s)].map((a) => /youtu\.be\/([\w-]{11})/.exec(a.href)?.[1]).find(Boolean),
+		S.lienVideo,
+		{ timeout: 180000 },
+	);
+	const videoId = await lien.jsonValue();
+	console.log(`Téléversement en cours : ${videoId}`);
+	for (const debut = Date.now(); ; await sleep(15000)) {
+		const erreur = await page.locator(S.erreurEnvoi).innerText({ timeout: 1000 }).catch(() => '');
+		if (erreur.trim()) throw new Error(`Téléversement refusé par YouTube : ${erreur.trim()}`);
+		// Pendant l'envoi, la page de lecture n'a parfois pas encore de réponse du lecteur : on attend.
+		const info = await lecteur(context, videoId).catch((e) => {
+			if (e instanceof Arret) throw e;
+			return null;
+		});
+		if (info?.lisible) break;
+		if (Date.now() - debut > 45 * 60_000) throw new Error(`Vidéo ${videoId} toujours pas lisible après 45 minutes`);
+	}
+	console.log('Téléversement : terminé');
+	// L'envoi est fini : quitter l'assistant laisse la vidéo en brouillon privé, complétée ensuite comme les autres.
+	page.once('dialog', (d) => d.accept().catch(() => {}));
+	return videoId;
+}
+
+async function ouvrirDetails(page, videoId) {
+	await ouvrir(page, `${STUDIO}/video/${videoId}/edit`);
+	await garde(page);
+	await page.locator(S.titre).waitFor({ state: 'visible', timeout: 60000 });
+	await page.waitForTimeout(1500);
+	if ((await page.locator(S.avanceZone).count()) === 0 || !(await page.locator(S.avanceZone).isVisible())) {
+		await page.locator(S.avance).click();
+		await page.locator(S.langueVideo).waitFor({ state: 'visible', timeout: 15000 });
+	}
+}
+
+/** Langue d'un sélecteur (code de YouTube : fr, en), telle qu'avant ; avec `voulue`, la choisit si besoin. */
+async function langue(page, selecteur, voulue = null) {
+	const champ = page.locator(selecteur);
+	await champ.scrollIntoViewIfNeeded();
+	await champ.locator('ytcp-dropdown-trigger').click();
+	const choisie = page.locator('tp-yt-paper-item[aria-selected="true"]:visible').first();
+	await page.locator('tp-yt-paper-item[test-id]:visible').first().waitFor({ timeout: 15000 });
+	const actuelle = (await choisie.count()) ? await choisie.getAttribute('test-id') : null;
+	if (voulue && actuelle !== voulue) {
+		await garde(page);
+		await page.locator(`tp-yt-paper-item[test-id="${voulue}"]:visible`).click();
+		await page.waitForTimeout(400);
+		return actuelle;
+	}
+	await page.keyboard.press('Escape');
+	await page.waitForTimeout(400);
+	return actuelle;
+}
+
+/** Playlists cochées ; avec `voulue`, la coche si elle n'y est pas. `existe` : la playlist voulue est sur la chaîne. */
+async function playlists(page, voulue = null) {
+	await page.locator(S.playlists).scrollIntoViewIfNeeded();
+	await page.locator(S.playlists).click();
+	const d = page.locator(S.playlistsDialogue);
+	await d.locator('ytcp-ve').first().waitFor({ state: 'visible', timeout: 15000 });
+	const lignes = await d.evaluate((el) =>
+		[...el.querySelectorAll('ytcp-ve')].map((v) => ({ titre: v.querySelector('.label-text')?.innerText.trim(), cochee: v.querySelector('#checkbox')?.getAttribute('aria-checked') === 'true' })).filter((l) => l.titre),
+	);
+	const cochees = lignes.filter((l) => l.cochee).map((l) => l.titre);
+	const existe = voulue ? lignes.some((l) => l.titre === voulue) : true;
+	let cochee = false;
+	if (voulue && existe && !cochees.includes(voulue)) {
+		await garde(page);
+		const ligne = d.locator('ytcp-ve').filter({ has: page.getByText(voulue, { exact: true }) });
+		// Le clic sur la case elle-même est intercepté par son conteneur : on clique le composant entier.
+		await ligne.locator('ytcp-checkbox-lit').click();
+		await ligne.locator('#checkbox[aria-checked="true"]').waitFor({ timeout: 10000 });
+		cochee = true;
+	}
+	await d.locator('.done-button').click();
+	await d.locator('ytcp-ve').first().waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
+	return { cochees: cochee ? [...cochees, voulue] : cochees, existe, cochee };
+}
+
+/** État de la page Détails (après ouvrirDetails). */
+async function lireDetails(page) {
+	const etat = await page.evaluate((S) => {
+		const q = (s) => document.querySelector(s);
+		const apercu = q(S.miniatureApercu);
+		const coche = (s) => q(s)?.getAttribute('aria-checked') === 'true';
+		const banniere = [...document.querySelectorAll(S.banniere)].map((b) => b.innerText).join(' ');
+		return {
+			titre: q(S.titre)?.innerText ?? '',
+			description: q(S.description)?.innerText ?? '',
+			enfants: coche(S.nonEnfants) ? false : coche(S.ouiEnfants) ? true : null,
+			miniature: !!apercu && apercu.getBoundingClientRect().width > 0,
+			brouillon: /brouillon|draft/i.test(banniere),
+			visibiliteTexte: q(S.visibiliteTexte)?.innerText.trim() ?? null,
+		};
+	}, S);
+	const visibilites = { Publique: 'publique', Public: 'publique', Privée: 'privee', Private: 'privee', 'Non répertoriée': 'non-repertoriee', Unlisted: 'non-repertoriee' };
+	etat.visibilite = etat.brouillon ? 'brouillon' : (visibilites[etat.visibiliteTexte] ?? etat.visibiliteTexte);
+	return etat;
+}
+
+async function remplir(page, selecteur, texte, nom) {
+	await garde(page);
+	const champ = page.locator(selecteur);
+	await champ.fill(texte);
+	await page.waitForTimeout(500);
+	if (normaliser(await champ.innerText()) !== normaliser(texte)) throw new Error(`${nom} : le texte relu dans YouTube Studio diffère du texte voulu (rien n'est enregistré)`);
+}
+
+async function enregistrer(page) {
+	const bouton = page.locator(S.enregistrer);
+	if ((await bouton.getAttribute('aria-disabled')) === 'true') return false;
+	await garde(page);
+	await bouton.click();
+	await page.waitForFunction((s) => document.querySelector(s)?.getAttribute('aria-disabled') === 'true', S.enregistrer, { timeout: 180000 });
+	await page.waitForTimeout(1500);
+	return true;
+}
+
+/** Titre, description, public visé, miniature, langues et playlist, en un seul enregistrement. */
+async function completerDetails(page, videoId, attendu, fichiers) {
+	await ouvrirDetails(page, videoId);
+	const d = await lireDetails(page);
+	const info = await page.locator(S.nomFichier).innerText().catch(() => '');
+	const fichier = /(?:Nom du fichier|Filename)\s*\n\s*(\S+)/.exec(info)?.[1];
+	if (fichier && fichier !== attendu.fichier) console.log(`Attention : le fichier de cette vidéo est ${fichier}, pas ${attendu.fichier}`);
+	const faits = [];
+	if (normaliser(d.titre) !== normaliser(attendu.titre)) {
+		await remplir(page, S.titre, attendu.titre, 'Titre');
+		faits.push('titre');
+	}
+	if (normaliser(d.description) !== normaliser(attendu.description)) {
+		await remplir(page, S.description, attendu.description, 'Description');
+		faits.push('description');
+	}
+	if (d.enfants !== false) {
+		await garde(page);
+		await page.locator(S.nonEnfants).click();
+		faits.push('public visé');
+	}
+	if (!d.miniature) {
+		await garde(page);
+		await page.locator(S.miniatureFichier).setInputFiles(fichiers.png);
+		await page.waitForFunction((s) => (document.querySelector(s)?.getBoundingClientRect().width ?? 0) > 0, S.miniatureApercu, { timeout: 60000 });
+		faits.push('miniature');
+	}
+	if ((await langue(page, S.langueVideo, attendu.langue)) !== attendu.langue) faits.push('langue de la vidéo');
+	if ((await langue(page, S.langueMetadonnees, attendu.langue)) !== attendu.langue) faits.push('langue du titre et de la description');
+	const p = await playlists(page, attendu.playlist);
+	if (!p.existe) console.log(`Playlist « ${attendu.playlist} » absente de la chaîne : à créer dans YouTube Studio (la commande ne la crée pas)`);
+	if (p.cochee) faits.push(`playlist « ${attendu.playlist} »`);
+	if (faits.length) {
+		await enregistrer(page);
+		console.log(`Détails enregistrés : ${faits.join(', ')}`);
+	} else console.log('Détails : déjà à jour');
+}
+
+/** Publie le brouillon de sous-titres ouvert dans l'éditeur s'il vient de ce fichier ; sinon referme l'éditeur. */
+async function publierBrouillonSousTitres(page, langueVideo, premier) {
+	await garde(page);
+	await page.locator(S.editerSousTitres).click();
+	const editeur = page.locator(S.editeur);
+	if (!(await editeur.waitFor({ state: 'visible', timeout: 30000 }).then(() => true, () => false))) {
+		// Pas d'éditeur (aucune piste ?) : on referme ce qui s'est ouvert, l'import suit.
+		await page.keyboard.press('Escape');
+		return false;
+	}
+	await page.waitForTimeout(2500);
+	const { entete, texte } = await editeur.evaluate((d) => ({ entete: d.innerText.split('\n')[0].trim(), texte: d.querySelector('textarea')?.value ?? null }));
+	if (entete === NOMS[langueVideo] && texte !== null && compact(texte) === compact(premier)) {
+		await garde(page);
+		await editeur.locator('#publish-button').click();
+		await editeur.waitFor({ state: 'hidden', timeout: 60000 });
+		return true;
+	}
+	const fermer = editeur.locator('#close-button');
+	if (await fermer.isVisible().catch(() => false)) await fermer.click();
+	else await page.keyboard.press('Escape');
+	await editeur.waitFor({ state: 'hidden', timeout: 15000 });
+	return false;
+}
+
+/** Sous-titres dans la langue de la vidéo : import du .vtt (avec synchronisation) puis publication de la piste. */
+async function poserSousTitres(page, context, videoId, langueVideo, vtt) {
+	await ouvrir(page, `${STUDIO}/video/${videoId}/translations`);
+	await garde(page);
+	const entete = await page.locator(S.langueEntete).innerText({ timeout: 30000 });
+	if (!entete.includes(NOMS[langueVideo])) throw new Error(`Page Langues : « ${entete.trim()} », alors que la vidéo doit être en ${NOMS[langueVideo]}`);
+	const premier = premierSousTitre(await readFile(vtt, 'utf8'));
+	if (!premier) throw new Error(`${vtt} : aucun sous-titre`);
+	// Une piste déjà importée mais restée en brouillon (essai interrompu) est publiée sans être importée de nouveau.
+	if (!(await publierBrouillonSousTitres(page, langueVideo, premier))) {
+		await garde(page);
+		await page.locator(S.importerSousTitres).click();
+		const dialogue = page.locator(S.importDialogue);
+		const avecTemps = dialogue.locator('tp-yt-paper-radio-button').first();
+		await avecTemps.waitFor({ state: 'visible', timeout: 15000 });
+		if (!/synchronisation|timing/i.test(await avecTemps.innerText())) throw new Error(`Import des sous-titres : choix inattendu « ${await avecTemps.innerText()} »`);
+		await avecTemps.click();
+		const [selecteur] = await Promise.all([page.waitForEvent('filechooser', { timeout: 15000 }), dialogue.locator('#confirm-button').click()]);
+		await selecteur.setFiles(vtt);
+		await page.waitForTimeout(5000);
+		if (!(await publierBrouillonSousTitres(page, langueVideo, premier))) throw new Error('Sous-titres importés, mais introuvables dans l’éditeur de YouTube Studio');
+	}
+	for (let i = 0; i < 12; i++) {
+		if (sousTitresPublies(await lecteur(context, videoId), langueVideo)) return console.log(`Sous-titres : publiés (${NOMS[langueVideo]})`);
+		await sleep(5000);
+	}
+	throw new Error('Sous-titres publiés dans Studio, mais absents du lecteur après une minute');
+}
+
+/** État complet, relu après les modifications, pour la décision de publier. */
+async function lireEtat(page, context, videoId) {
+	await ouvrirDetails(page, videoId);
+	const d = await lireDetails(page);
+	const langueVideo = await langue(page, S.langueVideo);
+	const langueMetadonnees = await langue(page, S.langueMetadonnees);
+	const { cochees } = await playlists(page);
+	const l = await lecteur(context, videoId);
+	return { ...d, langue: langueVideo, langueMetadonnees, playlists: cochees, lisible: l.lisible, sousTitres: l.pistes.filter((p) => !p.auto).map((p) => p.langue) };
+}
+
+/** Passe la vidéo en Publique : par l'assistant pour un brouillon, par le menu Visibilité sinon. */
+async function rendrePublique(page, videoId, brouillon) {
+	await garde(page);
+	if (brouillon) {
+		await page.locator(`${S.banniere} ytcp-button`).filter({ hasText: /brouillon|draft/i }).first().click();
+		const assistant = page.locator(S.assistant);
+		await assistant.locator('#step-badge-3').click();
+		await assistant.locator('tp-yt-paper-radio-button[name="PUBLIC"]').click();
+		await garde(page);
+		await assistant.locator('#done-button').click();
+	} else {
+		await page.locator(S.visibiliteBouton).click();
+		const popup = page.locator(S.visibilitePopup);
+		await popup.locator('tp-yt-paper-radio-button[name="PUBLIC"]').click();
+		await popup.locator('#save-button').click();
+		await enregistrer(page);
+	}
+	// L'assistant reste ouvert derrière la fenêtre « Vidéo mise en ligne » : la publication se constate de l'extérieur
+	// (oEmbed ne répond que pour une vidéo publique ou non répertoriée), puis la page rouverte ferme ces fenêtres.
+	if (!(await oembed(videoId))) throw new Error(`Vidéo ${videoId} : publication demandée, mais oEmbed ne répond pas 200 après deux minutes`);
+	await ouvrirDetails(page, videoId);
+}
+
+async function oembed(videoId) {
+	for (let i = 0; i < 24; i++) {
+		const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+		if (res.ok) return true;
+		await sleep(5000);
+	}
+	return false;
+}
+
+async function publier(id, langueVideo, videoId) {
+	const scenario = localiser(await loadScenario(id), langueVideo);
+	const attendu = attenduDe(scenario, langueVideo);
+	const fichiers = cheminsLivrables(id, langueVideo, existsSync);
+	const nom = nomLivrable(id, langueVideo);
+	if (!fichiers.vtt || !fichiers.png) throw new Error(`${nom}.vtt ou ${nom}.png introuvable (out/${id}/${langueVideo}/ ou ${join(TELECHARGEMENTS, id.split('/')[0])}/)`);
+	if (!videoId && !fichiers.mp4) console.log(`${nom}.mp4 introuvable : seule une vidéo déjà sur la chaîne pourra être complétée`);
+	await mkdir(CAPTURES, { recursive: true });
+	const xvfb = await startXvfb({ display: YOUTUBE.display }).catch((error) => {
+		if (/déjà utilisé/.test(error.message)) throw new Error(`L'écran ${YOUTUBE.display} du navigateur YouTube est déjà utilisé : une commande à la fois, sous flock -w 3600 ${YOUTUBE.verrou}`);
+		throw error;
+	});
+	const { context, page } = await ouvrirYoutube();
+	try {
+		await assurerChaine(page);
+		if (!videoId) {
+			const videos = await videosDeLaChaine(page);
+			const existante = videoExistante(videos, attendu);
+			console.log(`Vidéos de la chaîne lues dans Studio : ${videos.length}`);
+			if (existante) {
+				videoId = existante.id;
+				console.log(`Vidéo déjà sur la chaîne : ${videoId} (« ${existante.titre} »)`);
+			} else if (!fichiers.mp4) throw new Error(`Aucune vidéo de la chaîne ne correspond, et ${nom}.mp4 est introuvable`);
+			else videoId = await televerser(page, context, fichiers.mp4);
+		}
+		await lecteur(context, videoId); // vérifie que la vidéo est bien sur la chaîne Twake AI
+		await completerDetails(page, videoId, attendu, fichiers);
+		if (!sousTitresPublies(await lecteur(context, videoId), langueVideo)) await poserSousTitres(page, context, videoId, langueVideo, fichiers.vtt);
+		else console.log('Sous-titres : déjà publiés');
+		let etat = await lireEtat(page, context, videoId);
+		const decision = decisionPublier(etat, attendu);
+		if (decision.publier) {
+			await rendrePublique(page, videoId, etat.brouillon);
+			etat = await lireEtat(page, context, videoId);
+		}
+		const publique = etat.visibilite === 'publique';
+		const restants = decisionPublier(etat, attendu).manques;
+		await rm(join(CAPTURES, `${videoId}-erreur.png`), { force: true });
+		if (publique && !restants.length) {
+			if (!(await oembed(videoId))) throw new Error(`Vidéo ${videoId} publique dans Studio, mais oEmbed ne répond pas 200 après deux minutes`);
+			console.log(decision.deja ? 'Visibilité : déjà publique' : 'Visibilité : publique');
+			console.log(`youtube: ${videoId}`);
+			return 0;
+		}
+		if (publique) console.log(`Vidéo ${videoId} publique, mais il manque encore : ${restants.join(', ')}`);
+		else console.log(`Vidéo ${videoId} laissée ${etat.visibilite === 'brouillon' ? 'en brouillon privé' : etat.visibilite} : ${restants.length ? `il manque ${restants.join(', ')}` : 'tout est posé, mais la publication n’a pas abouti'}`);
+		return 2;
+	} catch (error) {
+		// Capture d'erreur seulement sur la chaîne Twake AI (jamais de la chaîne personnelle), dans out/youtube/.
+		if ((await chaineActive(page).catch(() => null)) === CHAINE.id) {
+			const capture = join(CAPTURES, `${videoId ?? 'televersement'}-erreur.png`);
+			await page.screenshot({ path: capture }).catch(() => {});
+			console.error(`Capture : ${capture} (à supprimer une fois lue)`);
+		}
+		throw error;
+	} finally {
+		await context.close().catch(() => {});
+		await stopProcess(xvfb);
+	}
+}
+
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string' }, video: { type: 'string' } } });
+try {
+	if (positionals[0] !== 'publier' || !positionals[1] || !['fr', 'en'].includes(values.langue)) {
+		console.error('Commande : publier <module/action> --langue fr|en [--video <id>]');
+		process.exit(1);
+	}
+	if (values.video && !/^[\w-]{11}$/.test(values.video)) throw new Error(`--video ${values.video} : identifiant YouTube attendu (11 caractères)`);
+	process.exit(await publier(positionals[1], values.langue, values.video));
+} catch (error) {
+	console.error(error.message);
+	process.exit(error.code ?? 1);
+}

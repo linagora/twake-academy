@@ -19,7 +19,8 @@
     "voix": "node bin/voix.mjs",
     "donnees": "node bin/donnees.mjs",
     "secrets": "node bin/secrets.mjs",
-    "youtube-navigateur": "node bin/youtube-navigateur.mjs"
+    "youtube-navigateur": "node bin/youtube-navigateur.mjs",
+    "youtube-studio": "node bin/youtube-studio.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",
