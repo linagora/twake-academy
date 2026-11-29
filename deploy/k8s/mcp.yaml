@@ -1,0 +1,83 @@
+# Serveur MCP : recherche dans le contenu public, lecture seule, sans authentification,
+# sur https://twake-academy.twake.app/mcp (Streamable HTTP, sans état). Voir mcp/README.md.
+# Image construite avec le site public (deploy/Dockerfile, cible mcp) : l'index suit chaque mise en ligne.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: twake-academy-mcp
+  labels: { app.kubernetes.io/name: twake-academy-mcp }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: twake-academy-mcp }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: twake-academy-mcp }
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{ name: twake-academy-registry }]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: mcp
+          # Remplacée par scripts/deploy-k8s.sh (registre Harbor, tag = commit).
+          image: twake-academy-mcp
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            # Hôtes acceptés (protection contre le DNS rebinding) ; les sondes passent par /_sante.
+            - { name: MCP_HOTES, value: twake-academy.twake.app }
+            - { name: MCP_THREADS, value: "1" }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          # Le port s'ouvre une fois l'index et le modèle chargés (quelques secondes).
+          startupProbe:
+            httpGet: { path: /_sante, port: http }
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /_sante, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /_sante, port: http }
+            periodSeconds: 30
+          # Mesuré en local : 680 Mo au repos (modèle ONNX et tokenizer de 250 000 mots), 700 Mo après 200 requêtes.
+          resources:
+            requests: { cpu: 50m, memory: 768Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: twake-academy-mcp
+spec:
+  selector: { app.kubernetes.io/name: twake-academy-mcp }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+# Route /mcp sur l'hôte public, à côté de l'Ingress du site (le chemin le plus long l'emporte).
+# Sans annotation cert-manager : le certificat appartient à l'Ingress twake-academy-public, on réutilise son secret.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: twake-academy-mcp
+spec:
+  ingressClassName: twake-automatic
+  tls:
+    - hosts: [twake-academy.twake.app]
+      secretName: twake-academy-public-tls
+  rules:
+    - host: twake-academy.twake.app
+      http:
+        paths:
+          - path: /mcp
+            pathType: Prefix
+            backend:
+              service: { name: twake-academy-mcp, port: { name: http } }

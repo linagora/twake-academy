@@ -1,0 +1,36 @@
+// Questions d'essai (langage naturel, reformulations, français et anglais) et page attendue parmi les
+// trois premiers résultats : scripts/essai.mjs (bout en bout) et réglage de la fusion.
+
+export const QUESTIONS = [
+	{ question: 'envoyer un gros fichier à un client', attendu: '/fr/(faq|modules/drive/lien-securise)/' },
+	{ question: 'mon collègue peut-il lire mes mails pendant mes congés', attendu: '/fr/modules/mail/delegation/' },
+	{ question: 'j’ai effacé un document sans faire exprès, comment le retrouver ?', attendu: '/fr/(faq|modules/drive/corbeille)/' },
+	{ question: 'prévenir automatiquement les gens qui m’écrivent que je suis en vacances', attendu: '/fr/modules/mail/message-absence/' },
+	{ question: 'travailler à plusieurs en même temps sur un tableur', attendu: '/fr/modules/bureautique/coediter/' },
+	{ question: 'remplacer Microsoft 365 : qu’est-ce qui manque encore ?', attendu: '/fr/(pourquoi-twake/couverture-m365|faq)/' },
+	{ question: 'JMAP', langue: 'fr', attendu: '/fr/(technologie/jmap|modules/mail)/' },
+	{ question: 'réserver une salle de réunion', attendu: '/fr/modules/agenda/reserver-salle/' },
+	{ question: 'plusieurs signatures dans mes e-mails', attendu: '/fr/modules/mail/signatures/' },
+	{ question: 'ranger automatiquement les messages qui arrivent', attendu: '/fr/modules/mail/regles-tri/' },
+	{ question: 'importer un fichier vcf', attendu: '/fr/modules/contacts/importer-contacts/' },
+	{ question: 'créer une colonne avec une liste de choix dans un tableau', attendu: '/fr/modules/grist/colonne-a-choix/' },
+	{ question: 'les conversations du chat sont-elles chiffrées ?', attendu: '/fr/(faq|modules/chat/creer-un-salon|securite/chiffrement)/' },
+	{ question: 'can someone from another company join our project space?', attendu: '/en/(modules/space/inviter-un-partenaire|faq)/' },
+	{ question: 'is our data hosted in France?', attendu: '/en/(securite/hebergement|faq)/' },
+	{ question: 'get written minutes of a video call automatically', attendu: '/en/(modules/visio/compte-rendu-ia|faq)/' },
+	{ question: 'let an AI assistant like Claude act on my mailbox and calendar', attendu: '/en/(modules/mcp|faq)/' },
+	{ question: 'see my company calendar in Outlook', attendu: '/en/(modules/agenda/partager-agenda|faq)/' },
+	{ question: 'share a folder so a partner can drop files in it', module: 'drive', attendu: '/en/modules/drive/partager-dossier/' },
+	{ question: 'blur what is behind me during a video meeting', attendu: '/en/modules/visio/arriere-plan/' },
+	{ question: 'go back to an older version of a file', attendu: '/en/(modules/drive/versions|faq)/' },
+	{ question: 'how do I run a poll for my team?', attendu: '/en/modules/space/publier-annonce-sondage/' },
+	{ question: 'what do we need to install Twake.ai on our own servers?', attendu: '/en/(deployer/prerequis|faq)/' },
+	{ question: 'how long does moving from Exchange take?', attendu: '/en/(deployer/methodologie-migration|faq)/' },
+	// Termes exacts : noms de logiciels, normes.
+	{ question: 'S/MIME', langue: 'fr', attendu: '/fr/modules/signature/' },
+	{ question: 'Keycloak', langue: 'en', attendu: '/en/technologie/(api|twake-iam)/' },
+	{ question: 'Linphone', attendu: '/(fr|en)/modules/softphone/' },
+	{ question: 'OpenPGP', langue: 'en', attendu: '/en/securite/chiffrement/' },
+	{ question: 'Twake Migrator', langue: 'fr', attendu: '/fr/(deployer/outillage-migration|faq)/' },
+	{ question: 'RFC 8621', langue: 'en', attendu: '/en/(technologie/jmap|technologie/api|modules/mail)/' },
+];

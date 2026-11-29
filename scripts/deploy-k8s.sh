@@ -2,10 +2,11 @@
 # Publie Twake Academy sur le cluster Kubernetes (namespace twake-academy, Scaleway) :
 #   version publique → https://twake-academy.twake.app
 #   version interne  → https://twake-academy-interne.twake.app (oauth2-proxy + Twake IAM)
+#   serveur MCP      → https://twake-academy.twake.app/mcp (recherche dans le contenu public, voir mcp/README.md)
 #
 #   scripts/deploy-k8s.sh secrets   pose l'accès OpenBao du cluster et la clé du cookie oauth2-proxy
 #   scripts/deploy-k8s.sh comptes [--reinitialiser <id>…]  crée ou réinitialise les comptes clients (OpenBao), puis recharge le cluster
-#   scripts/deploy-k8s.sh           construit les deux images (test de fuite compris), les pousse
+#   scripts/deploy-k8s.sh           construit les trois images (tests de fuite compris), les pousse
 #                                   dans Harbor, puis applique deploy/k8s
 #
 # Les secrets vivent dans OpenBao (https://obao.linagora.com, namespace twakeacademy/demos, moteur secret/) :
@@ -149,15 +150,24 @@ publier() {
 			-t "$REGISTRY/twake-academy-$audience:$tag" .
 		docker_ push "$REGISTRY/twake-academy-$audience:$tag"
 	done
+	# Serveur MCP : mêmes arguments que l'image publique, dont il réutilise le build (cache) ; son index est
+	# tiré de ce build public et ne sort pas si le test de fuite de l'index (check-index) échoue.
+	docker_ build -f deploy/Dockerfile --target mcp \
+		--build-arg KB_AUDIENCE=public \
+		--build-arg PUBLIC_SITE_URL="$PUBLIC_SITE_URL" \
+		--build-arg INTERNAL_SITE_URL="$INTERNAL_SITE_URL" \
+		-t "$REGISTRY/twake-academy-mcp:$tag" .
+	docker_ push "$REGISTRY/twake-academy-mcp:$tag"
 
 	# deploy/k8s avec les images de ce commit (kustomize refuse un calque hors du dépôt), rendu une fois.
 	manifestes="$("$KUBECTL" kustomize deploy/k8s \
-		| sed -E "s#^( +(- )?image: )twake-academy-(public|interne)\$#\\1$REGISTRY/twake-academy-\\3:$tag#")"
+		| sed -E "s#^( +(- )?image: )twake-academy-(public|interne|mcp)\$#\\1$REGISTRY/twake-academy-\\3:$tag#")"
 	# Phase 1, sans oauth2-proxy : la garde nginx de l'image interne doit être en place avant que la nouvelle
 	# page de connexion laisse entrer des clients.
 	"$KUBECTL" apply -l 'app.kubernetes.io/name!=twake-academy-oauth2-proxy' -f - <<<"$manifestes"
 	k rollout status deployment/twake-academy-public --timeout=300s
 	k rollout status deployment/twake-academy-interne --timeout=300s
+	k rollout status deployment/twake-academy-mcp --timeout=300s
 	# Phase 2 : l'ensemble, oauth2-proxy compris.
 	"$KUBECTL" apply -f - <<<"$manifestes"
 	# oauth2-proxy attend son client OIDC (twake-academy/oauth2 dans OpenBao).
@@ -167,14 +177,14 @@ publier() {
 	else
 		echo "Version interne en attente : client OIDC absent de twake-academy/oauth2 (OpenBao)." >&2
 	fi
-	# Les images sont dans Harbor : seules les deux dernières de chaque dépôt restent sur la machine (142 images
+	# Les images sont dans Harbor : seules les deux dernières de chaque dépôt (public, interne, mcp) restent sur la machine (142 images
 	# accumulées avaient rempli le disque d'athena le 2026-11-28). docker images liste les plus récentes d'abord.
 	for depot in $(docker_ images --format '{{.Repository}}' | grep -F "$REGISTRY/twake-academy-" | sort -u); do
 		docker_ images --format '{{.Repository}}:{{.Tag}}' "$depot" | tail -n +3 | while read -r image; do
 			docker_ rmi "$image" >/dev/null || true
 		done
 	done
-	echo "Publié : $PUBLIC_SITE_URL et $INTERNAL_SITE_URL ($tag)"
+	echo "Publié : $PUBLIC_SITE_URL, $INTERNAL_SITE_URL et $PUBLIC_SITE_URL/mcp ($tag)"
 }
 
 case "${1:-publier}" in

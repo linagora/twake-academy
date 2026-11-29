@@ -9,6 +9,8 @@ deploy/interne.env
 deploy/public.env
 studio/node_modules/
 studio/out/
+# Serveur MCP : poids du modèle d'embeddings (téléchargés par npm --prefix mcp run modele).
+mcp/modeles/
 # Fichiers de travail de Michel (présentations .pptx avec coordonnées) : jamais versionnés.
 temp/
 
