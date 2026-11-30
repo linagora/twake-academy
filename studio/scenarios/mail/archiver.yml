@@ -6,10 +6,12 @@
 # dans son dossier de démo par un Email/set limité à ce seul message (identifiant ci-dessous), qui ne garde que ce dossier ;
 # le contrôle (lecture seule) vérifie qu'il est dans son dossier de démo, et dans aucun autre.
 # Identifiants JMAP du compte de démo (relevés le 2026-11-29 par Mailbox/get et Email/query) : message « Lettre interne
-# de novembre » 7ccbb330-eb0e-11f1-a70a-f5e8fa8dded7 (dossier « Démo Academy » 7b185de0-…), « November newsletter »
+# de novembre » b782c670-ecdb-11f1-a70a-f5e8fa8dded7 (dossier « Démo Academy » 7b185de0-…), « November newsletter »
 # 89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7 (dossier « Academy demo » 88642510-…), dossier Archives 55c62dd0-e558-11f1-a445-
 # 11ee1751d722 (vide avant la prise). Ils ne sont pas réécrits pour un autre compte (adapterAuCompte ne réécrit ni les clés
 # d'un objet ni les identifiants de messages) : les recopier si les données de démo sont importées de nouveau.
+# « Lettre interne de novembre » réimporté le 2026-11-30 (même contenu, même date, lu) après sa perte dans une prise de
+# mail/dossiers : nouvel identifiant ci-dessus (l'ancien, 7ccbb330-…, n'existe plus).
 # Aucun envoi (garde_envoi). Les autres dossiers (sauf Archives), les boîtes d'équipe et les libellés sont retirés.
 id: mail/archiver
 url:
@@ -112,7 +114,7 @@ changements:
         langues: [fr]
         using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
         appels:
-          - [Email/set, { accountId: $compte, update: { 7ccbb330-eb0e-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true } } } }]
+          - [Email/set, { accountId: $compte, update: { b782c670-ecdb-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true } } } }]
       - action: jmap
         langues: [en]
         using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
@@ -126,7 +128,7 @@ changements:
         langues: [fr]
         using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
         appels:
-          - [Email/get, { accountId: $compte, ids: [7ccbb330-eb0e-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds] }]
+          - [Email/get, { accountId: $compte, ids: [b782c670-ecdb-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds] }]
           - - Email/query
             - accountId: $compte
               filter:
