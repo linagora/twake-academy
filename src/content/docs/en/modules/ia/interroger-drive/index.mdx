@@ -1,0 +1,57 @@
+---
+title: Ask questions about your Drive files
+description: Ask Twake AI a question and get an answer drawn from your documents, with its sources, then find the conversation again.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Interroger les fichiers de son Drive", en: "Ask questions about your Drive files" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: **New chat** › **Ask your Drive** › the answer’s sources; magnifying glass › **Search in your conversations** · about 2 minutes.
+
+## Ask a question about your documents
+
+<Steps>
+
+1. In Twake AI, click **New chat**. The **Drive** chip, in the input area, shows that answers are based on all the files in your Drive.
+
+   ![The Twake AI home page, with the Drive chip framed in the Ask your Drive input area](./01-drive.png "The Drive chip")
+
+2. Type your question in **Ask your Drive**, for example “What decision was made at the Horizon project steering committee?”, then press Enter.
+
+   ![The Ask your Drive area, framed, with the question about the Horizon project steering committee](./02-question.png "Ask the question")
+
+3. Twake AI answers from your documents. Below the answer, a button shows how many documents were used, for example **3 sources**.
+
+   ![The Twake AI answer, drawn from the demo minutes, with the 3 sources button framed](./03-reponse.png "The answer and its sources")
+
+4. Click this button: the list of documents used is displayed, each one with its folder in the Drive.
+
+   ![The list of sources below the answer, framed: the demo steering committee minutes and meeting notes, with their folder](./04-sources.png "The source documents")
+
+</Steps>
+
+## Find a conversation again
+
+<Steps>
+
+1. Your conversations stay in **Recent**, on the left. To find an older one, click the magnifying glass at the top of the panel, then type a word from the conversation in **Search in your conversations…**: matching conversations are listed, with the start of the answer and their date. Click one of them, or its title in **Recent**, to reopen it and ask a new question in the same conversation.
+
+   ![The conversation search, with the Search in your conversations field framed and the steering committee conversation found](./05-rechercher.png "Search for a conversation")
+
+2. To rename or delete a conversation, hover over it in **Recent**, click **…**, then choose **Rename** or **Delete**.
+
+   ![The menu of a conversation in Recent, with Rename and Delete, framed](./06-menu.png "Rename or delete a conversation")
+
+</Steps>
+
+:::tip[Good to know]
+To work on a text that is not in your Drive, remove the **Drive** chip with its cross: see [Summarize and write with AI](/en/modules/ia/resumer-rediger/). Twake AI can make mistakes: check important information in the source documents.
+:::

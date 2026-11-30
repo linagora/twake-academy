@@ -1,0 +1,57 @@
+---
+title: Interroger les fichiers de son Drive
+description: Poser une question à Twake AI et obtenir une réponse tirée de vos documents, avec ses sources, puis retrouver la conversation.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Interroger les fichiers de son Drive", en: "Ask questions about your Drive files" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : **Nouveau chat** › **Demandez à votre Drive** › sources de la réponse ; loupe › **Rechercher dans vos conversations** · environ 2 minutes.
+
+## Poser une question sur vos documents
+
+<Steps>
+
+1. Dans Twake AI, cliquez sur **Nouveau chat**. La puce **Drive**, dans la zone de saisie, indique que les réponses s’appuient sur tous les fichiers de votre Drive.
+
+   ![L’accueil de Twake AI, avec la puce Drive encadrée dans la zone de saisie Demandez à votre Drive](./01-drive.png "La puce Drive")
+
+2. Écrivez votre question dans **Demandez à votre Drive**, par exemple « Quelle décision a été prise au comité de pilotage du projet Horizon ? », puis appuyez sur Entrée.
+
+   ![La zone Demandez à votre Drive, encadrée, avec la question sur le comité de pilotage du projet Horizon](./02-question.png "Poser la question")
+
+3. Twake AI répond à partir de vos documents. Sous la réponse, un bouton indique combien de documents ont servi, par exemple **4 sources**.
+
+   ![La réponse de Twake AI, tirée du compte rendu de démonstration, avec le bouton 4 sources encadré](./03-reponse.png "La réponse et ses sources")
+
+4. Cliquez sur ce bouton : la liste des documents utilisés s’affiche, chacun avec son dossier dans le Drive.
+
+   ![La liste des sources sous la réponse, encadrée : le compte rendu du comité de pilotage et les notes de réunion de démonstration, avec leur dossier](./04-sources.png "Les documents sources")
+
+</Steps>
+
+## Retrouver une conversation
+
+<Steps>
+
+1. Vos conversations restent dans **Récents**, à gauche. Pour en retrouver une plus ancienne, cliquez sur la loupe, en haut du volet, puis tapez un mot de la conversation dans **Rechercher dans vos conversations…** : les conversations trouvées s’affichent, avec le début de la réponse et leur date. Cliquez sur l’une d’elles, ou sur son titre dans **Récents**, pour la rouvrir et poser une nouvelle question à la suite.
+
+   ![La recherche dans les conversations, avec le champ Rechercher dans vos conversations encadré et la conversation sur le comité de pilotage trouvée](./05-rechercher.png "Rechercher une conversation")
+
+2. Pour renommer ou supprimer une conversation, survolez-la dans **Récents**, cliquez sur **…**, puis choisissez **Renommer** ou **Supprimer**.
+
+   ![Le menu d’une conversation dans Récents, avec Renommer et Supprimer, encadré](./06-menu.png "Renommer ou supprimer une conversation")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Pour travailler sur un texte qui n’est pas dans votre Drive, retirez la puce **Drive** avec sa croix : voir [Résumer et rédiger avec l’IA](/fr/modules/ia/resumer-rediger/). Twake AI peut faire des erreurs : vérifiez les informations importantes dans les documents sources.
+:::
