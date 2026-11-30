@@ -50,6 +50,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - ✅ Activer un message d'absence · ✅ Créer des signatures multiples · ✅ Rédiger un e-mail avec l'assistant IA
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Rechercher des messages · Mettre en favori et filtrer ses messages · Organiser ses dossiers · Configurer des règles de tri · Transférer ses mails vers une autre adresse · Déléguer sa boîte aux lettres (tout le parcours, délégué = compte de démo) · Travailler dans une boîte partagée · Changer la langue de Twake Mail. Vidéos à tourner : recherche, règles de tri, transfert, délégation, boîte partagée.
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Joindre et ouvrir des pièces jointes · Archiver un message ; vidéos publiées le 2026-11-30.
+- ✅ Pages publiées le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Signaler un message indésirable · Classer ses messages avec des libellés. Vidéos à tourner.
 
 ### Contacts
 - 🎬 **Premiers pas : découvrir Twake Contacts** ⓡ
@@ -57,6 +58,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un contact · Importer des contacts (vCard) · Rechercher un contact. Vidéos de « Créer » et « Importer » à tourner.
 - Synchronisation mobile et Outlook : voir les guides transverses.
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Modifier, déplacer ou supprimer un contact ; vidéos publiées le 2026-11-30.
+- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Créer et gérer ses carnets d’adresses. Vidéo à tourner.
 
 ### Agenda
 - 🎬 **Premiers pas : prise en main de Twake Calendar** — consulter, créer un rendez-vous (CNB + vidéo) ⓡ
@@ -64,6 +66,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - ✅ Réserver une salle : page publiée sans capture (principes et libellés de Twake Calendar 1.4.1). Les salles sont masquées sur l'instance LINAGORA : Michel a écrit à l'administrateur de Twake Calendar le 2026-11-28 ; captures et vidéo quand une salle de démo sera visible.
 - 🎬 Synchroniser avec Outlook et Thunderbird (prévue) : renvoie aux guides transverses.
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Répéter un rendez-vous et programmer un rappel ; vidéos publiées le 2026-11-30.
+- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Modifier, déplacer ou supprimer un rendez-vous. Vidéo à tourner. Candidat pour une prochaine vague : importer un fichier .ics.
 
 ### Drive
 - 🎬 **Premiers pas : prise en main de Twake Drive** — Mon disque, ajouter des fichiers, Partagés avec moi, corbeille (CNB + vidéo) ⓡ
@@ -81,6 +84,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Discuter par équipe ou par projet · Créer un salon et inviter des membres · Réagir, répondre et créer un fil · Partager un fichier du Drive · Écrire avec Scribe. Vidéos à tourner (sauf Créer un salon, sans vidéo au tableau).
 - 📄 Chat sur mobile : page écrite, en brouillon jusqu'aux captures de la séance Pixel.
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Épingler un message et rechercher dans une conversation ; vidéos publiées le 2026-11-30.
+- ✅ Pages publiées le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Modifier ou supprimer un message · Régler ses notifications et mettre une conversation en sourdine. Vidéos à tourner.
 
 ### Visio
 - 🎬 **Premiers pas : lancer une réunion depuis le navigateur** (prévue) ⓡ
