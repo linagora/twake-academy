@@ -1,0 +1,71 @@
+---
+title: Classer ses messages avec des libellés
+description: Créer des libellés de couleur, les poser sur vos messages et retrouver d’un clic tous les messages d’un même sujet.
+audience: public
+sidebar:
+  order: 8
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Classer ses messages avec des libellés", en: "Organize your messages with labels" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : **Libellés** › **+** › **Créer un libellé** ; message coché › **Libeller comme** · environ 2 minutes.
+
+Un libellé est une étiquette de couleur : un même message peut en porter plusieurs, sans changer de dossier.
+
+## Créer un libellé
+
+<Steps>
+
+1. Dans la colonne de gauche, à droite de **Libellés**, cliquez sur **+** (**Nouveau libellé**).
+
+   ![La colonne de gauche de Twake Mail, avec le bouton + de la section Libellés encadré](./01-nouveau.png "Nouveau libellé")
+
+2. Saisissez le **Nom du libellé**. La pastille de couleur, à sa droite, change sa couleur. Ajoutez au besoin une **Description (optionnel)**, puis cliquez sur **Créer un libellé**.
+
+   ![La fenêtre Créer un nouveau libellé, avec le nom « Démo Academy – Horizon » et le bouton Créer un libellé encadrés](./02-creer.png "Créer le libellé")
+
+</Steps>
+
+## Libeller un message
+
+<Steps>
+
+1. Cochez la case du message (ou de plusieurs), puis cliquez sur **Libeller comme**, l’étiquette de la barre qui remplace les boutons au-dessus de la liste.
+
+2. Dans la fenêtre **Choisir le libellé**, cochez le libellé, puis cliquez sur **Ajouter un libellé**. **Créer un libellé**, dans la même fenêtre, en crée un nouveau. Pour un seul message, **Actions sur le message** (**⋮**), au bout de sa ligne, propose aussi **Libeller comme**.
+
+   ![La fenêtre Choisir le libellé, avec le libellé « Démo Academy – Horizon » coché et le bouton Ajouter un libellé encadrés](./03-libeller.png "Choisir le libellé")
+
+3. Le libellé s’affiche devant le sujet du message, dans sa couleur.
+
+   ![La liste d’un dossier de démonstration, avec le message libellé « Démo Academy – Horizon » encadré](./04-liste.png "Le message libellé")
+
+4. Cliquez sur le libellé, dans la colonne de gauche, pour afficher tous les messages qui le portent.
+
+   ![Le libellé encadré dans la colonne de gauche, et le message qui le porte encadré dans la liste](./05-filtre.png "Les messages d’un libellé")
+
+</Steps>
+
+## Modifier ou supprimer un libellé
+
+<Steps>
+
+1. Survolez le libellé, dans la colonne de gauche, puis cliquez sur ses actions (**⋮**), à droite de son nom. Le menu propose **Modifier** et **Supprimer**.
+
+   ![Le menu d’un libellé ouvert dans la colonne de gauche, encadré : Modifier et Supprimer](./06-menu.png "Le menu du libellé")
+
+2. Twake Mail demande confirmation : « Êtes-vous sûr de vouloir supprimer le libellé… ? » Cliquez sur **Supprimer**. Les messages restent dans leurs dossiers.
+
+   ![La fenêtre Supprimer le libellé, avec le bouton Supprimer encadré](./07-supprimer.png "Supprimer le libellé")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Dans **Paramètres** › **Préférences**, **Afficher les libellés** montre les libellés dans la liste des messages, et **Activer la catégorisation par libellés** les applique aux e-mails entrants « en utilisant leur description ». La [recherche avancée](/fr/modules/mail/rechercher/) filtre aussi par **Libellé**.
+:::
