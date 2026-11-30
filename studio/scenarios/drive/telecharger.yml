@@ -1,0 +1,158 @@
+# Drive › Télécharger des fichiers ou un dossier, dans le dossier de démo (donnees/drive-dossier-demo.md, « Démo Academy »
+# / « Academy demo ») : un fichier (… › Télécharger), deux fichiers (clic, Ctrl+clic, barre de sélection › Télécharger,
+# archive files.zip), puis le dossier ouvert (… › Télécharger le dossier).
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur le compte de démo, d'après le
+# plan des captures de la page.
+# Rien ne change dans le compte : les fichiers téléchargés arrivent dans le dossier temporaire de téléchargement du
+# navigateur du studio (Playwright), hors du dépôt, supprimé à sa fermeture.
+id: drive/telecharger
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Télécharger des fichiers ou un dossier, en: Download files or a folder }
+page: { fr: /fr/modules/drive/telecharger/, en: /en/modules/drive/telecharger/ }
+apercu: selection
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+masques: []
+preparation:
+  # Drive rechargé (une adresse identique, avec son ancre, ne recharge pas l'application), dossier de démo affiché.
+  - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+  - { action: attendre, secondes: 2 }
+  - { action: aller }
+  - { action: attendre, secondes: 3 }
+  # « Une erreur est survenue pendant l'ouverture du dossier » (vu le 2026-11-29) : Rafraîchir recharge le dossier.
+  - action: cliquer
+    cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+    si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+  - action: attendre
+    cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"])', en: 'main tr:has(span[title="Rollout schedule.xlsx"])' } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Un fichier.
+  - id: menu-fichier
+    titre: { fr: Téléchargez un fichier, en: Download a file }
+    voix:
+      fr: Dans Twake Drive, cliquez sur les trois points, au bout de la ligne du fichier,
+      en: In Twake Drive, click the three dots at the end of the file's row,
+    action: cliquer
+    cible: { css: { fr: 'main tr:has(span[title="Charte graphique.pdf"]) button[aria-label]', en: 'main tr:has(span[title="Brand guidelines.pdf"]) button[aria-label]' }, index: 0 }
+    duree: 3
+  - id: telecharger-fichier
+    titre: { fr: Téléchargez un fichier, en: Download a file }
+    suite: true
+    voix:
+      fr: puis sur Télécharger.
+      en: then Download.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Télécharger, en: Download } }
+    duree: 2
+  # Plan large : le navigateur signale le téléchargement en haut de l'écran.
+  - id: fichier-telecharge
+    titre: { fr: Téléchargez un fichier, en: Download a file }
+    suite: true
+    voix:
+      fr: Le fichier arrive dans le dossier de téléchargement de votre navigateur, sous son nom.
+      en: The file lands in your browser's download folder, under its own name.
+    zoom: false
+    action: attendre
+    secondes: 1
+    duree: 4
+  # Plusieurs fichiers : clic sur le premier (sa ligne est sélectionnée), Ctrl+clic sur le suivant.
+  - id: premier
+    titre: { fr: Sélectionnez les fichiers, en: Select the files }
+    voix:
+      fr: "Pour en télécharger plusieurs d'un coup, cliquez sur le premier fichier : sa ligne est sélectionnée."
+      en: "To download several at once, click the first file: its row is selected."
+    action: cliquer
+    cible: { css: { fr: 'main tr:has(span[title="Budget prévisionnel 2027.xlsx"]) span[title="Budget prévisionnel 2027.xlsx"]', en: 'main tr:has(span[title="2027 budget forecast.xlsx"]) span[title="2027 budget forecast.xlsx"]' } }
+    duree: 3
+  - id: selection
+    titre: { fr: Sélectionnez les fichiers, en: Select the files }
+    suite: true
+    voix:
+      fr: Maintenez la touche Contrôle enfoncée et cliquez sur chacun des autres fichiers.
+      en: Hold down the Control key and click each of the other files.
+    action: cliquer
+    modificateurs: [Control]
+    cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"]) span[title="Planning de déploiement.xlsx"]', en: 'main tr:has(span[title="Rollout schedule.xlsx"]) span[title="Rollout schedule.xlsx"]' } }
+    duree: 3
+  - id: barre
+    titre: { fr: Téléchargez la sélection, en: Download the selection }
+    voix:
+      fr: En haut de l'écran, une barre indique le nombre d'éléments sélectionnés. Cliquez sur Télécharger.
+      en: At the top of the screen, a bar shows the number of selected items. Click Download.
+    action: cliquer
+    cible: { role: button, name: { fr: Télécharger, en: Download } }
+    duree: 3
+  - id: archive
+    titre: { fr: Téléchargez la sélection, en: Download the selection }
+    suite: true
+    voix:
+      fr: Les fichiers arrivent réunis dans une archive .zip.
+      en: The files arrive together in a .zip archive.
+    diction:
+      fr: Les fichiers arrivent réunis dans une archive zip.
+      en: The files arrive together in a zip archive.
+    zoom: false
+    action: attendre
+    secondes: 1
+    duree: 3
+  # Sélection refermée (Échap) : le bouton Plus de la barre du dossier n'est actif que sans sélection.
+  - id: fermer-selection
+    titre: { fr: Téléchargez la sélection, en: Download the selection }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  # Tout le dossier ouvert.
+  - id: menu-dossier
+    titre: { fr: Téléchargez tout un dossier, en: Download a whole folder }
+    voix:
+      fr: Pour télécharger tout le dossier ouvert, cliquez sur les trois points, en haut à droite,
+      en: To download the whole open folder, click the three dots at the top right,
+    action: cliquer
+    cible: { css: { fr: 'main [role=toolbar] button[aria-label="Plus"]', en: 'main [role=toolbar] button[aria-label="More"]' } }
+    duree: 3
+  - id: telecharger-dossier
+    titre: { fr: Téléchargez tout un dossier, en: Download a whole folder }
+    suite: true
+    voix:
+      fr: puis sur Télécharger le dossier.
+      en: then Download folder.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Télécharger le dossier, en: Download folder } }
+    duree: 2
+  # Le menu du dossier reste ouvert après le téléchargement (film du 2026-11-30) : refermé (plan large), sinon il cache
+  # la ligne du sous-dossier.
+  - id: fermer-menu-dossier
+    titre: { fr: Téléchargez tout un dossier, en: Download a whole folder }
+    suite: true
+    voix:
+      fr: Son contenu arrive lui aussi dans une archive .zip.
+      en: Its content also arrives in a .zip archive.
+    diction:
+      fr: Son contenu arrive lui aussi dans une archive zip.
+      en: Its content also arrives in a zip archive.
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 3
+  # Le menu de la ligne d'un sous-dossier : montré, sans clic.
+  - id: ligne-dossier
+    titre: { fr: Téléchargez tout un dossier, en: Download a whole folder }
+    suite: true
+    voix:
+      fr: Le menu des trois points de la ligne d'un dossier propose de même Télécharger, sans l'ouvrir.
+      en: The three-dot menu on a folder's row also offers Download, without opening it.
+    action: montrer
+    cible: { css: { fr: 'main tr:has(a[href="#/folder/eb52dae84e1a2ef6d7c310a20ea57cb6"]) button[aria-label]', en: 'main tr:has(a[href="#/folder/390f665f0d9a32efbc6029472fd1343c"]) button[aria-label]' }, index: 0 }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }

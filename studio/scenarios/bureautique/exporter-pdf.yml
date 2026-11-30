@@ -1,0 +1,138 @@
+# OnlyOffice › Exporter un document en PDF : le compte rendu du dossier de démo du Drive (donnees/drive-dossier-demo.md),
+# ouvert d'un double clic dans OnlyOffice, puis Fichier › Télécharger comme › PDF. L'éditeur s'affiche dans un cadre : le
+# studio y cherche les cibles.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur le compte de démo
+# (OnlyOffice 9.4), d'après le plan des captures de la page.
+# Rien n'est écrit dans le document. Le PDF arrive dans le dossier temporaire de téléchargement du navigateur du studio,
+# supprimé à sa fermeture ; aucune copie n'est créée dans le Drive. Le contrôle relit le dossier de démo : la taille du
+# compte rendu est celle du fichier de démo et aucun PDF du même nom n'y apparaît (l'empreinte MD5 est relue à part, par
+# l'API du Drive, avant et après les prises).
+id: bureautique/exporter-pdf
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Exporter un document en PDF, en: Export a document to PDF }
+page: { fr: /fr/modules/bureautique/exporter-pdf/, en: /en/modules/bureautique/exporter-pdf/ }
+apercu: formats
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+masques: []
+preparation:
+  # Drive rechargé (une adresse identique, avec son ancre, ne recharge pas l'application), dossier de démo affiché.
+  - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+  - { action: attendre, secondes: 2 }
+  - { action: aller }
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+    si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+  - action: attendre
+    cible: { css: { fr: 'main tr:has(span[title="Compte rendu du comité de pilotage.docx"])', en: 'main tr:has(span[title="Steering committee minutes.docx"])' } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: ouvrir
+    titre: { fr: Ouvrez le document, en: Open the document }
+    voix:
+      fr: "Dans Twake Drive, ouvrez le document d'un double clic : il s'ouvre dans OnlyOffice."
+      en: "In Twake Drive, double-click the document: it opens in OnlyOffice."
+    action: cliquer
+    double: true
+    cible: { css: { fr: 'main tr:has(span[title="Compte rendu du comité de pilotage.docx"]) span[title="Compte rendu du comité de pilotage.docx"]', en: 'main tr:has(span[title="Steering committee minutes.docx"]) span[title="Steering committee minutes.docx"]' } }
+    duree: 3
+  - id: editeur
+    titre: { fr: Ouvrez le document, en: Open the document }
+    suite: true
+    zoom: false
+    action: attendre
+    cible: { role: tab, name: { fr: Fichier, en: File } }
+    delai: 60
+    duree: 2
+  # Fenêtre « Entrez un nom… » (nom de collaboration) ou bulle « Nouveau » d'OnlyOffice : refermées si elles s'affichent.
+  - id: nom-collaboration
+    titre: { fr: Ouvrez le document, en: Open the document }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel } }
+    si: { role: button, name: { fr: Annuler, en: Cancel } }
+    duree: 0.5
+  - id: bulle
+    titre: { fr: Ouvrez le document, en: Open the document }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: OK }
+    si: { role: button, name: OK }
+    duree: 0.5
+  - id: fichier
+    titre: { fr: Ouvrez l’onglet Fichier, en: Open the File tab }
+    voix:
+      fr: Cliquez sur l'onglet Fichier, en haut à gauche.
+      en: Click the File tab, at the top left.
+    action: cliquer
+    cible: { role: tab, name: { fr: Fichier, en: File } }
+    duree: 3
+  - id: telecharger-comme
+    titre: { fr: Télécharger comme, en: Download As }
+    voix:
+      fr: "Cliquez sur Télécharger comme : la liste des formats s'affiche."
+      en: "Click Download As: the list of formats appears."
+    action: cliquer
+    cible: { texte: { fr: Télécharger comme, en: Download As }, exact: true, index: 0 }
+    duree: 3
+  - id: formats
+    titre: { fr: Choisissez PDF, en: Choose PDF }
+    voix:
+      fr: "La liste propose plusieurs formats : Word, OpenDocument, Markdown, ou une image."
+      en: "The list offers several formats: Word, OpenDocument, Markdown, or an image."
+    action: montrer
+    cible: { css: '.btn-doc-format:has(> .svg-format-md)', index: 0 }
+    duree: 5
+  - id: pdf
+    titre: { fr: Choisissez PDF, en: Choose PDF }
+    suite: true
+    voix:
+      fr: Cliquez sur PDF. OnlyOffice convertit le document, puis revient à son affichage.
+      en: Click PDF. OnlyOffice converts the document, then goes back to it.
+    action: cliquer
+    cible: { css: '.btn-doc-format:has(> .svg-format-pdf)', index: 0 }
+    duree: 4
+  - id: resultat
+    titre: { fr: Le PDF est téléchargé, en: The PDF is downloaded }
+    voix:
+      fr: Le fichier PDF, du même nom que le document, arrive dans le dossier de téléchargement de votre navigateur. Le document d'origine reste inchangé dans le Drive.
+      en: The PDF file, named after the document, lands in your browser's download folder. The original document stays unchanged in the Drive.
+    zoom: false
+    action: attendre
+    secondes: 3
+    duree: 5
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  # Le document lui-même et le dossier de démo : aucune copie PDF, la taille du compte rendu est celle du fichier de démo.
+  - nom: { fr: le compte rendu de démo et le dossier de démo, en: the demo minutes and the demo folder }
+    controle:
+      # Drive rechargé, puis le dossier de démo ; « Une erreur est survenue pendant l'ouverture du dossier » : Rafraîchir.
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+      - { action: attendre, secondes: 2 }
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+        si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+      - action: attendre
+        cible: { css: { fr: 'tr:has(a[href*="01a1fdb5-bc27-7810-8a77-19dd008cb966"])', en: 'tr:has(a[href*="01a1fdb5-ec30-7635-8a9e-ae44199ef45e"])' } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { css: { fr: 'tr:has(a[href*="01a1fdb5-bc27-7810-8a77-19dd008cb966"]):not(:has-text("36.83 kB"))', en: 'tr:has(a[href*="01a1fdb5-ec30-7635-8a9e-ae44199ef45e"]):not(:has-text("36.78 kB"))' } }
+        absent: true
+      - action: verifier
+        cible: { css: { fr: 'main tr:has(span[title="Compte rendu du comité de pilotage.pdf"])', en: 'main tr:has(span[title="Steering committee minutes.pdf"])' } }
+        absent: true

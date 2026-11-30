@@ -1,0 +1,200 @@
+# Grist › Trier et filtrer un tableau : dans le document de démo (donnees/grist-demo.md), tri de la colonne Échéance /
+# Due date (A-Z), filtre de la colonne Statut / Status (Terminé / Done décoché, Close), puis le bouton de retour en
+# arrière : rien n'est enregistré dans le document (Enregistrer est montré, jamais cliqué).
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Grist s'affiche dans un cadre (grist.linagora.com) de la coquille
+# Twake et suit la langue du navigateur ; la coquille suit celle du compte. Libellés relevés le 2026-11-30 sur le compte
+# de démo, d'après le plan des captures de la page (« Close » reste en anglais dans l'interface française de Grist).
+# Grist ne garde pas sa session d'un lancement à l'autre : le contrôle de l'état de départ et la préparation passent par
+# « Se connecter » (le SSO répond sans formulaire), puis ouvrent le document depuis l'accueil de Grist.
+# Changement possible du compte : un tri ou un filtre enregistré dans la vue. La remise en état clique le bouton de retour
+# en arrière s'il est affiché ; le contrôle rouvre le document et relit l'ordre d'origine des quatre lignes, la tâche
+# terminée comprise.
+id: grist/trier-filtrer
+url: https://mmaudet-grist.twake.linagora.com/
+titre: { fr: Trier et filtrer un tableau, en: Sort and filter a table }
+page: { fr: /fr/modules/grist/trier-filtrer/, en: /en/modules/grist/trier-filtrer/ }
+apercu: filtre
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+# Conseils et notifications de Grist (bulles « behavioral prompt », toasts) retirés de l'affichage.
+retirer:
+  - '[role="dialog"]:has(> .test-behavioral-prompt)'
+  - '.test-notifier-toast-wrapper'
+masques: []
+preparation:
+  - { action: aller }
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: link, name: { fr: Se connecter, en: Sign in } }
+    si: { role: link, name: { fr: Se connecter, en: Sign in } }
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  # Visite guidée de la première ouverture, refermée si elle s'affiche.
+  - action: cliquer
+    cible: { css: .test-onboarding-close }
+    si: { css: .test-onboarding-close }
+  # Panneau de création fermé : refermé s'il est ouvert (le bouton garde le même nom).
+  - action: cliquer
+    cible: { css: .test-right-opener }
+    si: { css: .test-right-tab-field }
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Trier.
+  - id: entete
+    titre: { fr: Ouvrez le menu de la colonne, en: Open the column menu }
+    voix:
+      fr: Dans le document Grist, survolez l'en-tête de la colonne à trier, ici Échéance,
+      en: In the Grist document, hover over the header of the column to sort, here Due date,
+    action: survoler
+    cible: { css: { fr: '.column_name:has-text("Échéance")', en: '.column_name:has-text("Due date")' }, index: 0 }
+    duree: 3
+  - id: menu-colonne
+    titre: { fr: Ouvrez le menu de la colonne, en: Open the column menu }
+    suite: true
+    voix:
+      fr: puis cliquez sur la petite flèche à droite de son nom.
+      en: then click the small arrow to the right of its name.
+    action: cliquer
+    cible: { css: { fr: '.column_name:has-text("Échéance") .test-column-menu-trigger', en: '.column_name:has-text("Due date") .test-column-menu-trigger' }, index: 0 }
+    duree: 3
+  - id: trier
+    titre: { fr: Triez les lignes, en: Sort the rows }
+    voix:
+      fr: À la ligne Trier, cliquez sur A-Z pour l'ordre croissant, ou sur Z-A pour l'ordre décroissant.
+      en: On the Sort line, click A-Z for ascending order, or Z-A for descending order.
+    diction:
+      fr: À la ligne Trier, cliquez sur A Z pour l'ordre croissant, ou sur Z A pour l'ordre décroissant.
+      en: On the Sort line, click A to Z for ascending order, or Z to A for descending order.
+    action: cliquer
+    cible: { css: .test-sort-asc, index: 0 }
+    duree: 4
+  - id: trie
+    titre: { fr: Triez les lignes, en: Sort the rows }
+    suite: true
+    voix:
+      fr: Les lignes sont classées, de l'échéance la plus proche à la plus lointaine. En haut à droite du tableau apparaissent Enregistrer et un bouton de retour en arrière.
+      en: The rows are sorted, from the nearest due date to the furthest. Save and a revert button appear at the top right of the table.
+    action: montrer
+    cible: { css: .test-section-menu-small-btn-save, index: 0 }
+    duree: 6
+  # Filtrer.
+  - id: entete-statut
+    titre: { fr: Filtrez les lignes, en: Filter the rows }
+    voix:
+      fr: Ouvrez de la même façon le menu de la colonne à filtrer, ici celle du statut,
+      en: Open the menu of the column to filter in the same way, here Status,
+    action: survoler
+    cible: { css: { fr: '.column_name:has-text("Statut")', en: '.column_name:has-text("Status")' }, index: 0 }
+    duree: 2
+  - id: menu-statut
+    titre: { fr: Filtrez les lignes, en: Filter the rows }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: '.column_name:has-text("Statut") .test-column-menu-trigger', en: '.column_name:has-text("Status") .test-column-menu-trigger' }, index: 0 }
+    duree: 2
+  - id: filtrer
+    titre: { fr: Filtrez les lignes, en: Filter the rows }
+    suite: true
+    voix:
+      fr: puis cliquez sur Filtrer les données.
+      en: then click Filter Data.
+    action: cliquer
+    cible: { texte: { fr: Filtrer les données, en: Filter Data }, exact: true, index: 0 }
+    duree: 3
+  - id: decocher
+    titre: { fr: Choisissez les valeurs, en: Choose the values }
+    voix:
+      fr: La liste des valeurs de la colonne s'affiche, avec le nombre de lignes de chacune. Décochez les valeurs à masquer, ici Terminé,
+      en: The list of the column's values appears, with the number of rows for each one. Uncheck the values to hide, here Done,
+    action: cliquer
+    cible: { role: checkbox, name: { fr: Terminé 1, en: Done 1 } }
+    duree: 6
+  - id: close
+    titre: { fr: Choisissez les valeurs, en: Choose the values }
+    suite: true
+    voix:
+      fr: puis cliquez sur Close.
+      en: then click Close.
+    diction:
+      fr: puis cliquez sur Clôze.
+      en: then click Close.
+    action: cliquer
+    cible: { role: button, name: Close }
+    duree: 3
+  - id: filtre
+    titre: { fr: Le tableau filtré, en: The filtered table }
+    voix:
+      fr: "Seules les lignes voulues restent affichées. Le filtre apparaît au-dessus du tableau, sous la forme d'un bouton au nom de la colonne : cliquez dessus pour le modifier."
+      en: "Only the rows you want remain. The filter appears above the table, as a button named after the column: click it to change it."
+    action: montrer
+    cible: { css: { fr: '.test-filter-bar .test-btn:has-text("Statut")', en: '.test-filter-bar .test-btn:has-text("Status")' }, index: 0 }
+    duree: 7
+  # Garder ou annuler.
+  - id: enregistrer
+    titre: { fr: Gardez ou annulez, en: Keep or cancel }
+    voix:
+      fr: "Pour garder ce tri et ce filtre, cliquez sur Enregistrer : ils s'appliqueront à chaque ouverture, pour vous comme pour vos collaborateurs."
+      en: "To keep this sort and filter, click Save: they will apply every time the page is opened, for you and for your collaborators."
+    action: montrer
+    cible: { css: .test-section-menu-small-btn-save, index: 0 }
+    duree: 6
+  - id: retablir
+    titre: { fr: Gardez ou annulez, en: Keep or cancel }
+    suite: true
+    voix:
+      fr: Pour revenir à l'affichage d'origine, cliquez sur le bouton de retour en arrière, à droite d'Enregistrer.
+      en: To go back to the original view, click the revert button to the right of Save.
+    action: cliquer
+    cible: { css: .test-section-menu-small-btn-revert, index: 0 }
+    duree: 5
+  - id: origine
+    titre: { fr: Gardez ou annulez, en: Keep or cancel }
+    suite: true
+    voix:
+      fr: Toutes les lignes reviennent, dans leur ordre d'origine. Rien n'a été supprimé ni modifié.
+      en: All the rows come back, in their original order. Nothing was deleted or changed.
+    zoom: false
+    action: attendre
+    cible: { texte: { fr: Vérifier les droits des dossiers partagés, en: Check shared folder permissions }, index: 0 }
+    duree: 5
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  # Tri ou filtre resté affiché (prise arrêtée en route) : retour en arrière, jamais Enregistrer.
+  - action: cliquer
+    cible: { css: .test-section-menu-small-btn-revert, index: 0 }
+    si: { css: .test-section-menu-small-btn-revert, index: 0 }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: le tri et le filtre du tableau de démo, en: the sort and filter of the demo table }
+    controle:
+      # Document rouvert depuis l'accueil de Grist : la vue lue est celle enregistrée dans le document.
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: link, name: { fr: Se connecter, en: Sign in } }
+        si: { role: link, name: { fr: Se connecter, en: Sign in } }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }
+        delai: 40
+      - action: attendre
+        cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      # Ordre d'origine : « Planifier la vague 1 » en première ligne, la tâche terminée affichée en troisième (un tri ou un
+      # filtre enregistré changerait l'une ou l'autre) ; aucun tri ni filtre en attente.
+      - action: verifier
+        cible: { css: { fr: '.gridview_data_scroll .gridview_row >> nth=0 >> text="Planifier la vague 1"', en: '.gridview_data_scroll .gridview_row >> nth=0 >> text="Plan wave 1"' } }
+      - action: verifier
+        cible: { css: { fr: '.gridview_data_scroll .gridview_row >> nth=2 >> text="Vérifier les droits des dossiers partagés"', en: '.gridview_data_scroll .gridview_row >> nth=2 >> text="Check shared folder permissions"' } }
+      - action: verifier
+        cible: { css: .test-section-menu-small-btn-save }
+        absent: true
