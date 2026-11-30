@@ -39,10 +39,11 @@ preparation:
     cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
     delai: 40
   - { action: attendre, secondes: 2 }
-  # Panneau des infos resté ouvert d'une prise précédente : refermé avant le film.
+  # Panneau des infos resté ouvert d'une prise précédente : refermé avant le film, par son premier bouton (flèche
+  # « Masquer les infos » ; son libellé anglais n'est pas « Hide info », film du 2026-11-30).
   - action: cliquer
-    cible: { role: button, name: { fr: Masquer les infos, en: Hide info } }
-    si: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+    cible: { css: 'button', dans: { role: complementary }, index: 0 }
+    si: { role: complementary }
 etapes:
   # Mettre une conversation en sourdine.
   - id: survol
@@ -203,8 +204,8 @@ remise_en_etat:
     touche: Escape
     si: { role: menu }
   - action: cliquer
-    cible: { role: button, name: { fr: Masquer les infos, en: Hide info } }
-    si: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+    cible: { css: 'button', dans: { role: complementary }, index: 0 }
+    si: { role: complementary }
     facultatif: true
   - { action: attendre, secondes: 1 }
 changements:
@@ -250,8 +251,8 @@ changements:
       - { action: attendre, secondes: 1 }
       # Panneau des infos resté ouvert : le menu Infos du groupe le refermerait au lieu de l'ouvrir.
       - action: cliquer
-        cible: { role: button, name: { fr: Masquer les infos, en: Hide info } }
-        si: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+        cible: { css: 'button', dans: { role: complementary }, index: 0 }
+        si: { role: complementary }
       - action: cliquer
         cible: { role: button, name: { fr: Plus d'options, en: More options } }
       - action: cliquer
@@ -266,5 +267,5 @@ changements:
         coche: true
       - { action: touche, touche: Escape }
       - action: cliquer
-        cible: { role: button, name: { fr: Masquer les infos, en: Hide info } }
-        si: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+        cible: { css: 'button', dans: { role: complementary }, index: 0 }
+        si: { role: complementary }
