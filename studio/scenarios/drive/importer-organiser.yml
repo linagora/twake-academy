@@ -1,0 +1,332 @@
+# Drive › Importer et organiser ses fichiers : un fichier fictif importé dans le dossier de démo (donnees/drive-dossier-
+# demo.md), un dossier créé, le fichier déplacé dedans puis renommé.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-28 sur le compte de démo (Drive en
+# français, puis compte basculé en anglais) ; plan des captures de la page repris tel quel.
+# Fichier fictif importé : « Notes atelier.docx » / « Workshop notes.docx » (personnes fictives des données de démo),
+# créé hors du dépôt par « python3 donnees/drive-fichier-importe.py out/drive/fichiers ».
+# Changements du compte, tous défaits après la prise puis contrôlés : le dossier « Atelier utilisateurs » / « User
+# workshop » et le fichier qu'il contient, supprimés (mis à la corbeille), puis supprimés définitivement de la corbeille
+# (ces seuls éléments, désignés par leur nom) ; le fichier importé, s'il est resté dans le dossier de démo (prise arrêtée
+# avant le déplacement).
+# Les favoris et les drives d'équipe du menu de gauche sont retirés de l'affichage.
+id: drive/importer-organiser
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Importer et organiser ses fichiers, en: Upload and organize your files }
+page: { fr: /fr/modules/drive/importer-organiser/, en: /en/modules/drive/importer-organiser/ }
+apercu: resultat
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+  - 'main > div[class*="banners-"]'
+masques: []
+preparation:
+  # Le contrôle de l'état de départ a ouvert la corbeille : retour au dossier de démo.
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Créer, en: Create } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+etapes:
+  # Importer un fichier.
+  - id: importer
+    titre: { fr: Importez un fichier, en: Upload a file }
+    voix:
+      fr: Dans Twake Drive, ouvrez le dossier où ranger vos fichiers, puis cliquez sur Importer, sous Créer. Choisissez un ou plusieurs fichiers sur votre ordinateur.
+      en: In Twake Drive, open the folder your files should go into, then click Upload, below Create. Choose one or more files on your computer.
+    # Prononciation : la synthèse faisait sonner le R de « Importer » et « Créer ».
+    diction:
+      fr: Dans Twake Drive, ouvrez le dossier où ranger vos fichiers, puis cliquez sur Importé, sous Créé. Choisissez un ou plusieurs fichiers sur votre ordinateur.
+      en: In Twake Drive, open the folder your files should go into, then click Upload, below Create. Choose one or more files on your computer.
+    action: deposer
+    cible: { role: button, name: { fr: Importer, en: Upload } }
+    fichier: { fr: out/drive/fichiers/fr/Notes atelier.docx, en: out/drive/fichiers/en/Workshop notes.docx }
+    duree: 4
+  - id: importe
+    titre: { fr: Importez un fichier, en: Upload a file }
+    suite: true
+    voix:
+      fr: Le fichier apparaît dans le dossier ouvert.
+      en: The file appears in the open folder.
+    action: montrer
+    cible: { css: { fr: 'tr:has(span[title="Notes atelier.docx"]) span[title="Notes atelier.docx"]', en: 'tr:has(span[title="Workshop notes.docx"]) span[title="Workshop notes.docx"]' } }
+    delai: 30
+    duree: 3
+  # Panneau de l'envoi, en bas de l'écran : refermé s'il reste affiché.
+  - id: fermer-envoi
+    titre: { fr: Importez un fichier, en: Upload a file }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { texte: { fr: Fermer, en: Close }, exact: true }
+    si: { texte: { fr: Fermer, en: Close }, exact: true }
+    duree: 1
+  # Créer un dossier.
+  - id: creer
+    titre: { fr: Créez un dossier, en: Create a folder }
+    voix:
+      fr: Pour créer un dossier, cliquez sur Créer,
+      en: To create a folder, click Create,
+    action: cliquer
+    cible: { role: button, name: { fr: Créer, en: Create } }
+    duree: 2
+  - id: dossier
+    titre: { fr: Créez un dossier, en: Create a folder }
+    suite: true
+    voix:
+      fr: puis sur Dossier.
+      en: then Folder.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Dossier, en: Folder } }
+    duree: 2
+  - id: nom
+    titre: { fr: Nommez le dossier, en: Name the folder }
+    voix:
+      fr: Saisissez le nom du dossier, puis appuyez sur Entrée.
+      en: Type the name of the folder, then press Enter.
+    action: saisir
+    cible: { css: '[data-testid="name-input"] input' }
+    texte: { fr: Atelier utilisateurs, en: User workshop }
+    delai: 15
+    duree: 3
+  - id: valider-nom
+    titre: { fr: Nommez le dossier, en: Name the folder }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: dossier-cree
+    titre: { fr: Nommez le dossier, en: Name the folder }
+    suite: true
+    action: montrer
+    cible: { css: { fr: 'tr:has(span[title="Atelier utilisateurs"]) span[title="Atelier utilisateurs"]', en: 'tr:has(span[title="User workshop"]) span[title="User workshop"]' } }
+    delai: 20
+    duree: 2
+  # Déplacer un fichier.
+  - id: menu-fichier
+    titre: { fr: Déplacez le fichier, en: Move the file }
+    voix:
+      fr: Pour déplacer un fichier, cliquez sur les trois points, à droite de sa ligne,
+      en: To move a file, click the three dots, at the right of its row,
+    action: cliquer
+    cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Notes atelier.docx"])', en: 'tr:has(span[title="Workshop notes.docx"])' } } }
+    duree: 2
+  - id: deplacer
+    titre: { fr: Déplacez le fichier, en: Move the file }
+    suite: true
+    voix:
+      fr: puis sur Déplacer vers.
+      en: then Move to.
+    action: cliquer
+    cible: { texte: { fr: Déplacer vers, en: Move to }, exact: false, dans: { role: menu } }
+    duree: 2
+  - id: destination
+    titre: { fr: Choisissez la destination, en: Choose the destination }
+    voix:
+      fr: Ouvrez le dossier de destination en cliquant sur son nom,
+      en: Open the destination folder by clicking its name,
+    action: cliquer
+    cible: { css: { fr: '[role="dialog"] tr[data-testid="list-item"] [title="Atelier utilisateurs"]', en: '[role="dialog"] tr[data-testid="list-item"] [title="User workshop"]' } }
+    delai: 60
+    duree: 2
+  - id: bouton-deplacer
+    titre: { fr: Choisissez la destination, en: Choose the destination }
+    suite: true
+    voix:
+      fr: puis cliquez sur Déplacer.
+      en: then click Move.
+    action: cliquer
+    cible: { role: button, name: { fr: Déplacer, en: Move }, dans: { role: dialog } }
+    delai: 15
+    duree: 2
+  # La fenêtre se referme et la liste se recharge : un double clic trop tôt serait perdu.
+  - id: liste-rechargee
+    titre: { fr: Choisissez la destination, en: Choose the destination }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 1
+  - id: ouvrir-dossier
+    titre: { fr: Choisissez la destination, en: Choose the destination }
+    suite: true
+    voix:
+      fr: Le fichier est rangé dans ce dossier. Ouvrez-le d'un double clic.
+      en: The file is now in this folder. Open it with a double click.
+    action: cliquer
+    double: true
+    cible: { css: { fr: 'tr:has(span[title="Atelier utilisateurs"]) span[title="Atelier utilisateurs"]', en: 'tr:has(span[title="User workshop"]) span[title="User workshop"]' } }
+    delai: 15
+    duree: 3
+  # Renommer un fichier.
+  - id: menu-renommer
+    titre: { fr: Renommez le fichier, en: Rename the file }
+    voix:
+      fr: Pour renommer un fichier, cliquez sur les trois points de sa ligne,
+      en: To rename a file, click the three dots on its row,
+    action: cliquer
+    cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Notes atelier.docx"])', en: 'tr:has(span[title="Workshop notes.docx"])' } } }
+    delai: 20
+    duree: 2
+  - id: renommer
+    titre: { fr: Renommez le fichier, en: Rename the file }
+    suite: true
+    voix:
+      fr: puis sur Renommer.
+      en: then Rename.
+    # Prononciation : « Renommer » sortait déformé de la synthèse.
+    diction:
+      fr: puis sur Renommé.
+      en: then Rename.
+    action: cliquer
+    cible: { texte: { fr: Renommer, en: Rename }, exact: true, dans: { role: menu } }
+    duree: 2
+  - id: nouveau-nom
+    titre: { fr: Saisissez le nouveau nom, en: Type the new name }
+    voix:
+      fr: Saisissez le nouveau nom, puis appuyez sur Entrée.
+      en: Type the new name, then press Enter.
+    action: saisir
+    cible: { css: '[data-testid="name-input"] input' }
+    texte: { fr: "Notes de l'atelier utilisateurs.docx", en: User workshop notes.docx }
+    delai: 15
+    duree: 3
+  - id: valider-nouveau-nom
+    titre: { fr: Saisissez le nouveau nom, en: Type the new name }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: resultat
+    titre: { fr: Le fichier renommé, en: The renamed file }
+    voix:
+      fr: Le fichier porte son nouveau nom. Le même menu propose aussi Dupliquer vers et Supprimer.
+      en: The file shows its new name. The same menu also offers Duplicate to and Remove.
+    action: montrer
+    cible: { css: { fr: "tr:has(span[title=\"Notes de l'atelier utilisateurs.docx\"]) span[title=\"Notes de l'atelier utilisateurs.docx\"]", en: 'tr:has(span[title="User workshop notes.docx"]) span[title="User workshop notes.docx"]' } }
+    delai: 20
+    duree: 4
+# Toujours jouée : referme menu, fenêtre ou saisie restés ouverts.
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+# Défaire et contrôles ouvrent le dossier de démo et la corbeille par une adresse avec « ?studio » : la page est chargée à
+# neuf (un simple changement d'ancre garderait l'état de la page précédente).
+changements:
+  - nom: { fr: "le dossier « Atelier utilisateurs » et le fichier importé, dans le dossier de démo", en: "the “User workshop” folder and the uploaded file, in the demo folder" }
+    defaire:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      # La liste est chargée (un fichier de démo est affiché) avant de chercher l'élément à supprimer : sinon les gestes
+      # conditionnels (si) ne trouvent rien et ne suppriment rien.
+      - action: attendre
+        cible: { css: { fr: 'tr:has(span[title="Charte graphique.pdf"])', en: 'tr:has(span[title="Brand guidelines.pdf"])' } }
+        delai: 90
+      - { action: attendre, secondes: 2 }
+      # Le dossier (et le fichier qu'il contient) : mis à la corbeille.
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Atelier utilisateurs"])', en: 'tr:has(span[title="User workshop"])' } } }
+        si: { css: { fr: 'tr:has(span[title="Atelier utilisateurs"])', en: 'tr:has(span[title="User workshop"])' } }
+      # Le menu et la boîte de confirmation mettent un instant à s'ouvrir : « si » ne les attend pas.
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer, en: Remove }, exact: true, dans: { role: menu } }
+        si: { role: menu }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Remove }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+      # Le fichier importé, s'il n'a pas été déplacé (prise arrêtée avant) : mis à la corbeille.
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Notes atelier.docx"])', en: 'tr:has(span[title="Workshop notes.docx"])' } } }
+        si: { css: { fr: 'tr:has(span[title="Notes atelier.docx"])', en: 'tr:has(span[title="Workshop notes.docx"])' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer, en: Remove }, exact: true, dans: { role: menu } }
+        si: { role: menu }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Remove }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      # La liste est chargée (un fichier de démo est affiché) avant de constater une absence.
+      - action: attendre
+        cible: { css: { fr: 'tr:has(span[title="Charte graphique.pdf"])', en: 'tr:has(span[title="Brand guidelines.pdf"])' } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { css: { fr: 'tr:has(span[title="Atelier utilisateurs"])', en: 'tr:has(span[title="User workshop"])' } }
+        absent: true
+      - action: verifier
+        cible: { css: { fr: 'tr:has(span[title="Notes atelier.docx"])', en: 'tr:has(span[title="Workshop notes.docx"])' } }
+        absent: true
+      - action: verifier
+        cible: { css: { fr: "tr:has(span[title=\"Notes de l'atelier utilisateurs.docx\"])", en: 'tr:has(span[title="User workshop notes.docx"])' } }
+        absent: true
+  - nom: { fr: "le dossier « Atelier utilisateurs » ou le fichier importé, dans la corbeille", en: "the “User workshop” folder or the uploaded file, in the bin" }
+    defaire:
+      - action: aller
+        url: https://mmaudet-drive.twake.linagora.com/?studio#/trash
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - { action: attendre, secondes: 10 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Atelier utilisateurs"])', en: 'tr:has(span[title="User workshop"])' } } }
+        si: { css: { fr: 'tr:has(span[title="Atelier utilisateurs"])', en: 'tr:has(span[title="User workshop"])' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer définitivement, en: Delete permanently }, exact: true, dans: { role: menu } }
+        si: { role: menu }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer définitivement, en: Delete permanently }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Notes atelier.docx"])', en: 'tr:has(span[title="Workshop notes.docx"])' } } }
+        si: { css: { fr: 'tr:has(span[title="Notes atelier.docx"])', en: 'tr:has(span[title="Workshop notes.docx"])' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer définitivement, en: Delete permanently }, exact: true, dans: { role: menu } }
+        si: { role: menu }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer définitivement, en: Delete permanently }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 4 }
+    controle:
+      - action: aller
+        url: https://mmaudet-drive.twake.linagora.com/?studio#/trash
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - { action: attendre, secondes: 6 }
+      - action: verifier
+        cible: { css: { fr: 'tr:has(span[title="Atelier utilisateurs"])', en: 'tr:has(span[title="User workshop"])' } }
+        absent: true
+      - action: verifier
+        cible: { css: { fr: 'tr:has(span[title="Notes atelier.docx"])', en: 'tr:has(span[title="Workshop notes.docx"])' } }
+        absent: true
+      - action: verifier
+        cible: { css: { fr: "tr:has(span[title=\"Notes de l'atelier utilisateurs.docx\"])", en: 'tr:has(span[title="User workshop notes.docx"])' } }
+        absent: true

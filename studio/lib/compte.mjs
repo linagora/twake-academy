@@ -78,7 +78,7 @@ export const APPLICATIONS = [
 	{ nom: 'Chat', url: 'https://chat-ng.linagora.com/' },
 	{ nom: 'Visio', url: 'https://mmaudet-visio.twake.linagora.com/' },
 	{ nom: 'Assistant IA', url: 'https://mmaudet-assistant.twake.linagora.com/' },
-	{ nom: 'Docs', url: 'https://mmaudet-docs.twake.linagora.com/', connexion: { role: 'button', nom: 'Commencer à écrire|Start writing' }, consentement: /\bdocs\b/i },
+	{ nom: 'Docs', url: 'https://mmaudet-docs.twake.linagora.com/', connexion: { role: 'button', nom: 'Commencer à écrire|Start [Ww]riting' }, consentement: /\bdocs\b/i },
 	{ nom: 'Grist', url: 'https://mmaudet-grist.twake.linagora.com/', connexion: { role: 'link', nom: '^(Se connecter|Sign in)$' }, consentement: /\bgrist\b/i },
 	{ nom: 'BigBlueButton', url: 'https://bbb.linagora.com/rooms', connexion: { role: 'button', nom: "^(S'identifier|Sign in)$" }, consentement: /\b(bbb|bigbluebutton)\b/i },
 	{ nom: 'Notes', url: 'https://mmaudet-notes.twake.linagora.com/' },

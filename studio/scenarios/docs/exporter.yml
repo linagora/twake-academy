@@ -1,0 +1,105 @@
+# Docs › Exporter une note en .docx ou en .pdf : la note de démo (donnees/docs-demo.md) ouverte dans Docs (La Suite
+# numérique, cadre docs.linagora.com de la coquille Twake), téléchargée au format Docx, sans modèle.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-28 sur le compte de démo ; plan des
+# captures de la page repris tel quel.
+# Langues : le bandeau Twake suit la langue du compte (langue_compte) ; Docs suit la langue de son propre profil (API
+# /users/me, « fr-fr » ou « en-us ») : la régler en anglais avant la série anglaise, puis la remettre en français.
+# Aucune modification du compte : le téléchargement ne change rien dans Docs. Le fichier téléchargé est reçu par le
+# navigateur du studio dans un dossier temporaire, supprimé à sa fermeture (rien dans le dépôt ni dans Téléchargements).
+# Les autres notes de l'accueil de Docs sont retirées de l'affichage. Docs ne garde pas sa session d'un lancement à
+# l'autre : la préparation clique « Commencer à écrire » s'il s'affiche.
+id: docs/exporter
+url: https://mmaudet-docs.twake.linagora.com/
+titre: { fr: Exporter une note en .docx ou en .pdf, en: Export a note as .docx or .pdf }
+page: { fr: /fr/modules/docs/exporter/, en: /en/modules/docs/exporter/ }
+apercu: format
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[role="row"]:has(a[href^="/docs/"]):not(:has(a[href*="55d719f7-b1ff-4e1d-82be-5b5e21a45d25"]))'
+    en: '[role="row"]:has(a[href^="/docs/"]):not(:has(a[href*="7b319bd8-b88c-4002-a6c0-30ce0575bc5d"]))'
+masques: []
+preparation:
+  - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 60 }
+  # Docs ne garde pas toujours sa session d'un lancement à l'autre : « Commencer à écrire » relance la connexion (le
+  # SSO répond sans formulaire). L'accueil de connexion a sa propre langue : le bouton est cherché dans les deux.
+  - action: cliquer
+    cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+    si: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+    delai: 20
+  - action: attendre
+    cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }
+    delai: 60
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: ouvrir
+    titre: { fr: Ouvrez la note, en: Open the note }
+    voix:
+      fr: Ouvrez la note dans Docs,
+      en: Open the note in Docs,
+    action: cliquer
+    cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }
+    duree: 2
+  - id: telecharger
+    titre: { fr: Ouvrez la note, en: Open the note }
+    suite: true
+    voix:
+      fr: puis cliquez sur l'icône de téléchargement, la flèche vers le bas, à droite de Partager.
+      en: then click the download icon, the down arrow to the right of Share.
+    action: cliquer
+    cible: { role: button, name: download }
+    delai: 30
+    duree: 3
+  - id: format
+    titre: { fr: Choisissez le format, en: Choose the format }
+    voix:
+      fr: La fenêtre Télécharger s'ouvre. Dans Format, choisissez Docx pour un document Word, ou gardez PDF, le format proposé.
+      en: The Download dialog opens. In Format, choose Docx for a Word document, or keep PDF, the format offered.
+    # « Docx » se lisait « Docs » : épelé pour la synthèse, le sous-titre garde « Docx ».
+    diction:
+      fr: La fenêtre Télécharger s'ouvre. Dans Format, choisissez doc X pour un document Word, ou gardez PDF, le format proposé.
+      en: The Download dialog opens. In Format, choose doc X for a Word document, or keep PDF, the format offered.
+    action: cliquer
+    cible: { role: combobox, name: Format }
+    delai: 15
+    duree: 3
+  - id: docx
+    titre: { fr: Choisissez le format, en: Choose the format }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: Docx }
+    duree: 2
+  - id: modele
+    titre: { fr: Choisissez le format, en: Choose the format }
+    suite: true
+    voix:
+      fr: Laissez Modèle sur Sans modèle.
+      en: Leave Template on Empty template.
+    action: montrer
+    cible: { role: combobox, name: { fr: Modèle, en: Template } }
+    duree: 2
+  # Le bouton est montré pendant la phrase, puis cliqué : la fenêtre se ferme aussitôt, un zoom resterait sur sa place vide.
+  - id: bouton-telecharger
+    titre: { fr: Téléchargez le fichier, en: Download the file }
+    voix:
+      fr: Cliquez sur Télécharger.
+      en: Click Download.
+    action: montrer
+    cible: { role: button, name: { fr: Télécharger, en: Download }, dans: { role: dialog } }
+    duree: 2
+  - id: telecharge
+    titre: { fr: Téléchargez le fichier, en: Download the file }
+    suite: true
+    voix:
+      fr: Votre navigateur enregistre le fichier, nommé d'après le titre de la note.
+      en: Your browser saves the file, named after the note's title.
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Télécharger, en: Download }, dans: { role: dialog } }
+    duree: 4
+# Toujours jouée : referme la fenêtre Télécharger si elle est restée ouverte.
+remise_en_etat:
+  - action: touche
+    touche: Escape
+  - { action: attendre, secondes: 1 }

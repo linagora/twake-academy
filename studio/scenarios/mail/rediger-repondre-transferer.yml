@@ -1,0 +1,359 @@
+# Mail › Rédiger, répondre et transférer un e-mail : un nouveau message, une réponse et un transfert, sur les mails de
+# démo (donnees/mail-boite-demo.yml, dossier « Démo Academy » / « Academy demo »).
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-28 sur mail-ng 0.18.2, compte de démo,
+# en français puis en anglais (compte basculé) ; plan des captures de la page repris tel quel.
+# Aucun envoi : garde_envoi bloque tout EmailSubmission/set avant le serveur, et le bouton Envoyer est montré, jamais
+# cliqué. Le destinataire est le contact fictif camille.martin@example.com, tapé en entier puis choisi d'un clic dans les
+# suggestions (jamais Entrée dans le champ : l'autocomplétion pourrait choisir une vraie personne). Chaque fenêtre de
+# rédaction est abandonnée à l'écran par « Supprimer le brouillon » ; la remise en état supprime tout brouillon de la
+# prise resté sur le serveur (JMAP) et toute fenêtre restée ouverte (elles reviennent sinon au lancement suivant).
+# Ouvrir le message de Claire Dubois le marque comme lu (il est non lu dans les données de démo) : defaire le remet en non
+# lu, par le menu « Plus » de la conversation.
+# Les suggestions du champ « À » listent l'annuaire de LINAGORA (vraies personnes) pendant la frappe : seules les adresses
+# fictives (example.*) restent affichées. Les autres dossiers, les boîtes d'équipe et les libellés sont retirés.
+id: mail/rediger-repondre-transferer
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: "Rédiger, répondre et transférer un e-mail", en: "Write, reply to and forward an email" }
+page: { fr: /fr/modules/mail/rediger-repondre-transferer/, en: /en/modules/mail/rediger-repondre-transferer/ }
+apercu: message
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  # Suggestions du champ « À » : chaque suggestion qui n'est pas une adresse fictive est retirée, et la liste entière tant
+  # qu'elle n'en contient aucune.
+  - '[data-testid="composer-to-suggestions"] li:not([id*="@example."])'
+  - '[data-testid="composer-to-suggestions"]:not(:has(li[id*="@example."]))'
+masques: []
+preparation:
+  # Mail-ng affiche parfois une page d'erreur au premier chargement (« Se reconnecter ») : un clic relance la connexion.
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+  # Aucune fenêtre de rédaction restée ouverte d'une prise précédente.
+  - action: verifier
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    absent: true
+etapes:
+  # Rédiger un nouveau message.
+  - id: rediger
+    titre: { fr: Cliquez sur Rédiger, en: Click Compose }
+    voix:
+      fr: Dans Twake Mail, cliquez sur Rédiger, en haut à gauche. La fenêtre Nouveau message s'ouvre en bas à droite.
+      en: In Twake Mail, click Compose, at the top left. The New message window opens at the bottom right.
+    action: cliquer
+    cible: { role: button, name: { fr: Rédiger, en: Compose } }
+    duree: 3
+  - id: destinataire
+    titre: { fr: Choisissez le destinataire, en: Choose the recipient }
+    voix:
+      fr: Dans le champ À, saisissez l'adresse e-mail du destinataire,
+      en: In the To field, type the recipient's email address,
+    action: saisir
+    cible: { role: combobox, name: { fr: À, en: To }, dans: { role: dialog, name: { fr: Nouveau message, en: New message } } }
+    texte: camille.martin@example.com
+    duree: 2
+  - id: suggestion
+    titre: { fr: Choisissez le destinataire, en: Choose the recipient }
+    suite: true
+    voix:
+      fr: puis choisissez-le dans les suggestions.
+      en: then pick them in the suggestions.
+    action: cliquer
+    cible: { css: '[data-testid="composer-to-suggestions"] li[id*="camille.martin@example.com"]' }
+    delai: 15
+    duree: 2
+  - id: sujet
+    titre: { fr: Saisissez le sujet et le message, en: Type the subject and the message }
+    voix:
+      fr: Saisissez le sujet,
+      en: Type the subject,
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Sujet, en: Subject }, dans: { role: dialog } }
+    texte: { fr: "Préparation de l'atelier utilisateurs", en: Preparing the user workshop }
+    duree: 2
+  - id: message
+    titre: { fr: Saisissez le sujet et le message, en: Type the subject and the message }
+    suite: true
+    voix:
+      fr: puis rédigez votre message dans la zone en dessous.
+      en: then write your message in the area below.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Corps du message, en: Message body }, dans: { role: dialog } }
+    texte:
+      fr: "Bonjour Camille,\n\nPouvez-vous me confirmer votre présence à l'atelier utilisateurs de jeudi ?\n\nMerci d'avance,"
+      en: "Hello Camille,\n\nCould you confirm that you will attend the user workshop on Thursday?\n\nThanks in advance,"
+    duree: 3
+  # Le bouton Envoyer est montré, jamais cliqué.
+  - id: envoyer
+    titre: { fr: Cliquez sur Envoyer, en: Click Send }
+    voix:
+      fr: Cliquez enfin sur Envoyer, en bas à droite de la fenêtre.
+      en: Finally, click Send, at the bottom right of the window.
+    action: montrer
+    cible: { role: button, name: { fr: Envoyer, en: Send }, dans: { role: dialog } }
+    duree: 3
+  - id: abandonner
+    titre: { fr: Cliquez sur Envoyer, en: Click Send }
+    suite: true
+    voix:
+      fr: Ici, rien n'est envoyé. L'icône de corbeille, Supprimer le brouillon, abandonne le message.
+      en: Here, nothing is sent. The trash icon, Delete draft, discards the message.
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, dans: { role: dialog } }
+    duree: 3
+  # Répondre à un message.
+  - id: ouvrir
+    titre: { fr: Ouvrez le message, en: Open the message }
+    voix:
+      fr: Pour répondre à un message, ouvrez-le,
+      en: To reply to a message, open it,
+    action: cliquer
+    cible: { texte: { fr: Ordre du jour du comité de pilotage de jeudi, en: "Agenda for Thursday's steering committee" }, index: 0 }
+    delai: 15
+    duree: 2
+  # Le message s'affiche : un clic trop tôt sur ses boutons serait perdu.
+  - id: message-ouvert
+    titre: { fr: Ouvrez le message, en: Open the message }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 1
+  - id: repondre
+    titre: { fr: Ouvrez le message, en: Open the message }
+    suite: true
+    voix:
+      fr: puis cliquez sur Répondre, en bas de l'écran. Répondre à tous écrit aussi aux autres destinataires.
+      en: then click Reply, at the bottom of the screen. Reply all also writes to the other recipients.
+    action: cliquer
+    cible: { role: button, name: { fr: Répondre, en: Reply }, dans: { css: '[data-testid="email-reply-actions"]' } }
+    delai: 15
+    duree: 3
+  - id: reponse
+    titre: { fr: Écrivez la réponse, en: Write the reply }
+    voix:
+      fr: Le destinataire et le sujet sont déjà remplis, et le message d'origine est cité en dessous. Écrivez votre réponse en haut.
+      en: The recipient and the subject are already filled in, and the original message is quoted below. Write your reply at the top.
+    zoom: false
+    action: saisir
+    ajouter: true
+    cible: { css: '[role="dialog"] [data-testid="composer-editor"] > p:first-child' }
+    texte: { fr: "Merci Claire, rien à ajouter de mon côté. À jeudi !", en: "Thanks Claire, nothing to add on my side. See you on Thursday!" }
+    delai: 15
+    duree: 4
+  - id: envoyer-reponse
+    titre: { fr: Écrivez la réponse, en: Write the reply }
+    suite: true
+    voix:
+      fr: Cliquez ensuite sur Envoyer. Ici, le brouillon est supprimé.
+      en: Then click Send. Here, the draft is deleted.
+    action: montrer
+    cible: { role: button, name: { fr: Envoyer, en: Send }, dans: { role: dialog } }
+    duree: 2
+  - id: abandonner-reponse
+    titre: { fr: Écrivez la réponse, en: Write the reply }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, dans: { role: dialog } }
+    duree: 2
+  # Transférer un message.
+  - id: retour
+    titre: { fr: Ouvrez le message à transférer, en: Open the message to forward }
+    voix:
+      fr: Pour transférer un message, ouvrez-le,
+      en: To forward a message, open it,
+    action: cliquer
+    cible: { role: button, name: { fr: Retour à Démo Academy, en: Back to Academy demo } }
+    duree: 2
+  # La liste se réaffiche : un clic trop tôt sur un message serait perdu.
+  - id: liste-affichee
+    titre: { fr: Ouvrez le message à transférer, en: Open the message to forward }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 1
+  - id: ouvrir-transfert
+    titre: { fr: Ouvrez le message à transférer, en: Open the message to forward }
+    suite: true
+    action: cliquer
+    cible: { texte: { fr: "Compte rendu de l'atelier utilisateurs", en: Notes from the user workshop }, index: 0 }
+    delai: 15
+    duree: 2
+  # Le message s'affiche : un clic trop tôt sur ses boutons serait perdu.
+  - id: message-transfert-ouvert
+    titre: { fr: Ouvrez le message à transférer, en: Open the message to forward }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 1
+  - id: transferer
+    titre: { fr: Ouvrez le message à transférer, en: Open the message to forward }
+    suite: true
+    voix:
+      fr: puis cliquez sur Transférer, en bas à droite.
+      en: then click Forward, at the bottom right.
+    action: cliquer
+    cible: { role: button, name: { fr: Transférer, en: Forward }, dans: { css: '[data-testid="email-reply-actions"]' } }
+    delai: 15
+    duree: 3
+  - id: transfert
+    titre: { fr: Choisissez le destinataire du transfert, en: Choose who to forward to }
+    voix:
+      fr: Le sujet et le message d'origine, avec sa pièce jointe, sont déjà repris.
+      en: The subject and the original message, with its attachment, are already included.
+    action: montrer
+    cible: { role: textbox, name: { fr: Sujet, en: Subject }, dans: { role: dialog } }
+    delai: 15
+    duree: 3
+  - id: destinataire-transfert
+    titre: { fr: Choisissez le destinataire du transfert, en: Choose who to forward to }
+    suite: true
+    voix:
+      fr: Saisissez l'adresse du destinataire dans le champ À,
+      en: Type the recipient's address in the To field,
+    action: saisir
+    cible: { role: combobox, name: { fr: À, en: To }, dans: { role: dialog } }
+    texte: camille.martin@example.com
+    duree: 2
+  - id: suggestion-transfert
+    titre: { fr: Choisissez le destinataire du transfert, en: Choose who to forward to }
+    suite: true
+    voix:
+      fr: choisissez-le dans les suggestions, puis cliquez sur Envoyer.
+      en: pick them in the suggestions, then click Send.
+    action: cliquer
+    cible: { css: '[data-testid="composer-to-suggestions"] li[id*="camille.martin@example.com"]' }
+    delai: 15
+    duree: 2
+  - id: envoyer-transfert
+    titre: { fr: Choisissez le destinataire du transfert, en: Choose who to forward to }
+    suite: true
+    action: montrer
+    cible: { role: button, name: { fr: Envoyer, en: Send }, dans: { role: dialog } }
+    duree: 2
+  - id: abandonner-transfert
+    titre: { fr: Choisissez le destinataire du transfert, en: Choose who to forward to }
+    suite: true
+    voix:
+      fr: Ici, le brouillon est supprimé à son tour.
+      en: Here, this draft is deleted too.
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, dans: { role: dialog } }
+    duree: 2
+# Toujours jouée : referme toute fenêtre de rédaction restée ouverte, supprime les brouillons de la prise restés sur le
+# serveur, puis vérifie qu'il n'en reste ni à l'écran ni sur le serveur.
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+    si: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+    si: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+    si: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+  - { action: attendre, secondes: 3 }
+  - action: jmap
+    using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+    appels:
+      - - Email/query
+        - accountId: $compte
+          filter:
+            operator: AND
+            conditions:
+              - { hasKeyword: $draft }
+              - operator: OR
+                conditions:
+                  - { subject: { fr: atelier utilisateurs, en: user workshop } }
+                  - { subject: { fr: comité de pilotage, en: steering committee } }
+      - [Email/set, { accountId: $compte, "#destroy": { resultOf: "0", name: Email/query, path: /ids } }]
+changements:
+  # Brouillons de la prise (nouveau message, réponse, transfert) : aucun sur le serveur.
+  - nom: { fr: "les brouillons de la prise (atelier utilisateurs, comité de pilotage)", en: "the drafts of the take (user workshop, steering committee)" }
+    controle:
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { hasKeyword: $draft }
+                  - operator: OR
+                    conditions:
+                      - { subject: { fr: atelier utilisateurs, en: user workshop } }
+                      - { subject: { fr: comité de pilotage, en: steering committee } }
+        controle: { 0.ids.length: 0 }
+  # Fenêtres de rédaction : aucune à l'écran, page rechargée (elles reviennent du profil du navigateur sinon).
+  - nom: { fr: une fenêtre de rédaction ouverte, en: an open composer window }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 30
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+        absent: true
+  # Le message de Claire Dubois est non lu dans les données de démo ; la prise l'ouvre, defaire le remet en non lu.
+  - nom: { fr: le message « Ordre du jour du comité de pilotage de jeudi » marqué comme lu, en: the “Agenda for Thursday's steering committee” message marked as read }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 30
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { texte: { fr: Ordre du jour du comité de pilotage de jeudi, en: "Agenda for Thursday's steering committee" }, index: 0 }
+        delai: 15
+      - action: attendre
+        cible: { css: '[data-testid="email-reply-actions"]' }
+        delai: 15
+      - { action: attendre, secondes: 3 }
+      # Menu « Plus » de la conversation (barre du haut) › Marquer comme non lu.
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: '[data-testid="conversation-toolbar"]' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Marquer comme non lu, en: Mark as unread } }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { inMailbox: { fr: 60baaad0-e0b3-11f1-847b-dd7664cd431d, en: d57a6000-e0b7-11f1-847b-dd7664cd431d } }
+                  - { subject: { fr: Ordre du jour du comité de pilotage de jeudi, en: "Agenda for Thursday's steering committee" } }
+                  - { hasKeyword: $seen }
+        controle: { 0.ids.length: 0 }

@@ -1,0 +1,253 @@
+# Docs › Créer une note Docs depuis le Drive : depuis le dossier de démo du Drive (donnees/drive-dossier-demo.md), Créer ›
+# Docs ouvre une note vide dans Docs (La Suite numérique, cadre docs.linagora.com de la coquille Twake), titrée « Démo
+# Academy » / « Academy demo », rédigée, puis retrouvée dans le dossier sous la forme d'un fichier .docs-note.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-28 sur le compte de démo ; plan des
+# captures de la page repris tel quel.
+# Langues : le Drive et le bandeau Twake suivent la langue du compte (langue_compte) ; Docs suit la langue de son propre
+# profil (API /users/me, « fr-fr » ou « en-us ») : la régler en anglais avant la série anglaise, puis la remettre en
+# français (le garde-fou de langue refuse sinon la prise, code 4).
+# Le chemin du dossier, sous le nom de la note, ouvre le dossier dans un nouvel onglet : le studio ne suit qu'un onglet,
+# la vidéo montre donc le lien, puis ouvre le même dossier dans l'onglet de la note.
+# Changements du compte, défaits après la prise puis contrôlés : la note, supprimée dans Docs (accueil, menu de la note ›
+# Supprimer) ; son fichier .docs-note, supprimé du dossier de démo puis supprimé définitivement de la corbeille du Drive
+# (ce seul élément, désigné par son nom).
+id: docs/creer-depuis-le-drive
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Créer une note Docs depuis le Drive, en: Create a Docs note from the Drive }
+page: { fr: /fr/modules/docs/creer-depuis-le-drive/, en: /en/modules/docs/creer-depuis-le-drive/ }
+apercu: contenu
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+  - 'main > div[class*="banners-"]'
+masques: []
+preparation:
+  # Docs connecté (sinon la note créée depuis le Drive s'ouvrirait sur l'accueil de connexion de Docs), puis retour au
+  # dossier de démo (les contrôles de l'état de départ ont ouvert Docs et la corbeille).
+  - action: aller
+    url: https://mmaudet-docs.twake.linagora.com/
+  - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 60 }
+  - action: cliquer
+    cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+    si: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+  - action: attendre
+    cible: { role: button, name: { fr: Nouveau doc, en: New doc } }
+    delai: 60
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Créer, en: Create } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+etapes:
+  - id: creer
+    titre: { fr: Cliquez sur Créer, en: Click Create }
+    voix:
+      fr: Dans Twake Drive, ouvrez le dossier où ranger la note, puis cliquez sur Créer.
+      en: In Twake Drive, open the folder where the note should go, then click Create.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer, en: Create } }
+    duree: 3
+  - id: docs
+    titre: { fr: Choisissez Docs, en: Choose Docs }
+    voix:
+      fr: Choisissez Docs. Une note vide s'ouvre dans Docs, sous le titre Document sans titre.
+      en: Choose Docs. An empty note opens in Docs, titled Untitled document.
+    action: cliquer
+    cible: { role: menuitem, name: Docs }
+    duree: 2
+  - id: note-vide
+    titre: { fr: Choisissez Docs, en: Choose Docs }
+    suite: true
+    zoom: false
+    action: attendre
+    cible: { role: textbox, name: doc title input }
+    # Docs met parfois plus d'une minute à ouvrir la note créée (vu le 2026-11-29).
+    delai: 90
+    duree: 3
+  - id: titre
+    titre: { fr: Saisissez le titre, en: Type the title }
+    voix:
+      fr: Cliquez sur Document sans titre, puis saisissez le titre de la note.
+      en: Click Untitled document, then type the title of the note.
+    action: saisir
+    cible: { role: textbox, name: doc title input }
+    texte: { fr: Démo Academy, en: Academy demo }
+    duree: 3
+  - id: contenu
+    titre: { fr: Rédigez la note, en: Write the note }
+    voix:
+      fr: "Rédigez la note sous le titre. Pour aller vite, tapez deux dièses en début de ligne pour un titre de section, et un tiret pour une liste à puces. Il n'y a rien à enregistrer : la note suit vos modifications."
+      en: "Write the note below the title. To go faster, type two hash signs at the start of a line for a section heading, and a dash for a bulleted list. There is nothing to save: the note follows your changes."
+    zoom: false
+    action: saisir
+    cible: { css: .bn-editor }
+    texte:
+      fr: "## Atelier de lancement\n- Présentation du projet Horizon\nCalendrier des formations"
+      en: "## Kick-off workshop\n- Horizon project overview\nTraining schedule"
+    delai: 15
+    duree: 5
+  - id: chemin
+    titre: { fr: Retrouvez le dossier de la note, en: Find the note’s folder }
+    voix:
+      fr: En haut à gauche, sous le nom de la note, cliquez sur le chemin de son dossier, ici Démo Academy. Le dossier s'ouvre dans un nouvel onglet.
+      en: At the top left, below the note's name, click the path of its folder, here Academy demo. The folder opens in a new tab.
+    action: montrer
+    cible: { role: link, name: { fr: /Démo Academy, en: /Academy demo } }
+    duree: 3
+  # Le lien ouvre un nouvel onglet, que le studio ne suit pas : le même dossier s'ouvre dans l'onglet de la note.
+  - id: ouvrir-dossier
+    titre: { fr: Retrouvez le dossier de la note, en: Find the note’s folder }
+    suite: true
+    zoom: false
+    action: aller
+    url:
+      fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+      en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+    duree: 1
+  - id: dossier
+    titre: { fr: La note dans le dossier, en: The note in the folder }
+    voix:
+      fr: La note est rangée dans le dossier avec les autres documents, sous la forme d'un fichier .docs-note.
+      en: The note is filed in the folder with the other documents, as a .docs-note file.
+    diction:
+      fr: La note est rangée dans le dossier avec les autres documents, sous la forme d'un fichier docs note.
+      en: The note is filed in the folder with the other documents, as a docs note file.
+    action: montrer
+    cible: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"]) span[title="Démo Academy.docs-note"]', en: 'tr:has(span[title="Academy demo.docs-note"]) span[title="Academy demo.docs-note"]' } }
+    delai: 40
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  # La note dans Docs (accueil de Docs, menu de la note › Supprimer, puis confirmation).
+  - nom: { fr: la note « Démo Academy » dans Docs, en: the “Academy demo” note in Docs }
+    defaire:
+      - action: aller
+        url: https://mmaudet-docs.twake.linagora.com/
+      # Docs reste parfois sur une page blanche (vu le 2026-11-29) : un second chargement la débloque.
+      - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 45, facultatif: true }
+      - action: aller
+        url: https://mmaudet-docs.twake.linagora.com/
+      - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 60 }
+      # Docs ne garde pas toujours sa session d'un lancement à l'autre : « Commencer à écrire » relance la connexion (le
+      # SSO répond sans formulaire). L'accueil de connexion a sa propre langue : le bouton est cherché dans les deux.
+      - action: cliquer
+        cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+        si: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+        delai: 20
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau doc, en: New doc } }
+        delai: 60
+      - action: attendre
+        cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: more_horiz, dans: { role: row, name: { fr: Démo Academy, en: Academy demo }, exact: false } }
+        si: { role: row, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Remove }, exact: false }
+        si: { role: menuitem, name: { fr: Supprimer, en: Remove }, exact: false }
+      # Le menu et la boîte de confirmation mettent un instant à s'ouvrir : « si » ne les attend pas.
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Confirmer la suppression, en: Confirm deletion }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - action: aller
+        url: https://mmaudet-docs.twake.linagora.com/
+      - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 60 }
+      # Docs ne garde pas toujours sa session d'un lancement à l'autre : « Commencer à écrire » relance la connexion (le
+      # SSO répond sans formulaire). L'accueil de connexion a sa propre langue : le bouton est cherché dans les deux.
+      - action: cliquer
+        cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+        si: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+        delai: 20
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau doc, en: New doc } }
+        delai: 60
+      # La liste est chargée (la note de démo est affichée) avant de constater une absence.
+      - action: attendre
+        cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { role: row, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+        absent: true
+  - nom: { fr: le fichier « Démo Academy.docs-note » dans le dossier de démo, en: the “Academy demo.docs-note” file in the demo folder }
+    defaire:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      # La liste est chargée (un fichier de démo est affiché) avant de chercher l'élément à supprimer : sinon les gestes
+      # conditionnels (si) ne trouvent rien et ne suppriment rien.
+      - action: attendre
+        cible: { css: { fr: 'tr:has(span[title="Charte graphique.pdf"])', en: 'tr:has(span[title="Brand guidelines.pdf"])' } }
+        delai: 90
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } } }
+        si: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer, en: Remove }, exact: true, dans: { role: menu } }
+        si: { role: menu }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Remove }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - action: attendre
+        cible: { css: { fr: 'tr:has(span[title="Charte graphique.pdf"])', en: 'tr:has(span[title="Brand guidelines.pdf"])' } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } }
+        absent: true
+  - nom: { fr: le fichier « Démo Academy.docs-note » dans la corbeille du Drive, en: the “Academy demo.docs-note” file in the Drive bin }
+    defaire:
+      - action: aller
+        url: https://mmaudet-drive.twake.linagora.com/?studio#/trash
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - { action: attendre, secondes: 10 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } } }
+        si: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer définitivement, en: Delete permanently }, exact: true, dans: { role: menu } }
+        si: { role: menu }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer définitivement, en: Delete permanently }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 4 }
+    controle:
+      - action: aller
+        url: https://mmaudet-drive.twake.linagora.com/?studio#/trash
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - { action: attendre, secondes: 6 }
+      - action: verifier
+        cible: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } }
+        absent: true

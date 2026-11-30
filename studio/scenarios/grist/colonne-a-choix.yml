@@ -1,0 +1,243 @@
+# Grist › Configurer une colonne à choix : dans le document de démo (donnees/grist-demo.md), une colonne « Priorité » /
+# « Priority » de type Choix unique, ses trois choix, puis une valeur choisie dans la première ligne.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Grist s'affiche dans un cadre (grist.linagora.com) de la coquille
+# Twake et suit la langue du navigateur. Libellés relevés le 2026-11-28 sur le compte de démo ; plan des captures de la
+# page repris tel quel.
+# Grist ne garde pas sa session d'un lancement à l'autre : le contrôle de l'état de départ et la préparation passent
+# par « Se connecter » (le SSO répond sans formulaire), puis ouvrent le document depuis l'accueil de Grist.
+# Changement du compte, défait après la prise puis contrôlé : la colonne « Priorité », supprimée par le menu de son
+# en-tête › Supprimer la colonne ; sa valeur part avec elle.
+id: grist/colonne-a-choix
+url: https://mmaudet-grist.twake.linagora.com/
+titre: { fr: Configurer une colonne à choix, en: Set up a choice column }
+page: { fr: /fr/modules/grist/colonne-a-choix/, en: /en/modules/grist/colonne-a-choix/ }
+apercu: choix
+# Grist suit la langue du navigateur, la coquille Twake autour de lui celle du compte : la prise anglaise bascule le compte
+# (le garde-fou de langue lit aussi la coquille).
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+# Conseils et notifications de Grist (bulles « behavioral prompt », toasts) retirés de l'affichage.
+retirer:
+  - '[role="dialog"]:has(> .test-behavioral-prompt)'
+  - '.test-notifier-toast-wrapper'
+masques: []
+preparation:
+  - { action: aller }
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: link, name: { fr: Se connecter, en: Sign in } }
+    si: { role: link, name: { fr: Se connecter, en: Sign in } }
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { css: .test-onboarding-close }
+    si: { css: .test-onboarding-close }
+  # Panneau de création ouvert, comme sur les captures : refermé s'il l'est, puis rouvert (le bouton garde le même nom).
+  - action: cliquer
+    cible: { css: .test-right-opener }
+    si: { css: .test-right-tab-field }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { css: .test-right-opener }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { css: .test-right-tab-field }
+etapes:
+  - id: plus
+    titre: { fr: Ajoutez une colonne, en: Add a column }
+    voix:
+      fr: Dans le document Grist, cliquez sur plus, à droite du dernier en-tête de colonne.
+      en: In the Grist document, click plus, to the right of the last column header.
+    action: cliquer
+    cible: { css: .mod-add-column }
+    duree: 3
+  - id: type
+    titre: { fr: Choisissez le type Choix unique, en: Choose the Choice type }
+    voix:
+      fr: Survolez Ajouter une colonne de type,
+      en: Hover over Add column with type,
+    action: survoler
+    cible: { texte: { fr: Ajouter une colonne de type, en: Add column with type }, exact: false }
+    duree: 2
+  # Le curseur entre d'abord dans le sous-menu à la hauteur de son ouverture (premier type, Texte) : un trajet en
+  # diagonale vers Choix unique quitterait le survol et refermerait le sous-menu (vu au film du 2026-11-29).
+  - id: sous-menu
+    titre: { fr: Choisissez le type Choix unique, en: Choose the Choice type }
+    suite: true
+    zoom: false
+    action: survoler
+    cible: { texte: { fr: Texte, en: Text }, exact: true }
+    duree: 1
+  - id: choix-unique
+    titre: { fr: Choisissez le type Choix unique, en: Choose the Choice type }
+    suite: true
+    voix:
+      fr: puis choisissez Choix unique.
+      en: then choose Choice.
+    action: cliquer
+    cible: { texte: { fr: Choix unique, en: Choice }, exact: true }
+    duree: 2
+  - id: nom
+    titre: { fr: Nommez la colonne, en: Name the column }
+    voix:
+      fr: Dans Libellé de la colonne, saisissez le nom de la colonne, ici Priorité,
+      en: In Column label, type the column name, here Priority,
+    action: saisir
+    cible: { css: 'input:focus' }
+    texte: { fr: Priorité, en: Priority }
+    delai: 15
+    duree: 3
+  - id: sauvegarder-nom
+    titre: { fr: Nommez la colonne, en: Name the column }
+    suite: true
+    voix:
+      fr: puis cliquez sur Sauvegarder.
+      en: then click Save.
+    action: cliquer
+    cible: { role: button, name: { fr: Sauvegarder, en: Save } }
+    duree: 2
+  # Le panneau de création s'ouvre sur l'onglet Table : l'onglet Colonne montre la nouvelle colonne.
+  - id: onglet-colonne
+    titre: { fr: Ouvrez la liste des choix, en: Open the list of choices }
+    voix:
+      fr: Dans le panneau de création, à droite, ouvrez l'onglet Colonne.
+      en: In the creator panel, on the right, open the Column tab.
+    action: cliquer
+    cible: { css: .test-right-tab-field }
+    duree: 2
+  - id: panneau
+    titre: { fr: Ouvrez la liste des choix, en: Open the list of choices }
+    suite: true
+    voix:
+      fr: Le type de colonne indique Choix unique.
+      en: The column type reads Choice.
+    action: montrer
+    cible: { css: .test-fbuilder-type-select }
+    delai: 15
+    duree: 2
+  # Le panneau finit de s'afficher : un clic trop tôt sur la liste des choix ne l'ouvre pas.
+  - id: panneau-affiche
+    titre: { fr: Ouvrez la liste des choix, en: Open the list of choices }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 1
+  - id: aucun-choix
+    titre: { fr: Ouvrez la liste des choix, en: Open the list of choices }
+    suite: true
+    voix:
+      fr: Sous Choix, cliquez sur Aucun choix n'est configuré.
+      en: Under Choices, click No choices configured.
+    action: cliquer
+    cible: { css: .test-choice-list-entry }
+    duree: 2
+  - id: choix
+    titre: { fr: Saisissez les choix, en: Type the choices }
+    voix:
+      fr: "Saisissez chaque valeur, suivie de la touche Entrée : ici Haute, Moyenne et Basse."
+      en: "Type each value, followed by the Enter key: here High, Medium and Low."
+    zoom: false
+    action: saisir
+    cible: { css: 'input:focus' }
+    texte: { fr: "Haute\nMoyenne\nBasse\n", en: "High\nMedium\nLow\n" }
+    duree: 4
+  - id: sauvegarder-choix
+    titre: { fr: Saisissez les choix, en: Type the choices }
+    suite: true
+    voix:
+      fr: Cliquez ensuite sur Sauvegarder, sous la liste.
+      en: Then click Save, below the list.
+    action: cliquer
+    cible: { css: .test-choice-list-entry-save }
+    duree: 2
+  - id: cellule
+    titre: { fr: Choisissez une valeur, en: Pick a value }
+    voix:
+      fr: "Dans une cellule de la colonne, appuyez sur Entrée : la liste des choix s'affiche."
+      en: "In a cell of the column, press Enter: the list of choices opens."
+    # Cinquième cellule de la première ligne : la colonne Priorité.
+    action: cliquer
+    cible: { css: '.record.record-hlines > .field:nth-child(5)', index: 0 }
+    duree: 2
+  - id: entree
+    titre: { fr: Choisissez une valeur, en: Pick a value }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Enter
+    duree: 2
+  - id: valeur
+    titre: { fr: Choisissez une valeur, en: Pick a value }
+    suite: true
+    voix:
+      fr: Choisissez une valeur.
+      en: Pick a value.
+    action: cliquer
+    cible: { texte: { fr: Haute, en: High }, exact: true, index: -1 }
+    duree: 2
+  - id: resultat
+    titre: { fr: La valeur choisie, en: The chosen value }
+    voix:
+      fr: La valeur s'affiche dans la cellule, sous forme d'étiquette.
+      en: The value shows in the cell as a label.
+    action: montrer
+    cible: { css: '.record.record-hlines > .field:nth-child(5)', index: 0 }
+    duree: 3
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  # Le menu de l'en-tête « Priorité » (flèche affichée au survol) › Supprimer la colonne.
+  - nom: { fr: la colonne « Priorité » du document Grist de démo, en: the “Priority” column of the Grist demo document }
+    defaire:
+      - action: survoler
+        cible: { texte: { fr: Priorité, en: Priority }, exact: true, dans: { css: .column_names } }
+        si: { texte: { fr: Priorité, en: Priority }, exact: true, dans: { css: .column_names } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: { fr: '.column_name:has(.test-column-title-text:text-is("Priorité")) .test-column-menu-trigger', en: '.column_name:has(.test-column-title-text:text-is("Priority")) .test-column-menu-trigger' } }
+        si: { css: { fr: '.column_name:has(.test-column-title-text:text-is("Priorité")) .test-column-menu-trigger', en: '.column_name:has(.test-column-title-text:text-is("Priority")) .test-column-menu-trigger' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer la colonne, en: Delete column }, exact: false, index: 0 }
+        si: { texte: { fr: Supprimer la colonne, en: Delete column }, exact: false, index: 0 }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: link, name: { fr: Se connecter, en: Sign in } }
+        si: { role: link, name: { fr: Se connecter, en: Sign in } }
+      - { action: attendre, secondes: 6 }
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: link, name: { fr: Se connecter, en: Sign in } }
+        si: { role: link, name: { fr: Se connecter, en: Sign in } }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }
+        delai: 40
+      - action: attendre
+        cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { texte: { fr: Statut, en: Status }, exact: true, dans: { css: .column_names } }
+      - action: verifier
+        cible: { texte: { fr: Priorité, en: Priority }, exact: true, dans: { css: .column_names } }
+        absent: true
+      # Aucune cinquième colonne (une colonne ajoutée sans être nommée, prise arrêtée avant).
+      - action: verifier
+        cible: { css: '.column_names [data-col-index="4"]' }
+        absent: true

@@ -1,0 +1,257 @@
+# Grist › Ajouter des pages et des vues : dans le document de démo (donnees/grist-demo.md), une page « Démo Academy » /
+# « Academy demo » en liste de fiches de la table Suivi / Tracker, puis une fiche ajoutée à côté, sur la même page.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Grist s'affiche dans un cadre (grist.linagora.com) de la coquille
+# Twake et suit la langue du navigateur. Libellés relevés le 2026-11-28 sur le compte de démo ; plan des captures de la
+# page repris tel quel.
+# Grist ne garde pas sa session d'un lancement à l'autre : le contrôle de l'état de départ et la préparation passent
+# par « Se connecter » (le SSO répond sans formulaire), puis ouvrent le document depuis l'accueil de Grist.
+# Changement du compte, défait après la prise puis contrôlé : la page « Démo Academy », supprimée par son menu › Supprimer
+# (les données de la table Suivi restent, affichées par la page Suivi).
+id: grist/ajouter-pages-vues
+url: https://mmaudet-grist.twake.linagora.com/
+titre: { fr: Ajouter des pages et des vues, en: Add pages and widgets }
+page: { fr: /fr/modules/grist/ajouter-pages-vues/, en: /en/modules/grist/ajouter-pages-vues/ }
+apercu: resultat
+# Grist suit la langue du navigateur, la coquille Twake autour de lui celle du compte : la prise anglaise bascule le compte
+# (le garde-fou de langue lit aussi la coquille).
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+# Conseils et notifications de Grist (bulles « behavioral prompt », toasts) retirés de l'affichage.
+retirer:
+  - '[role="dialog"]:has(> .test-behavioral-prompt)'
+  - '.test-notifier-toast-wrapper'
+masques: []
+preparation:
+  - { action: aller }
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: link, name: { fr: Se connecter, en: Sign in } }
+    si: { role: link, name: { fr: Se connecter, en: Sign in } }
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  # Visite guidée de la première ouverture, refermée si elle s'affiche.
+  - action: cliquer
+    cible: { css: .test-onboarding-close }
+    si: { css: .test-onboarding-close }
+  # Panneau de création fermé, comme sur les captures : refermé s'il est ouvert (le bouton garde le même nom).
+  - action: cliquer
+    cible: { css: .test-right-opener }
+    si: { css: .test-right-tab-field }
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: ajouter
+    titre: { fr: Cliquez sur Ajouter, en: Click Add new }
+    voix:
+      fr: Dans le document Grist, cliquez sur Ajouter, en haut à gauche,
+      en: In the Grist document, click Add new, at the top left,
+    action: cliquer
+    cible: { css: .test-dp-add-new }
+    duree: 2
+  - id: ajouter-page
+    titre: { fr: Cliquez sur Ajouter, en: Click Add new }
+    suite: true
+    voix:
+      fr: puis choisissez Ajouter une page.
+      en: then choose Add page.
+    action: cliquer
+    cible: { texte: { fr: Ajouter une page, en: Add page }, exact: true }
+    duree: 2
+  - id: vue
+    titre: { fr: Choisissez la vue et les données, en: Choose the widget and the data }
+    voix:
+      fr: Dans Choisir la vue, choisissez la présentation, ici Liste de fiches.
+      en: In Select widget, choose how to show the data, here Card List.
+    action: cliquer
+    cible: { role: button, name: { fr: Liste de fiches, en: Card List } }
+    duree: 3
+  - id: donnees
+    titre: { fr: Choisissez la vue et les données, en: Choose the widget and the data }
+    suite: true
+    voix:
+      fr: Dans Choisir les données source, choisissez la table à afficher, ici Suivi,
+      en: In Select data, choose the table to show, here Tracker,
+    action: cliquer
+    cible: { css: .test-wselect-table-label }
+    duree: 3
+  - id: bouton-ajouter-page
+    titre: { fr: Choisissez la vue et les données, en: Choose the widget and the data }
+    suite: true
+    voix:
+      fr: puis cliquez sur Ajouter une page.
+      en: then click Add page.
+    action: cliquer
+    cible: { css: .test-wselect-addBtn }
+    duree: 2
+  - id: nouvelle-page
+    titre: { fr: Renommez la page, en: Rename the page }
+    voix:
+      fr: La nouvelle page apparaît dans la liste, à gauche, sous le nom New page. Pour la renommer, ouvrez son menu,
+      en: The new page appears in the list on the left, named New page. To rename it, open its menu,
+    action: montrer
+    cible: { texte: New page, exact: true, dans: { css: .test-docpage-label } }
+    delai: 15
+    duree: 3
+  # Les trois points de la page survolée, désignés par leur nom (« menu contextuel - New page »).
+  - id: menu-page
+    titre: { fr: Renommez la page, en: Rename the page }
+    suite: true
+    action: cliquer
+    cible: { css: 'button.test-docpage-dots[aria-label$=" - New page"]' }
+    duree: 2
+  - id: renommer
+    titre: { fr: Renommez la page, en: Rename the page }
+    suite: true
+    voix:
+      fr: puis cliquez sur Renommer.
+      en: then click Rename.
+    # Prononciation : « Renommer » sortait déformé de la synthèse.
+    diction:
+      fr: puis cliquez sur Renommé.
+      en: then click Rename.
+    action: cliquer
+    cible: { texte: { fr: Renommer, en: Rename }, exact: true }
+    duree: 2
+  - id: nom
+    titre: { fr: Nommez la page, en: Name the page }
+    voix:
+      fr: Saisissez le nom de la page, ici Démo Academy, puis appuyez sur Entrée.
+      en: Type the page name, here Academy demo, then press Enter.
+    action: saisir
+    cible: { css: 'input:focus' }
+    texte: { fr: Démo Academy, en: Academy demo }
+    duree: 3
+  - id: valider-nom
+    titre: { fr: Nommez la page, en: Name the page }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: page
+    titre: { fr: Nommez la page, en: Name the page }
+    suite: true
+    voix:
+      fr: La page affiche les fiches de la table.
+      en: The page shows the table's cards.
+    action: montrer
+    cible: { texte: { fr: Démo Academy, en: Academy demo }, exact: true, dans: { css: .test-docpage-label } }
+    delai: 10
+    duree: 3
+  - id: ajouter-vue
+    titre: { fr: Ajoutez une vue à la page, en: Add a widget to the page }
+    voix:
+      fr: Pour ajouter une seconde vue sur la même page, cliquez sur Ajouter,
+      en: To add a second widget to the same page, click Add new,
+    action: cliquer
+    cible: { css: .test-dp-add-new }
+    duree: 2
+  - id: vue-a-la-page
+    titre: { fr: Ajoutez une vue à la page, en: Add a widget to the page }
+    suite: true
+    voix:
+      fr: puis sur Ajouter une vue à la page.
+      en: then Add widget to page.
+    action: cliquer
+    cible: { texte: { fr: Ajouter une vue à la page, en: Add widget to page }, exact: true }
+    duree: 2
+  - id: fiche
+    titre: { fr: Choisissez la nouvelle vue, en: Choose the new widget }
+    voix:
+      fr: Choisissez la vue, ici Fiche, et les données, ici Suivi,
+      en: Choose the widget, here Card, and the data, here Tracker,
+    action: cliquer
+    cible: { role: button, name: { fr: Fiche, en: Card } }
+    duree: 2
+  - id: donnees-fiche
+    titre: { fr: Choisissez la nouvelle vue, en: Choose the new widget }
+    suite: true
+    action: cliquer
+    cible: { css: .test-wselect-table-label }
+    duree: 2
+  - id: bouton-ajouter-vue
+    titre: { fr: Choisissez la nouvelle vue, en: Choose the new widget }
+    suite: true
+    voix:
+      fr: puis cliquez sur Ajouter à la Page.
+      en: then click Add to page.
+    action: cliquer
+    cible: { css: .test-wselect-addBtn }
+    duree: 2
+  - id: resultat
+    titre: { fr: Deux vues sur la même page, en: Two widgets on the same page }
+    voix:
+      fr: "La page affiche désormais les deux vues côte à côte : la liste de fiches à gauche, la fiche à droite."
+      en: "The page now shows both widgets side by side: the card list on the left, the card on the right."
+    action: montrer
+    cible: { rect: [265, 110, 1390, 640] }
+    duree: 5
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: la page « Démo Academy » du document Grist de démo, en: the “Academy demo” page of the Grist demo document }
+    # Les trois points de la page sont désignés par leur nom (« menu contextuel - Démo Academy ») : aucune autre page ne
+    # peut être supprimée par erreur.
+    defaire:
+      - action: survoler
+        cible: { texte: { fr: Démo Academy, en: Academy demo }, exact: true, dans: { css: .test-docpage-label } }
+        si: { texte: { fr: Démo Academy, en: Academy demo }, exact: true, dans: { css: .test-docpage-label } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: { fr: 'button.test-docpage-dots[aria-label$=" - Démo Academy"]', en: 'button.test-docpage-dots[aria-label$=" - Academy demo"]' } }
+        si: { css: { fr: 'button.test-docpage-dots[aria-label$=" - Démo Academy"]', en: 'button.test-docpage-dots[aria-label$=" - Academy demo"]' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer, en: Remove }, exact: true }
+        si: { texte: { fr: Supprimer, en: Remove }, exact: true }
+      - { action: attendre, secondes: 3 }
+      # Prise arrêtée avant le renommage : la page porte encore son nom d'origine, « New page ».
+      - action: survoler
+        cible: { texte: New page, exact: true, dans: { css: .test-docpage-label } }
+        si: { texte: New page, exact: true, dans: { css: .test-docpage-label } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: 'button.test-docpage-dots[aria-label$=" - New page"]' }
+        si: { css: 'button.test-docpage-dots[aria-label$=" - New page"]' }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer, en: Remove }, exact: true }
+        si: { texte: { fr: Supprimer, en: Remove }, exact: true }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: link, name: { fr: Se connecter, en: Sign in } }
+        si: { role: link, name: { fr: Se connecter, en: Sign in } }
+      - { action: attendre, secondes: 6 }
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: link, name: { fr: Se connecter, en: Sign in } }
+        si: { role: link, name: { fr: Se connecter, en: Sign in } }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { texte: { fr: Démo Academy — suivi du projet Horizon, en: Academy demo — Horizon project tracker } }
+        delai: 40
+      - action: attendre
+        cible: { texte: { fr: Planifier la vague 1, en: Plan wave 1 } }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { texte: { fr: Suivi, en: Tracker }, exact: true, dans: { css: .test-docpage-label } }
+      - action: verifier
+        cible: { texte: { fr: Démo Academy, en: Academy demo }, exact: true, dans: { css: .test-docpage-label } }
+        absent: true
+      - action: verifier
+        cible: { texte: New page, exact: true, dans: { css: .test-docpage-label } }
+        absent: true
