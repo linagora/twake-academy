@@ -1,0 +1,184 @@
+# Assistant IA › Interroger les fichiers de son Drive. À tourner avec le compte de démo (STUDIO_COMPTE=demo) : son Drive
+# ne contient que les données de démo (donnees/drive-dossier-demo.md, notes de démo de Docs et de Notes), et son
+# assistant par défaut s'appelle « Twake Assistant ». Une conversation par prise : la question porte sur le comité de
+# pilotage du projet Horizon (compte rendu de démo) ; la réponse et le nombre de sources (3 ou 4) changent d'une prise à
+# l'autre, la voix n'en promet aucun.
+# Libellés relevés le 2026-11-30 sur le compte de démo, d'après le plan des captures de la page.
+# Changement du compte : la conversation de la prise, supprimée ensuite (menu « Plus d'actions » de sa ligne dans
+# Récents › Supprimer) et son absence contrôlée, avant la prise comme après ; son titre est la question.
+id: ia/interroger-drive
+url: https://mmaudet-assistant.twake.linagora.com/
+titre: { fr: Interroger les fichiers de son Drive, en: Ask questions about your Drive files }
+page: { fr: /fr/modules/ia/interroger-drive/, en: /en/modules/ia/interroger-drive/ }
+apercu: sources
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+    delai: 40
+  # La liste des assistants et la puce Drive se chargent parfois mal (accueil « Votre assistant Twake », sans puce) :
+  # la prise attend que l'accueil nomme Twake Assistant.
+  - action: attendre
+    cible: { texte: { fr: Votre assistant Twake Assistant, en: Your Twake Assistant assistant } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+etapes:
+  - id: nouveau
+    titre: { fr: Ouvrez une conversation, en: Start a conversation }
+    voix:
+      fr: Dans Twake AI, cliquez sur Nouveau chat.
+      en: In Twake AI, click New chat.
+    action: cliquer
+    cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+    duree: 3
+  - id: puce
+    titre: { fr: Ouvrez une conversation, en: Start a conversation }
+    suite: true
+    voix:
+      fr: La puce Drive, dans la zone de saisie, indique que les réponses s'appuient sur tous les fichiers de votre Drive.
+      en: The Drive chip, in the input area, shows that answers are based on all the files in your Drive.
+    action: montrer
+    cible: { role: button, name: { fr: Drive Retirer le dossier, en: Drive Remove folder } }
+    duree: 5
+  - id: question
+    titre: { fr: Posez votre question, en: Ask your question }
+    voix:
+      fr: Écrivez votre question dans Demandez à votre Drive, puis appuyez sur Entrée.
+      en: Type your question in Ask your Drive, then press Enter.
+    zoom: false
+    action: saisir
+    cible: { css: 'textarea[class*="conversationBar-input"]' }
+    texte:
+      fr: Quelle décision a été prise au comité de pilotage du projet Horizon ?
+      en: What decision was made at the Horizon project steering committee?
+    duree: 4
+  - id: envoyer
+    titre: { fr: Posez votre question, en: Ask your question }
+    suite: true
+    action: touche
+    touche: Enter
+    duree: 1
+  # Réponse terminée : le bouton des sources (« 4 sources ») ne s'affiche qu'une fois l'écriture finie. Le panneau
+  # « Sources » (dossier connecté) s'ouvre parfois à droite, avec son bouton « Masquer les sources » : le bouton de la
+  # réponse est le premier (film du 2026-11-30).
+  - id: reponse
+    titre: { fr: La réponse et ses sources, en: The answer and its sources }
+    voix:
+      fr: Twake AI répond à partir de vos documents. Sous la réponse, un bouton indique combien de documents ont servi.
+      en: Twake AI answers from your documents. Below the answer, a button shows how many documents were used.
+    zoom: false
+    action: attendre
+    cible: { role: button, name: sources, exact: false, index: 0 }
+    delai: 120
+    duree: 6
+  - id: sources
+    titre: { fr: La réponse et ses sources, en: The answer and its sources }
+    suite: true
+    voix:
+      fr: "Cliquez dessus : la liste des documents utilisés s'affiche, chacun avec son dossier dans le Drive."
+      en: "Click it: the list of documents used appears, each one with its folder in the Drive."
+    action: cliquer
+    cible: { role: button, name: sources, exact: false, index: 0 }
+    duree: 6
+  # Retrouver la conversation : la loupe, puis un mot de la conversation.
+  - id: loupe
+    titre: { fr: Retrouvez une conversation, en: Find a conversation again }
+    voix:
+      fr: Vos conversations restent dans Récents, à gauche. Pour en retrouver une, cliquez sur la loupe, en haut du volet,
+      en: Your conversations stay in Recent, on the left. To find one, click the magnifying glass at the top of the panel,
+    action: cliquer
+    cible: { role: button, name: { fr: Basculer la recherche, en: Toggle search } }
+    duree: 4
+  - id: rechercher
+    titre: { fr: Retrouvez une conversation, en: Find a conversation again }
+    suite: true
+    voix:
+      fr: puis tapez un mot de la conversation. Les conversations trouvées s'affichent, avec le début de la réponse et leur date.
+      en: then type a word from the conversation. Matching conversations are listed, with the start of the answer and their date.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Rechercher dans vos conversations, en: Search in your conversations }, exact: false }
+    texte: { fr: comité, en: committee }
+    duree: 6
+  - id: fermer-recherche
+    titre: { fr: Retrouvez une conversation, en: Find a conversation again }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  # Renommer ou supprimer : le menu de la conversation, montré puis refermé.
+  - id: survoler
+    titre: { fr: Renommez ou supprimez une conversation, en: Rename or delete a conversation }
+    voix:
+      fr: Pour renommer ou supprimer une conversation, survolez-la dans Récents,
+      en: To rename or delete a conversation, hover over it in Recent,
+    action: survoler
+    cible: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Quelle décision a été prise")', en: '[class*="sidebar-conversations"] li:has-text("What decision was made")' }, index: 0 }
+    duree: 3
+  - id: menu
+    titre: { fr: Renommez ou supprimez une conversation, en: Rename or delete a conversation }
+    suite: true
+    voix:
+      fr: cliquez sur les trois points, puis choisissez Renommer ou Supprimer.
+      en: click the three dots, then choose Rename or Delete.
+    # Prononciation : « Renommer » et « Supprimer » sortaient en « renommeur » et « supprimeur ».
+    diction:
+      fr: cliquez sur les trois points, puis choisissez Renommé ou Supprimé.
+      en: click the three dots, then choose Rename or Delete.
+    action: cliquer
+    cible:
+      role: button
+      name: { fr: Plus d'actions, en: More actions }
+      dans: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Quelle décision a été prise")', en: '[class*="sidebar-conversations"] li:has-text("What decision was made")' }, index: 0 }
+    duree: 4
+  - id: fermer-menu
+    titre: { fr: Renommez ou supprimez une conversation, en: Rename or delete a conversation }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: la conversation « Quelle décision a été prise… », en: the “What decision was made…” conversation }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+        delai: 40
+      - { action: attendre, secondes: 5 }
+      - action: survoler
+        cible: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Quelle décision a été prise")', en: '[class*="sidebar-conversations"] li:has-text("What decision was made")' }, index: 0 }
+        si: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Quelle décision a été prise")', en: '[class*="sidebar-conversations"] li:has-text("What decision was made")' }, index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible:
+          role: button
+          name: { fr: Plus d'actions, en: More actions }
+          dans: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Quelle décision a été prise")', en: '[class*="sidebar-conversations"] li:has-text("What decision was made")' }, index: 0 }
+        si: { css: { fr: '[class*="sidebar-conversations"] li:has-text("Quelle décision a été prise")', en: '[class*="sidebar-conversations"] li:has-text("What decision was made")' }, index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Page rechargée : la liste lue est celle gardée par le serveur ; elle se charge après le bouton Nouveau chat.
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
+        delai: 40
+      - { action: attendre, secondes: 6 }
+      - action: verifier
+        cible: { css: '[class*="sidebar-conversations"] li:has-text("Quelle décision a été prise"), [class*="sidebar-conversations"] li:has-text("What decision was made")' }
+        absent: true

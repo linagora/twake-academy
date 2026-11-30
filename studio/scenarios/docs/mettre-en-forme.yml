@@ -1,0 +1,364 @@
+# Docs › Mettre en forme une note avec les blocs : une note créée depuis le dossier de démo du Drive
+# (donnees/drive-dossier-demo.md, Créer › Docs), titrée « Démo Academy » / « Academy demo », mise en forme par le menu
+# « / » (Titre 2, Liste de tâches), puis un mot passé en gras par la barre de mise en forme.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur le compte de démo, d'après le
+# plan des captures de la page ; création de la note reprise de docs/creer-depuis-le-drive.
+# Langues : le Drive et le bandeau Twake suivent la langue du compte (langue_compte) ; Docs suit la langue de son propre
+# profil (API /users/me, « fr-fr » ou « en-us ») : la régler en anglais avant la série anglaise, puis la remettre en
+# français (le garde-fou de langue refuse sinon la prise, code 4).
+# Le titre est tapé en deux temps (la dernière lettre à part) : tapé d'un trait, sa dernière lettre se perdait
+# (donnees/drive-dossier-demo.md). Le menu « / » est filtré par la frappe qui suit, sans clic (saisir sans cible) : un
+# clic le refermerait.
+# Changements du compte, défaits après la prise puis contrôlés (comme docs/creer-depuis-le-drive) : la note, supprimée
+# dans Docs (accueil, menu de la note › Supprimer) ; son fichier .docs-note, supprimé du dossier de démo puis
+# définitivement de la corbeille du Drive (ce seul élément, désigné par son nom).
+id: docs/mettre-en-forme
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Mettre en forme une note avec les blocs, en: Format a note with blocks }
+page: { fr: /fr/modules/docs/mettre-en-forme/, en: /en/modules/docs/mettre-en-forme/ }
+apercu: gras
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+  - 'main > div[class*="banners-"]'
+masques: []
+preparation:
+  # Docs connecté (sinon la note créée depuis le Drive s'ouvrirait sur l'accueil de connexion de Docs), puis retour au
+  # dossier de démo (les contrôles de l'état de départ ont ouvert Docs et la corbeille).
+  - action: aller
+    url: https://mmaudet-docs.twake.linagora.com/
+  - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 60 }
+  - action: cliquer
+    cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+    si: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+  - action: attendre
+    cible: { role: button, name: { fr: Nouveau doc, en: New doc } }
+    delai: 60
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Créer, en: Create } }
+    delai: 40
+  - action: attendre
+    cible: { css: { fr: 'tr:has(span[title="Charte graphique.pdf"])', en: 'tr:has(span[title="Brand guidelines.pdf"])' } }
+    delai: 60
+  - { action: attendre, secondes: 3 }
+etapes:
+  # Ouvrir une note : ici, une note créée depuis le dossier de démo du Drive.
+  - id: creer
+    titre: { fr: Ouvrez la note dans Docs, en: Open the note in Docs }
+    voix:
+      fr: Ouvrez la note dans Docs. Ici, une nouvelle note, créée depuis Twake Drive avec Créer, puis Docs.
+      en: Open the note in Docs. Here, a new note, created from Twake Drive with Create, then Docs.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer, en: Create } }
+    duree: 3
+  - id: docs
+    titre: { fr: Ouvrez la note dans Docs, en: Open the note in Docs }
+    suite: true
+    action: cliquer
+    cible: { role: menuitem, name: Docs }
+    duree: 1.5
+  - id: note-vide
+    titre: { fr: Ouvrez la note dans Docs, en: Open the note in Docs }
+    suite: true
+    zoom: false
+    action: attendre
+    cible: { role: textbox, name: doc title input }
+    # Docs met parfois plus d'une minute à ouvrir la note créée (vu le 2026-11-29).
+    delai: 90
+    duree: 2
+  - id: titre
+    titre: { fr: Ouvrez la note dans Docs, en: Open the note in Docs }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: doc title input }
+    texte: { fr: Démo Academ, en: Academy dem }
+    duree: 1.5
+  - id: titre-fin
+    titre: { fr: Ouvrez la note dans Docs, en: Open the note in Docs }
+    suite: true
+    zoom: false
+    action: saisir
+    texte: { fr: y, en: o }
+    duree: 2
+  # Le menu des blocs.
+  - id: barre-oblique
+    titre: { fr: Tapez « / », en: Type “/” }
+    voix:
+      fr: "Sur une ligne vide, tapez une barre oblique : le menu des blocs s'ouvre."
+      en: "On an empty line, type a slash: the block menu opens."
+    zoom: false
+    action: saisir
+    ajouter: true
+    cible: { css: .bn-editor }
+    texte: /
+    delai: 15
+    duree: 3
+  - id: menu
+    titre: { fr: Tapez « / », en: Type “/” }
+    suite: true
+    voix:
+      fr: Il propose des titres, des blocs de base comme les listes, les citations ou le code, des tableaux, et des médias, image, vidéo ou fichier.
+      en: It offers headings, basic blocks such as lists, quotes or code, tables, and media, image, video or file.
+    action: montrer
+    cible: { css: .bn-suggestion-menu }
+    duree: 5
+  # Un titre.
+  - id: filtrer-titre
+    titre: { fr: Ajoutez un titre, en: Add a heading }
+    voix:
+      fr: Tapez quelques lettres pour filtrer le menu, par exemple le mot titre,
+      en: Type a few letters to filter the menu, for example the word heading,
+    zoom: false
+    action: saisir
+    texte: { fr: titre, en: heading }
+    duree: 3
+  - id: titre-2
+    titre: { fr: Ajoutez un titre, en: Add a heading }
+    suite: true
+    voix:
+      fr: puis cliquez sur Titre 2, et écrivez votre titre.
+      en: then click Heading 2, and write your heading.
+    action: cliquer
+    cible: { css: { fr: '.bn-suggestion-menu-item:has-text("Titre 2")', en: '.bn-suggestion-menu-item:has-text("Heading 2")' }, index: 0 }
+    duree: 3
+  - id: titre-section
+    titre: { fr: Ajoutez un titre, en: Add a heading }
+    suite: true
+    zoom: false
+    action: saisir
+    texte: { fr: Atelier de lancement, en: Kick-off workshop }
+    duree: 2
+  # Une liste de tâches.
+  - id: filtrer-liste
+    titre: { fr: Ajoutez une liste de tâches, en: Add a check list }
+    voix:
+      fr: Appuyez sur Entrée, tapez une barre oblique puis liste,
+      en: Press Enter, type a slash then list,
+    zoom: false
+    action: saisir
+    texte: { fr: "\n/liste", en: "\n/list" }
+    duree: 3
+  - id: liste-taches
+    titre: { fr: Ajoutez une liste de tâches, en: Add a check list }
+    suite: true
+    voix:
+      fr: et choisissez Liste de tâches.
+      en: and choose Check List.
+    action: cliquer
+    cible: { css: { fr: '.bn-suggestion-menu-item:has-text("Liste de tâches")', en: '.bn-suggestion-menu-item:has-text("Check List")' }, index: 0 }
+    duree: 2
+  - id: taches
+    titre: { fr: Ajoutez une liste de tâches, en: Add a check list }
+    suite: true
+    voix:
+      fr: Chaque ligne reçoit une case à cocher. Appuyez deux fois sur Entrée pour sortir de la liste.
+      en: Each line gets a checkbox. Press Enter twice to leave the list.
+    zoom: false
+    action: saisir
+    texte: { fr: "Réserver la salle\nEnvoyer l’ordre du jour\n\n", en: "Book the room\nSend the agenda\n\n" }
+    duree: 4
+  # Un mot en gras.
+  - id: paragraphe
+    titre: { fr: Sélectionnez un mot, en: Select a word }
+    voix:
+      fr: "Pour mettre en forme un mot, sélectionnez-le : une barre apparaît,"
+      en: "To format a word, select it: a bar appears,"
+    zoom: false
+    action: saisir
+    texte: { fr: Ordre du jour validé, en: Agenda approved }
+    duree: 2
+  - id: selectionner
+    titre: { fr: Sélectionnez un mot, en: Select a word }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Control+Shift+ArrowLeft
+    duree: 1
+  - id: barre
+    titre: { fr: Sélectionnez un mot, en: Select a word }
+    suite: true
+    voix:
+      fr: avec Gras, Italique, Souligner et Barré, l'alignement, les couleurs, le retrait et Créer un lien.
+      en: with Bold, Italic, Underline and Strike, alignment, colors, indentation and Create link.
+    action: montrer
+    cible: { css: .bn-formatting-toolbar }
+    delai: 8
+    duree: 5
+  - id: gras
+    titre: { fr: Mettez-le en gras, en: Make it bold }
+    voix:
+      fr: "Cliquez par exemple sur Gras : le mot sélectionné passe en gras."
+      en: "Click Bold, for example: the selected word turns bold."
+    action: cliquer
+    cible: { css: '.bn-formatting-toolbar button[data-test="bold"]' }
+    duree: 3
+  # Sélection refermée : la barre disparaît, le mot reste en gras.
+  - id: deselectionner
+    titre: { fr: Mettez-le en gras, en: Make it bold }
+    suite: true
+    zoom: false
+    action: touche
+    touche: End
+    duree: 1
+  - id: resultat
+    titre: { fr: Mettez-le en gras, en: Make it bold }
+    suite: true
+    voix:
+      fr: "La note est enregistrée au fur et à mesure : il n'y a rien à valider."
+      en: "The note is saved as you go: there is nothing to confirm."
+    action: montrer
+    cible: { css: '.bn-editor strong', index: 0 }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  # La note dans Docs (accueil de Docs, menu de la note › Supprimer, puis confirmation).
+  - nom: { fr: la note « Démo Academy » dans Docs, en: the “Academy demo” note in Docs }
+    defaire:
+      - action: aller
+        url: https://mmaudet-docs.twake.linagora.com/
+      # Docs reste parfois sur une page blanche (vu le 2026-11-29) : un second chargement la débloque.
+      - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 45, facultatif: true }
+      - action: aller
+        url: https://mmaudet-docs.twake.linagora.com/
+      - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 60 }
+      # Docs ne garde pas toujours sa session d'un lancement à l'autre : « Commencer à écrire » relance la connexion (le
+      # SSO répond sans formulaire). L'accueil de connexion a sa propre langue : le bouton est cherché dans les deux.
+      - action: cliquer
+        cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+        si: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+        delai: 20
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau doc, en: New doc } }
+        delai: 60
+      - action: attendre
+        cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: more_horiz, dans: { role: row, name: { fr: Démo Academy, en: Academy demo }, exact: false } }
+        si: { role: row, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Remove }, exact: false }
+        si: { role: menuitem, name: { fr: Supprimer, en: Remove }, exact: false }
+      # Le menu et la boîte de confirmation mettent un instant à s'ouvrir : « si » ne les attend pas.
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Confirmer la suppression, en: Confirm deletion }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - action: aller
+        url: https://mmaudet-docs.twake.linagora.com/
+      - { action: attendre, cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing"), button:has-text("Nouveau doc"), button:has-text("New doc")', index: 0 }, delai: 60 }
+      # Docs ne garde pas toujours sa session d'un lancement à l'autre : « Commencer à écrire » relance la connexion (le
+      # SSO répond sans formulaire). L'accueil de connexion a sa propre langue : le bouton est cherché dans les deux.
+      - action: cliquer
+        cible: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+        si: { css: 'button:has-text("Commencer à écrire"), button:has-text("Start writing")', index: 0 }
+        delai: 20
+      - action: attendre
+        cible: { role: button, name: { fr: Nouveau doc, en: New doc } }
+        delai: 60
+      # La liste est chargée (la note de démo est affichée) avant de constater une absence.
+      - action: attendre
+        cible: { texte: { fr: Projet Horizon — notes de réunion, en: Horizon project — meeting notes } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { role: row, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+        absent: true
+  - nom: { fr: le fichier « Démo Academy.docs-note » dans le dossier de démo, en: the “Academy demo.docs-note” file in the demo folder }
+    defaire:
+      # Drive rechargé, puis le dossier de démo ; « Une erreur est survenue pendant l'ouverture du dossier » : Rafraîchir
+      # (contrôle resté sans liste le 2026-11-30).
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+      - { action: attendre, secondes: 2 }
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+        si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+      # La liste est chargée (un fichier de démo est affiché) avant de chercher l'élément à supprimer : sinon les gestes
+      # conditionnels (si) ne trouvent rien et ne suppriment rien.
+      - action: attendre
+        cible: { css: { fr: 'tr:has(span[title="Charte graphique.pdf"])', en: 'tr:has(span[title="Brand guidelines.pdf"])' } }
+        delai: 90
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } } }
+        si: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer, en: Remove }, exact: true, dans: { role: menu } }
+        si: { role: menu }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Remove }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Drive rechargé, puis le dossier de démo ; « Une erreur est survenue pendant l'ouverture du dossier » : Rafraîchir
+      # (contrôle resté sans liste le 2026-11-30).
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+      - { action: attendre, secondes: 2 }
+      - action: aller
+        url: { fr: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89e4e6', en: 'https://mmaudet-drive.twake.linagora.com/?studio#/folder/d69acb49007102bd8f08d998aa89f7ad' }
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+        si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+      - action: attendre
+        cible: { css: { fr: 'tr:has(span[title="Charte graphique.pdf"])', en: 'tr:has(span[title="Brand guidelines.pdf"])' } }
+        delai: 60
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } }
+        absent: true
+  - nom: { fr: le fichier « Démo Academy.docs-note » dans la corbeille du Drive, en: the “Academy demo.docs-note” file in the Drive bin }
+    defaire:
+      - action: aller
+        url: https://mmaudet-drive.twake.linagora.com/?studio#/trash
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - { action: attendre, secondes: 10 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } } }
+        si: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { texte: { fr: Supprimer définitivement, en: Delete permanently }, exact: true, dans: { role: menu } }
+        si: { role: menu }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer définitivement, en: Delete permanently }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 4 }
+    controle:
+      - action: aller
+        url: https://mmaudet-drive.twake.linagora.com/?studio#/trash
+      - action: attendre
+        cible: { role: button, name: { fr: Créer, en: Create } }
+        delai: 40
+      - { action: attendre, secondes: 6 }
+      - action: verifier
+        cible: { css: { fr: 'tr:has(span[title="Démo Academy.docs-note"])', en: 'tr:has(span[title="Academy demo.docs-note"])' } }
+        absent: true
