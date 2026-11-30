@@ -859,6 +859,10 @@ test('cliquer double : un double clic, que la page reçoit', async () => {
 	try {
 		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
 		assert.equal(await page.evaluate(() => document.body.dataset.double), 'oui');
+	} finally {
+		await context.close();
+	}
+});
 
 test('curseur dessiné : un seul, celui de la page principale, qui suit le geste au-dessus d’un cadre', async () => {
 	const { context, page } = await ouvrir();
