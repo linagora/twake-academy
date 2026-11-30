@@ -1,0 +1,207 @@
+# Mail › Signaler un message indésirable : le message de démo « Lettre interne de novembre » / « November newsletter »
+# (donnees/mail-boite-demo.yml, dossier « Démo Academy » / « Academy demo ») est marqué comme indésirable, retrouvé dans
+# Indésirables, puis retiré des indésirables : il repart vers la Boîte de réception (montrée dans la colonne de gauche).
+# À tourner avec le compte de démo seulement (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur mail-ng, compte de
+# démo, en français puis en anglais (compte basculé), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : le message passe par Indésirables, puis par la Boîte de réception.
+# defaire le remet dans son seul dossier de démo, avec ses mots-clés de départ ({ $seen }), par un Email/set limité à ce
+# message (identifiants ci-dessous) ; le contrôle (lecture seule) vérifie qu'il est dans son dossier de démo, et dans aucun
+# autre.
+# Identifiants JMAP du compte de démo (relevés le 2026-11-30 par Mailbox/get et Email/query) : message « Lettre interne de
+# novembre » b782c670-ecdb-11f1-a70a-f5e8fa8dded7 (dossier « Démo Academy » 7b185de0-…), « November newsletter »
+# 89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7 (dossier « Academy demo » 88642510-…), Indésirables 61b683b0-e558-11f1-a445-11ee1751d722, Boîte de réception
+# 1a0f2940-e558-11f1-a445-11ee1751d722. Ils ne sont pas réécrits pour un autre compte : les recopier si les données de démo sont importées de nouveau.
+# Le message français a changé d'identifiant depuis mail/archiver (7ccbb330-… n'existe plus le 2026-11-30).
+# Aucun envoi (garde_envoi). Les autres dossiers (sauf Indésirables et Boîte de réception), les boîtes d'équipe, les
+# libellés et les autres messages de la Boîte de réception (3 le 2026-11-30) sont retirés de l'affichage.
+id: mail/indesirables
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Signaler un message indésirable, en: Report a spam message }
+page: { fr: /fr/modules/mail/indesirables/, en: /en/modules/mail/indesirables/ }
+apercu: indesirables
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"])):not(:has(a[href="/mailbox/61b683b0-e558-11f1-a445-11ee1751d722"])):not(:has(a[href="/mailbox/1a0f2940-e558-11f1-a445-11ee1751d722"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"])):not(:has(a[href="/mailbox/61b683b0-e558-11f1-a445-11ee1751d722"])):not(:has(a[href="/mailbox/1a0f2940-e558-11f1-a445-11ee1751d722"]))'
+  # Messages de la Boîte de réception autres que le message de démo.
+  - fr: 'tr:has(a[href^="/mailbox/1a0f2940-e558-11f1-a445-11ee1751d722/email/"]):not(:has(a[href$="/email/b782c670-ecdb-11f1-a70a-f5e8fa8dded7"]))'
+    en: 'tr:has(a[href^="/mailbox/1a0f2940-e558-11f1-a445-11ee1751d722/email/"]):not(:has(a[href$="/email/89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7"]))'
+masques: []
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Écran « Twake Mail a été mis à jour » (nouvelle version publiée) : Actualiser recharge l'application.
+  - action: cliquer
+    cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+    si: { role: button, name: { fr: Actualiser, en: Refresh } }
+  - action: cliquer
+    cible: { role: button, name: Reload }
+    si: { role: button, name: Reload }
+  - { action: attendre, secondes: 2 }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Lettre interne de novembre, en: November newsletter }, index: 0 }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: survol
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    voix:
+      fr: Dans la liste, survolez le message,
+      en: In the list, hover over the message,
+    action: survoler
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    duree: 2.5
+  - id: actions
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    suite: true
+    voix:
+      fr: puis cliquez sur Actions sur le message, au bout de la ligne.
+      en: then click Message actions, at the end of the row.
+    action: cliquer
+    cible: { role: button, name: { fr: Actions sur le message, en: Message actions }, dans: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' } }, index: 0 }
+    duree: 2.5
+  - id: signaler
+    titre: { fr: Marquez-le comme indésirable, en: Mark it as spam }
+    voix:
+      fr: Choisissez Marquer comme indésirable. Le message quitte le dossier, et Twake Mail le confirme, avec un bouton Annuler pour revenir en arrière.
+      en: Then select Mark as spam. The message leaves the folder, and Twake Mail confirms it, with an Undo button to go back.
+    # « Annuler » était entendu « annulaire » (transcription du 2026-11-30).
+    diction:
+      fr: Choisissez Marquer comme indésirable. Le message quitte le dossier, et Twake Mail le confirme, avec un bouton Annulé pour revenir en arrière.
+      en: Then select Mark as spam. The message leaves the folder, and Twake Mail confirms it, with an Undo button to go back.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Marquer comme indésirable, en: Mark as spam }, exact: false }
+    duree: 5
+  - id: indesirables
+    titre: { fr: Retrouvez-le dans Indésirables, en: Find it in Spam }
+    voix:
+      fr: Il se trouve désormais dans le dossier Indésirables, dans la colonne de gauche.
+      en: It is now in the Spam folder, in the left column.
+    action: cliquer
+    cible: { role: link, name: { fr: Indésirables, en: Spam }, exact: false }
+    duree: 3
+  - id: dans-indesirables
+    titre: { fr: Retrouvez-le dans Indésirables, en: Find it in Spam }
+    suite: true
+    action: montrer
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    delai: 30
+    duree: 2
+  - id: bandeau
+    titre: { fr: Retrouvez-le dans Indésirables, en: Find it in Spam }
+    suite: true
+    voix:
+      fr: Un bandeau y rappelle que ces messages seront supprimés si vous atteignez votre limite de stockage.
+      en: A banner there reminds you that these messages will be deleted if you reach your storage limit.
+    action: montrer
+    cible: { texte: { fr: seront supprimés si vous atteignez, en: will be deleted if you reach }, exact: false, index: 0 }
+    delai: 30
+    duree: 4
+  - id: survol-retablir
+    titre: { fr: Retirez-le des indésirables, en: Remove it from spam }
+    voix:
+      fr: Un message classé à tort ? Survolez-le,
+      en: A message filed there by mistake? Hover over it,
+    action: survoler
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    duree: 1.5
+  - id: actions-retablir
+    titre: { fr: Retirez-le des indésirables, en: Remove it from spam }
+    suite: true
+    voix:
+      fr: ouvrez ses actions,
+      en: open its actions,
+    action: cliquer
+    cible: { role: button, name: { fr: Actions sur le message, en: Message actions }, dans: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' } }, index: 0 }
+    duree: 2
+  - id: retablir
+    titre: { fr: Retirez-le des indésirables, en: Remove it from spam }
+    suite: true
+    voix:
+      fr: et choisissez Retirer des indésirables.
+      en: and choose Remove from spam.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Retirer des indésirables, en: Remove from spam }, exact: false }
+    duree: 3
+  # La Boîte de réception n'est pas ouverte : sa liste n'affichait pas le message (répétitions du 2026-11-30, même après
+  # Rafraîchir) et elle contient des notifications réelles. Le dossier est montré dans la colonne de gauche.
+  - id: boite
+    titre: { fr: Il revient dans la Boîte de réception, en: It goes back to the Inbox }
+    voix:
+      fr: Le message quitte les indésirables, et revient dans la Boîte de réception.
+      en: The message leaves the spam folder, and goes back to the Inbox.
+    action: montrer
+    cible: { role: link, name: { fr: Boîte de réception, en: Inbox }, exact: false }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: le message « Lettre interne de novembre » hors de son dossier de démo, en: the “November newsletter” message out of its demo folder }
+    defaire:
+      # Ce seul message, remis dans son seul dossier de démo, avec ses mots-clés de départ (Email/set : mailboxIds et
+      # keywords remplacés).
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/set, { accountId: $compte, update: { b782c670-ecdb-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true }, keywords: { $seen: true } } } }]
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/set, { accountId: $compte, update: { 89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 88642510-eb0e-11f1-a70a-f5e8fa8dded7: true }, keywords: { $seen: true } } } }]
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Le message est dans son dossier de démo, lu (Email/get), et aucun message de ce sujet n'est dans un autre dossier
+      # (Email/query, inMailboxOtherThan).
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/get, { accountId: $compte, ids: [b782c670-ecdb-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds, keywords] }]
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { subject: Lettre interne de novembre }
+                  - { inMailboxOtherThan: [7b185de0-eb0e-11f1-a70a-f5e8fa8dded7] }
+        controle:
+          0.list.length: 1
+          0.list.0.mailboxIds.7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true
+          0.list.0.keywords.$seen: true
+          1.ids.length: 0
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/get, { accountId: $compte, ids: [89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds, keywords] }]
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { subject: November newsletter }
+                  - { inMailboxOtherThan: [88642510-eb0e-11f1-a70a-f5e8fa8dded7] }
+        controle:
+          0.list.length: 1
+          0.list.0.mailboxIds.88642510-eb0e-11f1-a70a-f5e8fa8dded7: true
+          0.list.0.keywords.$seen: true
+          1.ids.length: 0

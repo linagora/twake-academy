@@ -1,0 +1,330 @@
+# Mail › Classer ses messages avec des libellés : le libellé « Démo Academy – Horizon » / « Academy demo – Horizon » est
+# créé, posé sur le message de démo « Validation du budget du projet Horizon » / « Horizon project budget approval »
+# (donnees/mail-boite-demo.yml, dossier « Démo Academy » / « Academy demo ») par la barre d'actions (à 1920 px, le
+# sous-menu « Libeller comme » du menu de la ligne s'ouvre hors de l'écran), filtré, montré dans « Modifier » sans rien
+# enregistrer, puis supprimé depuis son menu.
+# À tourner avec le compte de démo seulement (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur mail-ng 0.18.2,
+# compte de démo, en français puis en anglais (compte basculé), d'après le plan des captures de la page.
+# Changements du compte (ils ne préviennent personne) :
+# - le libellé, supprimé à l'écran (dernière étape) ; defaire le supprime encore depuis son menu s'il est resté. Le compte
+#   n'a aucun libellé au départ : le contrôle (Label/get, capacité com:linagora:params:jmap:labels) vérifie qu'il n'en a
+#   toujours aucun. Secours à la main : Label/set destroy de l'identifiant restant.
+# - le message garde le mot-clé du libellé après sa suppression (le mot-clé est l'identifiant du libellé) : defaire remet
+#   ses mots-clés de départ ({ $seen }, relevés le 2026-11-30) par un Email/set limité à ce message ; le contrôle vérifie
+#   qu'il est lu et dans son seul dossier de démo.
+# Identifiants JMAP du compte de démo (relevés le 2026-11-30 par Email/query) : « Validation du budget du projet Horizon »
+# 7c1b27e0-eb0e-11f1-a70a-f5e8fa8dded7 (dossier « Démo Academy » 7b185de0-…), « Horizon project budget approval »
+# 89527cb0-eb0e-11f1-a70a-f5e8fa8dded7 (dossier « Academy demo » 88642510-…). Ils ne sont pas réécrits pour un autre
+# compte : les recopier si les données de démo sont importées de nouveau.
+# Aucun envoi (garde_envoi). Les autres dossiers et les boîtes d'équipe sont retirés de l'affichage.
+id: mail/libelles
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Classer ses messages avec des libellés, en: Organize your messages with labels }
+page: { fr: /fr/modules/mail/libelles/, en: /en/modules/mail/libelles/ }
+apercu: liste
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  # Messages de la Boîte de réception (notifications réelles, dont le nom de Michel) : Twake Mail l'ouvre après la
+  # suppression d'un libellé (film du 2026-11-30).
+  - 'tr:has(a[href^="/mailbox/1a0f2940-e558-11f1-a445-11ee1751d722/email/"])'
+masques: []
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Écran « Twake Mail a été mis à jour » (nouvelle version publiée) : Actualiser recharge l'application.
+  - action: cliquer
+    cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+    si: { role: button, name: { fr: Actualiser, en: Refresh } }
+  - action: cliquer
+    cible: { role: button, name: Reload }
+    si: { role: button, name: Reload }
+  - { action: attendre, secondes: 2 }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Validation du budget du projet Horizon, en: Horizon project budget approval }, index: 0 }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Créer un libellé.
+  - id: nouveau
+    titre: { fr: Créez un libellé, en: Create a label }
+    voix:
+      fr: Dans la colonne de gauche, à droite de Libellés, cliquez sur plus, Nouveau libellé.
+      en: In the left column, to the right of Labels, click plus, New label.
+    action: cliquer
+    cible: { css: '[data-testid="add-new-label-button"]' }
+    duree: 3
+  - id: nom
+    titre: { fr: Créez un libellé, en: Create a label }
+    voix:
+      fr: Saisissez le nom du libellé.
+      en: Type the label name.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Nom du libellé, en: Label name }, dans: { role: dialog } }
+    texte: { fr: Démo Academy – Horizon, en: Academy demo – Horizon }
+    duree: 3
+  - id: couleur
+    titre: { fr: Créez un libellé, en: Create a label }
+    suite: true
+    voix:
+      fr: Twake Mail lui attribue une couleur. Un clic sur la pastille permet d'en choisir une autre.
+      en: Twake Mail gives it a color. Click the dot to pick another one.
+    action: montrer
+    cible: { role: button, name: { fr: "Couleur du libellé", en: "Label color" }, exact: false, dans: { role: dialog } }
+    duree: 4
+  - id: creer
+    titre: { fr: Créez un libellé, en: Create a label }
+    suite: true
+    voix:
+      fr: Cliquez ensuite sur Créer un libellé.
+      en: Then click Create label.
+    diction:
+      fr: Cliquez ensuite sur Créé un libellé.
+      en: Then click Create label.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer un libellé, en: Create label }, dans: { role: dialog } }
+    duree: 2.5
+  # Libeller un message.
+  - id: cocher
+    titre: { fr: Libellez un message, en: Label a message }
+    voix:
+      fr: Pour libeller un message, cochez sa case,
+      en: To label a message, check its box,
+    action: cliquer
+    cible: { css: { fr: 'tr:has-text("Validation du budget du projet Horizon") input[type="checkbox"]', en: 'tr:has-text("Horizon project budget approval") input[type="checkbox"]' }, index: 0 }
+    duree: 2.5
+  - id: libeller
+    titre: { fr: Libellez un message, en: Label a message }
+    suite: true
+    voix:
+      fr: puis cliquez sur Libeller comme, dans la barre au-dessus de la liste.
+      en: then click Label as, in the bar above the list.
+    diction:
+      fr: puis cliquez sur Libellé comme, dans la barre au-dessus de la liste.
+      en: then click Label as, in the bar above the list.
+    action: cliquer
+    cible: { role: button, name: { fr: Libeller comme, en: Label as } }
+    duree: 3
+  - id: choisir
+    titre: { fr: Choisissez le libellé, en: Choose the label }
+    voix:
+      fr: Dans la fenêtre Choisir le libellé, cochez le libellé,
+      en: In the Choose label window, tick the label,
+    action: cliquer
+    cible: { role: checkbox, name: { fr: Démo Academy – Horizon, en: Academy demo – Horizon }, exact: false, dans: { role: dialog } }
+    duree: 2.5
+  - id: ajouter
+    titre: { fr: Choisissez le libellé, en: Choose the label }
+    suite: true
+    voix:
+      fr: puis cliquez sur Ajouter un libellé.
+      en: then click Add label.
+    action: cliquer
+    cible: { role: button, name: { fr: Ajouter un libellé, en: Add label }, dans: { role: dialog } }
+    duree: 2.5
+  # Le message reste coché après l'ajout : sa case est décochée, pour que la ligne s'affiche comme les autres.
+  - id: decocher
+    titre: { fr: Choisissez le libellé, en: Choose the label }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: 'tr:has-text("Validation du budget du projet Horizon") input[type="checkbox"]:checked', en: 'tr:has-text("Horizon project budget approval") input[type="checkbox"]:checked' }, index: 0 }
+    si: { css: { fr: 'tr:has-text("Validation du budget du projet Horizon") input[type="checkbox"]:checked', en: 'tr:has-text("Horizon project budget approval") input[type="checkbox"]:checked' }, index: 0 }
+    duree: 1
+  - id: liste
+    titre: { fr: Le message porte le libellé, en: The message carries the label }
+    voix:
+      fr: Le libellé s'affiche devant le sujet du message, dans sa couleur.
+      en: The label shows before the message's subject, in its color.
+    action: montrer
+    cible: { css: { fr: 'tr:has-text("Validation du budget du projet Horizon")', en: 'tr:has-text("Horizon project budget approval")' }, index: 0 }
+    duree: 3.5
+  - id: filtre
+    titre: { fr: Affichez les messages du libellé, en: Show the label’s messages }
+    voix:
+      fr: Cliquez sur le libellé, dans la colonne de gauche, pour afficher tous les messages qui le portent.
+      en: Click the label, in the left column, to show every message that carries it.
+    action: cliquer
+    cible: { role: link, name: { fr: Démo Academy – Horizon, en: Academy demo – Horizon }, exact: false }
+    duree: 4
+  # Modifier ou supprimer un libellé.
+  - id: survol-libelle
+    titre: { fr: Ouvrez le menu du libellé, en: Open the label menu }
+    voix:
+      fr: Pour le modifier ou le supprimer, survolez-le,
+      en: To edit or delete it, hover over it,
+    action: survoler
+    cible: { css: '[data-testid="label-item"]', index: 0 }
+    duree: 2
+  - id: menu-libelle
+    titre: { fr: Ouvrez le menu du libellé, en: Open the label menu }
+    suite: true
+    voix:
+      fr: puis cliquez sur ses actions, à droite de son nom.
+      en: then click its actions, to the right of its name.
+    action: cliquer
+    cible: { css: '[data-testid="label-item-menu-button"]', index: 0 }
+    duree: 2.5
+  - id: modifier
+    titre: { fr: Modifiez-le, en: Edit it }
+    voix:
+      fr: Modifier ouvre une fenêtre où changer son nom, sa couleur ou sa description, puis enregistrer.
+      en: Edit opens a window where you change its name, color or description, then save.
+    diction:
+      fr: Modifié ouvre une fenêtre où changer son nom, sa couleur ou sa description, puis enregistré.
+      en: Edit opens a window where you change its name, color or description, then save.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Modifier, en: Edit } }
+    duree: 3
+  - id: enregistrer-montre
+    titre: { fr: Modifiez-le, en: Edit it }
+    suite: true
+    action: montrer
+    cible: { role: button, name: { fr: Enregistrer, en: Save }, dans: { role: dialog } }
+    duree: 2
+  - id: annuler
+    titre: { fr: Modifiez-le, en: Edit it }
+    suite: true
+    voix:
+      fr: Ici, rien à changer, Annuler referme la fenêtre.
+      en: Here, nothing to change, Cancel closes the window.
+    # « Annuler » était entendu « annulaire » (transcription du 2026-11-30).
+    diction:
+      fr: Ici, rien à changer, Annulé referme la fenêtre.
+      en: Here, nothing to change, Cancel closes the window.
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    duree: 2.5
+  - id: survol-supprimer
+    titre: { fr: Supprimez-le, en: Delete it }
+    voix:
+      fr: Pour le supprimer, rouvrez le même menu,
+      en: To delete it, open the same menu again,
+    action: survoler
+    cible: { css: '[data-testid="label-item"]', index: 0 }
+    duree: 1.5
+  - id: menu-supprimer
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="label-item-menu-button"]', index: 0 }
+    duree: 1.5
+  - id: supprimer
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    voix:
+      fr: choisissez Supprimer,
+      en: choose Delete,
+    diction:
+      fr: choisissez Supprimé,
+      en: choose Delete,
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+    duree: 2
+  - id: confirmer
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    voix:
+      fr: puis confirmez.
+      en: then confirm.
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+    duree: 1.5
+  # Twake Mail ouvre alors la Boîte de réception (ses messages sont retirés de l'affichage) : retour au dossier de démo,
+  # où le message reste, sans libellé.
+  - id: dossier
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    voix:
+      fr: Les messages restent dans leurs dossiers.
+      en: The messages stay in their folders.
+    action: cliquer
+    cible: { css: { fr: 'a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]', en: 'a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]' } }
+    delai: 15
+    duree: 3
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: le libellé « Démo Academy – Horizon », en: the “Academy demo – Horizon” label }
+    defaire:
+      # Le libellé resté (prise arrêtée avant sa suppression) : menu du libellé › Supprimer, confirmé.
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: survoler
+        cible: { css: '[data-testid="label-item"]', index: 0 }
+        si: { role: link, name: { fr: Démo Academy – Horizon, en: Academy demo – Horizon }, exact: false }
+      - action: cliquer
+        cible: { css: '[data-testid="label-item-menu-button"]', index: 0 }
+        si: { role: link, name: { fr: Démo Academy – Horizon, en: Academy demo – Horizon }, exact: false }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Aucun libellé dans le compte (il n'en a aucun au départ).
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, com:linagora:params:jmap:labels]
+        appels:
+          - [Label/get, { accountId: $compte, ids: null }]
+        controle:
+          0.list.length: 0
+  - nom: { fr: les mots-clés du message « Validation du budget du projet Horizon », en: the keywords of the “Horizon project budget approval” message }
+    defaire:
+      # Ce seul message : mots-clés de départ ({ $seen }), dans son seul dossier de démo (Email/set).
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/set, { accountId: $compte, update: { 7c1b27e0-eb0e-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true }, keywords: { $seen: true } } } }]
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/set, { accountId: $compte, update: { 89527cb0-eb0e-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 88642510-eb0e-11f1-a70a-f5e8fa8dded7: true }, keywords: { $seen: true } } } }]
+      - { action: attendre, secondes: 2 }
+    controle:
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/get, { accountId: $compte, ids: [7c1b27e0-eb0e-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds, keywords] }]
+        controle:
+          0.list.length: 1
+          0.list.0.mailboxIds.7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true
+          0.list.0.keywords.$seen: true
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/get, { accountId: $compte, ids: [89527cb0-eb0e-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds, keywords] }]
+        controle:
+          0.list.length: 1
+          0.list.0.mailboxIds.88642510-eb0e-11f1-a70a-f5e8fa8dded7: true
+          0.list.0.keywords.$seen: true
