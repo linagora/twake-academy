@@ -1,0 +1,39 @@
+---
+title: Signaler un message indésirable
+description: Envoyer un spam dans le dossier Indésirables, et en sortir un message classé à tort.
+audience: public
+sidebar:
+  order: 9
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Signaler un message indésirable", en: "Report a spam message" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : survol du message › **Actions sur le message** › **Marquer comme indésirable** ; dossier **Indésirables** › **Retirer des indésirables** · environ 1 minute.
+
+<Steps>
+
+1. Dans la liste, survolez le message, puis cliquez sur **Actions sur le message** (**⋮**), au bout de la ligne. Choisissez **Marquer comme indésirable**.
+
+   ![Le menu Actions sur le message ouvert sur un message de démonstration, avec Marquer comme indésirable encadré](./01-signaler.png "Marquer comme indésirable")
+
+2. Le message quitte le dossier. Twake Mail confirme « Marqué comme indésirable », avec un bouton **Annuler** pour revenir en arrière.
+
+3. Le message se trouve désormais dans le dossier **Indésirables**, dans la colonne de gauche. Un bandeau y rappelle que « Tous les messages dans le dossier Indésirables seront supprimés si vous atteignez votre limite de stockage. »
+
+   ![Le dossier Indésirables, encadré dans la colonne de gauche, avec son bandeau d’information et le message signalé encadré dans la liste](./02-dossier.png "Le dossier Indésirables")
+
+4. Un message classé à tort ? Dans le dossier **Indésirables**, ouvrez **Actions sur le message** et choisissez **Retirer des indésirables** : le message revient dans la **Boîte de réception**. Le même menu propose **Supprimer définitivement**.
+
+   ![Le menu Actions sur le message dans le dossier Indésirables, avec Retirer des indésirables encadré](./03-retablir.png "Retirer des indésirables")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Dans un message ouvert, le bouton **Plus** (**⋮**) de la conversation propose **Marquer la conversation comme indésirable**. Pour écarter automatiquement les messages d’un expéditeur, une [règle de tri](/fr/modules/mail/regles-tri/) peut **Marquer comme indésirable**. Le rappel de modérer vos indésirables se règle dans **Paramètres** › **Préférences** › **Activer le signalement des spams**.
+:::
