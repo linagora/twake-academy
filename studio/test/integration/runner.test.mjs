@@ -957,6 +957,36 @@ test('cliquer double : un double clic, que la page reçoit', async () => {
 	}
 });
 
+test('cliquer avec modificateurs : la page reçoit un Ctrl+clic, puis la touche est relâchée', async () => {
+	const { context, page } = await ouvrir();
+	await page.evaluate(() => {
+		const b = [...document.querySelectorAll('button')].find((x) => x.textContent === 'Paramètres');
+		b.addEventListener('click', (e) => (document.body.dataset.ctrl = String(e.ctrlKey)));
+		addEventListener('keyup', (e) => e.key === 'Control' && (document.body.dataset.relache = 'oui'));
+	});
+	const s = await scenario();
+	s.etapes = [{ id: 'ajouter', titre: 'Ajouter', action: 'cliquer', modificateurs: ['Control'], cible: { role: 'button', name: 'Paramètres' }, duree: 0.2 }];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.ctrl), 'true');
+		assert.equal(await page.evaluate(() => document.body.dataset.relache), 'oui');
+	} finally {
+		await context.close();
+	}
+});
+
+test('saisir sans cible : la frappe arrive au curseur, sans clic ni sélection du texte déjà là', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	s.etapes.splice(3, 0, { id: 'suite', titre: 'Suite', action: 'saisir', texte: ' demain', duree: 0.2 });
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.locator('#message').inputValue(), 'Absent demain');
+	} finally {
+		await context.close();
+	}
+});
+
 test('curseur dessiné : un seul, celui de la page principale, qui suit le geste au-dessus d’un cadre', async () => {
 	const { context, page } = await ouvrir();
 	const s = await scenario();

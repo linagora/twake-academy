@@ -19,6 +19,8 @@ const ACTIONS = ['cliquer', 'montrer', 'survoler', 'saisir', 'vider', 'cocher', 
 // Gestes d'un contrôle de l'état du compte (changements[].controle) : il ne fait que regarder, il ne modifie rien.
 const ACTIONS_CONTROLE = ['cliquer', 'montrer', 'survoler', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
 const JMAP_LECTURE = /\/(get|query|changes|queryChanges)$/;
+// Touches qu'un clic peut tenir enfoncées (noms de Playwright).
+const MODIFICATEURS = ['Control', 'Shift', 'Alt', 'Meta', 'ControlOrMeta'];
 const ID = /^[a-z0-9-]+$/;
 const FICHIER = /^\d{2}-[a-z0-9-]+\.png$/;
 
@@ -89,9 +91,14 @@ function etape(e, chemin, erreurs, filmee, anime) {
 		if (e.url !== undefined) parLangue(e.url, `${chemin}.url`, (v, c) => adresse(v) || erreurs.push(`${c} : adresse https attendue (ou { fr, en } ; sans url, celle du scénario)`));
 		return;
 	}
-	cible(e.cible, `${chemin}.cible`, erreurs);
+	// saisir sans cible : la frappe arrive là où est déjà le curseur, sans clic (un clic refermerait le menu que la frappe
+	// précédente a ouvert, comme le menu « / » des blocs de Docs).
+	if (!(e.action === 'saisir' && e.cible === undefined)) cible(e.cible, `${chemin}.cible`, erreurs);
 	// double : double clic (un dossier du Drive s'ouvre au double clic, un clic simple le sélectionne).
 	if (e.double !== undefined && (e.action !== 'cliquer' || typeof e.double !== 'boolean')) erreurs.push(`${chemin}.double : true ou false attendu, avec cliquer seulement`);
+	// modificateurs : touches tenues pendant le clic (Ctrl+clic, qui ajoute un fichier du Drive à la sélection).
+	if (e.modificateurs !== undefined && !(e.action === 'cliquer' && Array.isArray(e.modificateurs) && e.modificateurs.length && e.modificateurs.every((m) => MODIFICATEURS.includes(m))))
+		erreurs.push(`${chemin}.modificateurs : liste parmi ${MODIFICATEURS.join(', ')}, seulement pour cliquer`);
 	if (e.action === 'saisir') texte(e.texte, `${chemin}.texte`, erreurs);
 	// coller : texte saisi d'un coup (adresse dans un champ de destinataire : pas de suggestion lettre après lettre).
 	if (e.coller !== undefined && (e.action !== 'saisir' || typeof e.coller !== 'boolean')) erreurs.push(`${chemin}.coller : true ou false, seulement pour saisir`);

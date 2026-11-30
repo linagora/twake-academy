@@ -166,8 +166,14 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 			// fichiers : le clic ouvre le sélecteur de fichiers du système, servi par Playwright (rien ne s'affiche à l'écran).
 			const choix = e.fichiers ? page.waitForEvent('filechooser', { timeout }) : null;
 			choix?.catch(() => {});
-			if (e.double) await page.mouse.dblclick(pos.x, pos.y);
-			else await page.mouse.click(pos.x, pos.y);
+			// modificateurs : touches tenues pendant le clic (Ctrl+clic), relâchées même si le clic échoue.
+			for (const m of e.modificateurs ?? []) await page.keyboard.down(m);
+			try {
+				if (e.double) await page.mouse.dblclick(pos.x, pos.y);
+				else await page.mouse.click(pos.x, pos.y);
+			} finally {
+				for (const m of [...(e.modificateurs ?? [])].reverse()) await page.keyboard.up(m);
+			}
 			if (choix) await (await choix).setFiles(e.fichiers.map((f) => resolve(STUDIO_DIR, f)));
 			break;
 		}
@@ -176,17 +182,21 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			break;
 		case 'saisir':
-			pos = await deplacer(page, pos, centre(trouve.box), fluide);
-			await page.mouse.click(pos.x, pos.y);
-			// Champ date ou heure : Ctrl+A y sélectionne toute la page et la frappe dépend du format local ; on le remplit.
-			if (trouve.locator && ['date', 'time'].includes(await trouve.locator.evaluate((el) => el.type))) {
-				await trouve.locator.fill(e.texte);
-				await trouve.locator.blur(); // sinon le dernier segment (l'année) reste surligné
-				break;
+			// Sans cible : ni clic ni sélection, la frappe arrive là où est déjà le curseur (menu « / » de Docs ouvert par la
+			// frappe précédente, qu'un clic refermerait).
+			if (trouve) {
+				pos = await deplacer(page, pos, centre(trouve.box), fluide);
+				await page.mouse.click(pos.x, pos.y);
+				// Champ date ou heure : Ctrl+A y sélectionne toute la page et la frappe dépend du format local ; on le remplit.
+				if (trouve.locator && ['date', 'time'].includes(await trouve.locator.evaluate((el) => el.type))) {
+					await trouve.locator.fill(e.texte);
+					await trouve.locator.blur(); // sinon le dernier segment (l'année) reste surligné
+					break;
+				}
+				// ajouter : le texte s'insère là où le clic a posé le curseur, sans remplacer le contenu du champ (réponse écrite
+				// au-dessus du message cité).
+				if (!e.ajouter) await page.keyboard.press('ControlOrMeta+A');
 			}
-			// ajouter : le texte s'insère là où le clic a posé le curseur, sans remplacer le contenu du champ (réponse écrite
-			// au-dessus du message cité).
-			if (!e.ajouter) await page.keyboard.press('ControlOrMeta+A');
 			// coller : le texte arrive d'un coup, comme collé. Un champ de destinataire ne cherche alors que l'adresse
 			// complète : aucune suggestion intermédiaire (vraies personnes de l'annuaire) ne s'affiche lettre après lettre.
 			if (e.coller) await page.keyboard.insertText(e.texte);

@@ -176,6 +176,24 @@ test('double : booléen, seulement avec cliquer (double clic)', () => {
 	assert.ok(erreurs(avec('{ action: montrer, cible: { texte: Projet Horizon }, double: true }')).some((e) => e.includes('double')));
 });
 
+test('modificateurs : touches tenues pendant le clic, seulement avec cliquer', () => {
+	const avec = (l) => valide.replace('etapes:\n', `preparation:\n  - ${l}\netapes:\n`);
+	assert.deepEqual(erreurs(avec('{ action: cliquer, cible: { texte: Projet Horizon }, modificateurs: [Control] }')), []);
+	assert.deepEqual(erreurs(avec('{ action: cliquer, cible: { texte: Projet Horizon }, modificateurs: [Control, Shift] }')), []);
+	assert.ok(erreurs(avec('{ action: cliquer, cible: { texte: Projet Horizon }, modificateurs: [Ctrl] }')).some((e) => e.includes('modificateurs')));
+	assert.ok(erreurs(avec('{ action: cliquer, cible: { texte: Projet Horizon }, modificateurs: Control }')).some((e) => e.includes('modificateurs')));
+	assert.ok(erreurs(avec('{ action: montrer, cible: { texte: Projet Horizon }, modificateurs: [Control] }')).some((e) => e.includes('modificateurs')));
+});
+
+test('saisir sans cible : frappe là où est le curseur ; les autres gestes gardent leur cible obligatoire', () => {
+	const avec = (l) => valide.replace('etapes:\n', `preparation:\n  - ${l}\netapes:\n`);
+	assert.deepEqual(erreurs(avec('{ action: saisir, texte: titre }')), []);
+	assert.ok(erreurs(avec('{ action: saisir }')).some((e) => e.includes('texte')));
+	assert.ok(erreurs(avec('{ action: cliquer }')).some((e) => e.includes('cible')));
+	// Une capture sur une saisie sans cible demande une zone.
+	assert.ok(erreurs(valide.replace('    cible: { role: textbox, name: Message }\n', '    capture: { fichier: 02-ecrire.png }\n')).some((e) => e.includes('capture')));
+});
+
 test('suite : booléen, interdit sur la première étape', () => {
 	assert.deepEqual(erreurs(valide.replace('    action: saisir\n', '    suite: true\n    action: saisir\n')), []);
 	assert.ok(erreurs(valide.replace('    action: saisir\n', '    suite: oui\n    action: saisir\n')).some((e) => e.includes('suite')));
