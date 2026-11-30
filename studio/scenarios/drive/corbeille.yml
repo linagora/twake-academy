@@ -1,0 +1,146 @@
+# Drive › Retrouver un fichier supprimé : le fichier de démo « Planning de déploiement.xlsx » / « Rollout schedule.xlsx »
+# (donnees/drive-dossier-demo.md, dossier « Démo Academy » / « Academy demo ») est restauré depuis la corbeille.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur le compte de démo, en français
+# puis en anglais (compte basculé), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : en préparation, hors film, le fichier est mis à la corbeille depuis son
+# dossier (menu du fichier › Supprimer, confirmé) ; le film le restaure (Corbeille › … › Restaurer). defaire le restaure
+# encore s'il est resté dans la corbeille ; le contrôle (lecture seule) vérifie qu'il est dans son dossier de démo et
+# qu'aucun fichier de ce nom n'est dans la corbeille. La corbeille n'est jamais vidée, rien d'autre n'y est touché.
+id: drive/corbeille
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Retrouver un fichier supprimé, en: Recover a deleted file }
+page: { fr: /fr/modules/drive/corbeille/, en: /en/modules/drive/corbeille/ }
+apercu: menu
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+# Favoris et drives d'équipe du menu, et bandeau « Installez Twake Drive pour ordinateur » : retirés de l'affichage.
+retirer:
+  - '#sidebar nav li.MuiListItem-root'
+  - '#sidebar nav li:has(> a[href^="#/folder/"])'
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+  - 'main > div[class*="banners-"]'
+masques: []
+preparation:
+  # Drive rechargé (une adresse identique, avec son ancre, ne le recharge pas).
+  - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+  - { action: attendre, secondes: 2 }
+  - { action: aller }
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+    si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+  - action: attendre
+    cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"])', en: 'main tr:has(span[title="Rollout schedule.xlsx"])' } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  # Le fichier mis à la corbeille, hors film.
+  - action: cliquer
+    cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"]) button[aria-label]', en: 'main tr:has(span[title="Rollout schedule.xlsx"]) button[aria-label]' }, index: 0 }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: menuitem, name: { fr: Supprimer, en: Remove } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer, en: Remove }, dans: { role: dialog } }
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"])', en: 'main tr:has(span[title="Rollout schedule.xlsx"])' } }
+    absent: true
+  - { action: attendre, secondes: 1 }
+etapes:
+  - id: corbeille
+    titre: { fr: Ouvrez la corbeille, en: Open the bin }
+    voix:
+      fr: Un fichier supprimé dans Twake Drive n'est pas effacé, il est déplacé dans la corbeille. Pour le retrouver, cliquez sur Corbeille, dans le menu de gauche.
+      en: A file deleted in Twake Drive is not erased, it is moved to the bin. To find it, click Bin, in the left menu.
+    action: cliquer
+    cible: { css: '#sidebar nav a[href="#/trash"]' }
+    duree: 4
+  - id: fichier
+    titre: { fr: Repérez le fichier, en: Find the file }
+    voix:
+      fr: Repérez le fichier supprimé, et cliquez sur les trois points à droite de sa ligne.
+      en: Find the deleted file, and click the three dots at the right of its row.
+    action: cliquer
+    cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"]) button[aria-label]', en: 'main tr:has(span[title="Rollout schedule.xlsx"]) button[aria-label]' }, index: 0 }
+    delai: 20
+    duree: 3
+  - id: menu
+    titre: { fr: Restaurez-le, en: Restore it }
+    voix:
+      fr: Choisissez Restaurer.
+      en: Then choose Restore.
+    diction:
+      fr: Choisissez Restauré.
+      en: Then choose Restore.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Restaurer, en: Restore } }
+    duree: 3
+  - id: mon-drive
+    titre: { fr: Le fichier est revenu, en: The file is back }
+    voix:
+      fr: Le fichier retrouve sa place dans son dossier d'origine.
+      en: The file is back in its original folder.
+    action: cliquer
+    cible: { css: '#sidebar nav a[href="#/folder"]' }
+    duree: 2
+  - id: dossier
+    titre: { fr: Le fichier est revenu, en: The file is back }
+    suite: true
+    action: cliquer
+    double: true
+    cible: { css: { fr: 'main tr:has(span[title="Démo Academy"])', en: 'main tr:has(span[title="Academy demo"])' }, index: 0 }
+    delai: 20
+    duree: 2
+  - id: resultat
+    titre: { fr: Le fichier est revenu, en: The file is back }
+    suite: true
+    action: montrer
+    cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"])', en: 'main tr:has(span[title="Rollout schedule.xlsx"])' }, index: 0 }
+    delai: 20
+    duree: 3
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: le fichier « Planning de déploiement.xlsx » à la corbeille, en: the “Rollout schedule.xlsx” file in the bin }
+    defaire:
+      # Corbeille : le fichier restauré s'il y est encore.
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/#/trash' }
+      - action: attendre
+        cible: { css: 'main button:has-text("Vider la corbeille"), main button:has-text("Empty")', index: 0 }
+        delai: 40
+        facultatif: true
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"]) button[aria-label]', en: 'main tr:has(span[title="Rollout schedule.xlsx"]) button[aria-label]' }, index: 0 }
+        si: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"]) button[aria-label]', en: 'main tr:has(span[title="Rollout schedule.xlsx"]) button[aria-label]' }, index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Restaurer, en: Restore } }
+        si: { role: menuitem, name: { fr: Restaurer, en: Restore } }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Dossier de démo rechargé : le fichier y est. Corbeille : aucun fichier de ce nom.
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+      - { action: attendre, secondes: 2 }
+      - { action: aller }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+        si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+      - action: attendre
+        cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"])', en: 'main tr:has(span[title="Rollout schedule.xlsx"])' } }
+        delai: 40
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/#/trash' }
+      # Corbeille chargée : son bouton « Vider la corbeille » est affiché (jamais cliqué).
+      - action: attendre
+        cible: { css: 'main button:has-text("Vider la corbeille"), main button:has-text("Empty")', index: 0 }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: 'main tr:has(span[title="Planning de déploiement.xlsx"])', en: 'main tr:has(span[title="Rollout schedule.xlsx"])' } }
+        absent: true

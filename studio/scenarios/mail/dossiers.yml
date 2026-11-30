@@ -1,0 +1,753 @@
+# Mail › Organiser ses dossiers : créer un dossier et un sous-dossier, y ranger un message, le renommer, le déplacer, le
+# cacher puis le réafficher (œil barré, puis Affichage des dossiers), le vider et le supprimer.
+# À tourner avec le compte de démo seulement (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur mail-ng 0.18.2, compte
+# de démo, d'après le plan des captures de la page.
+# Changements du compte (ils ne préviennent personne) : le dossier « Démo Academy — classement » / « Academy demo —
+# filing » et son sous-dossier « Démo Academy — projets » / « Academy demo — projects » sont créés ; le premier est
+# renommé « Démo Academy — à traiter » / « Academy demo — to do », déplacé dans le dossier de démo, caché puis réaffiché ;
+# le message de démo « Lettre interne de novembre » / « November newsletter » y est rangé, puis remis dans le dossier de
+# démo par « Déplacer le contenu du dossier » ; enfin le dossier est supprimé avec son sous-dossier (filmé).
+# defaire : le message est remis par JMAP dans son seul dossier de démo (Email/set limité à ce message), puis tout
+# dossier dont le nom contient « Démo Academy — » / « Academy demo — » est supprimé (Mailbox/query par nom, puis
+# Mailbox/set destroy, les sous-dossiers d'abord). Contrôle (lecture seule, JMAP) : aucun dossier de ce nom, et le
+# message dans son dossier de démo et dans aucun autre.
+# Identifiants JMAP du compte de démo (relevés le 2026-11-30) : dossier « Démo Academy »
+# 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7, « Academy demo » 88642510-eb0e-11f1-a70a-f5e8fa8dded7 ; message « Lettre interne
+# de novembre » b782c670-ecdb-11f1-a70a-f5e8fa8dded7, « November newsletter » 89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7. Ils ne
+# sont pas réécrits pour un autre compte (adapterAuCompte ne réécrit ni les clés d'un objet ni les identifiants de
+# messages) : les recopier si les données de démo sont importées de nouveau.
+# Aucun envoi (garde_envoi). Les dossiers personnels autres que ceux de démo de la langue, les boîtes d'équipe et les
+# libellés sont retirés de l'affichage (colonne de gauche et page Affichage des dossiers).
+id: mail/dossiers
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Organiser ses dossiers, en: Organize your folders }
+page: { fr: /fr/modules/mail/dossiers/, en: /en/modules/mail/dossiers/ }
+apercu: menu-actions
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  # Colonne de gauche : les dossiers personnels de premier niveau autres que ceux de démo de la langue (le dossier de
+  # démo et le dossier créé par la prise, tant qu'il est au premier niveau).
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(button[aria-label^="Actions sur Démo Academy"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(button[aria-label^="Actions on Academy demo"]))'
+  # Page Affichage des dossiers : de même.
+  - fr: '[data-testid="folder-visibility-folders"] > [data-testid="folder-visibility-item"]:not(:has([aria-label*="Démo Academy"]))'
+    en: '[data-testid="folder-visibility-folders"] > [data-testid="folder-visibility-item"]:not(:has([aria-label*="Academy demo"]))'
+  - '[id$="-team"]'
+  - ':has(+ [id$="-team"])'
+  # Garde : messages de la boîte de réception du compte de démo (notifications réelles), si elle venait à s'afficher.
+  - 'tr[data-testid="email-list-item"]:has(a[href^="/mailbox/1a0f2940-e558-11f1-a445-11ee1751d722/"])'
+masques: []
+preparation:
+  - { action: aller }
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Écran « Twake Mail a été mis à jour » (nouvelle version publiée) : Actualiser recharge l'application.
+  - action: cliquer
+    cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+    si: { role: button, name: { fr: Actualiser, en: Refresh } }
+  - action: cliquer
+    cible: { role: button, name: Reload }
+    si: { role: button, name: Reload }
+  - { action: attendre, secondes: 2 }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Lettre interne de novembre, en: November newsletter }, index: 0 }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Créer un dossier.
+  - id: nouveau
+    titre: { fr: Créez un dossier, en: Create a folder }
+    voix:
+      fr: Dans la colonne de gauche, à droite de Dossiers, cliquez sur le plus, Nouveau dossier.
+      en: In the left column, to the right of Folders, click the plus icon, New folder.
+    action: cliquer
+    cible: { css: '[data-testid="add-new-folder-button"]' }
+    duree: 3
+  - id: nom
+    titre: { fr: Créez un dossier, en: Create a folder }
+    suite: true
+    voix:
+      fr: Saisissez le nom du dossier. Par défaut, il est créé au premier niveau, Tous les dossiers.
+      en: Enter the folder name. By default, it is created at the top level, All folders.
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="mailbox-name-input"]' }
+    texte: { fr: Démo Academy — classement, en: Academy demo — filing }
+    duree: 2
+  - id: emplacement
+    titre: { fr: Créez un dossier, en: Create a folder }
+    suite: true
+    zoom: false
+    action: montrer
+    cible: { css: '[data-testid="mailbox-name-location-button"]' }
+    duree: 2
+  - id: creer
+    titre: { fr: Créez un dossier, en: Create a folder }
+    suite: true
+    voix:
+      fr: Cliquez sur Créer le dossier. Il apparaît dans la colonne de gauche.
+      en: Click Create folder. It appears in the left column.
+    diction:
+      fr: Cliquez sur Créé le dossier. Il apparaît dans la colonne de gauche.
+      en: Click Create folder. It appears in the left column.
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-name-submit-button"]' }
+    duree: 2
+  - id: cree
+    titre: { fr: Créez un dossier, en: Create a folder }
+    suite: true
+    action: montrer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — classement")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — filing")' } }
+    delai: 15
+    duree: 2
+  # Créer un sous-dossier.
+  - id: survol-dossier
+    titre: { fr: Créez un sous-dossier, en: Create a subfolder }
+    voix:
+      fr: Pour créer un dossier dans un autre, survolez ce dernier, et cliquez sur le bouton d'actions qui apparaît à sa droite.
+      en: To create a folder inside another one, hover over the parent folder, and click the actions button that appears on its right.
+    action: survoler
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — classement")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — filing")' } }
+    duree: 1.5
+  - id: actions-sous-dossier
+    titre: { fr: Créez un sous-dossier, en: Create a subfolder }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: 'button[aria-label="Actions sur Démo Academy — classement"]', en: 'button[aria-label="Actions on Academy demo — filing"]' } }
+    duree: 2
+  - id: sous-dossier
+    titre: { fr: Créez un sous-dossier, en: Create a subfolder }
+    suite: true
+    voix:
+      fr: Choisissez Nouveau sous-dossier, nommez-le, puis cliquez sur Créer le dossier.
+      en: Choose New subfolder, name it, then click Create folder.
+    diction:
+      fr: Choisissez Nouveau sous-dossier, nommez-le, puis cliquez sur Créé le dossier.
+      en: Choose New subfolder, name it, then click Create folder.
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-action-new-subfolder"]' }
+    duree: 2
+  - id: nom-sous-dossier
+    titre: { fr: Créez un sous-dossier, en: Create a subfolder }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="mailbox-name-input"]' }
+    texte: { fr: Démo Academy — projets, en: Academy demo — projects }
+    duree: 2
+  - id: creer-sous-dossier
+    titre: { fr: Créez un sous-dossier, en: Create a subfolder }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-name-submit-button"]' }
+    duree: 2
+  # Le dossier parent est déplié s'il ne l'est pas, pour montrer le sous-dossier.
+  # La fenêtre se referme : un clic trop tôt est perdu (répétition du 2026-11-30).
+  - id: creer-sous-dossier-fait
+    titre: { fr: Créez un sous-dossier, en: Create a subfolder }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  - id: deplier
+    titre: { fr: Créez un sous-dossier, en: Create a subfolder }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-item"][aria-expanded="false"]:has(> div button[aria-label="Actions sur Démo Academy — classement"]) > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][aria-expanded="false"]:has(> div button[aria-label="Actions on Academy demo — filing"]) > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+    si: { css: { fr: '[data-testid="mailbox-item"][aria-expanded="false"]:has(> div button[aria-label="Actions sur Démo Academy — classement"]) > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][aria-expanded="false"]:has(> div button[aria-label="Actions on Academy demo — filing"]) > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+    duree: 1
+  - id: sous-dossier-cree
+    titre: { fr: Créez un sous-dossier, en: Create a subfolder }
+    suite: true
+    action: montrer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — projets")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — projects")' } }
+    delai: 15
+    duree: 2
+  # Ranger un message. La création d'un dossier ouvre ce dossier : on revient d'abord au dossier de démo (répétition du
+  # 2026-11-30).
+  - id: ouvrir-demo
+    titre: { fr: Rangez un message, en: File a message }
+    voix:
+      fr: Pour ranger un message dans le dossier, survolez-le dans la liste, cliquez sur Déplacer le message, puis choisissez le dossier.
+      en: To file a message in the folder, hover over it in the list, click Move message, then choose the folder.
+    diction:
+      fr: Pour ranger un message dans le dossier, survolez-le dans la liste, cliquez sur Déplacé le message, puis choisissez le dossier.
+      en: To file a message in the folder, hover over it in the list, click Move message, then choose the folder.
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]', en: '[data-testid="mailbox-folders-tree"] a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]' } }
+    duree: 2
+  - id: survol-message
+    titre: { fr: Rangez un message, en: File a message }
+    suite: true
+    action: survoler
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    delai: 20
+    duree: 1.5
+  - id: deplacer-message
+    titre: { fr: Rangez un message, en: File a message }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre") [data-testid="email-list-item-move"]', en: 'tr:has-text("November newsletter") [data-testid="email-list-item-move"]' }, index: 0 }
+    duree: 2
+  - id: choisir-dossier
+    titre: { fr: Rangez un message, en: File a message }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-picker-item"]:has-text("Démo Academy — classement")', en: '[data-testid="mailbox-picker-item"]:has-text("Academy demo — filing")' }, index: 0 }
+    duree: 3
+  # La fenêtre se referme : un clic trop tôt est perdu (répétition du 2026-11-30).
+  - id: choisir-dossier-fait
+    titre: { fr: Rangez un message, en: File a message }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  - id: ouvrir-dossier
+    titre: { fr: Rangez un message, en: File a message }
+    suite: true
+    voix:
+      fr: Le message quitte la liste. Vous le retrouvez dans le dossier.
+      en: The message leaves the list. You find it in the folder.
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — classement")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — filing")' } }
+    duree: 2
+  - id: message-range
+    titre: { fr: Rangez un message, en: File a message }
+    suite: true
+    action: montrer
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    delai: 15
+    duree: 2
+  # Renommer et déplacer le dossier.
+  - id: survol-actions
+    titre: { fr: Renommez le dossier, en: Rename the folder }
+    voix:
+      fr: Le menu d'actions du dossier propose aussi de le déplacer, de le renommer, de le cacher ou de le supprimer.
+      en: The folder's actions menu also lets you move, rename, hide or delete it.
+    action: survoler
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — classement")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — filing")' } }
+    duree: 1
+  - id: menu-actions
+    titre: { fr: Renommez le dossier, en: Rename the folder }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: 'button[aria-label="Actions sur Démo Academy — classement"]', en: 'button[aria-label="Actions on Academy demo — filing"]' } }
+    duree: 3
+  - id: renommer
+    titre: { fr: Renommez le dossier, en: Rename the folder }
+    suite: true
+    voix:
+      fr: Choisissez Renommer le dossier, modifiez le nom, puis cliquez sur Renommer.
+      en: Choose Rename folder, change the name, then click Rename.
+    diction:
+      fr: Choisissez Renommé le dossier, modifiez le nom, puis cliquez sur Renommé.
+      en: Choose Rename folder, change the name, then click Rename.
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-action-rename"]' }
+    duree: 2
+  - id: nouveau-nom
+    titre: { fr: Renommez le dossier, en: Rename the folder }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { css: '[role="dialog"] input', index: 0 }
+    texte: { fr: Démo Academy — à traiter, en: Academy demo — to do }
+    duree: 2
+  - id: valider-nom
+    titre: { fr: Renommez le dossier, en: Rename the folder }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Renommer, en: Rename }, dans: { role: dialog } }
+    duree: 2
+  # La fenêtre se referme : un clic trop tôt est perdu (répétition du 2026-11-30).
+  - id: valider-nom-fait
+    titre: { fr: Renommez le dossier, en: Rename the folder }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  - id: survol-deplacer
+    titre: { fr: Déplacez le dossier, en: Move the folder }
+    voix:
+      fr: Pour le ranger ailleurs, choisissez Déplacer le dossier, puis le dossier d'arrivée.
+      en: To file it somewhere else, choose Move folder, then the destination folder.
+    diction:
+      fr: Pour le ranger ailleurs, choisissez Déplacé le dossier, puis le dossier d'arrivée.
+      en: To file it somewhere else, choose Move folder, then the destination folder.
+    action: survoler
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' } }
+    delai: 15
+    duree: 1
+  - id: actions-deplacer
+    titre: { fr: Déplacez le dossier, en: Move the folder }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: 'button[aria-label="Actions sur Démo Academy — à traiter"]', en: 'button[aria-label="Actions on Academy demo — to do"]' } }
+    duree: 1.5
+  - id: deplacer-dossier
+    titre: { fr: Déplacez le dossier, en: Move the folder }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-action-move"]' }
+    duree: 2
+  - id: destination
+    titre: { fr: Déplacez le dossier, en: Move the folder }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: Démo Academy, en: Academy demo }, dans: { role: dialog } }
+    duree: 3
+  # La fenêtre se referme : un clic trop tôt est perdu (répétition du 2026-11-30).
+  - id: destination-fait
+    titre: { fr: Déplacez le dossier, en: Move the folder }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  - id: deplier-demo
+    titre: { fr: Déplacez le dossier, en: Move the folder }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-item"][data-mailbox-id="60baaad0-e0b3-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][data-mailbox-id="d57a6000-e0b7-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+    si: { css: { fr: '[data-testid="mailbox-item"][data-mailbox-id="60baaad0-e0b3-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][data-mailbox-id="d57a6000-e0b7-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+    duree: 1
+  - id: deplace
+    titre: { fr: Déplacez le dossier, en: Move the folder }
+    suite: true
+    action: montrer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' } }
+    delai: 15
+    duree: 2
+  # Cacher, puis réafficher.
+  - id: survol-cacher
+    titre: { fr: Cachez le dossier, en: Hide the folder }
+    voix:
+      fr: Dans le même menu, Cacher le dossier le fait disparaître de la colonne de gauche.
+      en: In the same menu, Hide folder makes it disappear from the left column.
+    action: survoler
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' } }
+    duree: 1
+  - id: actions-cacher
+    titre: { fr: Cachez le dossier, en: Hide the folder }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: 'button[aria-label="Actions sur Démo Academy — à traiter"]', en: 'button[aria-label="Actions on Academy demo — to do"]' } }
+    duree: 1.5
+  - id: cacher
+    titre: { fr: Cachez le dossier, en: Hide the folder }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-action-hide"]' }
+    duree: 3
+  - id: oeil
+    titre: { fr: Affichez les dossiers masqués, en: Show hidden folders }
+    voix:
+      fr: Pour le revoir, cliquez sur l'œil barré, Afficher les dossiers masqués, à droite de Dossiers. Un second clic les cache de nouveau.
+      en: To see it again, click the crossed-out eye, Show hidden folders, to the right of Folders. A second click hides them again.
+    action: cliquer
+    cible: { css: { fr: 'button[aria-label*="dossiers masqués"]', en: 'button[aria-label*="hidden folders"]' } }
+    duree: 3
+  - id: oeil-masque
+    titre: { fr: Affichez les dossiers masqués, en: Show hidden folders }
+    suite: true
+    action: montrer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' } }
+    delai: 15
+    duree: 2
+  - id: oeil-2
+    titre: { fr: Affichez les dossiers masqués, en: Show hidden folders }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: 'button[aria-label*="dossiers masqués"]', en: 'button[aria-label*="hidden folders"]' } }
+    duree: 2
+  - id: parametres
+    titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
+    # Voix coupée en deux : entière sur la roue dentée, le plan restait sur un coin vide de la page Profils qui s'ouvre
+    # (film du 2026-11-30).
+    voix:
+      fr: Pour choisir d'un coup les dossiers affichés, cliquez sur Paramètres, la roue dentée,
+      en: To choose all at once which folders are shown, click Settings, the gear icon,
+    action: cliquer
+    cible: { css: '[data-testid="settings-button"]' }
+    duree: 2
+  - id: affichage
+    titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
+    suite: true
+    voix:
+      fr: puis sur Affichage des dossiers.
+      en: then Folder visibility.
+    action: cliquer
+    cible: { css: '[data-testid="settings-menu-folder-visibility"]' }
+    delai: 15
+    duree: 3
+  - id: deplier-affichage
+    titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="folder-visibility-item"]:has([aria-label$=" Démo Academy"]) [data-testid="folder-visibility-expand-button"]', en: '[data-testid="folder-visibility-item"]:has([aria-label$=" Academy demo"]) [data-testid="folder-visibility-expand-button"]' }, index: 0 }
+    si: { css: { fr: '[data-testid="folder-visibility-item"]:has([aria-label$=" Démo Academy"]) [data-testid="folder-visibility-expand-button"]', en: '[data-testid="folder-visibility-item"]:has([aria-label$=" Academy demo"]) [data-testid="folder-visibility-expand-button"]' }, index: 0 }
+    duree: 1
+  - id: visible
+    titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
+    suite: true
+    voix:
+      fr: À côté de chaque dossier, cliquez sur Visible pour le masquer, ou sur Masqué pour l'afficher de nouveau.
+      en: Next to each folder, click Visible to hide it, or Hidden to show it again.
+    action: cliquer
+    cible: { css: { fr: '[data-testid="folder-visibility-toggle"][aria-label$="Démo Academy — à traiter"]', en: '[data-testid="folder-visibility-toggle"][aria-label$="Academy demo — to do"]' } }
+    duree: 3
+  - id: retour
+    titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
+    suite: true
+    voix:
+      fr: Le dossier est de nouveau affiché dans la colonne de gauche.
+      en: The folder is shown again in the left column.
+    action: cliquer
+    cible: { css: '[data-testid="settings-back-button"]' }
+    duree: 2
+  - id: reaffiche
+    titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
+    suite: true
+    action: montrer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' } }
+    delai: 15
+    duree: 2
+  # Vider, puis supprimer. Le message est remis à la main dans le dossier de démo (« Déplacer le contenu du dossier » a
+  # échoué dans le film du 2026-11-30, et la suppression a emporté le message) ; un contrôle JMAP arrête la prise avant
+  # la suppression si le message n'est pas revenu dans son dossier de démo.
+  - id: ouvrir-vider
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    voix:
+      fr: Avant de supprimer un dossier, videz-le. Déplacez ses messages un par un, ou tous d'un coup avec Déplacer le contenu du dossier. Ici, le message retourne dans le dossier de démo.
+      en: Before you delete a folder, empty it. Move its messages one by one, or all at once with Move folder content. Here, the message goes back to the demo folder.
+    diction:
+      fr: Avant de supprimer un dossier, videz-le. Déplacez ses messages un par un, ou tous d'un coup avec Déplacé le contenu du dossier. Ici, le message retourne dans le dossier de démo.
+      en: Before you delete a folder, empty it. Move its messages one by one, or all at once with Move folder content. Here, the message goes back to the demo folder.
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' } }
+    duree: 2
+  - id: survol-retour
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    action: survoler
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    delai: 20
+    duree: 1.5
+  - id: deplacer-retour
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre") [data-testid="email-list-item-move"]', en: 'tr:has-text("November newsletter") [data-testid="email-list-item-move"]' }, index: 0 }
+    duree: 2
+  - id: choisir-demo
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: Démo Academy, en: Academy demo }, dans: { role: dialog } }
+    duree: 2
+  - id: choisir-demo-fait
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 2
+  # Garde : le message est dans son seul dossier de démo, sinon la prise s'arrête avant la suppression du dossier.
+  - id: garde-fr
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    zoom: false
+    langues: [fr]
+    action: jmap
+    using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+    appels:
+      - [Email/get, { accountId: $compte, ids: [b782c670-ecdb-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds] }]
+    controle:
+      0.list.length: 1
+      0.list.0.mailboxIds.7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true
+    duree: 0.5
+  - id: garde-en
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    zoom: false
+    langues: [en]
+    action: jmap
+    using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+    appels:
+      - [Email/get, { accountId: $compte, ids: [89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds] }]
+    controle:
+      0.list.length: 1
+      0.list.0.mailboxIds.88642510-eb0e-11f1-a70a-f5e8fa8dded7: true
+    duree: 0.5
+  # Le dossier de démo est ouvert avant la suppression : supprimer le dossier ouvert ramenait à la boîte de réception
+  # (film du 2026-11-30).
+  - id: retour-demo
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]', en: '[data-testid="mailbox-folders-tree"] a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]' } }
+    duree: 2
+  # Le dossier de démo se replie quand on l'ouvre : déplié de nouveau pour atteindre le dossier à supprimer (répétition
+  # du 2026-11-30).
+  - id: deplier-fin
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-item"][data-mailbox-id="60baaad0-e0b3-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][data-mailbox-id="d57a6000-e0b7-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+    si: { css: { fr: '[data-testid="mailbox-item"][data-mailbox-id="60baaad0-e0b3-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][data-mailbox-id="d57a6000-e0b7-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+    duree: 1
+  - id: message-revenu
+    titre: { fr: Videz le dossier, en: Empty the folder }
+    suite: true
+    action: montrer
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    delai: 20
+    duree: 2
+  - id: survol-supprimer
+    titre: { fr: Supprimez le dossier, en: Delete the folder }
+    voix:
+      fr: Choisissez enfin Supprimer le dossier, et confirmez. Ses sous-dossiers et ses messages sont supprimés avec lui, sans retour possible.
+      en: Finally, choose Delete folder, and confirm. Its subfolders and messages are deleted with it, and cannot be recovered.
+    diction:
+      fr: Choisissez enfin Supprimé le dossier, et confirmez. Ses sous-dossiers et ses messages sont supprimés avec lui, sans retour possible.
+      en: Finally, choose Delete folder, and confirm. Its subfolders and messages are deleted with it, and cannot be recovered.
+    action: survoler
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' } }
+    duree: 1
+  - id: actions-supprimer
+    titre: { fr: Supprimez le dossier, en: Delete the folder }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: 'button[aria-label="Actions sur Démo Academy — à traiter"]', en: 'button[aria-label="Actions on Academy demo — to do"]' } }
+    duree: 1.5
+  - id: supprimer
+    titre: { fr: Supprimez le dossier, en: Delete the folder }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-testid="mailbox-action-delete"]' }
+    duree: 2
+  - id: confirmer
+    titre: { fr: Supprimez le dossier, en: Delete the folder }
+    suite: true
+    action: montrer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+    duree: 3
+  - id: supprime
+    titre: { fr: Supprimez le dossier, en: Delete the folder }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+    duree: 3
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: touche
+    touche: Escape
+    si: { role: dialog }
+  - { action: attendre, secondes: 1 }
+changements:
+  # Le message de démo : remis dans son seul dossier de démo s'il n'y est plus (Email/set : mailboxIds remplacé), avant
+  # la suppression des dossiers (un dossier qui contient un message n'est pas supprimé).
+  - nom: { fr: le message « Lettre interne de novembre » hors de son dossier de démo, en: the “November newsletter” message out of its demo folder }
+    defaire:
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/set, { accountId: $compte, update: { b782c670-ecdb-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true } } } }]
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/set, { accountId: $compte, update: { 89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 88642510-eb0e-11f1-a70a-f5e8fa8dded7: true } } } }]
+      - { action: attendre, secondes: 2 }
+    controle:
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/get, { accountId: $compte, ids: [b782c670-ecdb-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds] }]
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { subject: Lettre interne de novembre }
+                  - { inMailboxOtherThan: [7b185de0-eb0e-11f1-a70a-f5e8fa8dded7] }
+        controle:
+          0.list.length: 1
+          0.list.0.mailboxIds.7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true
+          1.ids.length: 0
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/get, { accountId: $compte, ids: [89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds] }]
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { subject: November newsletter }
+                  - { inMailboxOtherThan: [88642510-eb0e-11f1-a70a-f5e8fa8dded7] }
+        controle:
+          0.list.length: 1
+          0.list.0.mailboxIds.88642510-eb0e-11f1-a70a-f5e8fa8dded7: true
+          1.ids.length: 0
+  # Les dossiers de la prise, supprimés à l'écran s'ils sont restés (Mailbox/query ne filtre pas par nom sur ce serveur,
+  # relevé du 2026-11-30) : page rechargée, dossiers masqués affichés, dossier de démo déplié, puis menu d'actions ›
+  # Supprimer le dossier, confirmé (le sous-dossier part avec son dossier). Contrôle (lecture seule) : la page Affichage
+  # des dossiers, qui liste aussi les dossiers masqués, ne nomme aucun dossier « Démo Academy — … ».
+  - nom: { fr: les dossiers « Démo Academy — … », en: the “Academy demo — …” folders }
+    defaire:
+      - { action: aller }
+      - { action: attendre, secondes: 3 }
+      # Écrans « Se reconnecter » et « Twake Mail a été mis à jour » (vus au premier chargement), puis « Du nouveau ».
+      - action: cliquer
+        cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+        si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+        facultatif: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+        si: { role: button, name: { fr: Actualiser, en: Refresh } }
+        facultatif: true
+      - action: cliquer
+        cible: { role: button, name: Reload }
+        si: { role: button, name: Reload }
+        facultatif: true
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+        si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+        facultatif: true
+      - action: attendre
+        cible: { css: '[data-testid="mailbox-folders-tree"]' }
+        delai: 40
+        facultatif: true
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Afficher les dossiers masqués, en: Show hidden folders } }
+        si: { role: button, name: { fr: Afficher les dossiers masqués, en: Show hidden folders } }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: { fr: '[data-testid="mailbox-item"][data-mailbox-id="60baaad0-e0b3-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][data-mailbox-id="d57a6000-e0b7-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+        si: { css: { fr: '[data-testid="mailbox-item"][data-mailbox-id="60baaad0-e0b3-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][data-mailbox-id="d57a6000-e0b7-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: survoler
+        cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' }, index: 0 }
+        si: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — à traiter")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — to do")' }, index: 0 }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Actions sur Démo Academy — à traiter"]', en: 'button[aria-label="Actions on Academy demo — to do"]' }, index: 0 }
+        si: { css: { fr: 'button[aria-label="Actions sur Démo Academy — à traiter"]', en: 'button[aria-label="Actions on Academy demo — to do"]' }, index: 0 }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: '[data-testid="mailbox-action-delete"]' }
+        si: { css: '[data-testid="mailbox-action-delete"]' }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+        facultatif: true
+      - { action: attendre, secondes: 3 }
+      - action: survoler
+        cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — classement")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — filing")' }, index: 0 }
+        si: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — classement")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — filing")' }, index: 0 }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Actions sur Démo Academy — classement"]', en: 'button[aria-label="Actions on Academy demo — filing"]' }, index: 0 }
+        si: { css: { fr: 'button[aria-label="Actions sur Démo Academy — classement"]', en: 'button[aria-label="Actions on Academy demo — filing"]' }, index: 0 }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: '[data-testid="mailbox-action-delete"]' }
+        si: { css: '[data-testid="mailbox-action-delete"]' }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+        facultatif: true
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: '[data-testid="mailbox-item"][data-mailbox-id="60baaad0-e0b3-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][data-mailbox-id="d57a6000-e0b7-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+        si: { css: { fr: '[data-testid="mailbox-item"][data-mailbox-id="60baaad0-e0b3-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]', en: '[data-testid="mailbox-item"][data-mailbox-id="d57a6000-e0b7-11f1-847b-dd7664cd431d"][aria-expanded="false"] > div > [data-testid="mailbox-expand-button"]' }, index: 0 }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: survoler
+        cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — projets")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — projects")' }, index: 0 }
+        si: { css: { fr: '[data-testid="mailbox-folders-tree"] a:has-text("Démo Academy — projets")', en: '[data-testid="mailbox-folders-tree"] a:has-text("Academy demo — projects")' }, index: 0 }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="Actions sur Démo Academy — projets"]', en: 'button[aria-label="Actions on Academy demo — projects"]' }, index: 0 }
+        si: { css: { fr: 'button[aria-label="Actions sur Démo Academy — projets"]', en: 'button[aria-label="Actions on Academy demo — projects"]' }, index: 0 }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: '[data-testid="mailbox-action-delete"]' }
+        si: { css: '[data-testid="mailbox-action-delete"]' }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+        facultatif: true
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Boîte rechargée, puis Paramètres › Affichage des dossiers (l'adresse de la page, ouverte directement, restait
+      # vide : vérification du 2026-11-30).
+      - { action: aller }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+        si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+      - action: attendre
+        cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 40
+      - action: cliquer
+        cible: { css: '[data-testid="settings-button"]' }
+      - action: cliquer
+        cible: { css: '[data-testid="settings-menu-folder-visibility"]' }
+        delai: 20
+      - action: attendre
+        cible: { css: '[data-testid="folder-visibility-folders"]' }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: { fr: '[data-testid="folder-visibility-item"]:has([aria-label$=" Démo Academy"]) [data-testid="folder-visibility-expand-button"]', en: '[data-testid="folder-visibility-item"]:has([aria-label$=" Academy demo"]) [data-testid="folder-visibility-expand-button"]' }, index: 0 }
+        si: { css: { fr: '[data-testid="folder-visibility-item"]:has([aria-label$=" Démo Academy"]) [data-testid="folder-visibility-expand-button"]', en: '[data-testid="folder-visibility-item"]:has([aria-label$=" Academy demo"]) [data-testid="folder-visibility-expand-button"]' }, index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: verifier
+        cible: { texte: { fr: Démo Academy —, en: Academy demo — }, exact: false }
+        absent: true

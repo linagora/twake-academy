@@ -1,0 +1,263 @@
+# Mail › Mettre en favori et filtrer ses messages, dans le dossier de démo (donnees/mail-boite-demo.yml, « Démo Academy »
+# / « Academy demo »).
+# À tourner avec le compte de démo seulement (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur mail-ng 0.18.2, compte
+# de démo, d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : le message de démo « Ordre du jour du comité de pilotage de jeudi » /
+# « Agenda for Thursday's steering committee » reçoit l'étoile, puis la perd (second clic, filmé). Les filtres et la
+# sélection ne changent rien dans le compte. defaire remet par JMAP (Email/set) les mots-clés de départ des sept messages
+# de démo de la langue ($seen pour les messages lus, $flagged pour le seul message de Sophie Bernard) ; le contrôle
+# (lecture seule) vérifie qu'un seul message du dossier porte l'étoile (celui de Sophie Bernard) et que les non lus sont
+# les trois de départ (Claire Dubois, Sophie Bernard, Camille Laurent), triés du plus récent au plus ancien.
+# Identifiants JMAP du compte de démo (relevés le 2026-11-30 par Mailbox/get et Email/get) : dossier « Démo Academy »
+# 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7, « Academy demo » 88642510-eb0e-11f1-a70a-f5e8fa8dded7 ; messages ci-dessous. Ils
+# ne sont pas réécrits pour un autre compte (adapterAuCompte ne réécrit ni les clés d'un objet ni les identifiants de
+# messages) : les recopier si les données de démo sont importées de nouveau.
+# Aucun envoi (garde_envoi). Les autres dossiers personnels, les boîtes d'équipe et les libellés sont retirés de
+# l'affichage ; dans Favoris, le message étoilé de démo de l'autre langue aussi.
+id: mail/favoris-filtres
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Mettre en favori et filtrer ses messages, en: Star and filter your messages }
+page: { fr: /fr/modules/mail/favoris-filtres/, en: /en/modules/mail/favoris-filtres/ }
+apercu: filtre-actif
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  # Infobulles : celle de « Tout sélectionner » restait affichée sur la première ligne (film du 2026-11-30).
+  - '[role="tooltip"]'
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  # Dans Favoris : le message étoilé de démo de l'autre langue.
+  - fr: 'tr[data-testid="email-list-item"]:has(input[aria-label$="December training schedule"])'
+    en: 'tr[data-testid="email-list-item"]:has(input[aria-label$="Planning des formations de décembre"])'
+masques: []
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Écran « Twake Mail a été mis à jour » (nouvelle version publiée) : Actualiser recharge l'application.
+  - action: cliquer
+    cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+    si: { role: button, name: { fr: Actualiser, en: Refresh } }
+  - action: cliquer
+    cible: { role: button, name: Reload }
+    si: { role: button, name: Reload }
+  - { action: attendre, secondes: 2 }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Ordre du jour du comité de pilotage de jeudi, en: "Agenda for Thursday's steering committee" }, index: 0 }
+    delai: 30
+  # Aucun filtre resté actif d'une prise précédente.
+  - action: cliquer
+    cible: { css: '[data-testid="list-filter-clear-button"]' }
+    si: { css: '[data-testid="list-filter-clear-button"]' }
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Mettre en favori.
+  - id: etoile
+    titre: { fr: Mettez le message en favori, en: Star the message }
+    voix:
+      fr: Dans la liste des messages, cliquez sur l'étoile à gauche de l'expéditeur. Le message est mis en favori, et son étoile devient jaune.
+      en: In the message list, click the star to the left of the sender. The message is starred, and its star turns yellow.
+    action: cliquer
+    cible: { css: { fr: 'tr:has-text("Ordre du jour du comité de pilotage de jeudi") [data-testid="email-list-item-star"]', en: "tr:has-text(\"Agenda for Thursday's steering committee\") [data-testid=\"email-list-item-star\"]" }, index: 0 }
+    duree: 5
+  - id: favoris
+    titre: { fr: Ouvrez le dossier Favoris, en: Open the Starred folder }
+    voix:
+      fr: Pour retrouver tous vos messages marqués d'une étoile, ouvrez le dossier Favoris, dans la colonne de gauche.
+      en: To find all your starred messages, open the Starred folder, in the left column.
+    action: cliquer
+    cible: { css: 'a[href="/starred"]' }
+    duree: 3
+  - id: liste-favoris
+    titre: { fr: Ouvrez le dossier Favoris, en: Open the Starred folder }
+    suite: true
+    action: montrer
+    cible: { css: { fr: 'tr:has-text("Ordre du jour du comité de pilotage de jeudi")', en: "tr:has-text(\"Agenda for Thursday's steering committee\")" }, index: 0 }
+    delai: 15
+    duree: 3
+  # Filtrer.
+  - id: dossier
+    titre: { fr: Filtrez la liste, en: Filter the list }
+    voix:
+      fr: Pour n'afficher qu'une partie d'un dossier, ouvrez-le, puis cliquez sur Filtrer, au-dessus des messages.
+      en: To show only part of a folder, open it, then click Filter, above the messages.
+    # « Filtrer » se faisait entendre avec son R final.
+    diction:
+      fr: Pour n'afficher qu'une partie d'un dossier, ouvrez-le, puis cliquez sur Filtré, au-dessus des messages.
+      en: To show only part of a folder, open it, then click Filter, above the messages.
+    action: cliquer
+    cible: { css: { fr: '[data-testid="mailbox-folders-tree"] a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]', en: '[data-testid="mailbox-folders-tree"] a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]' } }
+    duree: 2
+  - id: filtrer
+    titre: { fr: Filtrez la liste, en: Filter the list }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-testid="list-filter-button"]' }
+    delai: 15
+    duree: 2
+  - id: non-lu
+    titre: { fr: Filtrez la liste, en: Filter the list }
+    suite: true
+    voix:
+      fr: Choisissez Avec pièces jointes, Non lu ou Favoris. Ici, Non lu.
+      en: Then pick With attachments, Unread or Starred. Here, Unread.
+    action: cliquer
+    cible: { css: '[data-testid="quick-filter-unread"]' }
+    duree: 3
+  - id: filtre-actif
+    titre: { fr: La liste filtrée, en: The filtered list }
+    voix:
+      fr: La liste n'affiche plus que les messages non lus, et le bouton porte le nom du filtre.
+      en: The list now shows only the unread messages, and the button shows the filter's name.
+    action: montrer
+    cible: { css: '[data-testid="list-filter-button"]' }
+    duree: 4
+  - id: effacer
+    titre: { fr: La liste filtrée, en: The filtered list }
+    suite: true
+    voix:
+      fr: La croix à côté, Effacer le filtre, ramène tous les messages.
+      en: Click the cross next to it, Clear the filter, to see all your messages again.
+    diction:
+      fr: La croix à côté, Effacé le filtre, ramène tous les messages.
+      en: Click the cross next to it, Clear the filter, to see all your messages again.
+    action: cliquer
+    cible: { css: '[data-testid="list-filter-clear-button"]' }
+    duree: 3
+  # Sélectionner plusieurs messages, sans rien en faire.
+  - id: cocher
+    titre: { fr: Sélectionnez plusieurs messages, en: Select several messages }
+    voix:
+      fr: Pour agir sur plusieurs messages à la fois, cochez la case de chacun, ou cliquez sur Tout sélectionner.
+      en: To act on several messages at once, tick the box of each one, or click Select all.
+    action: cliquer
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre") input[type="checkbox"]', en: 'tr:has-text("November newsletter") input[type="checkbox"]' }, index: 0 }
+    duree: 2
+  - id: cocher-2
+    titre: { fr: Sélectionnez plusieurs messages, en: Select several messages }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: "tr:has-text(\"Déjeuner d'équipe vendredi\") input[type=\"checkbox\"]", en: 'tr:has-text("Team lunch on Friday") input[type="checkbox"]' }, index: 0 }
+    duree: 2
+  - id: barre
+    titre: { fr: Sélectionnez plusieurs messages, en: Select several messages }
+    suite: true
+    voix:
+      fr: Une barre d'icônes remplace alors les boutons de la liste. Marquer comme lu, Favori, Déplacer le message, Libeller comme, Marquer comme indésirable, et Mettre à la corbeille.
+      en: A bar of icons then replaces the list buttons. Mark as read, Star, Move message, Label as, Mark as spam, and Move to trash.
+    # « read » se faisait entendre « red ».
+    # Infinitifs en -er dits sans leur R ; « Libeller » se faisait entendre « libérer ».
+    diction:
+      fr: Une barre d'icônes remplace alors les boutons de la liste. Marqué comme lu, Favori, Déplacé le message, Libellé comme, Marqué comme indésirable, et Mettre à la corbeille.
+      en: A bar of icons then replaces the list buttons. Mark as reed, Star, Move message, Label as, Mark as spam, and Move to trash.
+    # Plan rapproché sur la barre (la section entière, de toute la largeur, ne se zoomait pas : film du 2026-11-30).
+    action: montrer
+    cible: { rect: [245, 125, 370, 45] }
+    duree: 5
+  - id: deselectionner
+    titre: { fr: Sélectionnez plusieurs messages, en: Select several messages }
+    suite: true
+    voix:
+      fr: La croix, Tout désélectionner, annule la sélection.
+      en: Click the cross, Clear the selection, to cancel it.
+    action: cliquer
+    cible: { css: '[data-testid="selection-toolbar-clear"]' }
+    duree: 3
+  # L'étoile retirée (remise en état filmée).
+  - id: retirer-etoile
+    titre: { fr: Retirez l’étoile, en: Remove the star }
+    voix:
+      fr: Enfin, un second clic sur l'étoile retire le message des favoris.
+      en: Finally, a second click on the star takes the message off your starred messages.
+    action: cliquer
+    cible: { css: { fr: 'tr:has-text("Ordre du jour du comité de pilotage de jeudi") [data-testid="email-list-item-star"]', en: "tr:has-text(\"Agenda for Thursday's steering committee\") [data-testid=\"email-list-item-star\"]" }, index: 0 }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - action: cliquer
+    cible: { css: '[data-testid="selection-toolbar-clear"]' }
+    si: { css: '[data-testid="selection-toolbar-clear"]' }
+  - action: cliquer
+    cible: { css: '[data-testid="list-filter-clear-button"]' }
+    si: { css: '[data-testid="list-filter-clear-button"]' }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: l’étoile et l’état lu des messages de démo, en: the star and read state of the demo messages }
+    defaire:
+      # Mots-clés de départ des sept messages de démo de la langue (Email/set : keywords remplacés).
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - - Email/set
+            - accountId: $compte
+              update:
+                7c9fe840-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: {} }
+                7db772c0-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $seen: true } }
+                7d062420-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $seen: true } }
+                7d7f72d0-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $flagged: true } }
+                b782c670-ecdb-11f1-a70a-f5e8fa8dded7: { keywords: { $seen: true } }
+                7d4242c0-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: {} }
+                7c1b27e0-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $seen: true } }
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - - Email/set
+            - accountId: $compte
+              update:
+                897ee3e0-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: {} }
+                8aeec790-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $seen: true } }
+                8a0e0480-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $seen: true } }
+                8aad9fe0-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $flagged: true } }
+                89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $seen: true } }
+                8a713320-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: {} }
+                89527cb0-eb0e-11f1-a70a-f5e8fa8dded7: { keywords: { $seen: true } }
+      - { action: attendre, secondes: 2 }
+    controle:
+      # Étoile : seul le message de Sophie Bernard. Non lus : les trois de départ, du plus récent au plus ancien.
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/query, { accountId: $compte, filter: { inMailbox: 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7, hasKeyword: $flagged } }]
+          - [Email/query, { accountId: $compte, filter: { inMailbox: 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7, notKeyword: $seen }, sort: [{ property: receivedAt, isAscending: false }] }]
+          - [Email/query, { accountId: $compte, filter: { inMailbox: 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7 } }]
+        controle:
+          0.ids.length: 1
+          0.ids.0: 7d7f72d0-eb0e-11f1-a70a-f5e8fa8dded7
+          1.ids.length: 3
+          1.ids.0: 7c9fe840-eb0e-11f1-a70a-f5e8fa8dded7
+          1.ids.1: 7d7f72d0-eb0e-11f1-a70a-f5e8fa8dded7
+          1.ids.2: 7d4242c0-eb0e-11f1-a70a-f5e8fa8dded7
+          2.ids.length: 7
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/query, { accountId: $compte, filter: { inMailbox: 88642510-eb0e-11f1-a70a-f5e8fa8dded7, hasKeyword: $flagged } }]
+          - [Email/query, { accountId: $compte, filter: { inMailbox: 88642510-eb0e-11f1-a70a-f5e8fa8dded7, notKeyword: $seen }, sort: [{ property: receivedAt, isAscending: false }] }]
+          - [Email/query, { accountId: $compte, filter: { inMailbox: 88642510-eb0e-11f1-a70a-f5e8fa8dded7 } }]
+        controle:
+          0.ids.length: 1
+          0.ids.0: 8aad9fe0-eb0e-11f1-a70a-f5e8fa8dded7
+          1.ids.length: 3
+          1.ids.0: 897ee3e0-eb0e-11f1-a70a-f5e8fa8dded7
+          1.ids.1: 8aad9fe0-eb0e-11f1-a70a-f5e8fa8dded7
+          1.ids.2: 8a713320-eb0e-11f1-a70a-f5e8fa8dded7
+          2.ids.length: 7

@@ -1,0 +1,84 @@
+# Contacts › Rechercher un contact : recherche d'un contact fictif du carnet de démo (donnees/contacts-carnet-demo.md),
+# puis sa fiche. Aucune modification du compte.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur https://contacts.linagora.com/
+# (compte de démo, français puis anglais), d'après le plan des captures de la page.
+# La recherche porte sur tous les carnets, dont l'annuaire de LINAGORA (vraies personnes) : la requête est collée d'un
+# coup (aucun résultat intermédiaire lettre après lettre) et ne renvoie que les deux fiches de démo (relevé du
+# 2026-11-30 : aucune personne de l'annuaire de ce nom). Le carnet de démo est ouvert avant le film : « Mes contacts »
+# (annuaire) n'est jamais affiché ; les autres carnets personnels sont retirés de l'affichage.
+id: contacts/rechercher-contact
+url: https://contacts.linagora.com/
+titre: { fr: Rechercher un contact, en: Search for a contact }
+page: { fr: /fr/modules/contacts/rechercher-contact/, en: /en/modules/contacts/rechercher-contact/ }
+apercu: resultats
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  - 'li:has(> div[role="button"] > [aria-label="OBM bis"])'
+masques: []
+preparation:
+  # Contacts affiche parfois une page d'erreur au premier chargement (« Réessayer », en français même en anglais).
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: button, name: Réessayer }
+    si: { role: button, name: Réessayer }
+  - action: cliquer
+    cible: { role: button, name: Retry }
+    si: { role: button, name: Retry }
+  - action: cliquer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 60
+  - action: attendre
+    cible: { role: button, name: CM Camille Martin, index: 0 }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: champ
+    titre: { fr: Cliquez dans la recherche, en: Click the search field }
+    voix:
+      fr: Dans Twake Contacts, cliquez dans le champ Rechercher des contacts, en haut de la page.
+      en: In Twake Contacts, click the Search contacts field, at the top of the page.
+    action: cliquer
+    cible: { role: combobox, name: { fr: Rechercher des contacts..., en: Search contacts... } }
+    duree: 3
+  - id: saisir
+    titre: { fr: Saisissez le nom, en: Type the name }
+    voix:
+      fr: Saisissez le nom recherché.
+      en: Type the name you are looking for.
+    zoom: false
+    action: saisir
+    coller: true
+    cible: { role: combobox, name: { fr: Rechercher des contacts..., en: Search contacts... } }
+    texte: Camille Martin
+    duree: 2
+  - id: resultats
+    titre: { fr: Saisissez le nom, en: Type the name }
+    suite: true
+    voix:
+      fr: Les contacts trouvés s'affichent sous le champ, avec leurs initiales. La recherche porte sur tous vos carnets d'adresses, une personne présente dans deux carnets apparaît donc deux fois.
+      en: The matching contacts appear below the field, with their initials. The search covers all your address books, so someone who is in two address books appears twice.
+    action: montrer
+    cible: { role: listbox }
+    delai: 15
+    duree: 5
+  - id: fiche
+    titre: { fr: Ouvrez la fiche, en: Open the card }
+    voix:
+      fr: Cliquez sur un résultat pour ouvrir sa fiche. Téléphone, adresse e-mail, et les boutons Envoyer un e-mail, Ouvrir le chat et Créer un événement.
+      en: Click a result to open their card. Phone number, email address, and the Send email, Open chat and Create event buttons.
+    action: cliquer
+    cible: { role: option, index: 0 }
+    duree: 3
+  - id: boutons
+    titre: { fr: Ouvrez la fiche, en: Open the card }
+    suite: true
+    action: montrer
+    cible: { role: button, name: { fr: Créer un événement, en: Create event } }
+    delai: 15
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
