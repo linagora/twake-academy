@@ -1,0 +1,41 @@
+---
+title: Modifier, déplacer ou supprimer un rendez-vous
+description: Changer l’heure d’un rendez-vous, le faire glisser à un autre moment ou le retirer de votre agenda.
+audience: public
+sidebar:
+  order: 1
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Modifier, déplacer ou supprimer un rendez-vous", en: "Edit, move or delete an event" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : clic sur le rendez-vous › **Modifier l’événement** › **Enregistrer** ; glisser-déposer dans la grille ; **Supprimer l’événement** · environ 1 minute.
+
+<Steps>
+
+1. Dans Twake Calendar, cliquez sur le rendez-vous : son aperçu rappelle la date, l’heure, les participants et l’agenda. En haut, le crayon **Modifier l’événement** et la corbeille **Supprimer l’événement**.
+
+   ![L’aperçu d’un rendez-vous de démonstration, avec les boutons Modifier l’événement et Supprimer l’événement encadrés](./01-apercu.png "L’aperçu du rendez-vous")
+
+2. Cliquez sur le crayon : la fenêtre **Mettre à jour un événement** reprend le titre, la date et l’heure, les participants, le lieu et l’agenda. **Plus d’options** affiche le formulaire complet. Changez ce qui doit l’être : ici, l’heure de fin, choisie dans la liste qui s’ouvre au clic (11:30 au lieu de 10:30). Cliquez ensuite sur **Enregistrer**.
+
+   ![Le formulaire complet du rendez-vous « Démo Academy – Point projet », le jeudi 3 décembre de 10:00 à 11:30 ; l’heure de fin et le bouton Enregistrer sont encadrés](./02-modifier.png "Modifier le rendez-vous")
+
+3. Pour le déplacer, faites glisser le rendez-vous vers un autre créneau de la grille, le même jour ou un autre jour de la semaine affichée : il garde sa durée. Ici, du jeudi 10:00 au vendredi 14:00.
+
+   ![La grille de la semaine, avec le rendez-vous déplacé au vendredi, de 14:00 à 15:30, encadré](./03-deplacer.png "Déplacer le rendez-vous")
+
+4. Pour le supprimer, ouvrez son aperçu et cliquez sur la corbeille **Supprimer l’événement**. Le rendez-vous disparaît de l’agenda.
+
+   ![L’aperçu du rendez-vous, avec la corbeille Supprimer l’événement encadrée](./04-supprimer.png "Supprimer le rendez-vous")
+
+</Steps>
+
+:::caution[Attention]
+Pour un rendez-vous simple, Twake Calendar ne demande pas de confirmation avant de le supprimer. Si le rendez-vous a des participants, chacun reçoit un e-mail quand il est modifié ou annulé ([liste des e-mails envoyés](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)). Pour un rendez-vous qui se répète, voir [Répéter un rendez-vous](/fr/modules/agenda/rendez-vous-recurrent/).
+:::

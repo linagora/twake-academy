@@ -1,0 +1,41 @@
+---
+title: Edit, move or delete an event
+description: Change the time of an event, drag it to another slot or remove it from your calendar.
+audience: public
+sidebar:
+  order: 1
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Modifier, déplacer ou supprimer un rendez-vous", en: "Edit, move or delete an event" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: click the event › **Edit event** › **Save**; drag and drop in the grid; **Delete event** · about 1 minute.
+
+<Steps>
+
+1. In Twake Calendar, click the event: its preview shows the date, time, participants and calendar. At the top, the **Edit event** pencil and the **Delete event** bin.
+
+   ![The preview of a demo event, with the Edit event and Delete event buttons highlighted](./01-apercu.png "The event preview")
+
+2. Click the pencil: the **Update Event** window shows the title, date and time, participants, location and calendar. **More options** shows the full form. Change what you need: here, the end time, picked in the list that opens on click (11:30 instead of 10:30). Then click **Save**.
+
+   ![The full form of the event “Academy demo – Project check-in”, on Thursday 3 December from 10:00 to 11:30; the end time and the Save button are highlighted](./02-modifier.png "Edit the event")
+
+3. To move it, drag the event to another slot of the grid, on the same day or another day of the week shown: it keeps its length. Here, from Thursday 10:00 to Friday 14:00.
+
+   ![The week grid, with the event moved to Friday, from 14:00 to 15:30, highlighted](./03-deplacer.png "Move the event")
+
+4. To delete it, open its preview and click the **Delete event** bin. The event disappears from the calendar.
+
+   ![The event preview, with the Delete event bin highlighted](./04-supprimer.png "Delete the event")
+
+</Steps>
+
+:::caution[Warning]
+For a single event, Twake Calendar does not ask for confirmation before deleting it. If the event has participants, each of them gets an email when it is updated or cancelled ([list of the emails sent](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)). For an event that repeats, see [Repeat an event](/en/modules/agenda/rendez-vous-recurrent/).
+:::
