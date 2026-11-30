@@ -1,0 +1,59 @@
+---
+title: Create and manage address books
+description: "File your contacts in several address books: create one, rename it, export it or delete it."
+audience: public
+sidebar:
+  order: 4
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Créer et gérer ses carnets d’adresses", en: "Create and manage address books" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: **My contacts** › **+** › **Create**; open address book › **More actions** (**⋮**) › **Rename**, **Export** or **Delete** · about 2 minutes.
+
+## Create an address book
+
+<Steps>
+
+1. In the left pane of Twake Contacts, to the right of **My contacts**, click **+** (**New address book**).
+
+   ![The left pane of Twake Contacts, with the + button of My contacts highlighted](./01-nouveau.png "New address book")
+
+2. Under **Enter a new address book name**, type its name, then click **Create**.
+
+   ![The New address book window, with the name “Academy demo – Partners” and the Create button highlighted](./02-nom.png "Name the address book")
+
+3. The address book appears under **My contacts** and opens empty: “No contacts yet”. Fill it by [creating contacts](/en/modules/contacts/creer-contact/), by [importing a vCard file](/en/modules/contacts/importer-contacts/) or by [moving contacts](/en/modules/contacts/modifier-supprimer/) from another address book.
+
+   ![The new address book “Academy demo – Partners”, highlighted under My contacts and as the page title, still empty](./03-carnet.png "The new address book")
+
+</Steps>
+
+## Rename, export or delete an address book
+
+<Steps>
+
+1. Open the address book, then click **More actions** (**⋮**), to the right of **Share**. The menu offers **Share**, **Rename**, **Export** and **Delete**.
+
+   ![The More actions menu of the open address book, highlighted: Share, Rename, Export and Delete](./04-menu.png "The address book menu")
+
+2. **Rename** opens the **Rename address book** window: type the new **Name**, then click **Save**. Twake Contacts confirms: “Address book updated successfully”.
+
+   ![The Rename address book window, with the new name “Academy demo – Suppliers” and the Save button highlighted](./05-renommer.png "Rename the address book")
+
+3. **Export** downloads the address book in vCard format: a `.vcf` file named after the address book.
+
+4. **Delete** asks for confirmation: the address book “and all its contacts will be permanently deleted”. The window shows how many contacts are affected. Click **Delete**.
+
+   ![The Delete this address book? window, with the address book “Academy demo – Suppliers” and its 0 contacts, and the Delete button highlighted](./06-supprimer.png "Delete the address book")
+
+</Steps>
+
+:::caution[Warning]
+Deleting an address book removes all its contacts, with no trash. If in doubt, save it first with **Export**. To give your colleagues access to an address book, see [Share an address book](/en/modules/contacts/partager-carnet/).
+:::

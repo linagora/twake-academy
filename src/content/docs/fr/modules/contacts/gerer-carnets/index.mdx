@@ -1,0 +1,59 @@
+---
+title: Créer et gérer ses carnets d’adresses
+description: "Ranger vos contacts dans plusieurs carnets d’adresses : en créer un, le renommer, l’exporter ou le supprimer."
+audience: public
+sidebar:
+  order: 4
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Créer et gérer ses carnets d’adresses", en: "Create and manage address books" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : **Mes contacts** › **+** › **Créer** ; carnet ouvert › **Plus d’actions** (**⋮**) › **Renommer**, **Exporter** ou **Supprimer** · environ 2 minutes.
+
+## Créer un carnet d’adresses
+
+<Steps>
+
+1. Dans le volet de gauche de Twake Contacts, à droite de **Mes contacts**, cliquez sur **+** (**Nouveau carnet d’adresses**).
+
+   ![Le volet de gauche de Twake Contacts, avec le bouton + de Mes contacts encadré](./01-nouveau.png "Nouveau carnet d’adresses")
+
+2. Sous **Entrez un nouveau nom de carnet d’adresses**, saisissez son nom, puis cliquez sur **Créer**.
+
+   ![La fenêtre Nouveau carnet d’adresses, avec le nom « Démo Academy – Partenaires » et le bouton Créer encadrés](./02-nom.png "Nommer le carnet")
+
+3. Le carnet apparaît sous **Mes contacts**, et s’ouvre vide : « Aucun contact ». Remplissez-le en y [créant des contacts](/fr/modules/contacts/creer-contact/), en [important un fichier vCard](/fr/modules/contacts/importer-contacts/) ou en y [déplaçant des contacts](/fr/modules/contacts/modifier-supprimer/) d’un autre carnet.
+
+   ![Le nouveau carnet « Démo Academy – Partenaires », encadré sous Mes contacts et en titre de la page, encore vide](./03-carnet.png "Le nouveau carnet")
+
+</Steps>
+
+## Renommer, exporter ou supprimer un carnet
+
+<Steps>
+
+1. Ouvrez le carnet, puis cliquez sur **Plus d’actions** (**⋮**), à droite de **Partager**. Le menu propose **Partager**, **Renommer**, **Exporter** et **Supprimer**.
+
+   ![Le menu Plus d’actions du carnet ouvert, encadré : Partager, Renommer, Exporter et Supprimer](./04-menu.png "Le menu du carnet")
+
+2. **Renommer** ouvre la fenêtre **Renommer le carnet d’adresses** : saisissez le nouveau **Nom**, puis cliquez sur **Enregistrer**. Twake Contacts confirme : « Carnet d’adresses modifié avec succès ».
+
+   ![La fenêtre Renommer le carnet d’adresses, avec le nouveau nom « Démo Academy – Fournisseurs » et le bouton Enregistrer encadrés](./05-renommer.png "Renommer le carnet")
+
+3. **Exporter** télécharge le carnet au format vCard : un fichier `.vcf` qui porte le nom du carnet.
+
+4. **Supprimer** demande confirmation : le carnet « et tous ses contacts seront définitivement supprimés ». La fenêtre rappelle le nombre de contacts concernés. Cliquez sur **Supprimer**.
+
+   ![La fenêtre Supprimer ce carnet d’adresses ?, avec le carnet « Démo Academy – Fournisseurs » et ses 0 contact, et le bouton Supprimer encadré](./06-supprimer.png "Supprimer le carnet")
+
+</Steps>
+
+:::caution[Attention]
+La suppression d’un carnet emporte tous ses contacts, sans corbeille. En cas de doute, exportez-le d’abord avec **Exporter**. Pour donner accès à un carnet à vos collègues, voir [Partager un carnet d’adresses](/fr/modules/contacts/partager-carnet/).
+:::
