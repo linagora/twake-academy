@@ -91,6 +91,8 @@ function etape(e, chemin, erreurs, filmee, anime) {
 	if (e.action === 'saisir') texte(e.texte, `${chemin}.texte`, erreurs);
 	// coller : texte saisi d'un coup (adresse dans un champ de destinataire : pas de suggestion lettre après lettre).
 	if (e.coller !== undefined && (e.action !== 'saisir' || typeof e.coller !== 'boolean')) erreurs.push(`${chemin}.coller : true ou false, seulement pour saisir`);
+	// ajouter : le texte saisi s'insère au curseur, sans remplacer le contenu du champ (réponse au-dessus du message cité).
+	if (e.ajouter !== undefined && (e.action !== 'saisir' || typeof e.ajouter !== 'boolean')) erreurs.push(`${chemin}.ajouter : true ou false, seulement pour saisir`);
 	// fichiers : le clic ouvre un sélecteur de fichiers, servi avec ces fichiers (chemins depuis studio/, sans « .. »).
 	if (e.fichiers !== undefined && !(e.action === 'cliquer' && Array.isArray(e.fichiers) && e.fichiers.length && e.fichiers.every((f) => typeof f === 'string' && f && !f.startsWith('/') && !f.split('/').includes('..'))))
 		erreurs.push(`${chemin}.fichiers : liste de chemins depuis studio/ (sans « .. »), seulement pour cliquer`);

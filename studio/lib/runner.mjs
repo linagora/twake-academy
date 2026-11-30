@@ -162,7 +162,9 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 				await trouve.locator.blur(); // sinon le dernier segment (l'année) reste surligné
 				break;
 			}
-			await page.keyboard.press('ControlOrMeta+A');
+			// ajouter : le texte s'insère là où le clic a posé le curseur, sans remplacer le contenu du champ (réponse écrite
+			// au-dessus du message cité).
+			if (!e.ajouter) await page.keyboard.press('ControlOrMeta+A');
 			// coller : le texte arrive d'un coup, comme collé. Un champ de destinataire ne cherche alors que l'adresse
 			// complète : aucune suggestion intermédiaire (vraies personnes de l'annuaire) ne s'affiche lettre après lettre.
 			if (e.coller) await page.keyboard.insertText(e.texte);

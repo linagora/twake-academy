@@ -317,3 +317,10 @@ test('fichiers : chemins depuis studio/, seulement pour cliquer, jamais dans un 
 	const avecControle = `${valide}changements:\n  - { nom: x, controle: [{ action: cliquer, cible: { css: button }, fichiers: [donnees/contacts.vcf] }] }\n`;
 	assert.ok(erreurs(avecControle).some((e) => e.includes('un contrôle ne modifie rien')));
 });
+
+test('ajouter : booléen, seulement avec saisir (texte inséré au curseur)', () => {
+	const avec = (l) => valide.replace('etapes:\n', `preparation:\n  - ${l}\netapes:\n`);
+	assert.deepEqual(erreurs(avec('{ action: saisir, cible: { texte: Projet Horizon }, texte: Merci, ajouter: true }')), []);
+	assert.ok(erreurs(avec('{ action: saisir, cible: { texte: Projet Horizon }, texte: Merci, ajouter: oui }')).some((e) => e.includes('ajouter')));
+	assert.ok(erreurs(avec('{ action: cliquer, cible: { texte: Projet Horizon }, ajouter: true }')).some((e) => e.includes('ajouter')));
+});
