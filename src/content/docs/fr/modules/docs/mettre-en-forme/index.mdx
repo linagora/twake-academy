@@ -1,0 +1,47 @@
+---
+title: Mettre en forme une note avec les blocs
+description: Ajouter des titres, des listes de tâches, des tableaux ou des images à une note Docs, en tapant « / ».
+audience: public
+sidebar:
+  order: 7
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Mettre en forme une note avec les blocs", en: "Format a note with blocks" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : « / » en début de ligne › choix du bloc ; sélection du texte › barre de mise en forme · environ 2 minutes.
+
+Une note Docs est faite de blocs : paragraphes, titres, listes, tableaux, images… Chaque ligne est un bloc, que vous choisissez au clavier.
+
+<Steps>
+
+1. Ouvrez la note dans Docs (voir [Créer une note Docs depuis le Drive](/fr/modules/docs/creer-depuis-le-drive/)). Sur une ligne vide, tapez **/** : le menu des blocs s’ouvre. Il propose des **Titres**, des **Blocs de base** (**Citation**, **Liste Numérotée**, **Liste à puces**, **Liste de tâches**, **Bloc de code**, **Alerte**, **Séparateur**…), des blocs **Avancé** comme **Tableau**, et des **Médias** : image, vidéo, audio ou fichier.
+
+   ![Le menu des blocs de Docs, ouvert sous la barre oblique tapée dans une note de démonstration, encadré](./01-menu.png "Le menu des blocs")
+
+2. Tapez quelques lettres pour filtrer le menu, par exemple « titre », puis cliquez sur le bloc voulu, ici **Titre 2**, et écrivez votre titre. Le raccourci clavier de chaque bloc est indiqué à droite.
+
+   ![Le menu filtré par le mot titre, avec Titre 2 encadré](./02-titre.png "Choisir un titre")
+
+3. Appuyez sur Entrée pour passer à la ligne suivante, tapez **/** puis « liste », et choisissez **Liste de tâches** : chaque ligne reçoit une case à cocher. Appuyez deux fois sur Entrée pour sortir de la liste.
+
+   ![Le menu filtré par le mot liste, avec Liste de tâches encadrée, sous le titre Atelier de lancement](./03-liste.png "Choisir une liste de tâches")
+
+4. Pour mettre en forme un mot ou une phrase, sélectionnez-le : une barre apparaît, avec le type de bloc (**Paragraphe**), **Gras**, **Italique**, **Souligner**, **Barré**, l’alignement, **Couleurs**, le retrait et **Créer un lien**.
+
+   ![La barre de mise en forme, encadrée, au-dessus du mot validé sélectionné](./04-barre.png "La barre de mise en forme")
+
+5. Cliquez par exemple sur **Gras** : le mot sélectionné passe en gras. La note est enregistrée au fur et à mesure : il n’y a rien à valider.
+
+   ![La note de démonstration mise en forme : le titre Atelier de lancement, une liste de tâches à deux cases et un paragraphe dont le mot validé est en gras, le bouton Gras activé dans la barre](./05-resultat.png "La note mise en forme")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Les raccourcis Markdown marchent aussi : tapez « ## » suivi d’une espace en début de ligne pour un titre de section, ou « - » suivi d’une espace pour une liste à puces.
+:::
