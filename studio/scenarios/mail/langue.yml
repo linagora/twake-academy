@@ -1,0 +1,193 @@
+# Mail › Changer la langue de Twake Mail : la langue du compte, réglée dans Paramètres › Profil › Langue, puis Twake Mail
+# rechargé dans la nouvelle langue.
+# À tourner avec le compte de démo seulement (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur le compte de démo
+# (mail-ng 0.18.2 et Paramètres de l'instance), en français puis en anglais.
+# Sur le compte de démo, le menu du compte de Twake Mail ne propose que « Gérer le compte » (les paramètres de Mail) et
+# « Se déconnecter », pas « Gérer mon profil » : Twake Mail n'y trouve pas la pile Twake du compte (même cause que pour
+# Twake Chat, voir studio/README.md, « Compte de démo »). Les étapes 1 et 2 de la page (photo de profil › Gérer mon
+# profil) ne sont donc pas filmées : la vidéo passe de Twake Mail à la page Profil des Paramètres.
+# La langue est le sujet de la vidéo : la prise française passe le compte en « English », montre Twake Mail en anglais,
+# puis remet « Français » ; la prise anglaise (compte déjà basculé en anglais par le tournage) passe en « Français »,
+# montre Twake Mail en français, puis remet « English ». Le film finit donc dans la langue de la prise (garde-fou de
+# langue, vérifiée à la fin du film). Changement déclaré : la langue du compte ; defaire remet la langue de départ de la
+# prise, le contrôle (lecture seule) la relit sur la page Profil. Après une prise anglaise, le tournage remet le compte
+# en français, comme toujours.
+id: mail/langue
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Changer la langue de Twake Mail, en: Change the language of Twake Mail }
+page: { fr: /fr/modules/mail/langue/, en: /en/modules/mail/langue/ }
+apercu: autre-langue
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+masques: []
+preparation:
+  # Le contrôle de l'état de départ a ouvert la page Profil : retour à Twake Mail.
+  - { action: aller }
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+    si: { role: button, name: { fr: Actualiser, en: Refresh } }
+  - action: cliquer
+    cible: { role: button, name: Reload }
+    si: { role: button, name: Reload }
+  - { action: attendre, secondes: 2 }
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: mail
+    titre: { fr: La langue de votre compte, en: Your account language }
+    voix:
+      fr: Twake Mail s'affiche dans la langue de votre compte, pas dans celle de votre navigateur.
+      en: Twake Mail is shown in the language of your account, not in the language of your browser.
+    action: montrer
+    cible: { role: button, name: { fr: Rédiger, en: Compose } }
+    duree: 4
+  - id: parametres
+    titre: { fr: Ouvrez la page Profil, en: Open the Profile page }
+    voix:
+      fr: Cette langue se règle dans l'application Paramètres, page Profil.
+      en: This language is set in the Settings application, on the Profile page.
+    zoom: false
+    action: aller
+    url: 'https://mmaudet-settings.twake.linagora.com/#/profile'
+    duree: 1
+  - id: profil
+    titre: { fr: Ouvrez la page Profil, en: Open the Profile page }
+    suite: true
+    action: montrer
+    cible: { role: heading, name: { fr: Profil, en: Profile } }
+    delai: 40
+    duree: 3
+  - id: langue
+    titre: { fr: Cliquez sur la langue actuelle, en: Click the current language }
+    voix:
+      fr: Dans Langue, cliquez sur la langue actuelle.
+      en: Under Language, click the current language.
+    action: cliquer
+    cible: { texte: { fr: Français, en: English }, index: 0 }
+    duree: 3
+  - id: choix
+    titre: { fr: Choisissez la langue, en: Choose the language }
+    voix:
+      fr: Choisissez votre langue dans la liste, par exemple English. Votre choix est aussitôt enregistré.
+      en: Choose your language in the list, for example Français. Your choice is saved at once.
+    # « Français » dit par la voix anglaise.
+    diction:
+      fr: Choisissez votre langue dans la liste, par exemple English. Votre choix est aussitôt enregistré.
+      en: Choose your language in the list, for example Fransay. Your choice is saved at once.
+    action: cliquer
+    cible: { css: { fr: 'div[id*="-option-"]:has-text("English")', en: 'div[id*="-option-"]:has-text("Français")' }, index: 0 }
+    duree: 4
+  - id: enregistre
+    titre: { fr: Choisissez la langue, en: Choose the language }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 2
+  - id: retour-mail
+    titre: { fr: Revenez dans Twake Mail, en: Go back to Twake Mail }
+    voix:
+      fr: Revenez dans Twake Mail, en rechargeant la page si elle était restée ouverte. L'interface s'affiche dans la nouvelle langue.
+      en: Go back to Twake Mail, reloading the page if it was still open. The interface is shown in the new language.
+    zoom: false
+    action: aller
+    duree: 1
+  # Twake Mail est maintenant dans l'autre langue : ses libellés sont ceux de l'autre langue.
+  - id: autre-langue
+    titre: { fr: Revenez dans Twake Mail, en: Go back to Twake Mail }
+    suite: true
+    action: montrer
+    cible: { role: button, name: { fr: Compose, en: Rédiger } }
+    delai: 40
+    duree: 6
+  # Retour à la langue de la prise (le film finit dans sa langue : garde-fou de langue).
+  - id: revenir
+    titre: { fr: Revenez à votre langue, en: Switch back }
+    voix:
+      fr: Pour revenir au français, faites de même et choisissez Français.
+      en: To switch back to English, do the same and choose English.
+    zoom: false
+    action: aller
+    url: 'https://mmaudet-settings.twake.linagora.com/#/profile'
+    duree: 1
+  - id: langue-2
+    titre: { fr: Revenez à votre langue, en: Switch back }
+    suite: true
+    action: cliquer
+    cible: { texte: { fr: English, en: Français }, index: 0 }
+    delai: 40
+    duree: 2
+  - id: choix-2
+    titre: { fr: Revenez à votre langue, en: Switch back }
+    suite: true
+    action: cliquer
+    cible: { css: { fr: 'div[id*="-option-"]:has-text("Français")', en: 'div[id*="-option-"]:has-text("English")' }, index: 0 }
+    duree: 2
+  - id: enregistre-2
+    titre: { fr: Revenez à votre langue, en: Switch back }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 2
+  - id: mail-2
+    titre: { fr: Revenez à votre langue, en: Switch back }
+    suite: true
+    zoom: false
+    action: aller
+    duree: 1
+  - id: langue-revenue
+    titre: { fr: Revenez à votre langue, en: Switch back }
+    suite: true
+    voix:
+      fr: Voilà, Twake Mail s'affiche de nouveau en français.
+      en: Twake Mail is now shown in English again.
+    action: montrer
+    cible: { role: button, name: { fr: Rédiger, en: Compose } }
+    delai: 40
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: la langue du compte (« Français » au départ de la prise), en: the account language (“English” when the take starts) }
+    defaire:
+      - { action: aller, url: 'https://mmaudet-settings.twake.linagora.com/#/profile' }
+      - action: attendre
+        cible: { texte: { fr: Français, en: English }, index: 0 }
+        delai: 40
+        facultatif: true
+      - action: cliquer
+        cible: { texte: { fr: English, en: Français }, index: 0 }
+        si: { texte: { fr: English, en: Français }, index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { css: { fr: 'div[id*="-option-"]:has-text("Français")', en: 'div[id*="-option-"]:has-text("English")' }, index: 0 }
+        si: { css: { fr: 'div[id*="-option-"]:has-text("Français")', en: 'div[id*="-option-"]:has-text("English")' }, index: 0 }
+      - { action: attendre, secondes: 3 }
+    controle:
+      - { action: aller, url: 'https://mmaudet-settings.twake.linagora.com/#/profile' }
+      - action: attendre
+        cible: { texte: { fr: Français, en: English }, index: 0 }
+        delai: 40
+      - action: verifier
+        cible: { texte: { fr: English, en: Français } }
+        absent: true

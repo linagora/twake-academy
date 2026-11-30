@@ -386,14 +386,20 @@ etapes:
     duree: 2
   - id: parametres
     titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
-    # Voix coupée en deux : entière sur la roue dentée, le plan restait sur un coin vide de la page Profils qui s'ouvre
-    # (film du 2026-11-30).
+    # La roue dentée est montrée pendant la voix, puis cliquée : cliquée d'abord, le plan restait pendant la voix sur un
+    # coin vide de la page Profils qui s'ouvre (films du 2026-11-30).
     voix:
       fr: Pour choisir d'un coup les dossiers affichés, cliquez sur Paramètres, la roue dentée,
       en: To choose all at once which folders are shown, click Settings, the gear icon,
-    action: cliquer
+    action: montrer
     cible: { css: '[data-testid="settings-button"]' }
     duree: 2
+  - id: parametres-clic
+    titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
+    suite: true
+    action: cliquer
+    cible: { css: '[data-testid="settings-button"]' }
+    duree: 1
   - id: affichage
     titre: { fr: Choisissez les dossiers affichés, en: Choose which folders are shown }
     suite: true
@@ -729,12 +735,25 @@ changements:
       # vide : vérification du 2026-11-30).
       - { action: aller }
       - { action: attendre, secondes: 3 }
+      # Écrans « Se reconnecter » et « Twake Mail a été mis à jour » (le titre du dossier n'apparaissait pas : contrôle
+      # du 2026-11-30), puis « Du nouveau ».
+      - action: cliquer
+        cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+        si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+        si: { role: button, name: { fr: Actualiser, en: Refresh } }
+      - action: cliquer
+        cible: { role: button, name: Reload }
+        si: { role: button, name: Reload }
+      - { action: attendre, secondes: 2 }
       - action: cliquer
         cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
         si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
       - action: attendre
-        cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+        cible: { css: '[data-testid="settings-button"]' }
         delai: 40
+      - { action: attendre, secondes: 2 }
       - action: cliquer
         cible: { css: '[data-testid="settings-button"]' }
       - action: cliquer
