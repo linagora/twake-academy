@@ -1,0 +1,187 @@
+# Présentation › Découvrir Twake Academy : tour du site public en ligne, filmé pour les plans de presentation/academy
+# (jamais monté seul). Aucun compte : seulement https://twake-academy.twake.app, version française du site pour la
+# vidéo française, anglaise pour l'anglaise. Aucune application Twake, aucun réglage du compte : ni langue_compte, ni
+# langue_temoins (le garde-fou de langue ne reconnaît pas l'hôte du site et ne touche donc à aucun compte), ni
+# changements ; remise_en_etat vide. Aucune vidéo YouTube lancée : les façades ne chargent rien avant le clic, et
+# aucun geste ne clique dessus.
+# Tourné sur le studio de Michel (écran :99, sans STUDIO_COMPTE), sous flock ~/.cache/twake-academy-studio.lock.
+# Sélecteurs relevés le 2026-11-30 sur le site en ligne (navigateur neuf, sans compte).
+# Étapes « -aller » et « -placer » : navigation, défilement et curseur mis en place, hors des plans. Les autres étapes
+# sont les plans de la vidéo ; leur durée (une par langue) suit les mots de la voix qu'elles illustrent (transcription
+# faster-whisper des voix de presentation/academy, la voix partant 0,2 s après le début de l'étape). À reprendre si
+# une voix change : chaque étape à plans de presentation/academy dure sa voix plus 0,6 s, et ses plans bout à bout
+# doivent durer autant (sinon ils sont accélérés ensemble, ou la dernière image est prolongée).
+id: presentation/academy-visite
+url: { fr: 'https://twake-academy.twake.app/fr/', en: 'https://twake-academy.twake.app/en/' }
+titre: { fr: Visite de Twake Academy, en: Twake Academy tour }
+page: { fr: /fr/, en: /en/ }
+apercu: accueil
+preparation:
+  - action: attendre
+    cible: { css: 'h1#_top' }
+    delai: 20
+etapes:
+  # Plans de « Pour l'accompagner, LINAGORA ouvre Twake Academy : une base de connaissances partagée, ouverte à tous ».
+  - id: accueil
+    titre: { fr: Accueil, en: Home }
+    action: montrer
+    cible: { css: 'h1#_top' }
+    zoom: false
+    duree: { fr: 3.5, en: 3.65 }
+  - id: accueil-recherche
+    titre: { fr: Recherche, en: Search }
+    action: montrer
+    cible: { css: 'button.kb-hero__search' }
+    zoom: false
+    duree: { fr: 2.1, en: 1.75 }
+  - id: accueil-modules
+    titre: { fr: Les modules, en: The modules }
+    action: survoler
+    cible: { css: 'a.kb-hero__tile:has-text("Mail")' }
+    zoom: false
+    duree: { fr: 2.6, en: 2.72 }
+  # « Vous y trouvez chaque fonctionnalité de Twake.ai, module par module, avec ses démos vidéo ; »
+  - id: fonctionnalites-aller
+    titre: { fr: Fonctionnalités, en: Features }
+    action: aller
+    url: { fr: 'https://twake-academy.twake.app/fr/modules/', en: 'https://twake-academy.twake.app/en/modules/' }
+    duree: 1
+  - id: fonctionnalites-placer
+    titre: { fr: Fonctionnalités, en: Features }
+    action: montrer
+    cible: { css: 'a.kb-module-card:has(.kb-module-card__name:text-is("Drive"))' }
+    duree: 0.8
+  - id: fonctionnalites
+    titre: { fr: Fonctionnalités, en: Features }
+    action: survoler
+    cible: { css: 'a.kb-module-card:has(.kb-module-card__name:text-is("Visio"))' }
+    zoom: false
+    duree: { fr: 3, en: 2.25 }
+  - id: mail-aller
+    titre: Twake Mail
+    action: aller
+    url: { fr: 'https://twake-academy.twake.app/fr/modules/mail/', en: 'https://twake-academy.twake.app/en/modules/mail/' }
+    duree: 1
+  - id: mail-placer
+    titre: Twake Mail
+    action: montrer
+    cible: { css: 'h1#_top' }
+    duree: 0.6
+  - id: mail
+    titre: Twake Mail
+    action: montrer
+    cible: { css: '.kb-videos__stage' }
+    zoom: false
+    duree: { fr: 1.5, en: 1.35 }
+  - id: videotheque-aller
+    titre: { fr: Vidéothèque, en: Video library }
+    action: aller
+    url: { fr: 'https://twake-academy.twake.app/fr/videos/', en: 'https://twake-academy.twake.app/en/videos/' }
+    duree: 1
+  - id: videotheque-placer
+    titre: { fr: Vidéothèque, en: Video library }
+    action: montrer
+    cible: { css: '.kb-library__chips button', index: 0 }
+    duree: 0.6
+  - id: videotheque
+    titre: { fr: Vidéothèque, en: Video library }
+    action: montrer
+    cible: { css: '.kb-library__chips button:has-text("Mail")' }
+    zoom: false
+    duree: { fr: 1.7, en: 1.55 }
+  # « des pages pratiques, pas à pas ; des guides sur la sécurité, l'administration et le déploiement ; »
+  - id: pratique-aller
+    titre: { fr: Activer un message d'absence, en: Turn on an out-of-office message }
+    action: aller
+    url: { fr: 'https://twake-academy.twake.app/fr/modules/mail/message-absence/', en: 'https://twake-academy.twake.app/en/modules/mail/message-absence/' }
+    duree: 1
+  # Défilement jusqu'aux étapes 2 et 3 (la capture de l'étape 1 montre le haut de la boîte de Michel : hors champ).
+  - id: pratique-placer
+    titre: { fr: Activer un message d'absence, en: Turn on an out-of-office message }
+    action: montrer
+    cible: { css: 'ol.sl-steps > li', index: 1 }
+    duree: 0.8
+  - id: pratique
+    titre: { fr: Activer un message d'absence, en: Turn on an out-of-office message }
+    action: montrer
+    cible: { css: 'figure.kb-figure', index: 1 }
+    zoom: false
+    duree: { fr: 2.3, en: 2.05 }
+  - id: securite-aller
+    titre: { fr: Sécurité, en: Security }
+    action: aller
+    url: { fr: 'https://twake-academy.twake.app/fr/securite/', en: 'https://twake-academy.twake.app/en/securite/' }
+    duree: 1
+  - id: securite-placer
+    titre: { fr: Sécurité, en: Security }
+    action: montrer
+    cible: { css: 'h1#_top' }
+    duree: 0.6
+  - id: securite
+    titre: { fr: Sécurité, en: Security }
+    action: montrer
+    cible: { css: 'main .sl-markdown-content a', index: 0 }
+    zoom: false
+    duree: { fr: 1.8, en: 1.6 }
+  - id: guides-aller
+    titre: Administration
+    action: aller
+    url: { fr: 'https://twake-academy.twake.app/fr/administration/', en: 'https://twake-academy.twake.app/en/administration/' }
+    duree: 1
+  - id: guides-placer
+    titre: Administration
+    action: montrer
+    cible: { css: 'h1#_top' }
+    duree: 0.6
+  - id: guides
+    titre: { fr: Administration et déploiement, en: Administration and deployment }
+    action: montrer
+    cible: { css: 'summary.kb-rubrique__titre:has-text("Déployer Twake.ai"), summary.kb-rubrique__titre:has-text("Deploy Twake.ai")' }
+    zoom: false
+    duree: { fr: 2.25, en: 2.05 }
+  # « et une foire aux questions. En français et en anglais. » : la bascule de langue de l'en-tête, vers l'autre langue.
+  - id: faq-aller
+    titre: { fr: Questions fréquentes, en: Frequently asked questions }
+    action: aller
+    url: { fr: 'https://twake-academy.twake.app/fr/faq/', en: 'https://twake-academy.twake.app/en/faq/' }
+    duree: 1
+  - id: faq-placer
+    titre: { fr: Questions fréquentes, en: Frequently asked questions }
+    action: montrer
+    cible: { css: 'h1#_top' }
+    duree: 0.6
+  - id: faq
+    titre: { fr: Questions fréquentes, en: Frequently asked questions }
+    action: montrer
+    cible: { css: { fr: 'main a[href="#synchronisation-et-mobile"]', en: 'main a[href="#sync-and-mobile"]' }, index: 0 }
+    zoom: false
+    duree: { fr: 1.65, en: 1.75 }
+  - id: langue
+    titre: { fr: En français et en anglais, en: In English and French }
+    action: cliquer
+    cible: { css: { fr: 'header a.kb-hit[lang="en"]', en: 'header a.kb-hit[lang="fr"]' } }
+    zoom: false
+    duree: 2.4
+  # « … et vous mène directement à la page de téléchargement, avec les QR codes de l'App Store et de Google Play. »
+  - id: mobile-aller
+    titre: { fr: Applications mobiles, en: Mobile apps }
+    action: aller
+    url: { fr: 'https://twake-academy.twake.app/fr/modules/applications-mobiles/', en: 'https://twake-academy.twake.app/en/modules/applications-mobiles/' }
+    duree: 1
+  - id: mobile-placer
+    titre: { fr: Applications mobiles, en: Mobile apps }
+    action: montrer
+    cible: { css: 'h1#_top' }
+    duree: 0.6
+  - id: mobile
+    titre: { fr: Applications mobiles, en: Mobile apps }
+    action: montrer
+    cible: { css: '.kb-app__tete', index: 0 }
+    zoom: false
+    duree: { fr: 1.7, en: 0.98 }
+  - id: mobile-qr
+    titre: { fr: Les QR codes, en: The QR codes }
+    action: montrer
+    cible: { css: 'ul.kb-app__stores', index: 0 }
+    duree: { fr: 3.74, en: 4.46 }
+remise_en_etat: []

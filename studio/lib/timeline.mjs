@@ -22,14 +22,44 @@ const horodatage = (s) => {
 	return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)}.${p(ms % 1000, 3)}`;
 };
 
+/**
+ * Texte d'une voix longue (paragraphe dit d'un trait) découpé en sous-titres d'au plus `max` caractères : par phrase
+ * (point, point-virgule, point d'interrogation ou d'exclamation, guillemet fermant compris), une phrase trop longue par
+ * membre de phrase (virgule), les morceaux courts regroupés. Un texte court reste entier.
+ */
+export function decouperSousTitre(texte, max = 100) {
+	if (texte.length <= max) return [texte];
+	const phrases = texte.split(/(?<=[.;!?…](?:\s?[»"”])?)\s+(?![»"”])/).filter(Boolean);
+	const parties = phrases.flatMap((p) => (p.length > max ? p.split(/(?<=,)\s+/) : [p]));
+	const morceaux = [];
+	for (const p of parties) {
+		if (morceaux.length && morceaux.at(-1).length + 1 + p.length <= max) morceaux[morceaux.length - 1] += ` ${p}`;
+		else morceaux.push(p);
+	}
+	return morceaux;
+}
+
 export function toVtt(timeline) {
-	// Un sous-titre par voix, sinon un par étape numérotée : les gestes « suite » sans voix prolongent le précédent.
+	// Un sous-titre par voix, sinon un par étape numérotée : les gestes « suite » sans voix (et les plans d'une étape
+	// d'animation) prolongent le précédent. Un carton d'animation sans voix (bulle: false) porte son texte à l'écran :
+	// aucun sous-titre. Une voix longue est découpée (decouperSousTitre), chaque morceau affiché pendant une part de la
+	// voix proportionnelle à sa longueur ; le dernier dure jusqu'à la fin de l'étape.
 	const cues = [];
-	timeline.etapes.forEach((e, i) => {
-		const precedente = timeline.etapes[i - 1];
-		if (e.voix) cues.push({ debut: e.voix.debut, fin: e.fin, texte: e.voix.texte });
-		else if (!precedente || precedente.numero !== e.numero || !cues.length) cues.push({ debut: e.debut, fin: e.fin, texte: `${e.numero}. ${e.titre}` });
-		else cues.at(-1).fin = e.fin;
+	let numeroCue;
+	timeline.etapes.forEach((e) => {
+		if (e.voix) {
+			const morceaux = decouperSousTitre(e.voix.texte);
+			const total = morceaux.reduce((n, m) => n + m.length, 0);
+			let t = e.voix.debut;
+			morceaux.forEach((m, i) => {
+				const fin = i === morceaux.length - 1 ? e.fin : r3(t + (e.voix.duree * m.length) / total);
+				cues.push({ debut: t, fin, texte: m });
+				t = fin;
+			});
+		} else if (cues.length && numeroCue === e.numero) cues.at(-1).fin = e.fin;
+		else if (e.bulle !== false) cues.push({ debut: e.debut, fin: e.fin, texte: `${e.numero}. ${e.titre}` });
+		else return;
+		numeroCue = e.numero;
 	});
 	const lignes = cues.map((c, i) => {
 		const fin = Math.min(c.fin, cues[i + 1]?.debut ?? c.fin);

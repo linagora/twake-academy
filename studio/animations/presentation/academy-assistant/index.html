@@ -1,0 +1,225 @@
+<!doctype html>
+<!-- Découvrir Twake Academy : le serveur MCP de Twake Academy, puis un échange réel avec un agent IA, reconstitué dans une
+     fenêtre de discussion neutre (aucune interface de produit imitée). Question, outil appelé, arguments et réponse
+     viennent tels quels de assets/echange.js (transcription d'un vrai échange avec Claude Code, voir son en-tête) : la
+     réponse Markdown y est seulement mise en forme (gras, listes, liens avec leur adresse), aucun mot n'est réécrit.
+     Clients cités dans le schéma : ceux de la page « Interroger Twake Academy depuis votre assistant IA ».
+     Rendu par npm run animation, qui remplace les jetons LANGUE, DUREE et ETAPES. Textes en deux langues : [lang] masque
+     l'autre. -->
+<html lang="{{LANGUE}}">
+<head>
+<meta charset="utf-8">
+<style>
+	@font-face { font-family: 'Inter'; src: url(assets/inter-400.woff2); font-weight: 400; }
+	@font-face { font-family: 'Inter'; src: url(assets/inter-600.woff2); font-weight: 600; }
+	@font-face { font-family: 'Inter Tight'; src: url(assets/inter-tight-600.woff2); font-weight: 600; }
+	@font-face { font-family: 'Inter Tight'; src: url(assets/inter-tight-700.woff2); font-weight: 700; }
+	@font-face { font-family: 'Mono'; src: url(assets/dejavu-sans-mono.ttf); } /* DejaVu Sans Mono, licence libre (dejavu-fonts.github.io) */
+	html[lang="fr"] [lang="en"], html[lang="en"] [lang="fr"] { display: none !important; }
+	html, body { margin: 0; background: #f8f8f9; }
+	#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Inter'; color: #0a204a; background: #f8f8f9; }
+	.clip { position: absolute; inset: 0; }
+	.scene { position: absolute; inset: 0; opacity: 0; }
+	.monte { opacity: 0; transform: translateY(28px); }
+	.carte { position: absolute; box-sizing: border-box; background: #fff; border-radius: 24px; box-shadow: 0 24px 60px -28px rgba(10, 32, 74, .35), 0 0 0 1px rgba(10, 32, 74, .08); }
+	svg.icone { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+	/* 1. Schéma : Twake Academy, relié par MCP à tous les agents IA. */
+	#s-schema .surtitre { position: absolute; left: 0; right: 0; top: 120px; margin: 0; text-align: center; font: 600 28px 'Inter Tight'; letter-spacing: .12em; text-transform: uppercase; color: #4a5875; }
+	#academie { left: 110px; top: 400px; width: 600px; height: 250px; display: grid; place-content: center; justify-items: center; gap: 22px; }
+	#academie .marque { display: flex; align-items: center; gap: 20px; }
+	#academie .marque img { height: 50px; display: block; }
+	#academie .marque span { padding-left: 20px; border-left: 2px solid #d5dae3; font: 700 46px/1 'Inter Tight'; }
+	#academie p { margin: 0; font: 600 28px 'Inter Tight'; color: #4a5875; }
+	svg#lien-mcp { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+	svg#lien-mcp path { fill: none; stroke: #d9480f; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: 1; }
+	#pastille-mcp { position: absolute; left: 985px; top: 525px; transform: translate(-50%, -50%) scale(.8); opacity: 0; padding: 16px 40px; border-radius: 999px; background: #d9480f; color: #fff; font: 700 44px 'Inter Tight'; }
+	#adresse-mcp { position: absolute; left: 685px; width: 600px; top: 600px; margin: 0; text-align: center; white-space: nowrap; font: 24px 'Mono'; color: #33415e; }
+	#adresse-mcp span { padding: 10px 18px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #d5dae3; }
+	.agent { left: 1290px; width: 480px; height: 74px; display: flex; align-items: center; gap: 18px; padding: 0 26px; border-radius: 18px; font: 600 32px 'Inter Tight'; }
+	.agent .pictogramme { flex: none; width: 36px; height: 36px; color: #d9480f; }
+	.agent.tous { background: transparent; box-shadow: none; border: 3px dashed #9aa5ba; color: #33415e; font-size: 29px; }
+
+	/* 2. Fenêtre de discussion. */
+	#fenetre { position: absolute; left: 200px; top: 44px; width: 1520px; height: 936px; box-sizing: border-box; background: #fff; border-radius: 24px; box-shadow: 0 40px 90px -30px rgba(10, 32, 74, .4), 0 0 0 1px rgba(10, 32, 74, .08); overflow: hidden; display: flex; flex-direction: column; opacity: 0; transform: translateY(40px) scale(.97); }
+	#barre { flex: none; height: 82px; display: flex; align-items: center; justify-content: space-between; padding: 0 34px; border-bottom: 1px solid #e3e7ee; }
+	#barre .nom { display: flex; align-items: center; gap: 16px; font: 600 30px 'Inter Tight'; }
+	#barre .nom svg { width: 34px; height: 34px; color: #d9480f; }
+	#serveur { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-radius: 999px; background: #f3f5f9; box-shadow: 0 0 0 1px #d5dae3 inset; font: 600 21px 'Inter Tight'; color: #13306a; }
+	#serveur .point { width: 12px; height: 12px; border-radius: 50%; background: #2b8a3e; }
+	#serveur code { font: 18px 'Mono'; color: #4a5875; }
+	#fil { flex: 1; display: flex; flex-direction: column; gap: 22px; padding: 30px 48px 0; min-height: 0; }
+	#question { align-self: flex-end; max-width: 72%; padding: 16px 26px; border-radius: 22px 22px 6px 22px; background: #0a204a; color: #fff; font: 400 26px/1.35 'Inter'; opacity: 0; transform: translateY(16px); }
+	#outil { align-self: flex-start; display: flex; gap: 18px; padding: 16px 24px 16px 18px; border-radius: 14px; background: #f6f8fb; box-shadow: 0 0 0 1px #d5dae3 inset; opacity: 0; transform: translateY(16px); }
+	#outil .etat { position: relative; flex: none; width: 30px; height: 30px; margin-top: 2px; }
+	#outil .roue { position: absolute; inset: 0; border-radius: 50%; border: 4px solid #d5dae3; border-top-color: #13306a; box-sizing: border-box; }
+	#outil .fait { position: absolute; inset: 0; border-radius: 50%; background: #2b8a3e; color: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.6); }
+	#outil .fait svg { width: 20px; height: 20px; stroke-width: 3.5; }
+	#outil .nom { font: 600 23px 'Inter Tight'; color: #13306a; }
+	#outil .nom b { font-weight: 600; color: #4a5875; }
+	#outil .arguments { margin: 6px 0 0; font: 19px/1.5 'Mono'; color: #33415e; white-space: pre-wrap; }
+	#reponse { font: 400 22px/1.45 'Inter'; color: #0a204a; }
+	#reponse p { margin: 0 0 12px; }
+	#reponse ul { margin: 0 0 12px; padding-left: 30px; }
+	#reponse li { margin: 0 0 3px; }
+	#reponse strong { font-weight: 600; }
+	#reponse .lien { position: relative; color: #13306a; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+	#reponse .url { margin-left: 20px; font: 17px 'Mono'; color: #6b7890; }
+	#reponse .mot, #reponse p, #reponse li { opacity: 0; }
+	#cible-cadre { position: absolute; left: -10px; top: -6px; right: -10px; bottom: -6px; border: 3px solid #e2001a; border-radius: 10px; box-shadow: 0 0 0 4px rgba(226, 0, 26, .18); opacity: 0; }
+	#curseur { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -2px 0 0 -4px; opacity: 0; z-index: 2; }
+	#onde { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 3px solid #e2001a; opacity: 0; box-sizing: border-box; }
+	#saisie { flex: none; margin: 14px 48px 26px; height: 74px; border-radius: 18px; box-shadow: 0 0 0 2px #d5dae3 inset; display: flex; align-items: center; padding: 0 14px 0 26px; font: 400 26px 'Inter'; color: #0a204a; }
+	#saisie .frappe { white-space: pre; }
+	#saisie .lettre { opacity: 0; }
+	#saisie .caret { width: 2px; height: 32px; margin-left: 2px; background: #0a204a; opacity: 0; }
+	#saisie .envoyer { margin-left: auto; width: 50px; height: 50px; border-radius: 13px; background: #c3cad8; color: #fff; display: grid; place-items: center; }
+	#saisie .envoyer svg { width: 26px; height: 26px; stroke-width: 2.5; }
+	#mention { position: absolute; left: 0; right: 0; top: 1003px; margin: 0; text-align: center; font: 400 24px 'Inter'; color: #4a5875; opacity: 0; }
+</style>
+<script src="assets/gsap.min.js"></script>
+<script src="assets/echange.js"></script>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-width="1920" data-height="1080" data-duration="{{DUREE}}">
+<section id="scenes" class="clip" data-start="0" data-duration="{{DUREE}}" data-track-index="0">
+
+	<div id="s-schema" class="scene">
+		<p class="surtitre monte"><span lang="fr">Le serveur MCP de Twake Academy</span><span lang="en">The Twake Academy MCP server</span></p>
+		<div id="academie" class="carte monte">
+			<div class="marque"><img src="assets/twake-logo.png" alt="Twake AI"><span>Academy</span></div>
+			<p><span lang="fr">Pages, vidéos, questions fréquentes</span><span lang="en">Pages, videos, FAQ</span></p>
+		</div>
+		<svg id="lien-mcp"><path pathLength="1" d="M 710 525 L 1260 525"/></svg>
+		<div id="pastille-mcp">MCP</div>
+		<p id="adresse-mcp" class="monte"><span>https://twake-academy.twake.app/mcp</span></p>
+		<div class="carte agent monte" style="top: 248px"><svg class="icone pictogramme" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Claude Code</div>
+		<div class="carte agent monte" style="top: 340px"><svg class="icone pictogramme" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>ChatGPT</div>
+		<div class="carte agent monte" style="top: 432px"><svg class="icone pictogramme" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>OpenCode</div>
+		<div class="carte agent monte" style="top: 524px"><svg class="icone pictogramme" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Hermes Agent</div>
+		<div class="carte agent monte" style="top: 616px"><svg class="icone pictogramme" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Claude Desktop</div>
+		<div class="carte agent tous monte" style="top: 708px"><span lang="fr">Tout autre client MCP</span><span lang="en">Any other MCP client</span></div>
+	</div>
+
+	<div id="fenetre">
+		<div id="barre">
+			<div class="nom"><svg class="icone" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M21 5h-4"/></svg><span lang="fr">Votre assistant IA</span><span lang="en">Your AI assistant</span></div>
+			<div id="serveur"><span class="point"></span><span lang="fr">Serveur MCP</span><span lang="en">MCP server</span> <span id="serveur-nom"></span><code>https://twake-academy.twake.app/mcp</code></div>
+		</div>
+		<div id="fil">
+			<div id="question"></div>
+			<div id="outil">
+				<div class="etat"><div class="roue"></div><div class="fait"><svg class="icone" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div></div>
+				<div><div class="nom"></div><div class="arguments"></div></div>
+			</div>
+			<div id="reponse"></div>
+		</div>
+		<div id="saisie"><span class="frappe"></span><span class="caret"></span><span class="envoyer"><svg class="icone" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span></div>
+	</div>
+	<p id="mention"><span lang="fr">Exemple réel avec Claude Code et le serveur MCP de Twake Academy</span><span lang="en">Real example with Claude Code and the Twake Academy MCP server</span></p>
+
+</section>
+</div>
+<script>
+	const T = {{ETAPES}};
+	const langue = document.documentElement.lang;
+	const E = window.ECHANGE[langue];
+	const echapper = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+	// Mise en forme du Markdown de la réponse, sans rien réécrire : **gras**, listes « - », liens [texte](adresse) suivis
+	// de leur adresse, paragraphes séparés par une ligne vide.
+	const enLigne = (t) => echapper(t)
+		.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+		.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<span class="lien">$1</span><span class="url">$2</span>');
+	const bloc = (b) => {
+		const lignes = b.split('\n');
+		const i = lignes.findIndex((l) => l.startsWith('- '));
+		const texte = i === -1 ? lignes : lignes.slice(0, i);
+		const liste = i === -1 ? [] : lignes.slice(i);
+		return (texte.length ? `<p>${enLigne(texte.join(' '))}</p>` : '') + (liste.length ? `<ul>${liste.map((l) => `<li>${enLigne(l.slice(2))}</li>`).join('')}</ul>` : '');
+	};
+	const reponse = document.getElementById('reponse');
+	reponse.innerHTML = E.reponse.split('\n\n').map(bloc).join('');
+	// Chaque mot dans son élément, pour que la réponse s'écrive au fil du temps.
+	const marcher = (n) => {
+		for (const enfant of [...n.childNodes]) {
+			if (enfant.nodeType === 3) {
+				const morceaux = enfant.textContent.split(/(\s+)/);
+				const f = document.createDocumentFragment();
+				for (const m of morceaux) {
+					if (!m) continue;
+					if (/^\s+$/.test(m)) f.append(m);
+					else { const s = document.createElement('span'); s.className = 'mot'; s.textContent = m; f.append(s); }
+				}
+				enfant.replaceWith(f);
+			} else marcher(enfant);
+		}
+	};
+	marcher(reponse);
+	// Le premier lien de la réponse (la page Applications mobiles) : encadré, puis cliqué.
+	const cible = reponse.querySelector('.lien');
+	cible.insertAdjacentHTML('beforeend', '<span id="cible-cadre"></span><span id="onde"></span><svg id="curseur" viewBox="0 0 28 28"><path d="M4 2l18 12-8 1.5L18 25l-4 1.8-4-9.4L4 22z" fill="#0a204a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>');
+
+	document.getElementById('question').textContent = E.question;
+	document.getElementById('serveur-nom').textContent = E.outil.serveur;
+	document.querySelector('#outil .nom').innerHTML = `${echapper(E.outil.serveur)} <b>›</b> ${echapper(E.outil.nom)}`;
+	document.querySelector('#outil .arguments').textContent = Object.entries(E.outil.arguments).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join('\n');
+	const frappe = document.querySelector('#saisie .frappe');
+	for (const c of E.question) { const s = document.createElement('span'); s.className = 'lettre'; s.textContent = c; frappe.append(s); }
+
+	// Instants, en secondes depuis le début de l'étape : mots de la voix de l'étape « assistant » de presentation/academy,
+	// repérés par transcription (faster-whisper), plus 0,2 s (la voix part 0,2 s après le début de l'étape au montage).
+	// À reprendre si la voix change.
+	const MOTS = {
+		fr: { contenu: 0.2, agents: [1.75, 2.75], mcp: 3.55, fenetre: 4.75, demandez: 5.1, frappe: [7.0, 9.45], envoi: 9.65, outil: 10.05, ok: 10.6, reponse: [10.7, 12.6], lien: 12.85, clic: 13.3 },
+		en: { contenu: 0.2, agents: [1.95, 2.65], mcp: 3.0, fenetre: 4.9, demandez: 5.4, frappe: [6.6, 8.15], envoi: 8.35, outil: 8.75, ok: 9.3, reponse: [9.4, 10.9], lien: 11.1, clic: 11.55 },
+	}[langue];
+	const tl = gsap.timeline({ paused: true });
+	const t0 = T.echange.debut;
+	const at = (dt) => t0 + dt;
+	const entrer = (sel, t, vars = {}) => tl.to(sel, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: 'power2.out', ...vars }, t);
+
+	// 1. « Et tout ce contenu est accessible à n'importe quel agent IA, par MCP. »
+	tl.to('#s-schema', { opacity: 1, duration: 0.3 }, at(0));
+	entrer('#s-schema .surtitre', at(0.1));
+	entrer('#academie', at(MOTS.contenu));
+	const agents = document.querySelectorAll('#s-schema .agent');
+	agents.forEach((a, i) => entrer(a, at(MOTS.agents[0] + (i * (MOTS.agents[1] - MOTS.agents[0])) / (agents.length - 1)), { duration: 0.4 }));
+	tl.to('#lien-mcp path', { strokeDashoffset: 0, duration: 0.6, ease: 'power1.inOut' }, at(MOTS.mcp - 0.3));
+	tl.to('#pastille-mcp', { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.8)' }, at(MOTS.mcp));
+	entrer('#adresse-mcp', at(MOTS.mcp + 0.25));
+	tl.to('#s-schema', { opacity: 0, duration: 0.4 }, at(MOTS.fenetre - 0.2));
+
+	// 2. « Demandez à votre assistant : … » : la fenêtre, puis la question tapée et envoyée.
+	tl.to('#fenetre', { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'power3.out' }, at(MOTS.fenetre));
+	tl.to('#mention', { opacity: 1, duration: 0.5 }, at(MOTS.fenetre + 0.3));
+	tl.to('#saisie .caret', { opacity: 1, duration: 0.01 }, at(MOTS.demandez));
+	tl.to('#saisie .lettre', { opacity: 1, duration: 0.01, stagger: (MOTS.frappe[1] - MOTS.frappe[0]) / E.question.length }, at(MOTS.frappe[0]));
+	tl.to('#saisie .envoyer', { backgroundColor: '#0a204a', duration: 0.2 }, at(MOTS.frappe[1]));
+	tl.to(['#saisie .lettre', '#saisie .caret'], { opacity: 0, duration: 0.01 }, at(MOTS.envoi));
+	tl.to('#saisie .envoyer', { backgroundColor: '#c3cad8', duration: 0.2 }, at(MOTS.envoi));
+	entrer('#question', at(MOTS.envoi), { duration: 0.35 });
+
+	// 3. « Il interroge Twake Academy » : l'appel à l'outil rechercher, avec ses arguments.
+	entrer('#outil', at(MOTS.outil), { duration: 0.35 });
+	tl.to('#outil .roue', { rotation: 360 * 2, duration: MOTS.ok - MOTS.outil, ease: 'none' }, at(MOTS.outil));
+	tl.to('#outil .roue', { opacity: 0, duration: 0.1 }, at(MOTS.ok));
+	tl.to('#outil .fait', { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' }, at(MOTS.ok));
+
+	// 4. « vous répond » : la réponse s'écrit, mot après mot.
+	// Chaque paragraphe ou élément de liste paraît avec son premier mot (sa puce, le soulignement de ses liens).
+	const mots = [...reponse.querySelectorAll('.mot')];
+	const pas = (MOTS.reponse[1] - MOTS.reponse[0]) / mots.length;
+	tl.to(mots, { opacity: 1, duration: 0.01, stagger: pas }, at(MOTS.reponse[0]));
+	reponse.querySelectorAll('p, li').forEach((b) => tl.to(b, { opacity: 1, duration: 0.01 }, at(MOTS.reponse[0] + mots.indexOf(b.querySelector('.mot')) * pas)));
+
+	// 5. « et vous mène directement » : le lien de la page encadré, puis cliqué.
+	tl.to('#cible-cadre', { opacity: 1, duration: 0.25 }, at(MOTS.lien));
+	tl.fromTo('#curseur', { opacity: 1, x: 300, y: 170 }, { immediateRender: false, x: 0, y: 0, duration: MOTS.clic - MOTS.lien - 0.05, ease: 'power2.inOut' }, at(MOTS.lien));
+	tl.fromTo('#onde', { opacity: 0.9, scale: 0.3 }, { immediateRender: false, opacity: 0, scale: 1.2, duration: 0.45, ease: 'power1.out' }, at(MOTS.clic));
+
+	window.__timelines = window.__timelines || {};
+	window.__timelines['root'] = tl;
+</script>
+</body>
+</html>

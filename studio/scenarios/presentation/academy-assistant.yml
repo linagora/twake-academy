@@ -1,0 +1,16 @@
+# Présentation › Découvrir Twake Academy : la fenêtre de discussion animée, plan de presentation/academy (jamais montée
+# seule). Reconstitution fidèle d'un échange réel du 2026-11-30 : Claude Code (claude -p, dossier vide, seul serveur MCP :
+# twake-academy, https://twake-academy.twake.app/mcp) a reçu la question, a appelé l'outil rechercher de Twake Academy et
+# a répondu avec le lien de la page Applications mobiles. Question, outil, arguments et réponse sont lus tels quels dans
+# animations/presentation/academy-assistant/assets/echange.js, recopié de la transcription brute par un script.
+# Rendue par npm run animation (aucune voix ici : la voix est celle de l'étape « assistant » de presentation/academy).
+# Durée par langue : celle des mots « Et tout ce contenu … vous répond, et vous mène directement » de cette voix (plus
+# 0,2 s de départ) ; les instants de chaque geste de la fenêtre sont dans index.html (MOTS). À reprendre si la voix change.
+id: presentation/academy-assistant
+animation: presentation/academy-assistant
+titre: { fr: Votre assistant IA, en: Your AI assistant }
+page: { fr: /fr/guides/assistant-ia/, en: /en/guides/assistant-ia/ }
+etapes:
+  - id: echange
+    titre: { fr: Votre assistant IA, en: Your AI assistant }
+    duree: { fr: 13.72, en: 11.96 }

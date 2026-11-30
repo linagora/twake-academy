@@ -37,7 +37,9 @@ function etape(e, chemin, erreurs, filmee, anime) {
 		texte(e.titre, `${chemin}.titre`, erreurs);
 		if (e.voix !== undefined) texte(e.voix, `${chemin}.voix`, erreurs);
 		if (e.diction !== undefined) texte(e.diction, `${chemin}.diction`, erreurs);
-		if (e.duree !== undefined && !(Number.isFinite(e.duree) && e.duree > 0)) erreurs.push(`${chemin}.duree : nombre de secondes positif attendu`);
+		// duree : une par langue ({ fr, en }) quand l'étape sert de plan à une voix dont le rythme diffère d'une langue à
+		// l'autre (vidéo qui assemble des films : chaque plan dure le temps des mots qu'il illustre).
+		if (e.duree !== undefined) parLangue(e.duree, `${chemin}.duree`, (v, c) => (Number.isFinite(v) && v > 0) || erreurs.push(`${c} : nombre de secondes positif attendu`));
 		if (e.suite !== undefined && typeof e.suite !== 'boolean') erreurs.push(`${chemin}.suite : true ou false attendu`);
 		if (e.zoom !== undefined && typeof e.zoom !== 'boolean') erreurs.push(`${chemin}.zoom : true ou false attendu`);
 		if (e.capture !== undefined) {

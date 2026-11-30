@@ -1,0 +1,87 @@
+# Présentation de Twake Academy elle-même : « Découvrir Twake Academy », pour l'accueil (juste après « Twake.ai en
+# 3 minutes ») et la tête de la vidéothèque. Propos décidé par Michel le 2026-11-30 : le contexte (ECS, centrale d'achat
+# CANUT), ce qu'on trouve sur le site, puis l'accès par MCP, montré par un échange réel avec un agent IA.
+# Trois scénarios : celui-ci (voix, cartons du contexte et de la fin : animations/presentation/academy/) assemble les plans
+# de deux films, à produire avant lui dans chaque langue :
+#   - presentation/academy-visite : le site public filmé, sans compte (npm run tournage … --mode film) ;
+#   - presentation/academy-assistant : la fenêtre de discussion animée (npm run animation), reconstitution fidèle d'un
+#     échange réel avec Claude Code branché sur le serveur MCP de Twake Academy (voir ce scénario).
+# Chaque paragraphe de la voix est dit d'un trait (une étape) ; ses plans se suivent au rythme des mots, d'après les
+# durées des étapes des deux films, calées sur la transcription des voix (faster-whisper). À reprendre si une voix change.
+# Faits : page « L'ECS » (src/content/docs/fr/deployer/ecs/) et page « Interroger Twake Academy depuis votre assistant IA »
+# (src/content/docs/fr/guides/assistant-ia/).
+# Ordre, dans chaque langue : npm run tournage -- presentation/academy-visite --mode film (studio de Michel, sous son
+# verrou), npm run voix -- generer presentation/academy, npm run animation -- presentation/academy-assistant, puis
+# npm run animation -- presentation/academy et npm run montage -- presentation/academy --voix (sous le verrou des montages).
+# Voix : sigles épelés dans diction (FR « é-cé-èsse », « èm-cé-pé » ; EN « E-C-S », « M-C-P »), « Twake AI » pour
+# Twake.ai, « Linagora », « Canut » comme un mot. Question française dite sans guillemets (avec, la voix butait :
+# « Twake, AI, ATIL »). Prises gardées : celles dont la transcription est propre (2026-11-30).
+id: presentation/academy
+animation: presentation/academy
+titre: { fr: Découvrir Twake Academy, en: Discover Twake Academy }
+service: { fr: Présentation, en: Overview }
+resume:
+  fr: "La base de connaissances de Twake.ai, ouverte à tous : les fonctionnalités et leurs démos vidéo, des pages pratiques, des guides et une foire aux questions, en français et en anglais, et tout ce contenu accessible à votre assistant IA par MCP."
+  en: "The Twake.ai knowledge base, open to everyone: features and their video demos, how-to pages, guides and FAQs, in English and French, with all this content available to your AI assistant through MCP."
+page: { fr: /fr/, en: /en/ }
+numeros: false
+apercu: academy
+etapes:
+  - id: contexte
+    titre: { fr: "Twake.ai et l'ECS", en: "Twake.ai and the ECS" }
+    bulle: false
+    voix:
+      fr: "L'intérêt pour Twake.ai grandit, comme pour l'ECS, l'environnement collaboratif souverain que le secteur public commande via la centrale d'achat CANUT."
+      en: "Interest in Twake.ai keeps growing, as it does for the ECS, the sovereign collaborative environment that French public bodies order through the CANUT purchasing center."
+    diction:
+      fr: "L'intérêt pour Twake AI grandit, comme pour l'é-cé-èsse, l'environnement collaboratif souverain que le secteur public commande via la centrale d'achat Canut."
+      en: "Interest in Twake AI keeps growing, as it does for the E-C-S, the sovereign collaborative environment that French public bodies order through the Canut purchasing center."
+  - id: academy
+    titre: { fr: "Twake Academy, ouverte à tous", en: "Twake Academy, open to everyone" }
+    bulle: false
+    voix:
+      fr: "Pour l'accompagner, LINAGORA ouvre Twake Academy : une base de connaissances partagée, ouverte à tous sur internet."
+      en: "To support it, LINAGORA opens Twake Academy: a shared knowledge base, open to everyone on the internet."
+    diction:
+      fr: "Pour l'accompagner, Linagora ouvre Twake Academy : une base de connaissances partagée, ouverte à tous sur internet."
+      en: "To support it, Linagora opens Twake Academy: a shared knowledge base, open to everyone on the internet."
+    plans:
+      - { film: presentation/academy-visite, etape: accueil }
+      - { film: presentation/academy-visite, etape: accueil-recherche }
+      - { film: presentation/academy-visite, etape: accueil-modules }
+  - id: contenu
+    titre: { fr: "Fonctionnalités, démos vidéo, pages pratiques, guides et FAQ", en: "Features, video demos, how-to pages, guides and FAQ" }
+    bulle: false
+    voix:
+      fr: "Vous y trouvez chaque fonctionnalité de Twake.ai, module par module, avec ses démos vidéo ; des pages pratiques, pas à pas ; des guides sur la sécurité, l'administration et le déploiement ; et une foire aux questions. En français et en anglais."
+      en: "You'll find every Twake.ai feature, module by module, with its video demos; step-by-step how-to pages; guides on security, administration and deployment; and frequently asked questions. In English and French."
+    diction:
+      fr: "Vous y trouvez chaque fonctionnalité de Twake AI, module par module, avec ses démos vidéo ; des pages pratiques, pas à pas ; des guides sur la sécurité, l'administration et le déploiement ; et une foire aux questions. En français et en anglais."
+      en: "You'll find every Twake AI feature, module by module, with its video demos; step-by-step how-to pages; guides on security, administration and deployment; and frequently asked questions. In English and French."
+    plans:
+      - { film: presentation/academy-visite, etape: fonctionnalites }
+      - { film: presentation/academy-visite, etape: mail }
+      - { film: presentation/academy-visite, etape: videotheque }
+      - { film: presentation/academy-visite, etape: pratique }
+      - { film: presentation/academy-visite, etape: securite }
+      - { film: presentation/academy-visite, etape: guides }
+      - { film: presentation/academy-visite, etape: faq }
+      - { film: presentation/academy-visite, etape: langue }
+  - id: assistant
+    titre: { fr: "Depuis votre assistant IA, par MCP", en: "From your AI assistant, through MCP" }
+    bulle: false
+    voix:
+      fr: "Et tout ce contenu est accessible à n'importe quel agent IA, par MCP. Demandez à votre assistant : « Twake.ai a-t-il des applications mobiles ? » Il interroge Twake Academy, vous répond, et vous mène directement à la page de téléchargement, avec les QR codes de l'App Store et de Google Play."
+      en: 'And all this content is available to any AI agent, through MCP. Ask your assistant: "Does Twake.ai have mobile apps?" It queries Twake Academy, answers, and takes you straight to the download page, with the QR codes for the App Store and Google Play.'
+    diction:
+      fr: "Et tout ce contenu est accessible à n'importe quel agent IA, par èm-cé-pé. Demandez à votre assistant : Twake AI a-t-il des applications mobiles ? Il interroge Twake Academy, vous répond, et vous mène directement à la page de téléchargement, avec les QR codes de l'App Store et de Google Play."
+      en: 'And all this content is available to any AI agent, through M-C-P. Ask your assistant: "Does Twake AI have mobile apps?" It queries Twake Academy, answers, and takes you straight to the download page, with the QR codes for the App Store and Google Play.'
+    plans:
+      - { film: presentation/academy-assistant, etape: echange }
+      - { film: presentation/academy-visite, etape: mobile }
+      - { film: presentation/academy-visite, etape: mobile-qr }
+  # Carton de fin, sans voix : l'adresse du site et celle du guide de l'assistant IA.
+  - id: fin
+    titre: { fr: "Twake Academy en ligne et dans votre assistant IA", en: "Twake Academy online and in your AI assistant" }
+    bulle: false
+    duree: 4

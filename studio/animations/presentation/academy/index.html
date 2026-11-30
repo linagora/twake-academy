@@ -1,0 +1,115 @@
+<!doctype html>
+<!-- Découvrir Twake Academy : les deux cartons de la vidéo (contexte, fin). Les autres étapes montrent des plans des films
+     presentation/academy-visite (le site filmé) et presentation/academy-assistant (la fenêtre de discussion), posés
+     par-dessus la scène au rendu : ici, rien n'y est dessiné.
+     Faits : page « L'ECS » (src/content/docs/fr/deployer/ecs/) ; adresses du site et du guide de l'assistant IA.
+     Rendu par npm run animation, qui remplace les jetons LANGUE, DUREE et ETAPES. Textes en deux langues : [lang] masque
+     l'autre. -->
+<html lang="{{LANGUE}}">
+<head>
+<meta charset="utf-8">
+<style>
+	@font-face { font-family: 'Inter'; src: url(assets/inter-400.woff2); font-weight: 400; }
+	@font-face { font-family: 'Inter Tight'; src: url(assets/inter-tight-600.woff2); font-weight: 600; }
+	@font-face { font-family: 'Inter Tight'; src: url(assets/inter-tight-700.woff2); font-weight: 700; }
+	@font-face { font-family: 'Mono'; src: url(assets/dejavu-sans-mono.ttf); } /* DejaVu Sans Mono, licence libre (dejavu-fonts.github.io) */
+	html[lang="fr"] [lang="en"], html[lang="en"] [lang="fr"] { display: none !important; }
+	html, body { margin: 0; background: #f8f8f9; }
+	#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: 'Inter'; color: #0a204a; background: #f8f8f9; }
+	.clip { position: absolute; inset: 0; }
+	.scene { position: absolute; inset: 0; opacity: 0; }
+	.monte { opacity: 0; transform: translateY(28px); }
+	.surtitre { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font: 600 28px 'Inter Tight'; letter-spacing: .12em; text-transform: uppercase; color: #4a5875; }
+	.pastilles { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 28px; }
+	.pastille { padding: 18px 34px; border-radius: 999px; background: #fff; box-shadow: 0 16px 40px -24px rgba(10, 32, 74, .45), 0 0 0 2px #d5dae3; font: 600 38px 'Inter Tight'; color: #13306a; }
+	svg.icone { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+	/* Contexte : Twake.ai, l'intérêt qui grandit, l'ECS du secteur public, commandé via la centrale d'achat CANUT. */
+	#marque { position: absolute; left: 0; right: 0; top: 140px; display: flex; justify-content: center; align-items: center; gap: 28px; }
+	#marque img { height: 84px; display: block; }
+	#hausse { width: 72px; height: 72px; border-radius: 20px; background: #ebfbee; color: #2b8a3e; display: grid; place-items: center; opacity: 0; transform: scale(.6); }
+	#hausse svg { width: 44px; height: 44px; stroke-width: 2.5; }
+	#ecs { position: absolute; left: 50%; top: 320px; width: 1180px; margin-left: -590px; padding: 46px 0 52px; box-sizing: border-box; border-radius: 32px; background: #fff; box-shadow: 0 40px 90px -40px rgba(10, 32, 74, .45), 0 0 0 1px rgba(10, 32, 74, .08); text-align: center; }
+	#ecs .sigle { margin: 0; font: 700 150px/1 'Inter Tight'; letter-spacing: .02em; color: #13306a; }
+	#ecs .nom { margin: 22px 0 0; font: 600 52px/1.1 'Inter Tight'; color: #0a204a; opacity: 0; transform: translateY(16px); }
+	#s-contexte .pastilles { top: 790px; }
+
+	/* Fin : l'adresse du site, et celle du guide pour le brancher dans son assistant IA. */
+	#s-fin .surtitre { top: 250px; }
+	#adresse { position: absolute; left: 0; right: 0; top: 320px; margin: 0; text-align: center; font: 700 96px/1 'Inter Tight'; letter-spacing: -0.02em; color: #13306a; }
+	#assistant { position: absolute; left: 50%; top: 560px; width: 1360px; margin-left: -680px; padding: 40px 48px; box-sizing: border-box; border-radius: 28px; background: #fff; box-shadow: 0 40px 90px -40px rgba(10, 32, 74, .45), 0 0 0 1px rgba(10, 32, 74, .08); display: flex; align-items: center; gap: 36px; }
+	#assistant .pictogramme { flex: none; width: 96px; height: 96px; border-radius: 26px; background: #fff4e6; color: #d9480f; display: grid; place-items: center; }
+	#assistant .pictogramme svg { width: 56px; height: 56px; }
+	#assistant strong { display: block; font: 600 42px 'Inter Tight'; color: #0a204a; }
+	#assistant code { display: block; margin-top: 12px; font: 34px 'Mono'; color: #13306a; }
+</style>
+<script src="assets/gsap.min.js"></script>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-start="0" data-width="1920" data-height="1080" data-duration="{{DUREE}}">
+<section id="scenes" class="clip" data-start="0" data-duration="{{DUREE}}" data-track-index="0">
+
+	<div id="s-contexte" class="scene">
+		<div id="marque">
+			<img class="monte" src="assets/twake-logo.png" alt="Twake AI">
+			<span id="hausse"><svg class="icone" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+		</div>
+		<div id="ecs" class="monte">
+			<p class="sigle">ECS</p>
+			<p class="nom"><span lang="fr">Environnement Collaboratif Souverain</span><span lang="en">Sovereign collaborative environment</span></p>
+		</div>
+		<div class="pastilles">
+			<span id="p-public" class="pastille monte"><span lang="fr">Secteur public</span><span lang="en">French public bodies</span></span>
+			<span id="p-canut" class="pastille monte"><span lang="fr">Centrale d'achat CANUT</span><span lang="en">CANUT purchasing center</span></span>
+		</div>
+	</div>
+
+	<div id="s-fin" class="scene">
+		<p class="surtitre monte"><span lang="fr">Ouverte à tous</span><span lang="en">Open to everyone</span></p>
+		<p id="adresse" class="monte">twake-academy.twake.app</p>
+		<div id="assistant" class="monte">
+			<span class="pictogramme"><svg class="icone" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M21 5h-4"/></svg></span>
+			<span>
+				<strong><span lang="fr">Depuis votre assistant IA :</span><span lang="en">From your AI assistant:</span></strong>
+				<code><span lang="fr">twake-academy.twake.app/fr/guides/assistant-ia/</span><span lang="en">twake-academy.twake.app/en/guides/assistant-ia/</span></code>
+			</span>
+		</div>
+	</div>
+
+</section>
+</div>
+<script>
+	const T = {{ETAPES}};
+	// Instant où chaque mot est prononcé, en secondes depuis le début de l'étape : mots repérés par transcription
+	// (faster-whisper) des voix générées, plus 0,2 s (la voix part 0,2 s après le début de l'étape au montage).
+	// À reprendre si un texte de voix change.
+	const MOTS = {
+		fr: { twake: 0.8, grandit: 1.3, ecs: 2.6, nom: 3.92, public: 5.92, canut: 7.6 },
+		en: { twake: 0.76, grandit: 1.84, ecs: 3.4, nom: 4.7, public: 6.66, canut: 8.58 },
+	}[document.documentElement.lang];
+	const tl = gsap.timeline({ paused: true });
+	const at = (id, dt) => T[id].debut + dt;
+	const dit = (id, dt, avance = 0.15) => at(id, dt - avance);
+	const entrer = (sel, t, vars = {}) => tl.to(sel, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.5, ease: 'power2.out', ...vars }, t);
+
+	// 1. Contexte : Twake.ai, l'intérêt qui grandit, l'ECS, le secteur public et la centrale d'achat CANUT.
+	tl.to('#s-contexte', { opacity: 1, duration: 0.3 }, 0);
+	tl.to('#s-contexte', { opacity: 0, duration: 0.4 }, T.contexte.fin - 0.4);
+	entrer('#marque img', dit('contexte', MOTS.twake, 0.4));
+	entrer('#hausse', dit('contexte', MOTS.grandit), { ease: 'back.out(2)' });
+	entrer('#ecs', dit('contexte', MOTS.ecs), { duration: 0.6, ease: 'power3.out' });
+	entrer('#ecs .nom', dit('contexte', MOTS.nom));
+	entrer('#p-public', dit('contexte', MOTS.public));
+	entrer('#p-canut', dit('contexte', MOTS.canut));
+
+	// 5. Fin : jusqu'au bout de la scène, enchaînée avec la fin du montage.
+	tl.to('#s-fin', { opacity: 1, duration: 0.4 }, T.fin.debut);
+	entrer('#s-fin .surtitre', at('fin', 0.2));
+	entrer('#adresse', at('fin', 0.4), { duration: 0.7 });
+	entrer('#assistant', at('fin', 1.0), { duration: 0.7 });
+
+	window.__timelines = window.__timelines || {};
+	window.__timelines['root'] = tl;
+</script>
+</body>
+</html>

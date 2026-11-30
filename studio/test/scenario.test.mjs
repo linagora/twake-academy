@@ -190,6 +190,14 @@ test('langue_compte : adresse https et libellés fr et en', () => {
 	assert.ok(erreurs(avec('{ url: "https://x", libelles: { fr: Français } }')).some((e) => e.includes('langue_compte.libelles')));
 });
 
+test('duree : secondes positives, une par langue possible', () => {
+	const avec = (v) => valide.replace('    action: saisir\n', `    duree: ${v}\n    action: saisir\n`);
+	assert.deepEqual(erreurs(avec('2.5')), []);
+	assert.equal(localiser(parseScenario(avec('{ fr: 3.2, en: 2.4 }')), 'en').etapes[1].duree, 2.4);
+	assert.ok(erreurs(avec('0')).some((e) => e.includes('etapes[1].duree')));
+	assert.ok(erreurs(avec('{ fr: 3 }')).some((e) => e.includes('etapes[1].duree.en')));
+});
+
 test('diction : texte localisé facultatif', () => {
 	assert.deepEqual(erreurs(valide.replace('    action: saisir\n', '    voix: { fr: Écrivez, en: Write }\n    diction: { fr: Écrivé, en: Write }\n    action: saisir\n')), []);
 	assert.ok(erreurs(valide.replace('    action: saisir\n', '    diction: { fr: Écrivé }\n    action: saisir\n')).some((e) => e.includes('diction')));
