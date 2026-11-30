@@ -1,0 +1,226 @@
+# Agenda › Régler l'affichage de l'agenda : jours ouvrés, « Afficher uniquement les jours sélectionnés », options de la
+# rubrique Calendrier et événements, thème ; le fuseau horaire est seulement montré.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur
+# https://calendar-ng.linagora.com/ (compte de démo, français puis anglais), d'après le plan des captures de la page.
+# Changements du compte (ils ne préviennent personne) : réglages d'affichage de Twake Calendar. État de départ relevé le
+# 2026-11-30 sur le compte de démo : thème Système, détection automatique du fuseau horaire activée, jours ouvrés du lundi
+# au vendredi (samedi et dimanche non sélectionnés), « Afficher uniquement les jours sélectionnés » désactivé, « Afficher
+# les événements déclinés », « Afficher le numéro de la semaine » et « Activer les raccourcis clavier » activés. Le film
+# sélectionne puis retire le samedi, active « Afficher uniquement les jours sélectionnés », désactive le numéro de la
+# semaine et choisit le thème Sombre. defaire remet chaque réglage dans son état de départ (cocher ne clique que si l'état
+# diffère) ; le contrôle (lecture seule) relit la page Paramètres. Le fuseau horaire n'est jamais changé.
+# Retirés de l'affichage : agendas partagés et autres agendas, agenda de démo de l'autre langue, rendez-vous des autres
+# agendas.
+id: agenda/options-affichage
+url: https://calendar-ng.linagora.com/calendar
+titre: { fr: Régler l’affichage de l’agenda, en: Adjust the calendar display }
+page: { fr: /fr/modules/agenda/options-affichage/, en: /en/modules/agenda/options-affichage/ }
+apercu: uniquement
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  # Agendas partagés, autres agendas, agendas d'équipe : noms de collègues.
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
+  # Agenda de démo de l'autre langue, agenda « Studio - Villa » (compte de Michel).
+  - fr: 'li:has(label[aria-label="Academy demo"])'
+    en: 'li:has(label[aria-label="Démo Academy"])'
+  - 'li:has(label[aria-label="Studio - Villa"])'
+  # Tout rendez-vous qui n'appartient pas à l'agenda de démo de la langue.
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+masques: []
+preparation:
+  # Page rechargée : le contrôle de l'état de départ a ouvert les paramètres.
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+etapes:
+  - id: roue
+    titre: { fr: Ouvrez les paramètres, en: Open the settings }
+    voix:
+      fr: Dans Twake Calendar, cliquez sur Paramètres, la roue dentée en haut à droite, puis sur Paramètres dans le menu.
+      en: In Twake Calendar, click Settings, the gear icon at the top right, then Settings in the menu.
+    action: cliquer
+    cible: { css: { fr: 'button[aria-haspopup="menu"][aria-label="Paramètres"]', en: 'button[aria-haspopup="menu"][aria-label="Settings"]' } }
+    duree: 2
+  - id: parametres
+    titre: { fr: Ouvrez les paramètres, en: Open the settings }
+    suite: true
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Paramètres, en: Settings } }
+    duree: 3
+  - id: samedi
+    titre: { fr: Choisissez vos jours ouvrés, en: Choose your working days }
+    voix:
+      fr: Sous Choisissez vos jours ouvrés, cliquez sur un jour pour le sélectionner, et cliquez de nouveau pour le retirer.
+      en: Under Choose your working days, click a day to select it, and click it again to deselect it.
+    action: cliquer
+    cible: { css: 'button[aria-label="SA"]' }
+    delai: 20
+    duree: 3
+  - id: samedi-retire
+    titre: { fr: Choisissez vos jours ouvrés, en: Choose your working days }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: 'button[aria-label="SA"]' }
+    duree: 2
+  - id: uniquement
+    titre: { fr: Choisissez vos jours ouvrés, en: Choose your working days }
+    suite: true
+    voix:
+      fr: Activez Afficher uniquement les jours sélectionnés, pour que l'agenda n'affiche plus les jours non ouvrés.
+      en: Turn on Show only working days, so that the calendar no longer shows non-working days.
+    action: cocher
+    cible: { role: switch, name: { fr: Afficher uniquement les jours sélectionnés, en: Show only working days } }
+    coche: true
+    duree: 3
+  - id: calendrier
+    titre: { fr: Calendrier et événements, en: Calendar and events }
+    voix:
+      fr: Sous Calendrier et événements, activez ou désactivez Afficher les événements déclinés, Afficher le numéro de la semaine, et Activer les raccourcis clavier.
+      en: Under Calendar and events, turn Show declined events, Show week number, and Enable keyboard shortcuts on or off.
+    action: montrer
+    cible: { role: switch, name: { fr: Afficher les événements déclinés, en: Show declined events } }
+    duree: 2
+  - id: numero-semaine
+    titre: { fr: Calendrier et événements, en: Calendar and events }
+    suite: true
+    action: cocher
+    cible: { role: switch, name: { fr: Afficher le numéro de la semaine, en: Show week number } }
+    coche: false
+    duree: 2
+  - id: theme
+    titre: { fr: Thème et fuseau horaire, en: Theme and time zone }
+    voix:
+      fr: Choisissez au besoin le thème, Clair, Sombre ou Système. Ici, Sombre.
+      en: If needed, choose the theme, Light, Dark or System. Here, Dark.
+    action: cliquer
+    cible: { css: '[role="combobox"]', index: 0 }
+    duree: 2
+  - id: sombre
+    titre: { fr: Thème et fuseau horaire, en: Theme and time zone }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: Sombre, en: Dark } }
+    duree: 3
+  - id: fuseau
+    titre: { fr: Thème et fuseau horaire, en: Theme and time zone }
+    suite: true
+    voix:
+      fr: Pour le fuseau horaire, Détection automatique du fuseau horaire suit celui de votre ordinateur.
+      en: For the time zone, Detect time zone automatically follows your computer's.
+    action: montrer
+    cible: { role: switch, name: { fr: Détection automatique du fuseau horaire, en: Detect time zone automatically } }
+    duree: 3
+  - id: retour
+    titre: { fr: Revenez à votre agenda, en: Back to your calendar }
+    voix:
+      fr: Chaque réglage s'applique aussitôt. La flèche Retour au calendrier vous ramène à votre agenda, ici limité aux jours ouvrés.
+      en: Each setting applies at once. The Back to calendar arrow takes you back to your calendar, here limited to working days.
+    action: cliquer
+    cible: { role: button, name: { fr: Retour au calendrier, en: Back to calendar } }
+    duree: 2
+  - id: semaine
+    titre: { fr: Revenez à votre agenda, en: Back to your calendar }
+    suite: true
+    action: montrer
+    cible: { rect: [350, 120, 1560, 520] }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: les réglages d’affichage de Twake Calendar, en: the Twake Calendar display settings }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-haspopup="menu"][aria-label="Paramètres"]', en: 'button[aria-haspopup="menu"][aria-label="Settings"]' } }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Paramètres, en: Settings } }
+      - action: attendre
+        cible: { role: switch, name: { fr: Afficher le numéro de la semaine, en: Show week number } }
+        delai: 20
+      - { action: attendre, secondes: 1 }
+      # Thème : Système.
+      - action: cliquer
+        cible: { css: { fr: '[role="combobox"]:not(:has-text("Système"))', en: '[role="combobox"]:not(:has-text("System"))' }, index: 0 }
+        si: { css: { fr: '[role="combobox"]:not(:has-text("Système"))', en: '[role="combobox"]:not(:has-text("System"))' }, index: 0 }
+        facultatif: true
+      - action: cliquer
+        cible: { role: option, name: { fr: Système, en: System } }
+        si: { role: option, name: { fr: Système, en: System } }
+        facultatif: true
+      - { action: attendre, secondes: 1 }
+      # Jours ouvrés : du lundi au vendredi.
+      - action: cliquer
+        cible: { css: 'button[aria-label="SA"][aria-pressed="true"]' }
+        si: { css: 'button[aria-label="SA"][aria-pressed="true"]' }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="DI"][aria-pressed="true"]', en: 'button[aria-label="SU"][aria-pressed="true"]' } }
+        si: { css: { fr: 'button[aria-label="DI"][aria-pressed="true"]', en: 'button[aria-label="SU"][aria-pressed="true"]' } }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="LU"][aria-pressed="false"]', en: 'button[aria-label="MO"][aria-pressed="false"]' } }
+        si: { css: { fr: 'button[aria-label="LU"][aria-pressed="false"]', en: 'button[aria-label="MO"][aria-pressed="false"]' } }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="MA"][aria-pressed="false"]', en: 'button[aria-label="TU"][aria-pressed="false"]' } }
+        si: { css: { fr: 'button[aria-label="MA"][aria-pressed="false"]', en: 'button[aria-label="TU"][aria-pressed="false"]' } }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="ME"][aria-pressed="false"]', en: 'button[aria-label="WE"][aria-pressed="false"]' } }
+        si: { css: { fr: 'button[aria-label="ME"][aria-pressed="false"]', en: 'button[aria-label="WE"][aria-pressed="false"]' } }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="JE"][aria-pressed="false"]', en: 'button[aria-label="TH"][aria-pressed="false"]' } }
+        si: { css: { fr: 'button[aria-label="JE"][aria-pressed="false"]', en: 'button[aria-label="TH"][aria-pressed="false"]' } }
+        facultatif: true
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-label="VE"][aria-pressed="false"]', en: 'button[aria-label="FR"][aria-pressed="false"]' } }
+        si: { css: { fr: 'button[aria-label="VE"][aria-pressed="false"]', en: 'button[aria-label="FR"][aria-pressed="false"]' } }
+        facultatif: true
+      - { action: cocher, cible: { role: switch, name: { fr: Afficher uniquement les jours sélectionnés, en: Show only working days } }, coche: false, facultatif: true }
+      - { action: cocher, cible: { role: switch, name: { fr: Afficher les événements déclinés, en: Show declined events } }, coche: true, facultatif: true }
+      - { action: cocher, cible: { role: switch, name: { fr: Afficher le numéro de la semaine, en: Show week number } }, coche: true, facultatif: true }
+      - { action: cocher, cible: { role: switch, name: { fr: Activer les raccourcis clavier, en: Enable keyboard shortcuts } }, coche: true, facultatif: true }
+      - { action: cocher, cible: { role: switch, name: { fr: Détection automatique du fuseau horaire, en: Detect time zone automatically } }, coche: true, facultatif: true }
+      - { action: attendre, secondes: 2 }
+    controle:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: { fr: 'button[aria-haspopup="menu"][aria-label="Paramètres"]', en: 'button[aria-haspopup="menu"][aria-label="Settings"]' } }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Paramètres, en: Settings } }
+      - action: attendre
+        cible: { role: switch, name: { fr: Afficher le numéro de la semaine, en: Show week number } }
+        delai: 20
+      - { action: attendre, secondes: 1 }
+      - action: verifier
+        cible: { css: { fr: '[role="combobox"]:has-text("Système")', en: '[role="combobox"]:has-text("System")' } }
+      # Jours ouvrés : du lundi au vendredi (libellés LU…DI en français, MO…SU en anglais).
+      - { action: verifier, cible: { css: { fr: 'button[aria-label="LU"][aria-pressed="true"]', en: 'button[aria-label="MO"][aria-pressed="true"]' } } }
+      - { action: verifier, cible: { css: { fr: 'button[aria-label="MA"][aria-pressed="true"]', en: 'button[aria-label="TU"][aria-pressed="true"]' } } }
+      - { action: verifier, cible: { css: { fr: 'button[aria-label="ME"][aria-pressed="true"]', en: 'button[aria-label="WE"][aria-pressed="true"]' } } }
+      - { action: verifier, cible: { css: { fr: 'button[aria-label="JE"][aria-pressed="true"]', en: 'button[aria-label="TH"][aria-pressed="true"]' } } }
+      - { action: verifier, cible: { css: { fr: 'button[aria-label="VE"][aria-pressed="true"]', en: 'button[aria-label="FR"][aria-pressed="true"]' } } }
+      - { action: verifier, cible: { css: 'button[aria-label="SA"][aria-pressed="false"]' } }
+      - { action: verifier, cible: { css: { fr: 'button[aria-label="DI"][aria-pressed="false"]', en: 'button[aria-label="SU"][aria-pressed="false"]' } } }
+      - { action: verifier, cible: { role: switch, name: { fr: Afficher uniquement les jours sélectionnés, en: Show only working days } }, coche: false }
+      - { action: verifier, cible: { role: switch, name: { fr: Afficher les événements déclinés, en: Show declined events } }, coche: true }
+      - { action: verifier, cible: { role: switch, name: { fr: Afficher le numéro de la semaine, en: Show week number } }, coche: true }
+      - { action: verifier, cible: { role: switch, name: { fr: Activer les raccourcis clavier, en: Enable keyboard shortcuts } }, coche: true }
+      - { action: verifier, cible: { role: switch, name: { fr: Détection automatique du fuseau horaire, en: Detect time zone automatically } }, coche: true }

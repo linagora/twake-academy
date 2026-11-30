@@ -1,0 +1,213 @@
+# Chat › Créer un salon et inviter des membres, depuis le salon de démo (donnees/chat-demo.md : salon privé non chiffré,
+# le compte seul membre).
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur le compte de démo (Twake Chat,
+# chat-ng.linagora.com), d'après le plan des captures de la page.
+# Aucun salon n'est créé (un salon Matrix ne se supprime pas, on ne peut que le quitter) : le parcours Nouvelle
+# conversation › Nouveau groupe est rempli sans ajouter personne, le nom « Démo Academy » / « Academy demo » est saisi, le
+# curseur va sur « Créer » sans cliquer, puis « Annuler » referme le formulaire. « Ajouter des membres » est montré dans
+# le salon de démo existant : la fenêtre s'ouvre sans saisie, puis se referme. Rien n'est donc à défaire, aucune
+# invitation ne part.
+# Retirés de l'affichage : l'annuaire de LINAGORA (vraies personnes) sous « Ajouter des personnes », les autres
+# conversations de la liste, le bandeau « Nouvel appareil connecté » et le bouton flottant « Un problème ? ».
+id: chat/creer-un-salon
+url:
+  fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+  en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+titre: { fr: Créer un salon et inviter des membres, en: Create a room and invite members }
+page: { fr: /fr/modules/chat/creer-un-salon/, en: /en/modules/chat/creer-un-salon/ }
+apercu: nom
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+  # Annuaire sous « Ajouter des personnes » : chaque groupe (lettre et liste de personnes), et toute personne.
+  - '[data-testid="create-group-people"] div:has(> ul [data-testid="create-people-option"])'
+  - '[data-testid="create-people-option"]'
+  # Annuaire dans la fenêtre « Ajouter des membres » : chaque groupe (lettre et liste), et toute personne.
+  - '[data-testid="add-members-dialog"] div:has(> ul [data-testid="add-member-option"])'
+  - '[data-testid="add-members-dialog"] li:has([data-testid="add-member-option"])'
+  - '[data-testid="add-member-option"]'
+  # Annuaire sous les types de conversation (même retrait que chat/discuter-par-equipe).
+  - '[data-testid="create-hub"] div:has(> ul [data-testid="create-contact"])'
+  - '[data-testid="create-contact"]'
+  # Bandeau « Nouvel appareil connecté » et bouton flottant « Un problème ? » (il recouvre « Ajouter des membres »).
+  - '[data-testid="new-device-notice"]'
+  - '[data-testid="twake-feedback-button"]'
+  # Lignes « Message supprimé » laissées par une prise d'une autre page.
+  - '[data-testid="message"]:has([data-testid="notice-deleted"])'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { css: '[data-testid="create-room-view"]' }
+    absent: true
+etapes:
+  # Créer le groupe.
+  - id: nouvelle
+    titre: { fr: Nouvelle conversation, en: New conversation }
+    voix:
+      fr: Dans Twake Chat, cliquez sur Nouvelle conversation, le crayon en haut de la liste Discussions.
+      en: In Twake Chat, click New conversation, the pencil at the top of the Chats list.
+    action: cliquer
+    cible: { css: '[data-testid="create-room"]' }
+    duree: 3
+  - id: groupe
+    titre: { fr: Choisissez Nouveau groupe, en: Choose New group chat }
+    voix:
+      fr: Choisissez Nouveau groupe. Tous ses membres peuvent écrire.
+      en: Choose New group chat. Everyone in it can write.
+    action: cliquer
+    cible: { css: '[data-testid="create-group"]' }
+    duree: 3
+  - id: personnes
+    titre: { fr: Ajoutez des personnes, en: Add people }
+    voix:
+      fr: À l'étape Ajouter des personnes, recherchez vos collègues et sélectionnez-les. Vous pouvez aussi n'ajouter personne pour l'instant, et inviter plus tard.
+      en: At the Add people step, search for your colleagues and select them. You can also add no one for now, and invite people later.
+    action: montrer
+    cible: { css: '[data-testid="create-people-search"]' }
+    delai: 15
+    duree: 4
+  - id: suivant
+    titre: { fr: Ajoutez des personnes, en: Add people }
+    suite: true
+    voix:
+      fr: Cliquez sur Suivant.
+      en: Click Next.
+    action: cliquer
+    cible: { css: '[data-testid="create-group-next"]' }
+    duree: 2
+  - id: nom
+    titre: { fr: Nommez et réglez le groupe, en: Name and set up the group }
+    voix:
+      fr: À l'étape suivante, saisissez le nom du groupe.
+      en: At the next step, enter the group name.
+    action: saisir
+    cible: { css: '[data-testid="create-name"]' }
+    texte: { fr: Démo Academy, en: Academy demo }
+    delai: 15
+    duree: 3
+  - id: chiffrement
+    titre: { fr: Nommez et réglez le groupe, en: Name and set up the group }
+    suite: true
+    voix:
+      fr: Chiffrement de bout en bout. Seuls les membres peuvent lire les messages. Une fois activé, il ne peut plus être désactivé.
+      en: End-to-end encryption. Only members can read the messages. Once on, it can't be turned off.
+    action: montrer
+    cible: { css: '[data-testid="create-encrypted"]' }
+    duree: 3
+  - id: public
+    titre: { fr: Nommez et réglez le groupe, en: Name and set up the group }
+    suite: true
+    voix:
+      fr: Groupe public. Toute personne de ce serveur peut trouver et rejoindre le groupe. Un groupe chiffré ne peut pas être public.
+      en: Public group. Anyone on this server can find and join the group. An encrypted group cannot be public.
+    action: montrer
+    cible: { css: '[data-testid="create-public"]' }
+    duree: 3
+  - id: options
+    titre: { fr: Nommez et réglez le groupe, en: Name and set up the group }
+    suite: true
+    voix:
+      fr: Ajoutez si vous le souhaitez une image, une description, et rangez le groupe dans l'espace de votre choix.
+      en: If you like, add a picture, a description, and put the group in the space of your choice.
+    action: montrer
+    cible: { css: '[data-testid="create-parent-select"]' }
+    duree: 3
+  - id: creer
+    titre: { fr: Créez le groupe, en: Create the group }
+    voix:
+      fr: Cliquez enfin sur Créer. Le groupe s'ouvre, prêt pour le premier message. Ici, nous annulons.
+      en: Finally, click the Create button. The group opens, ready for the first message. Here, we cancel.
+    diction:
+      fr: Cliquez enfin sur Créé. Le groupe s'ouvre, prêt pour le premier message. Ici, nous annulons.
+      en: Finally, click the Create button. The group opens, ready for the first message. Here, we cancel.
+    action: montrer
+    cible: { css: '[data-testid="create-submit"]' }
+    duree: 4
+  - id: annuler
+    titre: { fr: Créez le groupe, en: Create the group }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="create-cancel-button"]' }
+    duree: 1.5
+  # Annuler revient à l'étape précédente (Ajouter des personnes), puis aux types de conversation ; Retour referme le
+  # panneau (répétition du 2026-11-30).
+  - id: annuler-personnes
+    titre: { fr: Créez le groupe, en: Create the group }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="create-cancel-button"]' }
+    si: { css: '[data-testid="create-cancel-button"]' }
+    duree: 1
+  - id: fermer-panneau
+    titre: { fr: Créez le groupe, en: Create the group }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="create-back"]' }
+    si: { css: '[data-testid="create-back"]' }
+    duree: 1.5
+  # Inviter des membres dans le salon de démo.
+  - id: infos
+    titre: { fr: Affichez les infos du groupe, en: Show the group info }
+    voix:
+      fr: Pour inviter des membres dans un groupe existant, ouvrez-le, puis cliquez sur son nom en haut de la conversation. Le panneau Infos du groupe s'ouvre.
+      en: To invite members to an existing group, open it, then click its name at the top of the conversation. The Group info panel opens.
+    action: cliquer
+    cible: { texte: { fr: Projet Horizon (démo), en: Horizon project (demo) }, dans: { css: 'main#conversation [data-testid="pane-header"]' }, index: 0 }
+    delai: 15
+    duree: 4
+  - id: ajouter
+    titre: { fr: Ajoutez des membres, en: Add members }
+    voix:
+      fr: Dans la liste des membres, cliquez sur Ajouter des membres.
+      en: In the list of members, click Add members.
+    action: cliquer
+    cible: { css: '[data-testid="invite-member"]' }
+    delai: 15
+    duree: 3
+  - id: rechercher
+    titre: { fr: Ajoutez des membres, en: Add members }
+    suite: true
+    voix:
+      fr: Dans Rechercher des contacts, tapez le nom de la personne, sélectionnez-la, puis cliquez sur Ajouter. Elle reçoit une invitation à rejoindre le groupe.
+      en: In Search contacts, type the person's name, select them, then click Add. They receive an invitation to join the group.
+    action: montrer
+    cible: { css: '[data-testid="add-member-search"]' }
+    delai: 15
+    duree: 5
+  - id: fermer
+    titre: { fr: Ajoutez des membres, en: Add members }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="dialog-close"]', dans: { css: '[data-testid="add-members-dialog"]' } }
+    duree: 2
+# Toujours jouée : referme la fenêtre d'invitation, le formulaire (Annuler) ou le panneau Créer (Retour), sans rien créer.
+remise_en_etat:
+  - action: touche
+    touche: Escape
+    si: { role: dialog }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { css: '[data-testid="create-cancel-button"]' }
+    si: { css: '[data-testid="create-cancel-button"]' }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { css: '[data-testid="create-back"]' }
+    si: { css: '[data-testid="create-back"]' }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { css: '[data-testid="create-room-view"]' }
+    absent: true
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
