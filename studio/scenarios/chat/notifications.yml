@@ -39,6 +39,10 @@ preparation:
     cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
     delai: 40
   - { action: attendre, secondes: 2 }
+  # Panneau des infos resté ouvert d'une prise précédente : refermé avant le film.
+  - action: cliquer
+    cible: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+    si: { role: button, name: { fr: Masquer les infos, en: Hide info } }
 etapes:
   # Mettre une conversation en sourdine.
   - id: survol
@@ -62,7 +66,7 @@ etapes:
     titre: { fr: Mettez la conversation en sourdine, en: Mute the conversation }
     suite: true
     voix:
-      fr: puis sur Mettre en sourdine.
+      fr: puis choisissez Mettre en sourdine.
       en: then Mute.
     action: cliquer
     cible: { role: menuitem, name: { fr: Mettre en sourdine, en: Mute } }
@@ -244,6 +248,10 @@ changements:
         delai: 10
       - { action: touche, touche: Escape }
       - { action: attendre, secondes: 1 }
+      # Panneau des infos resté ouvert : le menu Infos du groupe le refermerait au lieu de l'ouvrir.
+      - action: cliquer
+        cible: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+        si: { role: button, name: { fr: Masquer les infos, en: Hide info } }
       - action: cliquer
         cible: { role: button, name: { fr: Plus d'options, en: More options } }
       - action: cliquer
