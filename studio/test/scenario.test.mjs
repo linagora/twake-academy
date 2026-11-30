@@ -55,7 +55,7 @@ test('texte anglais manquant', () => {
 });
 
 test('action inconnue', () => {
-	assert.ok(erreurs(valide.replace('action: saisir', 'action: glisser')).some((e) => e.includes('etapes[1].action')));
+	assert.ok(erreurs(valide.replace('action: saisir', 'action: pivoter')).some((e) => e.includes('etapes[1].action')));
 });
 
 test('identifiants d’étape en double', () => {
@@ -133,6 +133,18 @@ test('deposer demande une cible et un fichier depuis studio/', () => {
 	assert.equal(localiser(parseScenario(base), 'en').remise_en_etat[0].fichier, 'out/file-en.pdf');
 	assert.ok(erreurs(base.replace(', fichier: { fr: out/fichier-fr.pdf, en: out/file-en.pdf }', '')).some((e) => e.includes('fichier')));
 	assert.ok(erreurs(base.replace('out/fichier-fr.pdf', '/tmp/x.pdf')).some((e) => e.includes('fichier.fr')));
+});
+
+test('glisser demande une cible et une arrivée (vers), hauteur facultative', () => {
+	const base = valide.replace("  - { action: cliquer, cible: { texte: Désactiver } }", "  - { action: glisser, cible: { css: .rdv }, vers: { css: { fr: '.jour-2', en: '.day-2' } }, hauteur: { css: '.h14' } }");
+	assert.deepEqual(erreurs(base), []);
+	assert.equal(localiser(parseScenario(base), 'en').remise_en_etat[0].vers.css, '.day-2');
+	assert.deepEqual(erreurs(base.replace(", hauteur: { css: '.h14' }", '')), []);
+	assert.ok(erreurs(base.replace(", vers: { css: { fr: '.jour-2', en: '.day-2' } }", '')).some((e) => e.includes('.vers')));
+	assert.ok(erreurs(base.replace("hauteur: { css: '.h14' }", 'hauteur: 14')).some((e) => e.includes('.hauteur')));
+	// vers et hauteur n'ont de sens qu'avec glisser ; un contrôle ne glisse rien.
+	assert.ok(erreurs(valide.replace("cible: { texte: Désactiver } }", "cible: { texte: Désactiver }, vers: { css: .x } }")).some((e) => e.includes('seulement avec glisser')));
+	assert.ok(erreurs(valide.replace('remise_en_etat:', "changements:\n  - { nom: x, controle: [{ action: glisser, cible: { css: .a }, vers: { css: .b } }] }\nremise_en_etat:")).some((e) => e.includes('un contrôle ne modifie rien')));
 });
 
 test('montrer demande une cible', () => {
@@ -239,6 +251,11 @@ test('verifier absent : booléen', () => {
 test('garde_envoi : booléen', () => {
 	assert.deepEqual(erreurs(valide.replace('etapes:\n', 'garde_envoi: true\netapes:\n')), []);
 	assert.ok(erreurs(valide.replace('etapes:\n', 'garde_envoi: oui\netapes:\n')).some((e) => e.includes('garde_envoi')));
+});
+
+test('garde_chat : booléen', () => {
+	assert.deepEqual(erreurs(valide.replace('etapes:\n', 'garde_chat: true\netapes:\n')), []);
+	assert.ok(erreurs(valide.replace('etapes:\n', 'garde_chat: oui\netapes:\n')).some((e) => e.includes('garde_chat')));
 });
 
 test('texte localisé : une virgule non protégée (clé en trop) est signalée', () => {

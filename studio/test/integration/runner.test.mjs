@@ -244,6 +244,39 @@ test('deposer envoie le fichier par la fenêtre de choix, sans l’afficher', as
 	}
 });
 
+test('glisser : pris au centre de la cible, mouvements successifs, lâché à la colonne de vers et à la hauteur de hauteur', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	await page.evaluate(() => {
+		const grille = document.createElement('div');
+		grille.style.cssText = 'position:fixed;left:300px;top:150px;width:600px;height:600px;background:#eef';
+		grille.innerHTML = '<div class="jour" style="position:absolute;left:0;top:0;width:200px;height:600px"><div class="rdv" style="position:absolute;left:20px;top:100px;width:160px;height:60px;background:#88f">Point projet</div></div>'
+			+ '<div class="jour" style="position:absolute;left:200px;top:0;width:200px;height:600px"></div>'
+			+ '<div class="ligne-14" style="position:absolute;left:0;top:400px;width:600px;height:40px"></div>';
+		document.body.append(grille);
+		const rdv = grille.querySelector('.rdv');
+		const journal = { mouvements: 0 };
+		rdv.addEventListener('pointerdown', (e) => Object.assign(journal, { de: [e.clientX, e.clientY], tenu: true }));
+		addEventListener('pointermove', () => journal.tenu && journal.mouvements++);
+		addEventListener('pointerup', (e) => Object.assign(journal, { a: [e.clientX, e.clientY], tenu: false }));
+		window.__glisse = journal;
+	});
+	s.etapes = [{ id: 'deplacer', titre: 'Déplacer', duree: 1, action: 'glisser', cible: { css: '.rdv' }, vers: { css: '.jour:has(.rdv) + .jour' }, hauteur: { css: '.ligne-14' } }];
+	s.remise_en_etat = [];
+	try {
+		const reperes = await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		const journal = await page.evaluate(() => window.__glisse);
+		assert.deepEqual(journal.de, [400, 280]); // centre du rendez-vous
+		assert.deepEqual(journal.a, [600, 570]); // centre de la colonne suivante × centre de la ligne de 14 h
+		assert.ok(journal.mouvements >= 10, `mouvements : ${journal.mouvements}`);
+		// Zoom du film : du rendez-vous pris à l'endroit où il est lâché.
+		const { x, y, width, height } = reperes.etapes[0].cible;
+		assert.ok(x <= 320 && y <= 250 && x + width >= 680 && y + height >= 600, JSON.stringify(reperes.etapes[0].cible));
+	} finally {
+		await context.close();
+	}
+});
+
 test('une cible coupée par le bas d’un panneau qui défile y est amenée avant le clic', async () => {
 	const { context, page } = await ouvrir();
 	const s = await scenario();
@@ -550,6 +583,41 @@ test('capture.englobe : le cadre contient tous les éléments désignés (rien d
 		void message;
 	} finally {
 		await context.close();
+	}
+});
+
+test('garde_chat : un message envoyé, modifié ou supprimé est bloqué avant le serveur Matrix ; la sourdine passe', async () => {
+	const { createServer } = await import('node:http');
+	const recues = [];
+	const salon = '/_matrix/client/v3/rooms/!salon%3Aexemple.test';
+	const appel = (chemin) => `fetch('${chemin}', { method: 'PUT', headers: { Authorization: 'Bearer t' }, body: '{}' })`;
+	const html = `<!doctype html><meta charset="utf-8"><button onclick="${appel('/_matrix/client/v3/pushrules/global/room/!salon%3Aexemple.test')}">Sourdine</button><button onclick="${appel(`${salon}/send/m.room.message/t1`)}">Envoyer</button><button onclick="${appel(`${salon}/redact/%24ev/t2`)}">Supprimer</button>`;
+	const server = createServer((req, res) => {
+		if (req.method === 'GET') return res.end(html);
+		recues.push(req.url.split('/').slice(4, 6).join('/'));
+		req.resume();
+		req.on('end', () => res.end('{}'));
+	});
+	await new Promise((r) => server.listen(0, '127.0.0.1', r));
+	const { context, page } = await openBrowser({ url: `http://127.0.0.1:${server.address().port}/`, mode: 'tournage', display: ':96', profileDir: await mkdtemp(join(tmpdir(), 'kb-profile-')), initScript: OVERLAY_SCRIPT });
+	const s = await scenario();
+	s.garde_chat = true;
+	s.masques = [];
+	s.remise_en_etat = [];
+	const clic = (name) => ({ id: name.toLowerCase(), titre: name, action: 'cliquer', cible: { role: 'button', name }, duree: 0.2 });
+	const pause = { id: 'pause', titre: 'Pause', action: 'attendre', secondes: 0.5, duree: 0.2 };
+	try {
+		s.etapes = [clic('Sourdine'), pause];
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.deepEqual(recues, ['pushrules/global']);
+		for (const bouton of ['Envoyer', 'Supprimer']) {
+			s.etapes = [clic(bouton), pause];
+			await assert.rejects(runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence }), /Twake Chat/);
+		}
+		assert.deepEqual(recues, ['pushrules/global'], 'ni message ni suppression ne doivent atteindre le serveur');
+	} finally {
+		await context.close();
+		server.close();
 	}
 });
 

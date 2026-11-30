@@ -76,6 +76,31 @@ export async function garderReponseAutomatique(page, { joursMin = 30 } = {}) {
 	};
 }
 
+/**
+ * Garde-fou de Twake Chat : bloque, avant le serveur Matrix, tout message envoyé, modifié (un message de remplacement
+ * passe aussi par /send/) ou supprimé (/redact/). Les autres écritures (accusés de lecture, saisie en cours, règles de
+ * notification) passent.
+ */
+export async function garderMessagesChat(page) {
+	let violation;
+	const filtre = (url) => /\/_matrix\/client\/[^/]+\/rooms\/[^/]+\/(send|redact)\//.test(url.pathname);
+	const intercepter = async (route) => {
+		const requete = route.request();
+		if (['PUT', 'POST'].includes(requete.method())) {
+			violation = new Error(`Garde : message de Twake Chat envoyé, modifié ou supprimé (${new URL(requete.url()).pathname.match(/\/(send|redact)\//)[1]}) — bloqué avant le serveur.`);
+			return route.abort('blockedbyclient');
+		}
+		return route.fallback();
+	};
+	await page.route(filtre, intercepter);
+	return {
+		verifier() {
+			if (violation) throw violation;
+		},
+		retirer: () => page.unroute(filtre, intercepter).catch(() => {}),
+	};
+}
+
 /** Garde-fou du compte réel : bloque, avant le serveur, tout envoi de mail (EmailSubmission/set). */
 export async function garderEnvoi(page) {
 	let violation;

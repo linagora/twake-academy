@@ -13,7 +13,9 @@ export { LANGUES };
 // liste (elle s'afficherait hors de la page).
 // deposer : clic sur un bouton ou une zone d'envoi de fichier ; la fenêtre de choix du système reçoit `fichier` (chemin
 // depuis studio/, un par langue possible) sans s'afficher.
-const ACTIONS = ['cliquer', 'montrer', 'survoler', 'saisir', 'vider', 'cocher', 'choisir', 'deposer', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
+// glisser : la cible est prise en son centre et lâchée au centre de `vers` (un créneau, une colonne) ; `hauteur`, une
+// autre cible, donne la hauteur du point d'arrivée (colonne d'un jour × ligne d'une heure, dans la grille d'un agenda).
+const ACTIONS = ['cliquer', 'montrer', 'survoler', 'saisir', 'vider', 'cocher', 'choisir', 'deposer', 'glisser', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
 // Gestes d'un contrôle de l'état du compte (changements[].controle) : il ne fait que regarder, il ne modifie rien.
 const ACTIONS_CONTROLE = ['cliquer', 'montrer', 'survoler', 'touche', 'attendre', 'verifier', 'jmap', 'aller'];
 const JMAP_LECTURE = /\/(get|query|changes|queryChanges)$/;
@@ -104,6 +106,11 @@ function etape(e, chemin, erreurs, filmee, anime) {
 	if (e.action === 'cocher' && typeof e.coche !== 'boolean') erreurs.push(`${chemin}.coche : true ou false attendu`);
 	if (e.action === 'choisir') texte(e.option, `${chemin}.option`, erreurs);
 	if (e.action === 'deposer') parLangue(e.fichier, `${chemin}.fichier`, (v, c) => (typeof v === 'string' && v.trim() && !v.startsWith('/')) || erreurs.push(`${c} : chemin de fichier depuis studio/ attendu`));
+	if (e.action === 'glisser') {
+		if (e.vers === undefined) erreurs.push(`${chemin}.vers : cible d'arrivée attendue`);
+		else validerCible(e.vers, `${chemin}.vers`, erreurs);
+		if (e.hauteur !== undefined) validerCible(e.hauteur, `${chemin}.hauteur`, erreurs);
+	} else if (e.vers !== undefined || e.hauteur !== undefined) erreurs.push(`${chemin} : vers et hauteur seulement avec glisser`);
 }
 
 function liste(value, chemin, erreurs, filmee, obligatoire, anime) {
@@ -251,6 +258,8 @@ export function parseScenario(source) {
 	if (s.garde_reponse_automatique !== undefined && typeof s.garde_reponse_automatique !== 'boolean') erreurs.push('garde_reponse_automatique : true ou false attendu');
 	// garde_envoi : tout envoi de mail (EmailSubmission/set) est bloqué avant le serveur.
 	if (s.garde_envoi !== undefined && typeof s.garde_envoi !== 'boolean') erreurs.push('garde_envoi : true ou false attendu');
+	// garde_chat : tout message de Twake Chat envoyé, modifié ou supprimé (Matrix /send/, /redact/) est bloqué avant le serveur.
+	if (s.garde_chat !== undefined && typeof s.garde_chat !== 'boolean') erreurs.push('garde_chat : true ou false attendu');
 	if (s.langue_compte !== undefined) {
 		if (!/^https:\/\//.test(s.langue_compte?.url ?? '')) erreurs.push('langue_compte.url : adresse https attendue');
 		if (!LANGUES.every((l) => typeof s.langue_compte?.libelles?.[l] === 'string')) erreurs.push(`langue_compte.libelles : libellé attendu pour ${LANGUES.join(' et ')}`);

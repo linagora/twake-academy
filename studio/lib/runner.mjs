@@ -8,7 +8,7 @@ import { ensureSession, naviguer } from './browser.mjs';
 import { choisir, decrire, localiserCible } from './cible.mjs';
 import { SCREEN, STUDIO_DIR } from './config.mjs';
 import { captureClip, centre, cursorPath, moveDuration, rectToBox } from './geometry.mjs';
-import { appelerJmap, garderEnvoi, garderReponseAutomatique, suivreJmap } from './jmap.mjs';
+import { appelerJmap, garderEnvoi, garderMessagesChat, garderReponseAutomatique, suivreJmap } from './jmap.mjs';
 import { localiser } from './scenario.mjs';
 
 /**
@@ -199,6 +199,35 @@ async function executer(page, e, { timeout, fluide, position, jmap, url }) {
 			await (await fenetre).setFiles(join(STUDIO_DIR, e.fichier));
 			break;
 		}
+		case 'glisser': {
+			// Arrivée cherchée après le départ (la recherche fait défiler une cible hors de l'écran), puis les trois
+			// mesurées de nouveau, une fois tout défilement fini : le point de départ et celui d'arrivée sont cohérents.
+			const arrivee = await trouver(page, e.vers, timeout);
+			const niveau = e.hauteur ? await trouver(page, e.hauteur, timeout) : null;
+			const mesurer = async (t) => (t.locator ? await t.locator.boundingBox() : t.box);
+			const [depart, vers, haut] = [await mesurer(trouve), await mesurer(arrivee), niveau && (await mesurer(niveau))];
+			if (!depart || !vers || (niveau && !haut)) throw new Error(`glisser : départ ou arrivée sans position (${decrire(e.cible)} → ${decrire(e.vers)})`);
+			const de = centre(depart);
+			const a = { x: centre(vers).x, y: haut ? centre(haut).y : centre(vers).y };
+			for (const p of [de, a]) if (p.x < 0 || p.y < 0 || p.x > SCREEN.width || p.y > SCREEN.height) throw new Error(`glisser : point hors de l'écran (${Math.round(p.x)}, ${Math.round(p.y)})`);
+			pos = await deplacer(page, pos, de, fluide);
+			await page.mouse.down();
+			await sleep(fluide ? 300 : 150);
+			// Pas à pas, même en répétition : la grille d'un agenda ne suit un glisser qu'à travers des mouvements successifs.
+			const n = Math.max(12, Math.round(moveDuration(de, a) / 40));
+			for (const p of cursorPath(de, a, n)) {
+				await page.mouse.move(p.x, p.y);
+				await placer(page, p);
+				await sleep(fluide ? moveDuration(de, a) / n : 30);
+			}
+			await sleep(fluide ? 400 : 200);
+			await page.mouse.up();
+			pos = a;
+			// Zoom du film : le trajet entier, de l'élément pris à l'endroit où il est lâché.
+			const x = Math.min(depart.x, a.x - depart.width / 2);
+			const y = Math.min(depart.y, a.y - depart.height / 2);
+			return { box: { x, y, width: Math.max(depart.x + depart.width, a.x + depart.width / 2) - x, height: Math.max(depart.y + depart.height, a.y + depart.height / 2) - y }, position: pos };
+		}
 		case 'vider':
 			pos = await deplacer(page, pos, centre(trouve.box), fluide);
 			await page.mouse.click(pos.x, pos.y);
@@ -269,7 +298,7 @@ export async function runScenario({ page, scenario, locale, mode, recorder, dure
 	const fluide = mode === 'film';
 	const reperes = { scenario: s.id, locale, ecran: SCREEN, etapes: [] };
 	const ctx = { timeout, jmap, url: s.url };
-	const gardes = [s.garde_reponse_automatique && (await garderReponseAutomatique(page)), s.garde_envoi && (await garderEnvoi(page))].filter(Boolean);
+	const gardes = [s.garde_reponse_automatique && (await garderReponseAutomatique(page)), s.garde_envoi && (await garderEnvoi(page)), s.garde_chat && (await garderMessagesChat(page))].filter(Boolean);
 	const garde = gardes.length ? { verifier: () => gardes.forEach((g) => g.verifier()), retirer: () => Promise.all(gardes.map((g) => g.retirer())) } : undefined;
 	let position = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
 	let premiere;
