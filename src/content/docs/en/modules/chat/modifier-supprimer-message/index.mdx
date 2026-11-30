@@ -1,0 +1,47 @@
+---
+title: Edit or delete a message
+description: Correct a message you already sent in a conversation, or remove it.
+audience: public
+sidebar:
+  order: 3
+videos:
+  - youtube: A_COMPLETER
+    titre: { fr: "Modifier ou supprimer un message", en: "Edit or delete a message" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: hover over the message › **Message actions** (**•••**) › **Edit** or **Delete** · about 1 minute.
+
+## Edit a message
+
+<Steps>
+
+1. Hover over your message, then open **Message actions** (**•••**) and choose **Edit**.
+
+   ![The Message actions menu in a demo room, with Edit and Delete highlighted](./01-menu.png "A message’s actions")
+
+2. The message comes back to the message box, under **Editing your message**, which recalls the original text. Correct it, then click **Send** (the arrow). To give up, click the **Cancel** cross.
+
+   ![The message box in Editing your message mode: the original text as a reminder, the corrected text below; the reminder and the Send button are highlighted](./02-modifier.png "Correct the message")
+
+</Steps>
+
+## Delete a message
+
+<Steps>
+
+1. In the same **Message actions** menu, choose **Delete**.
+
+2. Twake Chat asks for confirmation: “It will be removed for everyone in the conversation.” Click **Delete**.
+
+   ![The Delete this message? window, with the Delete button highlighted](./03-supprimer.png "Confirm the deletion")
+
+</Steps>
+
+:::tip[Good to know]
+The same menu also offers **Copy message**, **Forward** and **Start a thread**: see [React, reply and start a thread](/en/modules/chat/reagir-repondre-thread/). To keep a message in sight rather than repeat it, choose **Pin**: see [Pin a message](/en/modules/chat/epingler-rechercher/).
+:::
