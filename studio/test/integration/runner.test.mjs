@@ -586,6 +586,31 @@ test('capture.englobe : le cadre contient tous les éléments désignés (rien d
 	}
 });
 
+test('cliquer attend que la cible soit immobile : un menu qui glisse en s’ouvrant reçoit le clic à sa place finale', async () => {
+	const { context, page } = await ouvrir();
+	const s = await scenario();
+	await page.evaluate(() => {
+		const piege = document.createElement('button');
+		piege.textContent = 'Piège';
+		piege.style.cssText = 'position:fixed;left:400px;top:300px;width:200px;height:16px;padding:0;border:0';
+		piege.onclick = () => (document.body.dataset.clic = 'piège');
+		const cible = document.createElement('button');
+		cible.textContent = 'Cible';
+		cible.style.cssText = 'position:fixed;left:400px;top:300px;width:200px;height:16px;padding:0;border:0;z-index:2;transition:transform 400ms linear';
+		cible.onclick = () => (document.body.dataset.clic = 'cible');
+		document.body.append(piege, cible);
+		requestAnimationFrame(() => requestAnimationFrame(() => (cible.style.transform = 'translateY(600px)')));
+	});
+	s.etapes = [{ id: 'menu', titre: 'Menu', duree: 0.2, action: 'cliquer', cible: { role: 'button', name: 'Cible' } }];
+	s.remise_en_etat = [];
+	try {
+		await runScenario({ page, scenario: s, locale: 'fr', mode: 'repetition', timeout: 2000, log: silence });
+		assert.equal(await page.evaluate(() => document.body.dataset.clic), 'cible');
+	} finally {
+		await context.close();
+	}
+});
+
 test('garde_chat : un message envoyé, modifié ou supprimé est bloqué avant le serveur Matrix ; la sourdine passe', async () => {
 	const { createServer } = await import('node:http');
 	const recues = [];

@@ -67,7 +67,24 @@ async function trouver(page, cible, timeout) {
 			return;
 		}
 	}).catch(() => {});
-	return { locator: element, box: await element.boundingBox() };
+	return { locator: element, box: await boiteStable(element) };
+}
+
+/**
+ * Position de l'élément une fois immobile : un menu ou une fenêtre qui s'ouvre en glissant ou en grandissant, mesuré
+ * pendant son animation, recevait le clic à une place où se trouvait un autre élément (« Signaler le salon » au lieu de
+ * « Infos du groupe » dans Twake Chat, contrôle du 2026-11-30). Deux mesures égales à 80 ms d'écart, 1,5 s au plus.
+ */
+export async function boiteStable(element, { pas = 80, max = 1500 } = {}) {
+	let box = await element.boundingBox();
+	for (const fin = Date.now() + max; box && Date.now() < fin; ) {
+		await sleep(pas);
+		const suivante = await element.boundingBox();
+		if (!suivante) return box;
+		if (['x', 'y', 'width', 'height'].every((k) => Math.abs(suivante[k] - box[k]) < 1)) return suivante;
+		box = suivante;
+	}
+	return box;
 }
 
 /** La cible est-elle affichée maintenant (sans attendre) ? */
