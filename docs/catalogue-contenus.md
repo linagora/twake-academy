@@ -74,12 +74,12 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Partager un dossier et y laisser déposer des documents · Partager un fichier par lien sécurisé · Retrouver un fichier supprimé · Retrouver une version précédente. Vidéos à tourner (sauf la corbeille, sans vidéo). Vidéo de la corbeille publiée le 2026-12-01 (restauration filmée, corbeille jamais vidée).
 - 📄 Synchroniser ses fichiers sur l'ordinateur (Twake Desktop) : page écrite, en brouillon jusqu'aux captures de la séance sur le Mac (écran de connexion, choix du dossier, panneau en anglais).
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Retrouver un fichier (recherche, Récents, favoris, Partages) ; vidéos publiées le 2026-11-30.
-- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Télécharger des fichiers ou un dossier. Vidéo à tourner. Pas de drive partagé ni d'aperçu dans le Drive (un double clic ouvre le fichier dans OnlyOffice).
+- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Télécharger des fichiers ou un dossier. Vidéo FR et EN publiée le 2026-12-01. Pas de drive partagé ni d'aperçu dans le Drive (un double clic ouvre le fichier dans OnlyOffice).
 
 ### OnlyOffice
 - 🎬 **Premiers pas : créer et modifier un document dans le Drive** ⓡ
 - ✅ Pages publiées le 2026-11-28 : Coéditer un document à plusieurs · Résumer un document avec Scribe · Travailler sur l'ordinateur avec OnlyOffice Desktop (captures Mac existantes ; la version anglaise attend la séance sur le Mac). Vidéos à tourner.
-- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Exporter un document en PDF. Vidéo à tourner.
+- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Exporter un document en PDF. Vidéo FR et EN publiée le 2026-12-01.
 
 ### Chat
 - 🎬 **Premiers pas : découvrir Twake Chat** ⓡ
@@ -93,12 +93,12 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - ✅ Pages publiées le 2026-11-28, captures FR et EN : Obtenir le compte rendu IA d'une réunion (une transcription réelle, Michel seul, micro factice : document LinTO Studio puis dossier `_Reunions` du Drive) · Planifier une réunion · Flouter ou remplacer son arrière-plan. Vidéos à tourner.
 - Les webinars avec sous-groupes ne sont pas dans Visio mais dans BigBlueButton (Michel, 2026-11-28) : voir ce module.
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Partager son écran · Discuter et réagir pendant une réunion ; vidéos publiées le 2026-11-30.
-- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Inviter des participants à une réunion (liens de salle floutés). Vidéo à tourner.
+- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Inviter des participants à une réunion (liens de salle floutés). Vidéo FR et EN publiée le 2026-12-01.
 
 ### Assistant IA
 - 🎬 **Premiers pas : résumer et rédiger avec l'assistant IA** (prévue) ⓡ
 - ✅ Dans Mail : rédiger un e-mail · ✅ Pages publiées le 2026-11-28 : Résumer et rédiger avec l'IA · Créer son propre assistant. Vidéos à tourner.
-- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Interroger les fichiers de son Drive (l'assistant n'a pas de bouton pour joindre un document ; il répond à partir du Drive). Vidéo à tourner.
+- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Interroger les fichiers de son Drive (l'assistant n'a pas de bouton pour joindre un document ; il répond à partir du Drive). Vidéo FR et EN publiée le 2026-12-01.
 
 ### BigBlueButton
 - Module ajouté le 2026-11-28 (Michel : les webinars avec sous-groupes de la diapo 26 de la V7 se font avec BigBlueButton, intégré à Twake.ai ; « BBB » dans le lanceur, bbb.linagora.com). ✅ Page module et page « Animer un webinar avec sous-groupes ». 🎬 Premiers pas et webinar à tourner. Pas d'application mobile.
@@ -112,12 +112,12 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 ### Docs
 - 🎬 **Premiers pas : créer une note Docs dans le Drive** ⓡ
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur le compte de démo : Créer une note Docs depuis le Drive · Exporter une note en .docx ou en .pdf (vidéos déplacées depuis la page module, à tourner).
-- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Mettre en forme une note avec les blocs. Vidéo à tourner.
+- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Mettre en forme une note avec les blocs. Vidéo FR et EN publiée le 2026-12-01.
 
 ### Grist
 - 🎬 **Premiers pas : créer un tableur Grist dans le Drive** ⓡ
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur le compte de démo : Ajouter des pages et des vues · Configurer une colonne à choix (vidéos déplacées depuis la page module, à tourner).
-- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Trier et filtrer un tableau (affichage seulement, rien n'est enregistré). Vidéo à tourner.
+- ✅ Page publiée le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Trier et filtrer un tableau (affichage seulement, rien n'est enregistré). Vidéo FR et EN publiée le 2026-12-01.
 
 ### Signature, Softphonie
 - « Bientôt disponible » : pas de vidéo avant leur disponibilité.
