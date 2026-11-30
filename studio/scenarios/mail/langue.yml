@@ -118,6 +118,15 @@ etapes:
     cible: { role: button, name: { fr: Compose, en: Rédiger } }
     delai: 40
     duree: 6
+  # Twake Mail finit de se charger avant le retour aux Paramètres : quittée aussitôt, la page Profil restait blanche
+  # ensuite dans cet onglet (répétition du 2026-11-30).
+  - id: mail-charge
+    titre: { fr: Revenez dans Twake Mail, en: Go back to Twake Mail }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 5
+    duree: 5
   # Retour à la langue de la prise (le film finit dans sa langue : garde-fou de langue).
   - id: revenir
     titre: { fr: Revenez à votre langue, en: Switch back }
@@ -170,6 +179,9 @@ remise_en_etat:
 changements:
   - nom: { fr: la langue du compte (« Français » au départ de la prise), en: the account language (“English” when the take starts) }
     defaire:
+      # Paramètres rechargés par leur adresse sans ancre, puis la page Profil.
+      - { action: aller, url: 'https://mmaudet-settings.twake.linagora.com/' }
+      - { action: attendre, secondes: 3 }
       - { action: aller, url: 'https://mmaudet-settings.twake.linagora.com/#/profile' }
       - action: attendre
         cible: { texte: { fr: Français, en: English }, index: 0 }
