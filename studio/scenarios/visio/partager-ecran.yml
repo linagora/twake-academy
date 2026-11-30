@@ -1,0 +1,92 @@
+# Visio › Partager son écran : réunion instantanée (éphémère, le compte seul) avec la webcam et le micro factices
+# (donnees/visio-camera.md, donnees/visio-compte-rendu-demo.md). Le partage montre l'écran factice de Chromium
+# (--use-fake-device-for-media-stream, --use-fake-ui-for-media-stream) : le navigateur ne demande rien et partage un écran
+# entier de démonstration, sans aucune donnée. Rien n'est gardé : le partage s'arrête, la réunion est quittée.
+# Changement du compte (il ne prévient personne) : la salle que crée chaque réunion instantanée. L'interface ne la
+# supprime pas : les salles sont relevées avant et après chaque prise (API de Visio, toutes les pages), et celles de la
+# prise sont supprimées par l'API (DELETE /api/v1.0/rooms/<id>/, compte de démo), puis la liste est relue.
+# Libellés relevés le 2026-11-29 sur le compte de démo. Visio suit sa propre langue (réunion › Plus d'options ›
+# Paramètres › Général › Langue de l'application) : la passer en anglais avant la prise anglaise, puis la remettre en
+# français.
+id: visio/partager-ecran
+url: https://mmaudet-visio.twake.linagora.com/
+titre: { fr: Partager son écran, en: Share your screen }
+page: { fr: /fr/modules/visio/partager-ecran/, en: /en/modules/visio/partager-ecran/ }
+apercu: partage
+# La coquille Twake (barre du haut) suit la langue du compte : la prise anglaise la bascule puis la remet.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+camera_factice: out/camera/webcam-visio.mjpeg
+micro_factice: out/audio/reunion-horizon-fr.wav
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - action: cliquer
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+  - action: cliquer
+    cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }
+    delai: 30
+  - { action: attendre, secondes: 3 }
+etapes:
+  - id: partager
+    titre: { fr: Cliquez sur Partager l’écran, en: Click Share screen }
+    voix:
+      fr: Pendant la réunion, cliquez sur Partager l'écran, dans la barre de commandes en bas de l'écran.
+      en: During the meeting, click Share screen, in the control bar at the bottom of the screen.
+    action: cliquer
+    cible: { role: button, name: { fr: Partager l'écran, en: Share screen } }
+    duree: 4
+  - id: choix
+    titre: { fr: Choisissez quoi montrer, en: Choose what to show }
+    voix:
+      fr: Votre navigateur vous demande alors quoi montrer, un onglet, une fenêtre ou tout l'écran. Choisissez, puis confirmez.
+      en: Your browser then asks what to show, a tab, a window or the entire screen. Choose, then confirm.
+    zoom: false
+    action: attendre
+    secondes: 1
+    duree: 5
+  - id: partage
+    titre: { fr: Votre écran est partagé, en: Your screen is shared }
+    voix:
+      fr: Le partage s'affiche en grand pour tous les participants. Votre image passe dans une vignette.
+      en: The shared screen is shown large to all participants. Your own picture moves to a thumbnail.
+    zoom: false
+    action: attendre
+    cible: { role: button, name: { fr: Arrêter le partage, en: Stop screen share } }
+    delai: 20
+    duree: 5
+  - id: avertissement
+    titre: { fr: Votre écran est partagé, en: Your screen is shared }
+    suite: true
+    voix:
+      fr: Si vous partagez tout votre écran, Twake Visio vous conseille de partager plutôt un onglet ou une fenêtre, pour éviter l'affichage en boucle.
+      en: If you share your entire screen, Twake Visio advises you to share a tab or a window instead, to avoid the infinite loop display.
+    # Le texte de l'avertissement : un zoom sur le bouton Ignorer le coupait, le bandeau entier ne se zoomait pas.
+    action: montrer
+    cible: { role: alert, index: 0 }
+    duree: 5
+  - id: arreter
+    titre: { fr: Arrêtez le partage, en: Stop sharing }
+    voix:
+      fr: Pour arrêter, cliquez sur Arrêter le partage, à la place de Partager l'écran.
+      en: To stop, click Stop screen share, in place of Share screen.
+    action: cliquer
+    cible: { role: button, name: { fr: Arrêter le partage, en: Stop screen share } }
+    duree: 4
+remise_en_etat:
+  - action: cliquer
+    cible: { role: button, name: { fr: Arrêter le partage, en: Stop screen share } }
+    si: { role: button, name: { fr: Arrêter le partage, en: Stop screen share } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    si: { role: button, name: { fr: Quitter, en: Leave } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    absent: true

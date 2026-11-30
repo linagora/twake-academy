@@ -1,0 +1,233 @@
+# Mail › Joindre et ouvrir des pièces jointes : un nouveau message avec une pièce jointe de démo, puis la pièce jointe
+# PDF d'un message de démo reçu (donnees/mail-boite-demo.yml, dossier « Démo Academy » / « Academy demo »).
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-29 sur mail-ng, compte de démo, en
+# français puis en anglais (compte basculé), d'après le plan des captures de la page.
+# Aucun envoi : garde_envoi bloque tout EmailSubmission/set avant le serveur, aucun destinataire n'est saisi, et la fenêtre
+# de rédaction est abandonnée à l'écran par « Supprimer le brouillon ». La pièce jointe est un document fictif généré par
+# donnees/mail-piece-jointe.py (python3 studio/donnees/mail-piece-jointe.py studio/out/mail/fichiers, avant la prise).
+# La remise en état supprime tout brouillon de la prise resté sur le serveur (JMAP) et toute fenêtre restée ouverte
+# (elles reviennent sinon au lancement suivant). Le message ouvert est déjà lu dans les données de démo : rien à remettre.
+# Les autres dossiers, les boîtes d'équipe, les libellés et les suggestions de destinataires sont retirés de l'affichage.
+id: mail/pieces-jointes
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: "Joindre et ouvrir des pièces jointes", en: "Attach and open files" }
+page: { fr: /fr/modules/mail/pieces-jointes/, en: /en/modules/mail/pieces-jointes/ }
+apercu: joint
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"]))'
+  - '[data-testid="composer-to-suggestions"]'
+masques: []
+preparation:
+  # Mail-ng affiche parfois une page d'erreur au premier chargement (« Se reconnecter ») : un clic relance la connexion.
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Écran « Twake Mail a été mis à jour » (nouvelle version publiée) : Actualiser recharge l'application.
+  - action: cliquer
+    cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+    si: { role: button, name: { fr: Actualiser, en: Refresh } }
+  - action: cliquer
+    cible: { role: button, name: Reload }
+    si: { role: button, name: Reload }
+  - { action: attendre, secondes: 2 }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  # Aucune fenêtre de rédaction restée ouverte d'une prise précédente.
+  - action: verifier
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+    absent: true
+etapes:
+  # Joindre un fichier à un message.
+  - id: rediger
+    titre: { fr: Ouvrez un nouveau message, en: Open a new message }
+    voix:
+      fr: Pour écrire un message, cliquez sur Rédiger, dans Twake Mail. La fenêtre Nouveau message s'ouvre.
+      en: To write a message, click Compose, in Twake Mail. The New message window opens.
+    action: cliquer
+    cible: { role: button, name: { fr: Rédiger, en: Compose } }
+    duree: 3
+  - id: sujet
+    titre: { fr: Ouvrez un nouveau message, en: Open a new message }
+    suite: true
+    voix:
+      fr: Saisissez le sujet et votre message.
+      en: Type the subject and your message.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Sujet, en: Subject }, dans: { role: dialog } }
+    texte: { fr: "Programme de l'atelier de jeudi", en: Thursday workshop agenda }
+    duree: 2
+  - id: message
+    titre: { fr: Ouvrez un nouveau message, en: Open a new message }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Corps du message, en: Message body }, dans: { role: dialog } }
+    texte:
+      fr: "Bonjour Camille,\n\nVoici le programme de l'atelier de jeudi.\n\nBonne journée,"
+      en: "Hello Camille,\n\nHere is the agenda for Thursday's workshop.\n\nHave a nice day,"
+    duree: 2
+  - id: joindre
+    titre: { fr: Joignez un fichier, en: Attach a file }
+    voix:
+      fr: Cliquez sur le trombone, Joindre un fichier, dans la barre du bas, puis choisissez le fichier sur votre ordinateur.
+      en: Click the paperclip, Attach file, in the bottom bar, then choose the file on your computer.
+    # « Attach » se faisait entendre « attack ».
+    diction:
+      fr: Cliquez sur le trombone, Joindre un fichier, dans la barre du bas, puis choisissez le fichier sur votre ordinateur.
+      en: Click the paperclip, Attatch file, in the bottom bar, then choose the file on your computer.
+    action: deposer
+    cible: { css: '[data-testid="composer-attach-file-button"]' }
+    fichier: { fr: "out/mail/fichiers/fr/Programme de l’atelier.docx", en: "out/mail/fichiers/en/Workshop agenda.docx" }
+    duree: 4
+  - id: joint
+    titre: { fr: Le fichier est joint, en: The file is attached }
+    voix:
+      fr: Le fichier s'affiche au-dessus de la barre d'outils, avec sa taille. La coche verte indique qu'il est chargé. La croix, Retirer, l'enlève du message.
+      en: The file shows above the toolbar, with its size. The green tick shows it is uploaded. The cross, Remove, takes it off the message.
+    action: montrer
+    cible: { css: '[data-testid="composer-attachment-remove-button"]' }
+    delai: 30
+    duree: 5
+  - id: abandonner
+    titre: { fr: Le fichier est joint, en: The file is attached }
+    suite: true
+    voix:
+      fr: Ici, le message ne part pas, le brouillon est supprimé.
+      en: Here, the message is not sent, and the draft is deleted.
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, dans: { role: dialog } }
+    duree: 3
+  # Ouvrir une pièce jointe reçue.
+  - id: ouvrir
+    titre: { fr: Ouvrez le message, en: Open the message }
+    voix:
+      fr: Pour ouvrir une pièce jointe reçue, ouvrez le message.
+      en: To open an attachment you received, open the message.
+    action: cliquer
+    cible: { texte: { fr: "Compte rendu de l'atelier utilisateurs", en: Notes from the user workshop }, index: 0 }
+    delai: 15
+    duree: 3
+  - id: piece-jointe
+    titre: { fr: La pièce jointe du message, en: The message attachment }
+    voix:
+      fr: Ses pièces jointes s'affichent sous l'en-tête, avec leur taille. La flèche Télécharger enregistre le fichier sur votre ordinateur.
+      en: Its attachments are listed below the header, with their size. The Download arrow saves the file on your computer.
+    action: montrer
+    cible: { css: '[data-testid="attachment-item"]', index: 0 }
+    delai: 15
+    duree: 4
+  - id: apercu
+    titre: { fr: Affichez la pièce jointe, en: View the attachment }
+    voix:
+      fr: Cliquez sur le nom du fichier pour l'afficher. L'aperçu s'ouvre par-dessus le message.
+      en: Click the file name to view it. The preview opens over the message.
+    action: cliquer
+    cible: { css: '[data-testid="attachment-item-open"]', index: 0 }
+    duree: 4
+  - id: imprimer
+    titre: { fr: Affichez la pièce jointe, en: View the attachment }
+    suite: true
+    voix:
+      fr: En haut à droite, Imprimer et Télécharger.
+      en: At the top right, Print and Download.
+    action: montrer
+    cible: { css: '[data-testid="attachment-preview-print"]' }
+    delai: 15
+    duree: 3
+  - id: fermer
+    titre: { fr: Affichez la pièce jointe, en: View the attachment }
+    suite: true
+    voix:
+      fr: La flèche Fermer, en haut à gauche, le referme.
+      en: The Close arrow, at the top left, closes it.
+    diction:
+      fr: La flèche Fermé, en haut à gauche, le referme.
+      en: The Close arrow, at the top left, closes it.
+    action: cliquer
+    cible: { css: '[data-testid="attachment-preview-close"]' }
+    duree: 3
+# Toujours jouée : referme l'aperçu et toute fenêtre de rédaction restée ouverte, puis supprime le brouillon de la prise
+# resté sur le serveur.
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - action: cliquer
+    cible: { css: '[data-testid="attachment-preview-close"]' }
+    si: { css: '[data-testid="attachment-preview-close"]' }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+    si: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+    si: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft }, index: 0 }
+  - { action: attendre, secondes: 3 }
+  - action: jmap
+    using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+    appels:
+      - - Email/query
+        - accountId: $compte
+          filter:
+            operator: AND
+            conditions:
+              - { hasKeyword: $draft }
+              - { subject: { fr: "Programme de l'atelier de jeudi", en: Thursday workshop agenda } }
+      - [Email/set, { accountId: $compte, "#destroy": { resultOf: "0", name: Email/query, path: /ids } }]
+changements:
+  # Brouillon de la prise : aucun sur le serveur.
+  - nom: { fr: "le brouillon « Programme de l'atelier de jeudi »", en: "the “Thursday workshop agenda” draft" }
+    controle:
+      - action: jmap
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { hasKeyword: $draft }
+                  - { subject: { fr: "Programme de l'atelier de jeudi", en: Thursday workshop agenda } }
+        controle: { 0.ids.length: 0 }
+  # Fenêtres de rédaction : aucune à l'écran, page rechargée (elles reviennent du profil du navigateur sinon).
+  - nom: { fr: une fenêtre de rédaction ouverte, en: an open composer window }
+    controle:
+      - { action: aller }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+        si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+      # Écran « Twake Mail a été mis à jour » : il revient aussi après un rechargement (prise du 2026-11-29).
+      - action: cliquer
+        cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+        si: { role: button, name: { fr: Actualiser, en: Refresh } }
+      - action: cliquer
+        cible: { role: button, name: Reload }
+        si: { role: button, name: Reload }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+        si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+      - action: attendre
+        cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { role: button, name: { fr: Supprimer le brouillon, en: Delete draft } }
+        absent: true

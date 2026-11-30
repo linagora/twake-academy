@@ -1,0 +1,357 @@
+# Agenda › Répéter un rendez-vous et programmer un rappel.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-29 sur
+# https://calendar-ng.linagora.com/ (compte de démo, français puis anglais), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : le rendez-vous « Suivi du projet Horizon » / « Horizon project
+# follow-up », sans participant, rangé dans l'agenda de démo de la langue, répété chaque semaine pendant 4 occurrences
+# (jeudis 3, 10, 17 et 24 décembre 2026, à l'heure proposée par le formulaire, sur la demi-heure qui suit l'heure de la
+# prise : la saisie des heures donnait une heure fausse), avec un rappel 15 minutes avant. Il est créé par « Créer »
+# (un clic dans la grille, venu d'un script, n'ouvre pas le formulaire), puis la série entière est supprimée à l'écran
+# (dernière étape de la page) ; defaire la supprime encore si elle est restée, et le contrôle vérifie son absence sur la
+# semaine en cours et les quatre suivantes. La première occurrence est placée au moins deux jours après la prise : aucun
+# rappel ne part par e-mail avant la suppression. À reporter à une date future avant toute nouvelle prise.
+id: agenda/rendez-vous-recurrent
+url: https://calendar-ng.linagora.com/calendar
+titre: { fr: Répéter un rendez-vous et programmer un rappel, en: Repeat an event and set a reminder }
+page: { fr: /fr/modules/agenda/rendez-vous-recurrent/, en: /en/modules/agenda/rendez-vous-recurrent/ }
+apercu: apercu-detail
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  # Agendas partagés, autres agendas, agendas d'équipe : noms de collègues.
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
+  # Agenda de démo de l'autre langue, agenda « Studio - Villa » (compte de Michel).
+  - fr: 'li:has(label[aria-label="Academy demo"])'
+    en: 'li:has(label[aria-label="Démo Academy"])'
+  - 'li:has(label[aria-label="Studio - Villa"])'
+  # Tout rendez-vous qui n'appartient pas à l'agenda de démo de la langue.
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+masques: []
+preparation:
+  # Page rechargée : le contrôle de l'état de départ a pu changer de semaine.
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+etapes:
+  - id: creer
+    titre: { fr: Créez le rendez-vous, en: Create the event }
+    voix:
+      fr: Cliquez sur Créer, en haut à gauche de Twake Calendar, puis saisissez le titre.
+      en: Click Create, at the top left of Twake Calendar, then type the title.
+    diction:
+      fr: Cliquez sur Créé, en haut à gauche de Twake Calendar, puis saisissez le titre.
+      en: Click Create, at the top left of Twake Calendar, then type the title.
+    action: cliquer
+    cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
+    duree: 3
+  - id: titre
+    titre: { fr: Créez le rendez-vous, en: Create the event }
+    suite: true
+    action: saisir
+    cible: { role: textbox, name: { fr: Titre, en: Title }, dans: { role: dialog } }
+    texte: { fr: Suivi du projet Horizon, en: Horizon project follow-up }
+    duree: 2
+  - id: options
+    titre: { fr: Créez le rendez-vous, en: Create the event }
+    suite: true
+    voix:
+      fr: Cliquez sur Plus d'options pour afficher le formulaire complet.
+      en: Click More options to show the full form.
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'options, en: More options } }
+    duree: 3
+  # Le champ de la date s'ouvre sur un calendrier (sélecteur de MUI, dans une fenêtre propre) : mois suivant, puis le 3.
+  - id: date
+    titre: { fr: Réglez la date et l’agenda, en: Set the date and the calendar }
+    voix:
+      fr: Choisissez la date du premier rendez-vous. Ses heures se règlent juste à côté.
+      en: Choose the date of the first occurrence. Its times are set right next to it.
+    action: cliquer
+    cible: { css: 'input[data-testid="start-date-input"]' }
+    duree: 1.5
+  - id: mois
+    titre: { fr: Réglez la date et l’agenda, en: Set the date and the calendar }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Mois suivant, en: Next month }, dans: { css: '.MuiPickerPopper-root' } }
+    duree: 1
+  # Le mois glisse : pendant l'animation, novembre et décembre sont affichés ensemble (deux « 3 », répétition du 2026-11-29).
+  - id: mois-affiche
+    titre: { fr: Réglez la date et l’agenda, en: Set the date and the calendar }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1
+    duree: 1
+  - id: jour
+    titre: { fr: Réglez la date et l’agenda, en: Set the date and the calendar }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: gridcell, name: '3', dans: { css: '.MuiPickerPopper-root' } }
+    duree: 1
+  # Garde-fou : la première occurrence est bien le jeudi 3 décembre (aucun rappel avant la suppression).
+  - id: date-verifiee
+    titre: { fr: Réglez la date et l’agenda, en: Set the date and the calendar }
+    suite: true
+    zoom: false
+    action: verifier
+    cible: { css: { fr: 'input[data-testid="start-date-input"][value="Jeudi 3 décembre 2026"]', en: 'input[data-testid="start-date-input"][value*="December 3"], input[data-testid="start-date-input"][value*="3 December"]' } }
+    duree: 0.5
+  - id: calendrier
+    titre: { fr: Réglez la date et l’agenda, en: Set the date and the calendar }
+    suite: true
+    voix:
+      fr: Choisissez ensuite, dans Calendrier, l'agenda où le ranger.
+      en: Then choose, in Calendar, the calendar the event goes in.
+    action: cliquer
+    cible: { role: combobox, name: { fr: Calendrier, en: Calendar } }
+    duree: 2
+  - id: agenda-demo
+    titre: { fr: Réglez la date et l’agenda, en: Set the date and the calendar }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+    duree: 2
+  # La liste se referme : un clic trop tôt sur Répéter est perdu (répétition du 2026-11-29).
+  - id: agenda-choisi
+    titre: { fr: Réglez la date et l’agenda, en: Set the date and the calendar }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  - id: repeter
+    titre: { fr: Répétez-le, en: Repeat it }
+    voix:
+      fr: Cochez Répéter. Le rythme se règle dans Tous les ; ici, chaque semaine, le jour du premier rendez-vous.
+      en: Then tick the Repeat box. Here, the rhythm is every week, on the day of the first occurrence.
+    action: cliquer
+    cible: { role: checkbox, name: { fr: Répéter, en: Repeat } }
+    duree: 4
+  - id: apres
+    titre: { fr: Répétez-le, en: Repeat it }
+    suite: true
+    voix:
+      fr: Pour la fin de la série, choisissez Après, et indiquez quatre occurrences.
+      en: To end the series, choose After, and enter four occurrences.
+    action: cliquer
+    cible: { role: radio, name: { fr: Après, en: After }, exact: false }
+    duree: 2
+  - id: occurrences
+    titre: { fr: Répétez-le, en: Repeat it }
+    suite: true
+    zoom: false
+    action: saisir
+    cible: { role: spinbutton, name: { fr: Nombre d'occurrences, en: Number of occurrences } }
+    texte: '4'
+    duree: 2
+  - id: notification
+    titre: { fr: Programmez un rappel, en: Set a reminder }
+    voix:
+      fr: Ouvrez la liste Notification, et choisissez quand être prévenu, ici, quinze minutes avant.
+      en: Open the Notification list, and choose when to be notified, here, fifteen minutes before.
+    action: cliquer
+    cible: { role: combobox, name: Notification }
+    duree: 3
+  - id: quinze
+    titre: { fr: Programmez un rappel, en: Set a reminder }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: 15 minutes avant, en: 15 minutes before } }
+    duree: 2
+  # La liste (à choix multiples) reste ouverte : Échap la referme avant Enregistrer.
+  - id: fermer-liste
+    titre: { fr: Programmez un rappel, en: Set a reminder }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    si: { role: listbox }
+    duree: 0.5
+  - id: rappel-choisi
+    titre: { fr: Programmez un rappel, en: Set a reminder }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  - id: enregistrer
+    titre: { fr: Enregistrez, en: Save }
+    voix:
+      fr: Cliquez sur Enregistrer, en bas du formulaire.
+      en: Click Save, at the bottom of the form.
+    diction:
+      fr: Cliquez sur Enregistré, en bas du formulaire.
+      en: Click Save, at the bottom of the form.
+    action: cliquer
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+    duree: 3
+  - id: semaine
+    titre: { fr: Le rendez-vous revient chaque semaine, en: The event comes back every week }
+    voix:
+      fr: Le rendez-vous s'affiche dans votre agenda, à la même heure, chaque semaine.
+      en: The event shows in your calendar, at the same time, every week.
+    action: cliquer
+    cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+    duree: 2
+  - id: occurrence
+    titre: { fr: Le rendez-vous revient chaque semaine, en: The event comes back every week }
+    suite: true
+    action: montrer
+    cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' }, index: 0 }
+    delai: 20
+    duree: 3
+  - id: apercu
+    titre: { fr: L’aperçu du rendez-vous, en: The event preview }
+    voix:
+      fr: Cliquez sur l'une des occurrences.
+      en: Click one of the occurrences.
+    action: cliquer
+    cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' }, index: 0 }
+    duree: 2
+  # L'aperçu entier : un zoom resté sur l'occurrence coupait son titre, son rappel et sa répétition (film du 2026-11-29).
+  - id: apercu-detail
+    titre: { fr: L’aperçu du rendez-vous, en: The event preview }
+    suite: true
+    voix:
+      fr: L'aperçu indique le rappel, et la répétition.
+      en: The preview shows the reminder, and the repetition.
+    action: montrer
+    cible: { role: dialog, index: 0 }
+    delai: 15
+    duree: 4
+  - id: supprimer
+    titre: { fr: Supprimez la série, en: Delete the series }
+    voix:
+      fr: Pour supprimer la série, cliquez sur la corbeille, Supprimer l'événement,
+      en: To delete the series, click the bin, Delete event,
+    diction:
+      fr: Pour supprimer la série, cliquez sur la corbeille, Supprimé l'événement,
+      en: To delete the series, click the bin, Delete event,
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+    duree: 3
+  - id: tous
+    titre: { fr: Supprimez la série, en: Delete the series }
+    suite: true
+    voix:
+      fr: choisissez Tous les événements, puis cliquez sur OK.
+      en: choose All the events, then click Ok.
+    action: cliquer
+    cible: { role: radio, name: { fr: Tous les événements, en: All the events } }
+    duree: 2
+  - id: ok
+    titre: { fr: Supprimez la série, en: Delete the series }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: OK, en: Ok }, dans: { role: dialog } }
+    duree: 3
+# Toujours jouée : toute fenêtre restée ouverte est fermée sans rien enregistrer.
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Abandonner, en: Discard } }
+    si: { role: button, name: { fr: Abandonner, en: Discard } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Abandonner, en: Discard } }
+    si: { role: button, name: { fr: Abandonner, en: Discard } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+    absent: true
+changements:
+  - nom: { fr: le rendez-vous récurrent « Suivi du projet Horizon », en: the “Horizon project follow-up” recurring event }
+    defaire:
+      # Semaine en cours (date mal choisie), puis semaine des rendez-vous de démo (première occurrence prévue) : la série
+      # entière est supprimée si elle y est.
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' }, index: 0 }
+        si: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' }, index: 0 }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+        si: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: radio, name: { fr: Tous les événements, en: All the events } }
+        si: { role: radio, name: { fr: Tous les événements, en: All the events } }
+      - action: cliquer
+        cible: { role: button, name: { fr: OK, en: Ok }, dans: { role: dialog } }
+        si: { role: button, name: { fr: OK, en: Ok }, dans: { role: dialog } }
+      - { action: attendre, secondes: 4 }
+      - { action: touche, touche: Escape }
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      # Semaine suivante : sans repère fixe (les rendez-vous de démo ne sont dans la semaine suivante que jusqu'au
+      # 29 novembre 2026) ; trois secondes de chargement.
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' }, index: 0 }
+        si: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' }, index: 0 }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+        si: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: radio, name: { fr: Tous les événements, en: All the events } }
+        si: { role: radio, name: { fr: Tous les événements, en: All the events } }
+      - action: cliquer
+        cible: { role: button, name: { fr: OK, en: Ok }, dans: { role: dialog } }
+        si: { role: button, name: { fr: OK, en: Ok }, dans: { role: dialog } }
+      - { action: attendre, secondes: 4 }
+    controle:
+      # La semaine en cours et les quatre suivantes, page rechargée : aucune occurrence.
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' } }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      # Semaine suivante : sans repère fixe (les rendez-vous de démo ne sont dans la semaine suivante que jusqu'au
+      # 29 novembre 2026) ; trois secondes de chargement.
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' } }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' } }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' } }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Suivi du projet Horizon")', en: '.fc-event:has-text("Horizon project follow-up")' } }
+        absent: true

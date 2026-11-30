@@ -1,0 +1,306 @@
+# Contacts › Modifier, déplacer ou supprimer un contact.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-29 sur https://contacts.linagora.com/
+# (compte de démo, français puis anglais), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : le contact fictif « Thomas Martin » (thomas.martin@example.org,
+# 01 99 00 01 06) est créé dans le carnet de démo de la langue pendant la préparation (hors film), puis, filmé : modifié
+# (téléphone 01 99 00 01 07), déplacé dans le carnet de démo de l'autre langue, et supprimé depuis sa fiche. defaire le
+# supprime encore des deux carnets de démo s'il y est resté ; le contrôle vérifie qu'il n'est dans aucun des deux.
+# « Mes contacts » et l'annuaire du domaine (vraies personnes) ne sont jamais ouverts ; le carnet « OBM bis » est retiré
+# de l'affichage.
+id: contacts/modifier-supprimer
+url: https://contacts.linagora.com/
+titre: { fr: "Modifier, déplacer ou supprimer un contact", en: "Edit, move or delete a contact" }
+page: { fr: /fr/modules/contacts/modifier-supprimer/, en: /en/modules/contacts/modifier-supprimer/ }
+apercu: modifie
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  - 'li:has(> div[role="button"] > [aria-label="OBM bis"])'
+masques: []
+preparation:
+  # Contacts affiche parfois une page d'erreur au premier chargement (« Réessayer », en français même en anglais).
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: button, name: Réessayer }
+    si: { role: button, name: Réessayer }
+  - action: cliquer
+    cible: { role: button, name: Retry }
+    si: { role: button, name: Retry }
+  - action: cliquer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 60
+  - action: attendre
+    cible: { role: button, name: CM Camille Martin, index: 0 }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+  # Contact fictif créé hors film, dans le carnet ouvert.
+  - action: cliquer
+    cible: { role: link, name: { fr: Créer, en: Create } }
+  - action: saisir
+    cible: { role: textbox, name: { fr: Prénom, en: First name } }
+    texte: Thomas
+  - action: saisir
+    cible: { role: textbox, name: { fr: Nom, en: Last name } }
+    texte: Martin
+  - action: saisir
+    cible: { role: textbox, name: { fr: Téléphone, en: Phone } }
+    texte: 01 99 00 01 06
+  - action: saisir
+    cible: { role: textbox, name: { fr: E-mail, en: Email } }
+    texte: thomas.martin@example.org
+  - action: cliquer
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: link, name: { fr: Retour, en: Back } }
+    si: { role: link, name: { fr: Retour, en: Back } }
+  - action: attendre
+    cible: { role: button, name: TM Thomas Martin, index: 0 }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Modifier un contact.
+  - id: fiche
+    titre: { fr: Ouvrez la fiche du contact, en: Open the contact card }
+    voix:
+      fr: Dans Twake Contacts, ouvrez le carnet d'adresses, puis cliquez sur le nom du contact. Sa fiche s'ouvre.
+      en: In Twake Contacts, open the address book, then click the contact's name. Their card opens.
+    action: cliquer
+    cible: { role: button, name: TM Thomas Martin, index: 0 }
+    duree: 4
+  - id: modifier
+    titre: { fr: Ouvrez la fiche du contact, en: Open the contact card }
+    suite: true
+    voix:
+      fr: Cliquez sur Modifier, en haut à droite.
+      en: Click Edit, at the top right.
+    action: cliquer
+    cible: { role: button, name: { fr: Modifier, en: Edit } }
+    duree: 3
+  - id: telephone
+    titre: { fr: Corrigez la fiche, en: Correct the card }
+    voix:
+      fr: Les champs deviennent modifiables. Corrigez ce qui doit l'être, ici le numéro de téléphone,
+      en: The fields become editable. Correct what needs correcting, here the phone number,
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Téléphone, en: Phone } }
+    texte: 01 99 00 01 07
+    duree: 3
+  - id: enregistrer
+    titre: { fr: Corrigez la fiche, en: Correct the card }
+    suite: true
+    voix:
+      fr: puis cliquez sur Enregistrer, en haut à droite.
+      en: then click Save, at the top right.
+    diction:
+      fr: puis cliquez sur Enregistré, en haut à droite.
+      en: then click Save, at the top right.
+    action: cliquer
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+    duree: 3
+  - id: modifie
+    titre: { fr: La fiche est à jour, en: The card is up to date }
+    voix:
+      fr: La fiche affiche les nouvelles coordonnées.
+      en: The card shows the new details.
+    action: montrer
+    cible: { texte: 01 99 00 01 07, exact: false, index: 0 }
+    delai: 15
+    duree: 3
+  # Déplacer un contact.
+  - id: retour
+    titre: { fr: Déplacez le contact, en: Move the contact }
+    voix:
+      fr: Pour le ranger dans un autre carnet, revenez à la liste, puis cliquez sur Plus d'actions, au bout de la ligne du contact.
+      en: To file it in another address book, go back to the list, then click More actions, at the end of the contact's row.
+    action: cliquer
+    cible: { role: link, name: { fr: Retour, en: Back } }
+    duree: 2
+  - id: plus
+    titre: { fr: Déplacez le contact, en: Move the contact }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: 'tr:has-text("Thomas Martin")' }, index: 0 }
+    delai: 20
+    duree: 3
+  - id: deplacer
+    titre: { fr: Déplacez le contact, en: Move the contact }
+    suite: true
+    voix:
+      fr: Le menu propose Copier le contact et Déplacer le contact. Choisissez Déplacer le contact.
+      en: The menu offers Copy contact and Move contact. Choose Move contact.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Déplacer le contact, en: Move contact }, exact: false }
+    duree: 4
+  - id: destination
+    titre: { fr: Choisissez le carnet, en: Choose the address book }
+    voix:
+      fr: La fenêtre rappelle le carnet où il se trouve. Choisissez le carnet d'adresses de destination,
+      en: The window reminds you which address book the contact is in. Choose the destination address book,
+    action: cliquer
+    cible: { role: combobox, dans: { role: dialog } }
+    duree: 3
+  - id: carnet
+    titre: { fr: Choisissez le carnet, en: Choose the address book }
+    suite: true
+    action: cliquer
+    cible: { role: option, name: { fr: Academy demo, en: Démo Academy } }
+    duree: 2
+  # La liste se referme : un clic trop tôt sur Déplacer est perdu (répétition du 2026-11-29).
+  - id: carnet-choisi
+    titre: { fr: Choisissez le carnet, en: Choose the address book }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  # Le bouton est d'abord montré pendant la voix, puis cliqué : la fenêtre reste à l'image pendant que la voix le nomme.
+  - id: deplacer-montre
+    titre: { fr: Choisissez le carnet, en: Choose the address book }
+    suite: true
+    voix:
+      fr: puis cliquez sur Déplacer.
+      en: then click Move.
+    action: montrer
+    cible: { role: button, name: { fr: Déplacer, en: Move }, dans: { role: dialog } }
+    duree: 2
+  - id: deplacer-ok
+    titre: { fr: Choisissez le carnet, en: Choose the address book }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Déplacer, en: Move }, dans: { role: dialog } }
+    duree: 2
+  # Supprimer un contact.
+  - id: autre-carnet
+    titre: { fr: Supprimez le contact, en: Delete the contact }
+    voix:
+      fr: Le contact est maintenant dans l'autre carnet. Pour le supprimer, ouvrez sa fiche,
+      en: The contact is now in the other address book. To delete it, open its card,
+    action: cliquer
+    cible: { role: button, name: { fr: Academy demo, en: Démo Academy } }
+    duree: 3
+  - id: fiche-autre
+    titre: { fr: Supprimez le contact, en: Delete the contact }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: TM Thomas Martin, index: 0 }
+    delai: 20
+    duree: 2
+  - id: supprimer
+    titre: { fr: Supprimez le contact, en: Delete the contact }
+    suite: true
+    voix:
+      fr: et cliquez sur la corbeille, Supprimer, à côté de Modifier.
+      en: and click the Delete bin, next to Edit.
+    diction:
+      fr: et cliquez sur la corbeille, Supprimé, à côté de Modifié.
+      en: and click the Delete bin, next to Edit.
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { css: main } }
+    duree: 3
+  - id: confirmer
+    titre: { fr: Confirmez la suppression, en: Confirm the deletion }
+    voix:
+      fr: Twake Contacts demande confirmation. Cliquez sur Supprimer. La suppression est définitive.
+      en: Twake Contacts asks for confirmation. Click Delete. Deletion is permanent.
+    diction:
+      fr: Twake Contacts demande confirmation. Cliquez sur Supprimé. La suppression est définitive.
+      en: Twake Contacts asks for confirmation. Click Delete. Deletion is permanent.
+    # Montré pendant la voix, puis cliqué : la fenêtre de confirmation reste à l'image pendant qu'on la décrit.
+    action: montrer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+    duree: 4
+  - id: supprime
+    titre: { fr: Confirmez la suppression, en: Confirm the deletion }
+    suite: true
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+    duree: 3
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: dialog }
+  # Formulaire resté ouvert (prise arrêtée avant l'enregistrement) : quitté sans rien garder.
+  - action: cliquer
+    cible: { role: link, name: { fr: Retour, en: Back } }
+    si: { role: button, name: { fr: Enregistrer, en: Save } }
+  - { action: attendre, secondes: 2 }
+changements:
+  - nom: { fr: le contact « Thomas Martin », en: the “Thomas Martin” contact }
+    defaire:
+      # Dans chacun des deux carnets de démo : Plus d'actions › Supprimer, confirmé, s'il y est.
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: Réessayer }
+        si: { role: button, name: Réessayer }
+      - action: cliquer
+        cible: { role: button, name: Retry }
+        si: { role: button, name: Retry }
+      - action: cliquer
+        cible: { role: button, name: Démo Academy }
+        delai: 60
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin, index: 0 }
+        delai: 20
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: 'tr:has-text("Thomas Martin")' }, index: 0 }
+        si: { css: 'tr:has-text("Thomas Martin")', index: 0 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: Academy demo }
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin, index: 0 }
+        delai: 20
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: 'tr:has-text("Thomas Martin")' }, index: 0 }
+        si: { css: 'tr:has-text("Thomas Martin")', index: 0 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Page rechargée, puis chacun des deux carnets de démo : aucun « Thomas Martin ».
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: Réessayer }
+        si: { role: button, name: Réessayer }
+      - action: cliquer
+        cible: { role: button, name: Retry }
+        si: { role: button, name: Retry }
+      - action: cliquer
+        cible: { role: button, name: Démo Academy }
+        delai: 60
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin, index: 0 }
+        delai: 20
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { texte: Thomas Martin, exact: false }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: Academy demo }
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin, index: 0 }
+        delai: 20
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { texte: Thomas Martin, exact: false }
+        absent: true

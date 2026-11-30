@@ -1,0 +1,220 @@
+# Drive › Retrouver un fichier : recherche, fichiers récents, favori, partages, dans le dossier de démo
+# (donnees/drive-dossier-demo.md, « Démo Academy » / « Academy demo »).
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-29 sur le compte de démo, en
+# français puis en anglais (compte basculé), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : le fichier de démo « Budget prévisionnel 2027.xlsx » / « 2027 budget
+# forecast.xlsx » est mis en favori pendant la prise ; defaire le retire des favoris (menu du fichier, dans le dossier de
+# démo), et le contrôle relit ce menu (« Ajouter aux favoris » proposé : il n'est pas en favori).
+# La recherche ne porte que sur un mot des fichiers de démo ; la page Récents ne liste que des fichiers de démo du compte ;
+# la page Partages est vide sur ce compte.
+id: drive/retrouver-fichier
+url:
+  fr: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89e4e6
+  en: https://mmaudet-drive.twake.linagora.com/#/folder/d69acb49007102bd8f08d998aa89f7ad
+titre: { fr: Retrouver un fichier, en: Find a file }
+page: { fr: /fr/modules/drive/retrouver-fichier/, en: /en/modules/drive/retrouver-fichier/ }
+apercu: favoris
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '#sidebar nav li:has(> a[href^="#/shareddrive/"])'
+  # La page Récents n'est pas filtrée : ses lignes retirées de l'affichage vidaient toute la liste (liste virtualisée,
+  # répétition du 2026-11-29). Elle ne montre que des fichiers du compte de démo : dossiers de démo des deux langues,
+  # notes de démo de Docs et de Notes, raccourcis d'applications (relevé du 2026-11-29).
+masques: []
+preparation:
+  # Drive rechargé : le contrôle de l'état de départ ouvre le menu d'un fichier, qui le sélectionne ; la barre de
+  # sélection recouvrait alors le champ Rechercher (répétitions du 2026-11-29 : la frappe n'arrivait pas au champ).
+  # L'adresse sans « #/… » recharge vraiment l'application (une adresse identique, avec son ancre, ne la recharge pas).
+  - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+  - { action: attendre, secondes: 2 }
+  - { action: aller }
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+    si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+  - action: attendre
+    cible: { css: 'main tbody tr', index: 0 }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Rechercher un fichier.
+  # Le champ est cliqué, puis la frappe attend une seconde : tapée aussitôt, elle arrivait à la liste des fichiers
+  # (répétitions du 2026-11-29 : fichiers sélectionnés, aucun résultat).
+  - id: champ
+    titre: { fr: Recherchez un fichier, en: Search for a file }
+    # Voix sur ce premier geste : sans elle, le sous-titre affichait le titre de l'étape avant la voix (film du 2026-11-30).
+    voix:
+      fr: Pour retrouver un fichier dans Twake Drive, tapez quelques lettres de son nom dans Rechercher, en haut de l'écran.
+      en: To find a file in Twake Drive, type a few letters of its name in Search, at the top of the screen.
+    action: cliquer
+    cible: { role: textbox, name: { fr: Rechercher, en: Search } }
+    duree: 1
+  - id: champ-pret
+    titre: { fr: Recherchez un fichier, en: Search for a file }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1
+    duree: 1
+  - id: rechercher
+    titre: { fr: Recherchez un fichier, en: Search for a file }
+    suite: true
+    action: saisir
+    # Sans Ctrl+A : Twake Drive le prend pour lui et sélectionnait tous les fichiers du dossier (répétitions du 2026-11-29).
+    ajouter: true
+    cible: { role: textbox, name: { fr: Rechercher, en: Search } }
+    texte: { fr: planning, en: rollout }
+    duree: 4
+  # Liste des résultats : une infobulle sous le champ, un lien par fichier (nom, puis dossier).
+  - id: resultats-affiches
+    titre: { fr: Recherchez un fichier, en: Search for a file }
+    suite: true
+    zoom: false
+    action: attendre
+    cible: { role: link, dans: { role: tooltip }, index: 0 }
+    delai: 15
+    duree: 0.5
+  - id: resultats
+    titre: { fr: Recherchez un fichier, en: Search for a file }
+    suite: true
+    voix:
+      fr: Les fichiers qui correspondent s'affichent au fur et à mesure, avec le dossier où ils sont rangés. Un clic sur un résultat l'ouvre.
+      en: Matching files show up as you type, with the folder they are in. Click a result to open it.
+    # Plan rapproché sur le mot cherché et les résultats (l'infobulle des résultats, aussi large que le champ, ne se zoomait
+    # pas : film du 2026-11-30). Les résultats sont attendus à l'étape précédente.
+    action: montrer
+    cible: { rect: [290, 0, 720, 130] }
+    duree: 5
+  - id: fermer-recherche
+    titre: { fr: Recherchez un fichier, en: Search for a file }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  # Fichiers récents.
+  - id: recents
+    titre: { fr: Vos fichiers récents, en: Your recent files }
+    voix:
+      fr: Cliquez sur Récents, dans la colonne de gauche. Vos fichiers s'affichent du plus récemment modifié au plus ancien, avec leur dossier.
+      en: Click Recents, in the left column. Your files are listed from the most recently updated to the oldest, with their folder.
+    action: cliquer
+    cible: { role: link, name: { fr: Récents, en: Recents } }
+    duree: 5
+  # Favori.
+  - id: menu
+    titre: { fr: Mettez un fichier en favori, en: Add a file to your favorites }
+    voix:
+      fr: Pour mettre un fichier en favori, cliquez sur les trois points au bout de sa ligne,
+      en: To add a file to your favorites, click the three dots at the end of its row,
+    action: cliquer
+    cible: { css: { fr: 'main tr:has(span[title="Budget prévisionnel 2027.xlsx"]) button[aria-label]', en: 'main tr:has(span[title="2027 budget forecast.xlsx"]) button[aria-label]' }, index: 0 }
+    delai: 20
+    duree: 3
+  - id: ajouter
+    titre: { fr: Mettez un fichier en favori, en: Add a file to your favorites }
+    suite: true
+    voix:
+      fr: puis sur Ajouter aux favoris.
+      en: then Add to favorites.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Ajouter aux favoris, en: Add to favorites }, exact: false }
+    duree: 3
+  # La rubrique Favoris s'ajoute à la colonne de gauche, qui se redessine : la cible attendue tout de suite disparaissait
+  # (répétition du 2026-11-30).
+  - id: favori-pose
+    titre: { fr: Mettez un fichier en favori, en: Add a file to your favorites }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 2
+    duree: 2
+  - id: favoris
+    titre: { fr: Vos favoris, en: Your favorites }
+    voix:
+      fr: Une rubrique Favoris apparaît dans la colonne de gauche, avec le fichier. Vous l'y retrouvez d'un clic, quel que soit le dossier ouvert.
+      en: A Favorites section appears in the left column, with the file. One click takes you back to it, whatever folder is open.
+    action: montrer
+    cible: { css: { fr: '#sidebar nav a:has-text("Budget prévisionnel 2027")', en: '#sidebar nav a:has-text("2027 budget forecast")' }, index: 0 }
+    delai: 15
+    duree: 5
+  # Le menu de la page Récents garde « Ajouter aux favoris » tant que la page n'est pas rechargée (relevé du 2026-11-30) :
+  # le bouton est montré, sans clic ; defaire retire le favori depuis le dossier de démo, puis le contrôle le relit.
+  - id: menu-retirer
+    titre: { fr: Retirez-le des favoris, en: Remove it from your favorites }
+    voix:
+      fr: Pour l'en retirer, choisissez Retirer des favoris, dans le même menu.
+      en: To take it off, choose Remove from favorites, in the same menu.
+    action: montrer
+    cible: { css: { fr: 'main tr:has(span[title="Budget prévisionnel 2027.xlsx"]) button[aria-label]', en: 'main tr:has(span[title="2027 budget forecast.xlsx"]) button[aria-label]' }, index: 0 }
+    duree: 3
+  # Partages.
+  - id: partages
+    titre: { fr: Ce que l’on partage avec vous, en: What is shared with you }
+    voix:
+      fr: Cliquez enfin sur Partages. L'onglet Avec moi liste ce que d'autres personnes partagent avec vous, Par moi, ce que vous partagez.
+      en: Finally, click Sharings. The With me tab lists what other people share with you, By me, what you share.
+    action: cliquer
+    cible: { role: link, name: { fr: Partages, en: Sharings } }
+    duree: 5
+  - id: filtres
+    titre: { fr: Ce que l’on partage avec vous, en: What is shared with you }
+    suite: true
+    voix:
+      fr: Les filtres Type, Contact et Date de modification affinent la liste.
+      en: The Type, Contact and Modification date filters narrow down the list.
+    action: montrer
+    cible: { role: button, name: { fr: Type, en: Type }, index: 0 }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+# « Remove » seul est, en anglais, l'entrée qui met le fichier à la corbeille : le libellé du retrait des favoris est
+# désigné par son début (relevé du 2026-11-30).
+changements:
+  - nom: { fr: le favori « Budget prévisionnel 2027.xlsx », en: the “2027 budget forecast.xlsx” favorite }
+    defaire:
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+      - { action: attendre, secondes: 2 }
+      - { action: aller }
+      - { action: attendre, secondes: 3 }
+      # « Une erreur est survenue pendant l'ouverture du dossier » (vu le 2026-11-29) : Rafraîchir recharge le dossier.
+      - action: cliquer
+        cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+        si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+      - action: attendre
+        cible: { css: 'main tbody tr', index: 0 }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: { fr: 'main tr:has(span[title="Budget prévisionnel 2027.xlsx"]) button[aria-label]', en: 'main tr:has(span[title="2027 budget forecast.xlsx"]) button[aria-label]' }, index: 0 }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Retirer des fav, en: Remove from fav }, exact: false }
+        si: { role: menuitem, name: { fr: Retirer des fav, en: Remove from fav }, exact: false }
+      - { action: attendre, secondes: 2 }
+      - { action: touche, touche: Escape }
+    controle:
+      # Dossier de démo rechargé : le menu du fichier propose « Ajouter aux favoris » (il n'est pas en favori).
+      - { action: aller, url: 'https://mmaudet-drive.twake.linagora.com/' }
+      - { action: attendre, secondes: 2 }
+      - { action: aller }
+      - { action: attendre, secondes: 3 }
+      # « Une erreur est survenue pendant l'ouverture du dossier » (vu le 2026-11-29) : Rafraîchir recharge le dossier.
+      - action: cliquer
+        cible: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+        si: { role: button, name: { fr: Rafraîchir, en: Refresh } }
+      - action: attendre
+        cible: { css: 'main tbody tr', index: 0 }
+        delai: 40
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { css: { fr: 'main tr:has(span[title="Budget prévisionnel 2027.xlsx"]) button[aria-label]', en: 'main tr:has(span[title="2027 budget forecast.xlsx"]) button[aria-label]' }, index: 0 }
+      - action: verifier
+        cible: { role: menuitem, name: { fr: Ajouter aux favoris, en: Add to favorites }, exact: false }
+      - action: verifier
+        cible: { role: menuitem, name: { fr: Retirer des fav, en: Remove from fav }, exact: false }
+        absent: true
+      - { action: touche, touche: Escape }

@@ -1,0 +1,156 @@
+# Mail › Archiver un message : le message de démo « Lettre interne de novembre » / « November newsletter »
+# (donnees/mail-boite-demo.yml, dossier « Démo Academy » / « Academy demo ») est archivé, puis retrouvé dans Archives.
+# À tourner avec le compte de démo seulement (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-29 sur mail-ng, compte de
+# démo, en français puis en anglais (compte basculé), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : le message quitte son dossier de démo pour Archives. defaire le remet
+# dans son dossier de démo par un Email/set limité à ce seul message (identifiant ci-dessous), qui ne garde que ce dossier ;
+# le contrôle (lecture seule) vérifie qu'il est dans son dossier de démo, et dans aucun autre.
+# Identifiants JMAP du compte de démo (relevés le 2026-11-29 par Mailbox/get et Email/query) : message « Lettre interne
+# de novembre » 7ccbb330-eb0e-11f1-a70a-f5e8fa8dded7 (dossier « Démo Academy » 7b185de0-…), « November newsletter »
+# 89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7 (dossier « Academy demo » 88642510-…), dossier Archives 55c62dd0-e558-11f1-a445-
+# 11ee1751d722 (vide avant la prise). Ils ne sont pas réécrits pour un autre compte (adapterAuCompte ne réécrit ni les clés
+# d'un objet ni les identifiants de messages) : les recopier si les données de démo sont importées de nouveau.
+# Aucun envoi (garde_envoi). Les autres dossiers (sauf Archives), les boîtes d'équipe et les libellés sont retirés.
+id: mail/archiver
+url:
+  fr: https://mail-ng.linagora.com/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d
+  en: https://mail-ng.linagora.com/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d
+titre: { fr: Archiver un message, en: Archive a message }
+page: { fr: /fr/modules/mail/archiver/, en: /en/modules/mail/archiver/ }
+apercu: actions
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_envoi: true
+retirer:
+  - '[data-testid="labels-section"]'
+  - '[data-testid="team-mailboxes-section"]'
+  - fr: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/60baaad0-e0b3-11f1-847b-dd7664cd431d"])):not(:has(a[href="/mailbox/55c62dd0-e558-11f1-a445-11ee1751d722"]))'
+    en: '[data-testid="mailbox-folders-tree"] > [data-testid="mailbox-item"]:not(:has(a[href="/mailbox/d57a6000-e0b7-11f1-847b-dd7664cd431d"])):not(:has(a[href="/mailbox/55c62dd0-e558-11f1-a445-11ee1751d722"]))'
+masques: []
+preparation:
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+    si: { role: button, name: { fr: Se reconnecter, en: Reconnect } }
+  # Écran « Twake Mail a été mis à jour » (nouvelle version publiée) : Actualiser recharge l'application.
+  - action: cliquer
+    cible: { role: button, name: { fr: Actualiser, en: Refresh } }
+    si: { role: button, name: { fr: Actualiser, en: Refresh } }
+  - action: cliquer
+    cible: { role: button, name: Reload }
+    si: { role: button, name: Reload }
+  - { action: attendre, secondes: 2 }
+  # Fenêtre « Du nouveau dans Twake Mail » (une fois par version) : elle rend la boîte inerte.
+  - action: cliquer
+    cible: { css: button, dans: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' } }
+    si: { css: '[role="dialog"]:has(a[href^="https://chat-ng.linagora.com/rooms/"])' }
+  - action: attendre
+    cible: { role: heading, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 40
+  - action: attendre
+    cible: { texte: { fr: Lettre interne de novembre, en: November newsletter }, index: 0 }
+    delai: 30
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: survol
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    voix:
+      fr: Survolez le message dans la liste. Des boutons apparaissent à droite de la ligne.
+      en: Hover over the message in the list. Buttons appear at the right of the row.
+    action: survoler
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    duree: 3
+  - id: actions
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    suite: true
+    voix:
+      fr: Cliquez sur le dernier, Actions sur le message.
+      en: Click the last one, Message actions.
+    action: cliquer
+    cible: { role: button, name: { fr: Actions sur le message, en: Message actions }, dans: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' } }, index: 0 }
+    duree: 3
+  - id: menu
+    titre: { fr: Archivez le message, en: Archive the message }
+    voix:
+      fr: Choisissez Archiver le message. Le message quitte le dossier où il se trouvait.
+      en: Choose Archive message. The message leaves the folder it was in.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Archiver le message, en: Archive message }, exact: false }
+    duree: 4
+  - id: archives
+    titre: { fr: Retrouvez-le dans Archives, en: Find it in Archive }
+    voix:
+      fr: Il vous attend dans le dossier Archives, dans la colonne de gauche.
+      en: It is waiting for you in the Archive folder, in the left column.
+    action: cliquer
+    cible: { role: link, name: { fr: Archives, en: Archive } }
+    duree: 3
+  - id: archive
+    titre: { fr: Retrouvez-le dans Archives, en: Find it in Archive }
+    suite: true
+    action: montrer
+    cible: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' }, index: 0 }
+    delai: 30
+    duree: 2
+  - id: deplacer
+    titre: { fr: Remettez-le ailleurs, en: Put it somewhere else }
+    voix:
+      fr: Pour le remettre ailleurs, survolez-le, cliquez sur Déplacer le message, puis choisissez le dossier.
+      en: To put it somewhere else, hover over it, click Move message, then choose the folder.
+    action: montrer
+    cible: { role: button, name: { fr: Déplacer le message, en: Move message }, dans: { css: { fr: 'tr:has-text("Lettre interne de novembre")', en: 'tr:has-text("November newsletter")' } }, index: 0 }
+    duree: 5
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: le message « Lettre interne de novembre » archivé, en: the “November newsletter” message archived }
+    defaire:
+      # Ce seul message, remis dans son seul dossier de démo (Email/set : mailboxIds remplacé).
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/set, { accountId: $compte, update: { 7ccbb330-eb0e-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true } } } }]
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/set, { accountId: $compte, update: { 89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7: { mailboxIds: { 88642510-eb0e-11f1-a70a-f5e8fa8dded7: true } } } }]
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Le message est dans son dossier de démo (Email/get), et aucun message de ce sujet n'est dans un autre dossier
+      # (Email/query, inMailboxOtherThan).
+      - action: jmap
+        langues: [fr]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/get, { accountId: $compte, ids: [7ccbb330-eb0e-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds] }]
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { subject: Lettre interne de novembre }
+                  - { inMailboxOtherThan: [7b185de0-eb0e-11f1-a70a-f5e8fa8dded7] }
+        controle:
+          0.list.length: 1
+          0.list.0.mailboxIds.7b185de0-eb0e-11f1-a70a-f5e8fa8dded7: true
+          1.ids.length: 0
+      - action: jmap
+        langues: [en]
+        using: [urn:ietf:params:jmap:core, urn:ietf:params:jmap:mail]
+        appels:
+          - [Email/get, { accountId: $compte, ids: [89c5b0e0-eb0e-11f1-a70a-f5e8fa8dded7], properties: [mailboxIds] }]
+          - - Email/query
+            - accountId: $compte
+              filter:
+                operator: AND
+                conditions:
+                  - { subject: November newsletter }
+                  - { inMailboxOtherThan: [88642510-eb0e-11f1-a70a-f5e8fa8dded7] }
+        controle:
+          0.list.length: 1
+          0.list.0.mailboxIds.88642510-eb0e-11f1-a70a-f5e8fa8dded7: true
+          1.ids.length: 0

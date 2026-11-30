@@ -1,0 +1,146 @@
+# Visio › Discuter et réagir pendant une réunion : réunion instantanée (éphémère, le compte seul) avec la webcam et le
+# micro factices (donnees/visio-camera.md, donnees/visio-compte-rendu-demo.md). Un message est écrit dans la discussion
+# de la réunion (éphémère : supprimé à la fin de l'appel, personne d'autre n'est présent), une réaction est envoyée, la
+# main est levée puis baissée ; la réunion est quittée.
+# Changement du compte (il ne prévient personne) : la salle que crée chaque réunion instantanée. L'interface ne la
+# supprime pas : les salles sont relevées avant et après chaque prise (API de Visio, toutes les pages), et celles de la
+# prise sont supprimées par l'API (DELETE /api/v1.0/rooms/<id>/, compte de démo), puis la liste est relue.
+# Libellés relevés le 2026-11-29 sur le compte de démo. Visio suit sa propre langue (réunion › Plus d'options ›
+# Paramètres › Général › Langue de l'application) : la passer en anglais avant la prise anglaise, puis la remettre en
+# français.
+id: visio/discuter-reagir
+url: https://mmaudet-visio.twake.linagora.com/
+titre: { fr: Discuter et réagir pendant une réunion, en: Chat and react during a meeting }
+page: { fr: /fr/modules/visio/discuter-reagir/, en: /en/modules/visio/discuter-reagir/ }
+apercu: message
+# La coquille Twake (barre du haut) suit la langue du compte : la prise anglaise la bascule puis la remet.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+camera_factice: out/camera/webcam-visio.mjpeg
+micro_factice: out/audio/reunion-horizon-fr.wav
+masques: []
+preparation:
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - action: cliquer
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+  - action: cliquer
+    cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }
+    delai: 30
+  - { action: attendre, secondes: 3 }
+etapes:
+  # Écrire dans la discussion.
+  - id: chat
+    titre: { fr: Ouvrez la discussion, en: Open the chat }
+    voix:
+      fr: Pendant la réunion, cliquez sur Afficher le chat, la bulle en bas à droite de l'écran.
+      en: During the meeting, click Open the chat, the speech bubble at the bottom right of the screen.
+    action: cliquer
+    cible: { role: button, name: { fr: Afficher le chat, en: Open the chat } }
+    duree: 4
+  # Le panneau glisse depuis la droite : le champ n'est visé qu'une fois le panneau en place (sinon le clic tombait à côté
+  # et Ctrl+A sélectionnait toute la page, répétition du 2026-11-29).
+  - id: panneau
+    titre: { fr: Ouvrez la discussion, en: Open the chat }
+    suite: true
+    zoom: false
+    action: attendre
+    cible: { role: heading, name: { fr: Messages dans l'appel, en: Messages in the chat } }
+    delai: 15
+    duree: 1
+  - id: pause-panneau
+    titre: { fr: Ouvrez la discussion, en: Open the chat }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  - id: saisir
+    titre: { fr: Écrivez votre message, en: Write your message }
+    voix:
+      fr: Le panneau Messages dans l'appel s'ouvre à droite. Tapez votre texte, puis appuyez sur Entrée.
+      en: The Messages in the chat panel opens on the right. Type your text, then press Enter.
+    zoom: false
+    action: saisir
+    cible: { role: textbox, name: { fr: Ecrire un message, en: Enter a message } }
+    texte: { fr: "Bonjour à tous, je partage le planning dans un instant.", en: "Hello everyone, I will share the schedule in a moment." }
+    duree: 3
+  - id: envoyer
+    titre: { fr: Écrivez votre message, en: Write your message }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: message
+    titre: { fr: Votre message est envoyé, en: Your message is sent }
+    voix:
+      fr: Votre message s'affiche avec votre nom et l'heure. Il n'est visible que des participants présents, et disparaît à la fin de l'appel.
+      en: Your message shows with your name and the time. Only the participants present can see it, and it is deleted at the end of the call.
+    action: montrer
+    cible: { texte: { fr: "Bonjour à tous, je partage le planning dans un instant.", en: "Hello everyone, I will share the schedule in a moment." } }
+    delai: 15
+    duree: 5
+  # Réagir et lever la main.
+  - id: reaction
+    titre: { fr: Envoyez une réaction, en: Send a reaction }
+    voix:
+      fr: Pour réagir, cliquez sur Envoyer une réaction, dans la barre de commandes,
+      en: To react, click Send reaction, in the control bar,
+    action: cliquer
+    cible: { role: button, name: { fr: Envoyer une réaction, en: Send reaction } }
+    duree: 3
+  - id: emoji
+    titre: { fr: Envoyez une réaction, en: Send a reaction }
+    suite: true
+    voix:
+      fr: puis choisissez l'emoji. Il s'affiche un instant pour tous les participants.
+      en: then choose the emoji. It shows for a moment to all participants.
+    # Plan large : l'emoji monte du bas à gauche de l'image, hors d'un zoom sur la barre (film du 2026-11-29).
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: pouce levé, en: thumbs up } }
+    duree: 4
+  - id: lever
+    titre: { fr: Levez la main, en: Raise your hand }
+    voix:
+      fr: Pour demander la parole, cliquez sur Lever la main.
+      en: To ask to speak, click Raise hand.
+    action: cliquer
+    cible: { role: button, name: { fr: Lever la main, en: Raise hand } }
+    duree: 3
+  # Nom du participant, en bas à gauche de son image (panneau de discussion ouvert) : la main s'y affiche.
+  - id: main
+    titre: { fr: Levez la main, en: Raise your hand }
+    suite: true
+    voix:
+      fr: Une main s'affiche à côté de votre nom.
+      en: A hand shows next to your name.
+    action: montrer
+    cible: { rect: [12, 930, 520, 70] }
+    duree: 4
+  - id: baisser
+    titre: { fr: Baissez la main, en: Lower your hand }
+    voix:
+      fr: Quand vous avez pu intervenir, cliquez sur Baisser la main.
+      en: Once you have had your say, click Lower hand.
+    action: cliquer
+    cible: { role: button, name: { fr: Baisser la main, en: Lower hand } }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - action: cliquer
+    cible: { role: button, name: { fr: Baisser la main, en: Lower hand } }
+    si: { role: button, name: { fr: Baisser la main, en: Lower hand } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    si: { role: button, name: { fr: Quitter, en: Leave } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    absent: true

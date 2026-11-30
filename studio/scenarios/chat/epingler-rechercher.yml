@@ -1,0 +1,168 @@
+# Chat › Épingler un message et rechercher dans une conversation, dans le salon de démo (donnees/chat-demo.md : salon
+# privé non chiffré, le compte seul membre), sur ses messages de démo.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-29 sur le compte de démo (Twake Chat,
+# chat-ng.linagora.com), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne : le compte est seul dans le salon) : le message « Rappel : comité de
+# pilotage mardi à 10 h, en visio. » est épinglé, puis désépinglé pendant la prise (même menu) ; defaire le désépingle
+# encore s'il l'est resté, et le contrôle, salon rechargé, vérifie qu'aucun message épinglé ne s'affiche. La recherche ne
+# change rien. Les autres conversations de la liste sont retirées de l'affichage.
+id: chat/epingler-rechercher
+url:
+  fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+  en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+titre: { fr: "Épingler un message et rechercher dans une conversation", en: "Pin a message and search a conversation" }
+page: { fr: /fr/modules/chat/epingler-rechercher/, en: /en/modules/chat/epingler-rechercher/ }
+apercu: epingle
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+  # Bouton flottant « Un problème ? » (retours de Twake Chat).
+  - '[data-testid="twake-feedback-button"]'
+masques: []
+preparation:
+  - action: attendre
+    cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Épingler un message.
+  - id: survol
+    titre: { fr: Épinglez le message, en: Pin the message }
+    voix:
+      fr: Pour épingler un message dans Twake Chat, survolez-le, puis ouvrez Actions du message, les trois points.
+      en: To pin a message in Twake Chat, hover over it, then open Message actions, the three dots.
+    action: survoler
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-bubble"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-bubble"]' } }
+    duree: 2
+  - id: menu
+    titre: { fr: Épinglez le message, en: Pin the message }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-more"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-more"]' } }
+    duree: 2
+  - id: epingler
+    titre: { fr: Épinglez le message, en: Pin the message }
+    suite: true
+    voix:
+      fr: Dans le menu, choisissez Épingler.
+      en: In the menu, choose Pin.
+    diction:
+      fr: Dans le menu, choisissez Épinglé.
+      en: In the menu, choose Pin.
+    zoom: false
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Épingler, en: Pin } }
+    duree: 3
+  - id: epingle
+    titre: { fr: Le message épinglé, en: The pinned message }
+    voix:
+      fr: Le message s'affiche en haut de la conversation, sous Message épinglé. L'icône de liste, à droite, ouvre tous les messages épinglés.
+      en: The message shows at the top of the conversation, under Pinned message. The list icon, on the right, opens all pinned messages.
+    # Le libellé du bandeau (le bandeau entier, de toute la largeur, ne se zoomait pas : film du 2026-11-29).
+    action: montrer
+    cible: { texte: { fr: Message épinglé, en: Pinned message }, index: 0 }
+    delai: 15
+    duree: 5
+  - id: survol-desepingler
+    titre: { fr: Retirez l’épingle, en: Remove the pin }
+    voix:
+      fr: Pour retirer l'épingle, rouvrez le même menu du message.
+      en: To remove the pin, open the same message menu again.
+    action: survoler
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-bubble"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-bubble"]' } }
+    duree: 1.5
+  - id: menu-desepingler
+    titre: { fr: Retirez l’épingle, en: Remove the pin }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-more"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-more"]' } }
+    duree: 1.5
+  - id: desepingler
+    titre: { fr: Retirez l’épingle, en: Remove the pin }
+    suite: true
+    voix:
+      fr: Cette fois, choisissez Désépingler.
+      en: This time, choose Unpin.
+    diction:
+      fr: Cette fois, choisissez Désépinglé.
+      en: This time, choose Unpin.
+    zoom: false
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Désépingler, en: Unpin } }
+    duree: 3
+  # Rechercher dans une conversation.
+  - id: rechercher
+    titre: { fr: Recherchez dans la conversation, en: Search the conversation }
+    voix:
+      fr: Pour retrouver un échange, cliquez sur la loupe Rechercher, en haut à droite de la conversation,
+      en: To find an exchange, click the Search magnifier, at the top right of the conversation,
+    action: cliquer
+    cible: { css: '[data-testid="header-search"]' }
+    duree: 3
+  - id: mot
+    titre: { fr: Recherchez dans la conversation, en: Search the conversation }
+    suite: true
+    voix:
+      fr: puis tapez un mot, et appuyez sur Entrée.
+      en: then type a word, and press Enter.
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="room-search"]', index: 0 }
+    texte: { fr: comité, en: committee }
+    duree: 2
+  - id: entree
+    titre: { fr: Recherchez dans la conversation, en: Search the conversation }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Enter
+    duree: 1
+  - id: resultats
+    titre: { fr: Les résultats, en: The results }
+    voix:
+      fr: Le panneau de droite indique le nombre de résultats, et liste les messages trouvés, le mot cherché surligné. Cliquez sur un résultat pour retrouver le message dans la conversation.
+      en: The right-hand panel gives the number of results, and lists the messages found, with the searched word highlighted. Click a result to find the message in the conversation.
+    action: montrer
+    cible: { css: '[data-testid="search-result"]', index: 0 }
+    delai: 20
+    duree: 7
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: touche
+    touche: Escape
+    si: { role: menu }
+# Le texte du message s'affiche deux fois quand il est épinglé (bandeau en haut du salon) : index 0 pour attendre le salon.
+changements:
+  - nom: { fr: le message épinglé du salon de démo, en: the pinned message of the demo room }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: survoler
+        cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-bubble"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-bubble"]' } }
+      - action: cliquer
+        cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-more"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-more"]' } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Désépingler, en: Unpin } }
+        si: { role: menuitem, name: { fr: Désépingler, en: Unpin } }
+      - { action: attendre, secondes: 2 }
+      - { action: touche, touche: Escape }
+    controle:
+      # Salon rechargé : l'état lu est celui du serveur. Aucun bandeau « Message épinglé ».
+      - { action: aller }
+      - action: attendre
+        cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+        delai: 40
+      - { action: attendre, secondes: 4 }
+      - action: verifier
+        cible: { role: button, name: { fr: Message épinglé, en: Pinned message }, exact: false }
+        absent: true
