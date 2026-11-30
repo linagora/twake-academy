@@ -131,7 +131,7 @@ Chaque page module a désormais une section « Les fonctionnalités » / « Feat
 | OnlyOffice | Tableur et présentations · Coédition et révision (onglet Collaboration) · Scribe (capture ajoutée dans sa section) | ✅ Premiers pas · ✅ Coéditer un document à plusieurs · ✅ Résumer un document avec Scribe · 🎬 Travailler sur l'ordinateur avec OnlyOffice Desktop | 4 |
 | Assistant IA | L'assistant · Créer ses propres assistants · Scribe dans les éditeurs · Transcript dans Visio | ✅ Premiers pas · ✅ Résumer et rédiger avec l'IA · ✅ Créer son propre assistant (la vidéo MCP passe sur la page MCP) | 3 |
 | Docs | Créer une note depuis le Drive · Partager et télécharger (.docx, .pdf) · Épingler, copier en Markdown ou HTML | ✅ Premiers pas · 🎬 Créer une note Docs depuis le Drive · ✅ Exporter une note en .docx ou en .pdf | 3 |
-| Grist | Ajouter pages, vues et tables · Typer ses colonnes · Historique du document | ✅ Premiers pas · ✅ Ajouter des pages et des vues · 🎬 Configurer une colonne à choix | 3 |
+| Grist | Ajouter pages, vues et tables · Typer ses colonnes · Historique du document | ✅ Premiers pas · ✅ Ajouter des pages et des vues · ✅ Configurer une colonne à choix | 3 |
 | MCP | (page déjà illustrée) | ✅ Premiers pas avec MCP Twake.ai (schéma animé) · ✅ Un agent IA qui agit dans Twake : démonstration avec Hermes (enregistrement d'écran) | 2 |
 
 Total : 52 vidéos de module, dont les 12 « Premiers pas », publiées sur YouTube en FR et en EN (2026-11-22) ; 40 restent à produire, en FR et en EN. S'y ajoutent les 3 vidéos des pages action de Mail et la présentation générale (publiées), et les 5 guides transverses.
