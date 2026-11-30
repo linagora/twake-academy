@@ -13,9 +13,11 @@
 # Ordre, dans chaque langue : npm run tournage -- presentation/academy-visite --mode film (studio de Michel, sous son
 # verrou), npm run voix -- generer presentation/academy, npm run animation -- presentation/academy-assistant, puis
 # npm run animation -- presentation/academy et npm run montage -- presentation/academy --voix (sous le verrou des montages).
-# Voix : sigles épelés dans diction (FR « é-cé-èsse », « èm-cé-pé » ; EN « E-C-S », « M-C-P »), « Twake AI » pour
-# Twake.ai, « Linagora », « Canut » comme un mot. Question française dite sans guillemets (avec, la voix butait :
-# « Twake, AI, ATIL »). Prises gardées : celles dont la transcription est propre (2026-11-30).
+# Voix : sigles épelés dans diction (FR « eu, cé, èsse », lettres détachées, et « èm-cé-pé » ; EN « E-C-S », « M-C-P »),
+# « Linagora », « Canut » comme un mot. Twake.ai : FR « Twake haie-aïe », pour « AI » dit à l'anglaise (retour de Michel
+# du 2026-11-30 : « Twake AI » se lisait « a-i » à la française) ; EN « Twake AI ». Question française dite sans
+# guillemets (avec, la voix butait : « Twake, AI, ATIL »). Prises gardées : transcription propre (faster-whisper small et
+# medium), « AI » entendu « Hey AI » par une transcription anglaise, trajectoire des voyelles è → a → i (2026-11-30).
 id: presentation/academy
 animation: presentation/academy
 titre: { fr: Découvrir Twake Academy, en: Discover Twake Academy }
@@ -34,7 +36,7 @@ etapes:
       fr: "L'intérêt pour Twake.ai grandit, comme pour l'ECS, l'environnement collaboratif souverain que le secteur public commande via la centrale d'achat CANUT."
       en: "Interest in Twake.ai keeps growing, as it does for the ECS, the sovereign collaborative environment that French public bodies order through the CANUT purchasing center."
     diction:
-      fr: "L'intérêt pour Twake AI grandit, comme pour l'é-cé-èsse, l'environnement collaboratif souverain que le secteur public commande via la centrale d'achat Canut."
+      fr: "L'intérêt pour Twake haie-aïe grandit, comme pour l'eu, cé, èsse, l'environnement collaboratif souverain que le secteur public commande via la centrale d'achat Canut."
       en: "Interest in Twake AI keeps growing, as it does for the E-C-S, the sovereign collaborative environment that French public bodies order through the Canut purchasing center."
   - id: academy
     titre: { fr: "Twake Academy, ouverte à tous", en: "Twake Academy, open to everyone" }
@@ -56,7 +58,7 @@ etapes:
       fr: "Vous y trouvez chaque fonctionnalité de Twake.ai, module par module, avec ses démos vidéo ; des pages pratiques, pas à pas ; des guides sur la sécurité, l'administration et le déploiement ; et une foire aux questions. En français et en anglais."
       en: "You'll find every Twake.ai feature, module by module, with its video demos; step-by-step how-to pages; guides on security, administration and deployment; and frequently asked questions. In English and French."
     diction:
-      fr: "Vous y trouvez chaque fonctionnalité de Twake AI, module par module, avec ses démos vidéo ; des pages pratiques, pas à pas ; des guides sur la sécurité, l'administration et le déploiement ; et une foire aux questions. En français et en anglais."
+      fr: "Vous y trouvez chaque fonctionnalité de Twake haie-aïe, module par module, avec ses démos vidéo ; des pages pratiques, pas à pas ; des guides sur la sécurité, l'administration et le déploiement ; et une foire aux questions. En français et en anglais."
       en: "You'll find every Twake AI feature, module by module, with its video demos; step-by-step how-to pages; guides on security, administration and deployment; and frequently asked questions. In English and French."
     plans:
       - { film: presentation/academy-visite, etape: fonctionnalites }
@@ -74,7 +76,7 @@ etapes:
       fr: "Et tout ce contenu est accessible à n'importe quel agent IA, par MCP. Demandez à votre assistant : « Twake.ai a-t-il des applications mobiles ? » Il interroge Twake Academy, vous répond, et vous mène directement à la page de téléchargement, avec les QR codes de l'App Store et de Google Play."
       en: 'And all this content is available to any AI agent, through MCP. Ask your assistant: "Does Twake.ai have mobile apps?" It queries Twake Academy, answers, and takes you straight to the download page, with the QR codes for the App Store and Google Play.'
     diction:
-      fr: "Et tout ce contenu est accessible à n'importe quel agent IA, par èm-cé-pé. Demandez à votre assistant : Twake AI a-t-il des applications mobiles ? Il interroge Twake Academy, vous répond, et vous mène directement à la page de téléchargement, avec les QR codes de l'App Store et de Google Play."
+      fr: "Et tout ce contenu est accessible à n'importe quel agent IA, par èm-cé-pé. Demandez à votre assistant : Twake haie-aïe a-t-il des applications mobiles ? Il interroge Twake Academy, vous répond, et vous mène directement à la page de téléchargement, avec les QR codes de l'App Store et de Google Play."
       en: 'And all this content is available to any AI agent, through M-C-P. Ask your assistant: "Does Twake AI have mobile apps?" It queries Twake Academy, answers, and takes you straight to the download page, with the QR codes for the App Store and Google Play.'
     plans:
       - { film: presentation/academy-assistant, etape: echange }
