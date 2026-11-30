@@ -48,28 +48,28 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Rédiger, répondre et transférer un e-mail (aucun envoi) ; vidéo publiée le 2026-11-29.
 - ✅ Activer un message d'absence · ✅ Créer des signatures multiples · ✅ Rédiger un e-mail avec l'assistant IA
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Rechercher des messages · Mettre en favori et filtrer ses messages · Organiser ses dossiers · Configurer des règles de tri · Transférer ses mails vers une autre adresse · Déléguer sa boîte aux lettres (tout le parcours, délégué = compte de démo) · Travailler dans une boîte partagée · Changer la langue de Twake Mail. Vidéos à tourner : recherche, règles de tri, transfert, délégation, boîte partagée.
-- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Joindre et ouvrir des pièces jointes · Archiver un message. Vidéos à tourner.
+- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Joindre et ouvrir des pièces jointes · Archiver un message ; vidéos publiées le 2026-11-30.
 
 ### Contacts
 - 🎬 **Premiers pas : découvrir Twake Contacts** ⓡ
 - ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Partager un carnet d'adresses (partage rempli, jamais envoyé ; ce que voit la personne invitée vient du code source de Twake Contacts ; vidéo en tournage).
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un contact · Importer des contacts (vCard) · Rechercher un contact. Vidéos de « Créer » et « Importer » à tourner.
 - Synchronisation mobile et Outlook : voir les guides transverses.
-- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Modifier, déplacer ou supprimer un contact. Vidéos à tourner.
+- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Modifier, déplacer ou supprimer un contact ; vidéos publiées le 2026-11-30.
 
 ### Agenda
 - 🎬 **Premiers pas : prise en main de Twake Calendar** — consulter, créer un rendez-vous (CNB + vidéo) ⓡ
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Créer un rendez-vous et inviter des participants · Partager son agenda · Déléguer son agenda (délégué = compte de démo, partage validé puis retiré) · Gérer plusieurs agendas · Créer un lien de prise de rendez-vous · Options d'affichage. Vidéos à tourner (sauf Options d'affichage, sans vidéo).
 - ✅ Réserver une salle : page publiée sans capture (principes et libellés de Twake Calendar 1.4.1). Les salles sont masquées sur l'instance LINAGORA : Michel a écrit à l'administrateur de Twake Calendar le 2026-11-28 ; captures et vidéo quand une salle de démo sera visible.
 - 🎬 Synchroniser avec Outlook et Thunderbird (prévue) : renvoie aux guides transverses.
-- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Répéter un rendez-vous et programmer un rappel. Vidéos à tourner.
+- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Répéter un rendez-vous et programmer un rappel ; vidéos publiées le 2026-11-30.
 
 ### Drive
 - 🎬 **Premiers pas : prise en main de Twake Drive** — Mon disque, ajouter des fichiers, Partagés avec moi, corbeille (CNB + vidéo) ⓡ
 - ✅ Page publiée le 2026-11-28, captures sur le compte de démo : Importer et organiser ses fichiers (vidéo publiée le 2026-11-29).
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Partager un dossier et y laisser déposer des documents · Partager un fichier par lien sécurisé · Retrouver un fichier supprimé · Retrouver une version précédente. Vidéos à tourner (sauf la corbeille, sans vidéo).
 - 📄 Synchroniser ses fichiers sur l'ordinateur (Twake Desktop) : page écrite, en brouillon jusqu'aux captures de la séance sur le Mac (écran de connexion, choix du dossier, panneau en anglais).
-- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Retrouver un fichier (recherche, Récents, favoris, Partages). Vidéos à tourner.
+- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Retrouver un fichier (recherche, Récents, favoris, Partages) ; vidéos publiées le 2026-11-30.
 
 ### OnlyOffice
 - 🎬 **Premiers pas : créer et modifier un document dans le Drive** ⓡ
@@ -79,13 +79,13 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - 🎬 **Premiers pas : découvrir Twake Chat** ⓡ
 - ✅ Pages publiées le 2026-11-28, captures FR et EN sur les données de démo : Discuter par équipe ou par projet · Créer un salon et inviter des membres · Réagir, répondre et créer un fil · Partager un fichier du Drive · Écrire avec Scribe. Vidéos à tourner (sauf Créer un salon, sans vidéo au tableau).
 - 📄 Chat sur mobile : page écrite, en brouillon jusqu'aux captures de la séance Pixel.
-- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Épingler un message et rechercher dans une conversation. Vidéos à tourner.
+- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Épingler un message et rechercher dans une conversation ; vidéos publiées le 2026-11-30.
 
 ### Visio
 - 🎬 **Premiers pas : lancer une réunion depuis le navigateur** (prévue) ⓡ
 - ✅ Pages publiées le 2026-11-28, captures FR et EN : Obtenir le compte rendu IA d'une réunion (une transcription réelle, Michel seul, micro factice : document LinTO Studio puis dossier `_Reunions` du Drive) · Planifier une réunion · Flouter ou remplacer son arrière-plan. Vidéos à tourner.
 - Les webinars avec sous-groupes ne sont pas dans Visio mais dans BigBlueButton (Michel, 2026-11-28) : voir ce module.
-- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Partager son écran · Discuter et réagir pendant une réunion. Vidéos à tourner.
+- ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Partager son écran · Discuter et réagir pendant une réunion ; vidéos publiées le 2026-11-30.
 
 ### Assistant IA
 - 🎬 **Premiers pas : résumer et rédiger avec l'assistant IA** (prévue) ⓡ
