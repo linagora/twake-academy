@@ -1,0 +1,262 @@
+# Chat › Régler ses notifications et mettre une conversation en sourdine, dans le salon de démo (donnees/chat-demo.md :
+# salon privé non chiffré, le compte seul membre).
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur le compte de démo (Twake Chat,
+# chat-ng.linagora.com), d'après le plan des captures de la page. Le bouton des options d'une conversation se cible par
+# [data-testid="room-row-menu"] (son libellé diffère entre français et anglais).
+# Changement du compte (il ne prévient personne : le compte est seul dans le salon) : le salon de démo est mis en sourdine,
+# puis le son est réactivé pendant la prise (même menu) ; defaire le réactive encore s'il est resté en sourdine, et le
+# contrôle, salon rechargé, vérifie que son menu propose « Mettre en sourdine ». Les réglages des notifications
+# (Paramètres › Notifications, et celui de la conversation dans Infos du groupe › Plus) sont seulement montrés, sans rien
+# changer : le contrôle vérifie aussi que la conversation reste sur « Tous les messages ». garde_chat bloque avant le
+# serveur tout message envoyé, modifié ou supprimé (la sourdine, règle de notification, passe).
+# Les autres conversations de la liste, le bandeau « Nouvel appareil connecté » et le bouton « Un problème ? » sont
+# retirés de l'affichage.
+id: chat/notifications
+url:
+  fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+  en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+titre: { fr: "Régler ses notifications et mettre une conversation en sourdine", en: "Set your notifications and mute a conversation" }
+page: { fr: /fr/modules/chat/notifications/, en: /en/modules/chat/notifications/ }
+apercu: en-sourdine
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_chat: true
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+  # Bandeau « Nouvel appareil connecté » et bouton flottant « Un problème ? » (retours de Twake Chat).
+  - '[data-testid="new-device-notice"]'
+  - '[data-testid="twake-feedback-button"]'
+masques: []
+preparation:
+  # Twake Chat peut s'afficher un instant dans la langue de la session précédente du profil (prise anglaise d'un autre
+  # agent) avant d'appliquer celle du compte (film du 2026-11-30, code 4) : on attend un libellé de la bonne langue.
+  - action: attendre
+    cible: { role: button, name: { fr: Nouvelle conversation, en: New conversation } }
+    delai: 30
+  - action: attendre
+    cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Mettre une conversation en sourdine.
+  - id: survol
+    titre: { fr: Mettez la conversation en sourdine, en: Mute the conversation }
+    voix:
+      fr: Dans la liste Discussions, survolez la conversation,
+      en: In the Chats list, hover over the conversation,
+    action: survoler
+    cible: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } }
+    duree: 2
+  - id: options
+    titre: { fr: Mettez la conversation en sourdine, en: Mute the conversation }
+    suite: true
+    voix:
+      fr: cliquez sur ses options, les trois points,
+      en: click its options, the three dots,
+    action: cliquer
+    cible: { css: '[data-testid="room-row-menu"]', dans: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } } }
+    duree: 2.5
+  - id: sourdine
+    titre: { fr: Mettez la conversation en sourdine, en: Mute the conversation }
+    suite: true
+    voix:
+      fr: puis sur Mettre en sourdine.
+      en: then Mute.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Mettre en sourdine, en: Mute } }
+    duree: 2.5
+  - id: en-sourdine
+    titre: { fr: La conversation est en sourdine, en: The conversation is muted }
+    voix:
+      fr: Un haut-parleur barré s'affiche à côté de son nom.
+      en: A crossed-out speaker shows next to its name.
+    action: montrer
+    cible: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } }
+    duree: 3.5
+  - id: survol-reactiver
+    titre: { fr: Réactivez le son, en: Unmute it }
+    voix:
+      fr: Pour être de nouveau prévenu, rouvrez le même menu,
+      en: To be alerted again, open the same menu,
+    action: survoler
+    cible: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } }
+    duree: 1.5
+  - id: options-reactiver
+    titre: { fr: Réactivez le son, en: Unmute it }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: '[data-testid="room-row-menu"]', dans: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } } }
+    duree: 2
+  - id: reactiver
+    titre: { fr: Réactivez le son, en: Unmute it }
+    suite: true
+    voix:
+      fr: et choisissez Réactiver le son.
+      en: and choose Unmute.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Réactiver le son, en: Unmute } }
+    duree: 2.5
+  # Régler ses notifications.
+  - id: parametres
+    titre: { fr: Ouvrez les réglages des notifications, en: Open the notification settings }
+    voix:
+      fr: Pour régler vos notifications, cliquez sur Paramètres, en bas à gauche de Twake Chat,
+      en: To set your notifications, click Settings, at the bottom left of Twake Chat,
+    action: cliquer
+    cible: { role: button, name: { fr: Paramètres, en: Settings } }
+    duree: 3
+  - id: notifications
+    titre: { fr: Ouvrez les réglages des notifications, en: Open the notification settings }
+    suite: true
+    voix:
+      fr: puis sur Notifications.
+      en: then Notifications.
+    action: cliquer
+    cible: { role: button, name: Notifications }
+    duree: 2.5
+  - id: groupes
+    titre: { fr: Choisissez quand être prévenu, en: Choose when to be alerted }
+    voix:
+      fr: Pour les messages directs comme pour les groupes et canaux, choisissez Tous les messages, ou Mentions seulement.
+      en: For direct messages and for groups and channels, choose Every message, or Mentions only.
+    action: montrer
+    cible: { role: radiogroup, name: { fr: Groupes et canaux, en: Groups and channels } }
+    delai: 15
+    duree: 5
+  - id: me-notifier
+    titre: { fr: Choisissez quand être prévenu, en: Choose when to be alerted }
+    suite: true
+    voix:
+      fr: Choisissez aussi de quoi être prévenu, puis réglez les notifications du navigateur, et le son.
+      en: Also choose what to be alerted about, then set browser notifications, and sound.
+    action: montrer
+    cible: { role: heading, name: { fr: Me notifier pour, en: Notify me about } }
+    duree: 5
+  # Régler une seule conversation (encadré « Bon à savoir » de la page) : montré, sans rien changer.
+  - id: retour-chat
+    titre: { fr: Réglez une seule conversation, en: Set a single conversation }
+    voix:
+      fr: Pour régler une seule conversation, revenez au Chat, ouvrez-la,
+      en: To set a single conversation, go back to Chat, open it,
+    action: cliquer
+    cible: { role: button, name: Chat }
+    duree: 2
+  - id: conversation
+    titre: { fr: Réglez une seule conversation, en: Set a single conversation }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } }
+    delai: 15
+    duree: 2
+  - id: plus-options
+    titre: { fr: Réglez une seule conversation, en: Set a single conversation }
+    suite: true
+    voix:
+      fr: puis cliquez sur Plus d'options, en haut à droite, et sur Infos du groupe.
+      en: then click More options, at the top right, and Group info.
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'options, en: More options } }
+    duree: 2.5
+  - id: infos
+    titre: { fr: Réglez une seule conversation, en: Set a single conversation }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Infos du groupe, en: Group info } }
+    duree: 2.5
+  # Le panneau glisse depuis la droite : un clic trop tôt sur Plus le manquait (contrôle du 2026-11-30).
+  - id: panneau
+    titre: { fr: Réglez une seule conversation, en: Set a single conversation }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1.5
+    duree: 1.5
+  - id: plus
+    titre: { fr: Réglez une seule conversation, en: Set a single conversation }
+    suite: true
+    voix:
+      fr: Le bouton Plus propose Tous les messages, Mentions seulement, ou Rien.
+      en: The More button offers Every message, Mentions only, or Nothing.
+    action: cliquer
+    cible: { role: button, name: { fr: Plus, en: More }, dans: { role: complementary } }
+    delai: 15
+    duree: 2
+  - id: choix
+    titre: { fr: Réglez une seule conversation, en: Set a single conversation }
+    suite: true
+    action: montrer
+    cible: { role: menuitemradio, name: { fr: Mentions seulement, en: Mentions only }, exact: false }
+    duree: 4
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: touche
+    touche: Escape
+    si: { role: menu }
+  - action: cliquer
+    cible: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+    si: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+    facultatif: true
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: la sourdine et le réglage des notifications du salon de démo, en: the mute and notification setting of the demo room }
+    defaire:
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouvelle conversation, en: New conversation } }
+        delai: 30
+      - action: attendre
+        cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: survoler
+        cible: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } }
+      - action: cliquer
+        cible: { css: '[data-testid="room-row-menu"]', dans: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } } }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Réactiver le son, en: Unmute } }
+        si: { role: menuitem, name: { fr: Réactiver le son, en: Unmute } }
+      - { action: attendre, secondes: 2 }
+      - { action: touche, touche: Escape }
+    controle:
+      # Salon rechargé : l'état lu est celui du serveur. Le menu de la conversation propose « Mettre en sourdine »,
+      # et son réglage reste « Tous les messages » (Infos du groupe › Plus).
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouvelle conversation, en: New conversation } }
+        delai: 30
+      - action: attendre
+        cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: survoler
+        cible: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } }
+      - action: cliquer
+        cible: { css: '[data-testid="room-row-menu"]', dans: { css: { fr: '[data-testid="room-list"] li:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"])', en: '[data-testid="room-list"] li:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"])' } } }
+      - action: attendre
+        cible: { role: menuitem, name: { fr: Mettre en sourdine, en: Mute } }
+        delai: 10
+      - { action: touche, touche: Escape }
+      - { action: attendre, secondes: 1 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'options, en: More options } }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Infos du groupe, en: Group info } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus, en: More }, dans: { role: complementary } }
+        delai: 15
+      - { action: attendre, secondes: 1 }
+      - action: verifier
+        cible: { role: menuitemradio, name: { fr: Tous les messages, en: Every message }, exact: false }
+        coche: true
+      - { action: touche, touche: Escape }
+      - action: cliquer
+        cible: { role: button, name: { fr: Masquer les infos, en: Hide info } }
+        si: { role: button, name: { fr: Masquer les infos, en: Hide info } }

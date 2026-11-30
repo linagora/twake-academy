@@ -1,0 +1,203 @@
+# Chat › Modifier ou supprimer un message, dans le salon de démo (donnees/chat-demo.md : salon privé non chiffré, le
+# compte seul membre), sur le message de démo « Rappel : comité de pilotage mardi à 10 h, en visio. ».
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur le compte de démo (Twake Chat,
+# chat-ng.linagora.com), d'après le plan des captures de la page.
+# Aucun changement du compte : la modification est saisie puis abandonnée par la croix Annuler (jamais Envoyer), et la
+# fenêtre de suppression se referme par sa croix (jamais Supprimer). garde_chat bloque avant le serveur tout message
+# envoyé, modifié ou supprimé, et ferait échouer la prise. Le contrôle (lecture seule), salon rechargé, vérifie que le
+# message est intact : ni correction, ni « (modifié) », ni « Message supprimé » dans le fil.
+# Les autres conversations de la liste, le bandeau « Nouvel appareil connecté » et le bouton « Un problème ? » sont
+# retirés de l'affichage.
+id: chat/modifier-supprimer-message
+url:
+  fr: https://chat-ng.linagora.com/rooms/!HKymuVvyRIPNYseidb%3Alinagora.com
+  en: https://chat-ng.linagora.com/rooms/!sLCpsGIzOAyOmWXMcK%3Alinagora.com
+titre: { fr: "Modifier ou supprimer un message", en: "Edit or delete a message" }
+page: { fr: /fr/modules/chat/modifier-supprimer-message/, en: /en/modules/chat/modifier-supprimer-message/ }
+apercu: correction
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+garde_chat: true
+retirer:
+  - fr: '[data-testid="room-list"] li:not(:has([data-select-id="!HKymuVvyRIPNYseidb:linagora.com"]))'
+    en: '[data-testid="room-list"] li:not(:has([data-select-id="!sLCpsGIzOAyOmWXMcK:linagora.com"]))'
+  # Bandeau « Nouvel appareil connecté » et bouton flottant « Un problème ? » (retours de Twake Chat).
+  - '[data-testid="new-device-notice"]'
+  - '[data-testid="twake-feedback-button"]'
+masques: []
+preparation:
+  # Twake Chat peut s'afficher un instant dans la langue de la session précédente du profil (prise anglaise d'un autre
+  # agent) avant d'appliquer celle du compte (film du 2026-11-30, code 4) : on attend un libellé de la bonne langue.
+  - action: attendre
+    cible: { role: button, name: { fr: Nouvelle conversation, en: New conversation } }
+    delai: 30
+  - action: attendre
+    cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+  # Aucune modification restée ouverte d'une prise précédente.
+  - action: verifier
+    cible: { css: '[data-testid="composer-context"]' }
+    absent: true
+etapes:
+  # Modifier un message.
+  - id: survol
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    voix:
+      fr: Pour corriger un message, survolez-le,
+      en: To correct a message, hover over it,
+    action: survoler
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-bubble"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-bubble"]' } }
+    duree: 2
+  - id: menu
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    suite: true
+    voix:
+      fr: ouvrez Actions du message, les trois points,
+      en: open Message actions, the three dots,
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-more"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-more"]' } }
+    duree: 2.5
+  - id: modifier
+    titre: { fr: Ouvrez les actions du message, en: Open the message actions }
+    suite: true
+    voix:
+      fr: puis choisissez Modifier.
+      en: then click Edit.
+    diction:
+      fr: puis choisissez Modifié.
+      en: then click Edit.
+    zoom: false
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Modifier, en: Edit } }
+    duree: 2
+  - id: rappel
+    titre: { fr: Corrigez le message, en: Correct the message }
+    voix:
+      fr: Le message revient dans la zone de saisie, sous Modification de votre message, qui rappelle le texte d'origine.
+      en: The message comes back to the message box, under Editing your message, which recalls the original text.
+    action: montrer
+    cible: { css: '[data-testid="composer-context"]' }
+    delai: 15
+    duree: 4
+  - id: correction
+    titre: { fr: Corrigez le message, en: Correct the message }
+    suite: true
+    voix:
+      fr: Corrigez-le,
+      en: Correct it,
+    zoom: false
+    action: saisir
+    cible: { css: '[data-testid="composer-input"]' }
+    texte: { fr: "Rappel : comité de pilotage mardi à 11 h, en visio.", en: "Reminder: steering committee on Tuesday at 11 am, by video." }
+    duree: 2
+  - id: envoyer-montre
+    titre: { fr: Corrigez le message, en: Correct the message }
+    suite: true
+    voix:
+      fr: puis cliquez sur Envoyer, la flèche.
+      en: then click Send, the arrow.
+    action: montrer
+    cible: { css: '[data-testid="composer-send"]' }
+    duree: 2
+  - id: annuler
+    titre: { fr: Ou renoncez, en: Or give up }
+    voix:
+      fr: Pour renoncer, cliquez sur la croix Annuler. Le message reste tel quel.
+      en: To give up, click the Cancel cross. The message stays as it was.
+    # « Annuler » était entendu « annulaire » (transcription du 2026-11-30).
+    diction:
+      fr: Pour renoncer, cliquez sur la croix Annulé. Le message reste tel quel.
+      en: To give up, click the Cancel cross. The message stays as it was.
+    action: cliquer
+    cible: { css: '[data-testid="composer-context-cancel"]' }
+    duree: 3.5
+  # Supprimer un message.
+  - id: survol-supprimer
+    titre: { fr: Supprimez un message, en: Delete a message }
+    voix:
+      fr: Pour supprimer un message,
+      en: To delete a message,
+    action: survoler
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-bubble"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-bubble"]' } }
+    duree: 1.5
+  - id: menu-supprimer
+    titre: { fr: Supprimez un message, en: Delete a message }
+    suite: true
+    voix:
+      fr: ouvrez le même menu,
+      en: open the same menu,
+    zoom: false
+    action: cliquer
+    cible: { css: { fr: '[data-testid="timeline"] [data-testid="message"]:has-text("comité de pilotage mardi") [data-testid="message-more"]', en: '[data-testid="timeline"] [data-testid="message"]:has-text("steering committee on Tuesday") [data-testid="message-more"]' } }
+    duree: 1.5
+  - id: supprimer
+    titre: { fr: Supprimez un message, en: Delete a message }
+    suite: true
+    voix:
+      fr: puis choisissez Supprimer.
+      en: then choose Delete.
+    diction:
+      fr: puis choisissez Supprimé.
+      en: then choose Delete.
+    zoom: false
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+    duree: 2
+  - id: confirmer
+    titre: { fr: "Confirmez, ou renoncez", en: "Confirm, or give up" }
+    voix:
+      fr: Twake Chat demande confirmation, car il sera supprimé pour tous les membres de la conversation. Cliquez sur Supprimer pour confirmer,
+      en: Twake Chat asks for confirmation, as it will be removed for everyone in the conversation. Click Delete to confirm,
+    diction:
+      fr: Twake Chat demande confirmation, car il sera supprimé pour tous les membres de la conversation. Cliquez sur Supprimé pour confirmer,
+      en: Twake Chat asks for confirmation, as it will be removed for everyone in the conversation. Click Delete to confirm,
+    action: montrer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+    delai: 15
+    duree: 6
+  - id: fermer
+    titre: { fr: "Confirmez, ou renoncez", en: "Confirm, or give up" }
+    suite: true
+    voix:
+      fr: ou sur la croix pour renoncer.
+      en: or the cross to give up.
+    action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog } }
+    duree: 2.5
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Fermer, en: Close }, dans: { role: dialog } }
+    si: { role: dialog }
+  - action: cliquer
+    cible: { css: '[data-testid="composer-context-cancel"]' }
+    si: { css: '[data-testid="composer-context-cancel"]' }
+  - { action: attendre, secondes: 1 }
+  - action: verifier
+    cible: { css: '[data-testid="composer-context"]' }
+    absent: true
+changements:
+  - nom: { fr: "le message de démo « Rappel : comité de pilotage… » (modifié ou supprimé)", en: "the demo message “Reminder: steering committee…” (edited or deleted)" }
+    controle:
+      # Salon rechargé : l'état lu est celui du serveur. Le message d'origine est là, sans correction ni trace.
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Nouvelle conversation, en: New conversation } }
+        delai: 30
+      - action: attendre
+        cible: { texte: { fr: "Rappel : comité de pilotage mardi à 10 h, en visio.", en: "Reminder: steering committee on Tuesday at 10 am, by video." }, index: 0 }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { texte: { fr: "11 h, en visio", en: "11 am, by video" }, exact: false }
+        absent: true
+      - action: verifier
+        cible: { texte: { fr: (modifié), en: (edited) }, exact: false }
+        absent: true
+      - action: verifier
+        cible: { texte: { fr: Message supprimé, en: Message deleted }, exact: false }
+        absent: true

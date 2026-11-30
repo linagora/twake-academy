@@ -1,0 +1,274 @@
+# Agenda › Modifier, déplacer ou supprimer un rendez-vous.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur
+# https://calendar-ng.linagora.com/ (compte de démo, français puis anglais), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : le rendez-vous « Démo Academy – Point projet » / « Academy demo –
+# Project check-in », sans participant ni notification (« Aucune notification », valeur par défaut), rangé dans l'agenda
+# de démo de la langue, de 10:00 à 10:30, une semaine après le jour de la prise. Il est créé en préparation, hors film,
+# par « Créer » (un clic dans la grille ouvre une fenêtre rapide invisible dans le studio) ; sa date se choisit au
+# clavier dans le calendrier du champ « Date du début » (Flèche bas : même jour, semaine suivante ; Entrée), sans date
+# écrite dans le scénario. Filmé : modifié (fin à 11:30), glissé au lendemain à 14:00, puis supprimé par la corbeille
+# de son aperçu (pas de confirmation) ; defaire le supprime encore s'il est resté (semaines en cours, suivante et
+# d'après), et le contrôle vérifie son absence sur ces trois semaines.
+# Grille de FullCalendar en div (relevé du 2026-11-30) : colonne d'un jour .fc-timegrid-col[data-date], ligne d'une
+# demi-heure .fc-timegrid-slot[data-time] (26 px). Le glisser vise la colonne du jour qui suit celui du rendez-vous et la
+# ligne de 14:30 : pris en son milieu
+# (créneau de 10:30), le rendez-vous de 10:00 à 11:30 arrive à 14:00. Ne pas tourner un dimanche (le lendemain serait
+# hors de la semaine affichée).
+id: agenda/modifier-supprimer-rendez-vous
+url: https://calendar-ng.linagora.com/calendar
+titre: { fr: "Modifier, déplacer ou supprimer un rendez-vous", en: "Edit, move or delete an event" }
+page: { fr: /fr/modules/agenda/modifier-supprimer-rendez-vous/, en: /en/modules/agenda/modifier-supprimer-rendez-vous/ }
+apercu: formulaire
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  # Agendas partagés, autres agendas, agendas d'équipe : noms de collègues.
+  - '[role="region"][aria-labelledby$="-header"]:not([aria-labelledby="Mes calendriers-header"]):not([aria-labelledby="My calendars-header"]) li'
+  # Agenda de démo de l'autre langue, agenda « Studio - Villa » (compte de Michel).
+  - fr: 'li:has(label[aria-label="Academy demo"])'
+    en: 'li:has(label[aria-label="Démo Academy"])'
+  - 'li:has(label[aria-label="Studio - Villa"])'
+  # Tout rendez-vous qui n'appartient pas à l'agenda de démo de la langue.
+  - fr: '.fc-event:not([data-event-id*="324d7013-e6fa-4c1d-b8b8-dcfcb141522f"])'
+    en: '.fc-event:not([data-event-id*="6583341f-e4d5-4fa9-be7f-660158f14fd0"])'
+masques: []
+preparation:
+  # Page rechargée : le contrôle de l'état de départ a pu changer de semaine.
+  - { action: aller }
+  - action: attendre
+    cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+    delai: 40
+  - { action: attendre, secondes: 3 }
+  - action: verifier
+    cible: { role: dialog }
+    absent: true
+  # Rendez-vous de démo, créé hors film : Créer, titre, formulaire complet.
+  - action: cliquer
+    cible: { role: button, name: { fr: Créer un nouvel événement, en: Create a new event } }
+  - action: saisir
+    cible: { role: textbox, name: { fr: Titre, en: Title }, dans: { role: dialog } }
+    texte: { fr: Démo Academy – Point projet, en: Academy demo – Project check-in }
+  - action: cliquer
+    cible: { role: button, name: { fr: Plus d'options, en: More options } }
+  - { action: attendre, secondes: 1.5 }
+  # Date : le calendrier du champ s'ouvre sur le jour de la prise ; Flèche bas, même jour de la semaine suivante.
+  - action: cliquer
+    cible: { css: 'input[data-testid="start-date-input"]' }
+  - { action: attendre, secondes: 1 }
+  - { action: touche, touche: ArrowDown }
+  - { action: attendre, secondes: 0.5 }
+  - { action: touche, touche: Enter }
+  - { action: attendre, secondes: 1 }
+  # Heures choisies dans les listes (la saisie au clavier donnait une heure fausse : agenda/rendez-vous-recurrent).
+  - action: cliquer
+    cible: { role: textbox, name: { fr: Heure du début, en: Start Time } }
+  - action: cliquer
+    cible: { role: option, name: '10:00' }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: textbox, name: { fr: Heure de la fin, en: End Time } }
+  - action: cliquer
+    cible: { role: option, name: '10:30' }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: combobox, name: { fr: Calendrier, en: Calendar } }
+  - action: cliquer
+    cible: { role: option, name: { fr: Démo Academy, en: Academy demo }, exact: false }
+  - { action: attendre, secondes: 1.5 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+  - { action: attendre, secondes: 3 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+  - action: attendre
+    cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  - id: apercu
+    titre: { fr: Ouvrez le rendez-vous, en: Open the event }
+    voix:
+      fr: Dans Twake Calendar, cliquez sur le rendez-vous. Son aperçu rappelle la date, l'heure, les participants et l'agenda.
+      en: In Twake Calendar, click the event. Its preview shows the date, time, participants and calendar.
+    action: cliquer
+    cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+    duree: 5
+  - id: boutons
+    titre: { fr: Ouvrez le rendez-vous, en: Open the event }
+    suite: true
+    voix:
+      fr: En haut, le crayon Modifier l'événement, et la corbeille Supprimer l'événement.
+      en: At the top, the Edit event pencil, and the Delete event bin.
+    diction:
+      fr: En haut, le crayon Modifié l'événement, et la corbeille Supprimé l'événement.
+      en: At the top, the Edit event pencil, and the Delete event bin.
+    action: montrer
+    cible: { role: button, name: { fr: Modifier l'événement, en: Edit event } }
+    delai: 15
+    duree: 4
+  - id: modifier
+    titre: { fr: Modifiez-le, en: Edit it }
+    voix:
+      fr: Cliquez sur le crayon. La fenêtre de mise à jour reprend le titre, la date et l'heure, les participants, le lieu et l'agenda.
+      en: Click the pencil. The Update Event window shows the title, date and time, participants, location and calendar.
+    action: cliquer
+    cible: { role: button, name: { fr: Modifier l'événement, en: Edit event } }
+    duree: 6
+  - id: plus
+    titre: { fr: Modifiez-le, en: Edit it }
+    suite: true
+    voix:
+      fr: Plus d'options affiche le formulaire complet.
+      en: More options shows the full form.
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'options, en: More options } }
+    duree: 3
+  - id: fin
+    titre: { fr: Modifiez-le, en: Edit it }
+    suite: true
+    voix:
+      fr: Changez ce qui doit l'être. Ici, l'heure de fin, choisie dans la liste,
+      en: Change what you need. Here, the end time, picked in the list,
+    action: cliquer
+    cible: { role: textbox, name: { fr: Heure de la fin, en: End Time } }
+    duree: 3
+  - id: heure
+    titre: { fr: Modifiez-le, en: Edit it }
+    suite: true
+    voix:
+      fr: 11 h 30 au lieu de 10 h 30.
+      en: 11:30 instead of 10:30.
+    diction:
+      fr: onze heures trente au lieu de dix heures trente.
+      en: eleven thirty instead of ten thirty.
+    action: cliquer
+    cible: { role: option, name: '11:30' }
+    duree: 3
+  - id: formulaire
+    titre: { fr: Modifiez-le, en: Edit it }
+    suite: true
+    voix:
+      fr: Cliquez ensuite sur Enregistrer.
+      en: Then click Save.
+    diction:
+      fr: Cliquez ensuite sur Enregistré.
+      en: Then click Save.
+    action: cliquer
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+    duree: 3
+  - id: deplacer
+    titre: { fr: Déplacez-le, en: Move it }
+    voix:
+      fr: Pour le déplacer, faites-le glisser vers un autre créneau de la grille, le même jour ou un autre jour de la semaine. Il garde sa durée.
+      en: To move it, drag it to another slot of the grid, on the same day or another day of the week. It keeps its length.
+    action: glisser
+    cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+    vers: { css: { fr: '.fc-timegrid-col[data-date]:has(.fc-event:has-text("Démo Academy – Point projet")) + .fc-timegrid-col[data-date]', en: '.fc-timegrid-col[data-date]:has(.fc-event:has-text("Academy demo – Project check-in")) + .fc-timegrid-col[data-date]' } }
+    hauteur: { css: '.fc-timegrid-slot:not(.fc-timegrid-slot-label)[data-time="14:30:00"]' }
+    duree: 7
+  - id: apercu-supprimer
+    titre: { fr: Supprimez-le, en: Delete it }
+    voix:
+      fr: Pour le supprimer, ouvrez son aperçu,
+      en: To delete it, open its preview,
+    action: cliquer
+    cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+    duree: 2.5
+  - id: supprimer
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    voix:
+      fr: et cliquez sur la corbeille, Supprimer l'événement. Le rendez-vous disparaît aussitôt, sans confirmation.
+      en: and click the bin, Delete event. The event disappears at once, with no confirmation.
+    diction:
+      fr: et cliquez sur la corbeille, Supprimé l'événement. Le rendez-vous disparaît aussitôt, sans confirmation.
+      en: and click the bin, Delete event. The event disappears at once, with no confirmation.
+    # Plan fixe : le zoom restait sur l'emplacement de la corbeille, une zone vide après la suppression (film du
+    # 2026-11-30) ; la grille entière montre le rendez-vous disparaître.
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+    duree: 5
+# Toujours jouée : toute fenêtre restée ouverte est fermée sans rien enregistrer.
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Abandonner, en: Discard } }
+    si: { role: button, name: { fr: Abandonner, en: Discard } }
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Abandonner, en: Discard } }
+    si: { role: button, name: { fr: Abandonner, en: Discard } }
+  - { action: attendre, secondes: 2 }
+  - action: verifier
+    cible: { role: button, name: { fr: Enregistrer, en: Save } }
+    absent: true
+changements:
+  - nom: { fr: le rendez-vous « Démo Academy – Point projet », en: the “Academy demo – Project check-in” event }
+    defaire:
+      # Semaine en cours, suivante et d'après : le rendez-vous est supprimé s'il y est (aperçu › corbeille).
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+        si: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+        si: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+      - { action: attendre, secondes: 3 }
+      - { action: touche, touche: Escape }
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+        si: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+        si: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+      - { action: attendre, secondes: 3 }
+      - { action: touche, touche: Escape }
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+        si: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' }, index: 0 }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+        si: { role: button, name: { fr: Supprimer l'événement, en: Delete event } }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # La semaine en cours et les deux suivantes, page rechargée : aucun rendez-vous de ce titre.
+      - { action: aller }
+      - action: attendre
+        cible: { role: button, name: { fr: Aujourd'hui, en: Today } }
+        delai: 40
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' } }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' } }
+        absent: true
+      - action: cliquer
+        cible: { role: button, name: { fr: Semaine suivante, en: Next week } }
+      - { action: attendre, secondes: 3 }
+      - action: verifier
+        cible: { css: { fr: '.fc-event:has-text("Démo Academy – Point projet")', en: '.fc-event:has-text("Academy demo – Project check-in")' } }
+        absent: true

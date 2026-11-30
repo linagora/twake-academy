@@ -1,0 +1,292 @@
+# Contacts › Créer et gérer ses carnets d'adresses : le carnet « Démo Academy – Partenaires » / « Academy demo –
+# Partners » est créé, renommé « … – Fournisseurs » / « … – Suppliers », exporté (fichier .vcf, reçu par le navigateur du
+# studio et jamais gardé), puis supprimé.
+# À tourner avec le compte de démo (STUDIO_COMPTE=demo). Libellés relevés le 2026-11-30 sur https://contacts.linagora.com/
+# (compte de démo, français puis anglais), d'après le plan des captures de la page.
+# Changement du compte (il ne prévient personne) : le carnet, vide, supprimé à l'écran (dernière étape) ; defaire le
+# supprime encore s'il est resté (sous l'un ou l'autre nom) ; le contrôle, page rechargée, vérifie qu'aucun carnet de ces
+# noms n'existe.
+# Après la suppression, l'application affiche « Mes contacts », c'est-à-dire l'annuaire de LINAGORA (vraies personnes) :
+# sa liste est retirée de l'affichage dès que « Mes contacts » est choisi (règle CSS ci-dessous), et la dernière étape
+# rouvre aussitôt le carnet de démo. Le carnet de démo de l'autre langue et le carnet « OBM bis » sont retirés.
+id: contacts/gerer-carnets
+url: https://contacts.linagora.com/
+titre: { fr: "Créer et gérer ses carnets d’adresses", en: "Create and manage address books" }
+page: { fr: /fr/modules/contacts/gerer-carnets/, en: /en/modules/contacts/gerer-carnets/ }
+apercu: renomme
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+retirer:
+  - '[role="tooltip"]'
+  - 'li:has(> div[role="button"] > [aria-label="OBM bis"])'
+  - fr: 'li:has(> div[role="button"] > [aria-label="Academy demo"])'
+    en: 'li:has(> div[role="button"] > [aria-label="Démo Academy"])'
+  # Liste des contacts retirée tant que le carnet ouvert (aria-current) n'est pas un carnet de démo : « Mes contacts »
+  # (annuaire de LINAGORA), affiché par Twake Contacts après la suppression d'un carnet.
+  - fr: 'body:not(:has(div[role="button"][aria-current="page"] [aria-label^="Démo Academy"])) main table'
+    en: 'body:not(:has(div[role="button"][aria-current="page"] [aria-label^="Academy demo"])) main table'
+masques: []
+preparation:
+  # Contacts affiche parfois une page d'erreur au premier chargement (« Réessayer », en français même en anglais).
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { role: button, name: Réessayer }
+    si: { role: button, name: Réessayer }
+  - action: cliquer
+    cible: { role: button, name: Retry }
+    si: { role: button, name: Retry }
+  - action: cliquer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    delai: 60
+  - action: attendre
+    cible: { role: button, name: CM Camille Martin, index: 0 }
+    delai: 20
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Créer un carnet d'adresses.
+  - id: nouveau
+    titre: { fr: Créez un carnet d’adresses, en: Create an address book }
+    voix:
+      fr: Dans le volet de gauche de Twake Contacts, à droite de Mes contacts, cliquez sur plus, Nouveau carnet d'adresses.
+      en: In the left pane of Twake Contacts, to the right of My contacts, click plus, New address book.
+    # « Mes contacts » était coupé d'une pause (transcription du 2026-11-30).
+    diction:
+      fr: Dans le volet de gauche de Twake Contacts, à droite de mes contacts, cliquez sur plus, nouveau carnet d'adresses.
+      en: In the left pane of Twake Contacts, to the right of My contacts, click plus, New address book.
+    action: cliquer
+    cible: { role: button, name: { fr: Nouveau carnet d'adresses, en: New address book }, exact: false }
+    duree: 3
+  # La fenêtre s'ouvre en s'agrandissant : une saisie trop tôt (répétition) manquait le champ, et le carnet sans nom
+  # n'était pas créé (« Échec de la création du contact », répétition du 2026-11-30).
+  - id: fenetre
+    titre: { fr: Créez un carnet d’adresses, en: Create an address book }
+    suite: true
+    zoom: false
+    action: attendre
+    secondes: 1
+    duree: 1
+  - id: nom
+    titre: { fr: Créez un carnet d’adresses, en: Create an address book }
+    voix:
+      fr: Saisissez son nom,
+      en: Type its name,
+    zoom: false
+    action: saisir
+    cible: { css: '#create-address-book-name' }
+    texte: { fr: Démo Academy – Partenaires, en: Academy demo – Partners }
+    duree: 2.5
+  - id: creer
+    titre: { fr: Créez un carnet d’adresses, en: Create an address book }
+    suite: true
+    voix:
+      fr: puis cliquez sur Créer.
+      en: then click Create.
+    diction:
+      fr: puis cliquez sur Créé.
+      en: then click Create.
+    action: cliquer
+    cible: { css: 'button[type="submit"]', dans: { role: dialog } }
+    duree: 2.5
+  - id: carnet
+    titre: { fr: Le nouveau carnet, en: The new address book }
+    voix:
+      fr: Le carnet apparaît sous Mes contacts. Il s'ouvre vide, prêt à recevoir vos contacts.
+      en: The address book appears under My contacts. It opens empty, ready for your contacts.
+    action: cliquer
+    cible: { role: button, name: { fr: Démo Academy – Partenaires, en: Academy demo – Partners } }
+    delai: 30
+    duree: 4
+  # Renommer, exporter ou supprimer un carnet.
+  - id: plus
+    titre: { fr: Renommez le carnet, en: Rename the address book }
+    voix:
+      fr: Pour le renommer, cliquez sur Plus d'actions, à droite de Partager,
+      en: To rename it, click More actions, to the right of Share,
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: main }, index: 0 }
+    duree: 2.5
+  - id: renommer
+    titre: { fr: Renommez le carnet, en: Rename the address book }
+    suite: true
+    voix:
+      fr: puis choisissez Renommer.
+      en: then choose Rename.
+    # « Renommer » était lu « renomeur » (transcription du 2026-11-30).
+    diction:
+      fr: puis choisissez Renommé.
+      en: then choose Rename.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Renommer, en: Rename } }
+    duree: 2
+  - id: nouveau-nom
+    titre: { fr: Renommez le carnet, en: Rename the address book }
+    suite: true
+    voix:
+      fr: Saisissez le nouveau nom,
+      en: Type the new name,
+    zoom: false
+    action: saisir
+    cible: { css: 'input[type="text"]', dans: { role: dialog } }
+    texte: { fr: Démo Academy – Fournisseurs, en: Academy demo – Suppliers }
+    duree: 2.5
+  - id: enregistrer
+    titre: { fr: Renommez le carnet, en: Rename the address book }
+    suite: true
+    voix:
+      fr: puis cliquez sur Enregistrer.
+      en: then click Save.
+    diction:
+      fr: puis cliquez sur Enregistré.
+      en: then click Save.
+    action: cliquer
+    cible: { css: 'button[type="submit"]', dans: { role: dialog } }
+    duree: 2
+  - id: renomme
+    titre: { fr: Renommez le carnet, en: Rename the address book }
+    suite: true
+    voix:
+      fr: Le carnet porte son nouveau nom.
+      en: The address book has its new name.
+    action: montrer
+    cible: { role: heading, name: { fr: Démo Academy – Fournisseurs, en: Academy demo – Suppliers } }
+    delai: 20
+    duree: 3
+  - id: exporter-plus
+    titre: { fr: Exportez-le, en: Export it }
+    voix:
+      fr: Dans le même menu,
+      en: In the same menu,
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: main }, index: 0 }
+    duree: 2
+  - id: exporter
+    titre: { fr: Exportez-le, en: Export it }
+    suite: true
+    voix:
+      fr: Exporter télécharge le carnet dans un fichier de contacts, qui porte son nom.
+      en: Export downloads the address book as a contacts file, named after it.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Exporter, en: Export } }
+    duree: 3
+  # Le menu reste ouvert après Exporter : le clic suivant sur Plus d'actions le refermait (répétition du 2026-11-30).
+  - id: fermer-menu
+    titre: { fr: Exportez-le, en: Export it }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    si: { role: menu }
+    duree: 1
+  - id: supprimer-plus
+    titre: { fr: Supprimez-le, en: Delete it }
+    voix:
+      fr: Pour le supprimer, rouvrez le menu,
+      en: To delete it, open the menu again,
+    action: cliquer
+    cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: main }, index: 0 }
+    duree: 2
+  - id: supprimer
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    voix:
+      fr: et choisissez Supprimer.
+      en: then choose Delete.
+    diction:
+      fr: et choisissez Supprimé.
+      en: then choose Delete.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+    duree: 2
+  - id: confirmer-montre
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    voix:
+      fr: Twake Contacts demande confirmation, car le carnet et tous ses contacts seront définitivement supprimés. La fenêtre rappelle le nombre de contacts concernés.
+      en: Twake Contacts asks for confirmation, as the address book and all its contacts will be permanently deleted. The window shows how many contacts are affected.
+    action: montrer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+    duree: 4
+  - id: confirmer
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    voix:
+      fr: Cliquez sur Supprimer.
+      en: Click Delete.
+    diction:
+      fr: Cliquez sur Supprimé.
+      en: Click Delete.
+    action: cliquer
+    cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+    duree: 1
+  # Twake Contacts affiche alors « Mes contacts » (annuaire, retiré de l'affichage) : le carnet de démo est rouvert.
+  - id: carnet-demo
+    titre: { fr: Supprimez-le, en: Delete it }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+    duree: 3
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - { action: attendre, secondes: 1 }
+  - action: cliquer
+    cible: { role: button, name: { fr: Annuler, en: Cancel }, dans: { role: dialog } }
+    si: { role: dialog }
+  - { action: attendre, secondes: 1 }
+changements:
+  - nom: { fr: le carnet « Démo Academy – Partenaires / Fournisseurs », en: the “Academy demo – Partners / Suppliers” address book }
+    defaire:
+      # Le carnet resté, sous l'un ou l'autre nom : ouvert, puis Plus d'actions › Supprimer, confirmé.
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: Réessayer }
+        si: { role: button, name: Réessayer }
+      - action: cliquer
+        cible: { role: button, name: Retry }
+        si: { role: button, name: Retry }
+      - action: cliquer
+        cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 60
+      - { action: attendre, secondes: 3 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Démo Academy – Partenaires, en: Academy demo – Partners } }
+        si: { role: button, name: { fr: Démo Academy – Partenaires, en: Academy demo – Partners } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Démo Academy – Fournisseurs, en: Academy demo – Suppliers } }
+        si: { role: button, name: { fr: Démo Academy – Fournisseurs, en: Academy demo – Suppliers } }
+      - { action: attendre, secondes: 2 }
+      - action: cliquer
+        cible: { role: button, name: { fr: Plus d'actions, en: More actions }, dans: { css: main }, index: 0 }
+        si: { role: heading, name: { fr: Démo Academy –, en: Academy demo – }, exact: false }
+      - action: cliquer
+        cible: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+        si: { role: menuitem, name: { fr: Supprimer, en: Delete } }
+      - action: cliquer
+        cible: { role: button, name: { fr: Supprimer, en: Delete }, dans: { role: dialog } }
+        si: { role: dialog }
+      - { action: attendre, secondes: 3 }
+    controle:
+      # Page rechargée : aucun carnet de ces noms.
+      - { action: aller }
+      - { action: attendre, secondes: 4 }
+      - action: cliquer
+        cible: { role: button, name: Réessayer }
+        si: { role: button, name: Réessayer }
+      - action: cliquer
+        cible: { role: button, name: Retry }
+        si: { role: button, name: Retry }
+      - action: cliquer
+        cible: { role: button, name: { fr: Démo Academy, en: Academy demo } }
+        delai: 60
+      - action: attendre
+        cible: { role: button, name: CM Camille Martin, index: 0 }
+        delai: 20
+      - { action: attendre, secondes: 2 }
+      - action: verifier
+        cible: { texte: { fr: Partenaires, en: Partners }, exact: false }
+        absent: true
+      - action: verifier
+        cible: { texte: { fr: Fournisseurs, en: Suppliers }, exact: false }
+        absent: true
