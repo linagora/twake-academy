@@ -30,12 +30,12 @@ import Videos from '../../../../../../components/Videos.astro';
 
    ![The week grid, with the event moved to Friday, from 14:00 to 15:30, highlighted](./03-deplacer.png "Move the event")
 
-4. To delete it, open its preview and click the **Delete event** bin. The event disappears from the calendar.
+4. To delete it, open its preview and click the **Delete event** bin. The event disappears from the calendar at once: Twake Calendar does not ask for confirmation.
 
    ![The event preview, with the Delete event bin highlighted](./04-supprimer.png "Delete the event")
 
 </Steps>
 
 :::caution[Warning]
-For a single event, Twake Calendar does not ask for confirmation before deleting it. If the event has participants, each of them gets an email when it is updated or cancelled ([list of the emails sent](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)). For an event that repeats, see [Repeat an event](/en/modules/agenda/rendez-vous-recurrent/).
+For an event that does not repeat, Twake Calendar does not ask for confirmation before deleting it. If the event has participants, each of them gets an email when it is updated or cancelled ([list of the emails sent](https://github.com/linagora/twake-calendar-side-service/blob/main/docs/mail.md)). For an event that repeats, see [Repeat an event](/en/modules/agenda/rendez-vous-recurrent/).
 :::
