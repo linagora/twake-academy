@@ -7,20 +7,26 @@ export interface NavLink {
 	href: string;
 	current: boolean;
 	homeOnly: boolean;
+	menuOnly: boolean;
 }
 
 /** Liens de navigation principale dont la page existe dans ce build. */
 export function navLinks(pages: Map<string, Page>, locale: string, pathname: string): NavLink[] {
 	const { path: currentPath } = splitPathname(pathname);
-	return NAV[BUILD_KIND].filter((item) => findPage(pages, locale, item.path)).map((item) => {
-		const section = item.section ?? item.path;
-		return {
-			key: item.key,
-			href: pageUrl(locale, item.path),
-			current: currentPath === section || currentPath.startsWith(`${section}/`),
-			homeOnly: Boolean(item.homeOnly),
-		};
-	});
+	const items = NAV[BUILD_KIND].filter((item) => findPage(pages, locale, item.path));
+	const inSection = (section: string) => currentPath === section || currentPath.startsWith(`${section}/`);
+	// Rubrique courante : la plus précise (« MCP » plutôt que « Fonctionnalités » sur modules/mcp).
+	const current = items
+		.map((item) => item.section ?? item.path)
+		.filter(inSection)
+		.sort((a, b) => b.length - a.length)[0];
+	return items.map((item) => ({
+		key: item.key,
+		href: pageUrl(locale, item.path),
+		current: (item.section ?? item.path) === current,
+		homeOnly: Boolean(item.homeOnly),
+		menuOnly: Boolean(item.menuOnly),
+	}));
 }
 
 /** Pages de module (frontmatter `module`) du build, dans l'ordre de src/data/modules.ts. */

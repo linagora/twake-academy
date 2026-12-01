@@ -4,7 +4,7 @@
  * Accueil : navigation complète et bouton « Se connecter ».
  * Autres pages : champ de recherche au centre. Build interne : bandeau en plus.
  * Largeurs : champ de recherche des pages complet (≥ 1376 px), loupe en dessous et sur l'accueil, puis loupe et
- * menu ☰ comme sur mobile (< 1100 px, ou < 1248 px quand l'en-tête est dense).
+ * menu ☰ comme sur mobile (< 1100 px, ou < 1280 px quand l'en-tête est dense).
  */
 import Search from '@astrojs/starlight/components/Search.astro';
 import Brand from '../components/Brand.astro';
@@ -23,8 +23,8 @@ const locale = route.locale ?? 'fr';
 const t = Astro.locals.t;
 const isHome = route.id === locale;
 const showSearchField = !isHome || BUILD_KIND !== 'public';
-const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((link) => isHome || !link.homeOnly);
-// Accueil public (six rubriques et « Se connecter ») et builds avec pastille : passent au menu ☰ plus tôt.
+const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((link) => !link.menuOnly && (isHome || !link.homeOnly));
+// Accueil public (sept rubriques et « Se connecter ») et builds avec pastille : passent au menu ☰ plus tôt.
 const dense = !showSearchField || BUILD_KIND !== 'public';
 ---
 
@@ -96,8 +96,12 @@ const dense = !showSearchField || BUILD_KIND !== 'public';
 		margin-inline-start: auto;
 		white-space: nowrap;
 	}
+	/* Accueil public : sept rubriques et « Se connecter », espacements resserrés à toutes les largeurs. */
+	.kb-header__inner--home {
+		gap: 20px;
+	}
 	.kb-header__inner--home .kb-header__nav {
-		gap: 28px;
+		gap: 16px;
 		margin-inline-start: 0;
 		flex: 1 1 auto;
 	}
@@ -150,8 +154,7 @@ const dense = !showSearchField || BUILD_KIND !== 'public';
 		.kb-header__search :global(.kb-search-field ~ .kb-icon-button) {
 			display: inline-flex;
 		}
-		.kb-header__nav,
-		.kb-header__inner--home .kb-header__nav {
+		.kb-header__nav {
 			gap: 20px;
 		}
 	}
@@ -165,12 +168,12 @@ const dense = !showSearchField || BUILD_KIND !== 'public';
 			display: none;
 		}
 	}
-	@media (min-width: 78rem) {
+	@media (min-width: 80rem) {
 		.kb-header__mobile {
 			display: none;
 		}
 	}
-	@media (max-width: 77.99rem) {
+	@media (max-width: 79.99rem) {
 		.kb-header__inner--dense .kb-header__large {
 			display: none;
 		}
