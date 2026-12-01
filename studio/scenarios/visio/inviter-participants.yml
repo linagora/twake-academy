@@ -1,0 +1,246 @@
+# Visio › Inviter des participants à une réunion : réunion instantanée (le compte seul) avec la webcam et le micro factices
+# (donnees/visio-camera.md, donnees/visio-compte-rendu-demo.md) ; Copier le lien, panneau d'informations, panneau de
+# l'organisateur (accès à la réunion montré, jamais changé), puis Quitter et Rejoindre une réunion avec le lien collé,
+# jusqu'à l'écran « Rejoindre la réunion ? », sans entrer. Personne n'est prévenu.
+# Libellés relevés le 2026-11-30 sur le compte de démo. Visio suit sa propre langue (réunion › Plus d'options ›
+# Paramètres › Général › Langue de l'application) : la passer en anglais avant la prise anglaise, puis la remettre en
+# français.
+# Le lien de la salle (code xxx-xxxx-xxx) n'est lisible sur aucune image : il est flouté dans le panneau d'informations
+# et dans le champ où il est collé ; la fenêtre « Votre réunion est prête » ne l'affiche pas. Sont floutés aussi l'adresse
+# du compte sur la vignette et les noms des appareils factices (chemin local de la vidéo de la webcam) de l'écran
+# d'avant l'entrée. Le lien arrive dans le champ par Ctrl+V : « Copier le lien » l'a mis dans le presse-papiers.
+# Changement du compte (il ne prévient personne) : la salle que crée la réunion instantanée. L'interface ne la supprime
+# pas : les salles sont relevées avant et après chaque prise (API de Visio, toutes les pages), sous le même verrou, et
+# celle de la prise est supprimée par l'API (DELETE /api/v1.0/rooms/<id>/), puis la liste est relue.
+id: visio/inviter-participants
+url: https://mmaudet-visio.twake.linagora.com/
+titre: { fr: Inviter des participants à une réunion, en: Invite people to a meeting }
+page: { fr: /fr/modules/visio/inviter-participants/, en: /en/modules/visio/inviter-participants/ }
+apercu: acces
+# La coquille Twake (barre du haut) suit la langue du compte : la prise anglaise la bascule puis la remet.
+langue_compte:
+  url: https://mmaudet-settings.twake.linagora.com/#/profile
+  libelles: { fr: Français, en: English }
+camera_factice: out/camera/webcam-visio.mjpeg
+micro_factice: out/audio/reunion-horizon-fr.wav
+# Masques suivis à chaque image dans le cadre de Visio (meet.linagora.com) : adresse du compte sous la vignette, lien de
+# la salle dans le panneau d'informations, champ du lien collé, listes des appareils de l'écran d'avant l'entrée.
+masques:
+  - { css: '.lk-participant-metadata' }
+  # Classes de Panda CSS (« c_default.subtle-text », point compris) : le lien est visé comme paragraphe du panneau
+  # d'informations (film du 2026-11-30 : « p.subtle-text » ne le trouvait pas, lien en clair).
+  - { css: 'aside[aria-label*="nformation"] p' }
+  - { css: '[role="dialog"] form input, dialog form input' }
+  - { css: '.react-aria-Select button' }
+preparation:
+  # Visio demande parfois de se connecter à l'ouverture (le SSO répond sans formulaire).
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { css: 'a:text-is("Se connecter"), button:text-is("Se connecter"), a:text-is("Log in"), button:text-is("Log in"), a:text-is("Sign in"), button:text-is("Sign in")', index: 0 }
+    si: { css: 'a:text-is("Se connecter"), button:text-is("Se connecter"), a:text-is("Log in"), button:text-is("Log in"), a:text-is("Sign in"), button:text-is("Sign in")', index: 0 }
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - { action: attendre, secondes: 2 }
+etapes:
+  # Partager le lien de la réunion.
+  - id: creer
+    titre: { fr: Démarrez une réunion, en: Start a meeting }
+    voix:
+      fr: Dans Twake Visio, cliquez sur Créer une réunion,
+      en: In Twake Visio, click Create a meeting,
+    action: cliquer
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    duree: 3
+  - id: instantanee
+    titre: { fr: Démarrez une réunion, en: Start a meeting }
+    suite: true
+    voix:
+      fr: puis sur Démarrer une réunion instantanée.
+      en: then Start an instant meeting.
+    action: cliquer
+    cible: { role: menuitem, name: { fr: Démarrer une réunion instantanée, en: Start an instant meeting } }
+    duree: 3
+  - id: prete
+    titre: { fr: Copiez le lien, en: Copy the link }
+    voix:
+      fr: Une fenêtre indique que votre réunion est prête.
+      en: A window shows that your meeting is ready.
+    zoom: false
+    action: attendre
+    cible: { role: dialog, name: { fr: Votre réunion est prête, en: Your meeting is ready } }
+    delai: 30
+    duree: 3
+  # Le bouton affiche « Copier le lien » ; son nom accessible est « Copier les informations ».
+  - id: copier
+    titre: { fr: Copiez le lien, en: Copy the link }
+    suite: true
+    voix:
+      fr: Cliquez sur Copier le lien, puis collez-le dans un e-mail, un message de chat ou une invitation d'agenda.
+      en: Click Copy link, then paste it into an email, a chat message or a calendar invitation.
+    action: cliquer
+    cible: { role: button, name: { fr: Copier les informations, en: Copy information }, dans: { role: dialog, name: { fr: Votre réunion est prête, en: Your meeting is ready } } }
+    duree: 5
+  - id: ouvert
+    titre: { fr: Copiez le lien, en: Copy the link }
+    suite: true
+    voix:
+      fr: Avec l'accès Ouvrir, réglé par défaut, les personnes qui disposent de ce lien n'ont pas besoin de votre autorisation pour rejoindre la réunion.
+      en: With the Open access, set by default, people with this link do not need your permission to join the meeting.
+    action: montrer
+    cible: { texte: { fr: Les personnes disposant de ce lien, en: People with this link }, exact: false, index: 0 }
+    duree: 6
+  - id: fermer-pret
+    titre: { fr: Copiez le lien, en: Copy the link }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { role: button, name: { fr: Fermer la fenêtre modale, en: Close dialog } }
+    duree: 1
+  - id: informations
+    titre: { fr: Retrouvez le lien, en: Find the link again }
+    voix:
+      fr: Pendant la réunion, le lien reste à portée de main. Cliquez sur Afficher les informations, en bas à droite,
+      en: During the meeting, the link stays at hand. Click Show information, at the bottom right,
+    action: cliquer
+    cible: { role: button, name: { fr: Afficher les informations, en: Show information } }
+    duree: 4
+  - id: copier-informations
+    titre: { fr: Retrouvez le lien, en: Find the link again }
+    suite: true
+    voix:
+      fr: puis sur le bouton Copier les informations.
+      en: then the Copy information button.
+    action: montrer
+    cible: { role: button, name: { fr: Copier les informations de votre réunion, en: Copy the information from your meeting } }
+    duree: 3
+  - id: fermer-informations
+    titre: { fr: Retrouvez le lien, en: Find the link again }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  # Choisir qui entre sans attendre : montré, jamais changé.
+  - id: admin
+    titre: { fr: Choisissez qui entre sans attendre, en: Choose who comes in without waiting }
+    voix:
+      fr: Cliquez sur Afficher l'admin, en bas à droite. Dans Commandes de l'organisateur, la rubrique Accès à la réunion propose trois choix.
+      en: Click Open admin, at the bottom right. In Host settings, the Room access section offers three choices.
+    action: cliquer
+    cible: { role: button, name: { fr: Afficher l'admin, en: Open admin } }
+    duree: 4
+  - id: acces
+    titre: { fr: Choisissez qui entre sans attendre, en: Choose who comes in without waiting }
+    suite: true
+    voix:
+      fr: "Ouvrir : tout le monde entre sans autorisation. Ouvrir aux personnes de confiance : les personnes authentifiées entrent sans demander. Restreindre : les personnes qui n'ont pas été invitées doivent demander à entrer."
+      en: "Open: no one needs to request to join. Open to trusted people: authenticated people do not need to request. Restricted: people who have not been invited must request to join."
+    action: montrer
+    cible: { css: '[role="radiogroup"]', index: 0 }
+    duree: 10
+  - id: fermer-admin
+    titre: { fr: Choisissez qui entre sans attendre, en: Choose who comes in without waiting }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Escape
+    duree: 1
+  # Ce que voient les invités : réunion quittée, puis Rejoindre une réunion avec le lien collé.
+  - id: quitter
+    titre: { fr: Ce que voient vos invités, en: What your guests see }
+    voix:
+      fr: Pour voir ce que voient vos invités, quittez la réunion.
+      en: To see what your guests see, leave the meeting.
+    action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    duree: 3
+  # Retour à l'accueil de Visio par le bouton de la page « Vous avez quitté la réunion » : un rechargement (aller)
+  # attendait la fin du réseau, jamais atteinte dans Visio, et laissait 15 s d'accueil immobile (film du 2026-12-01).
+  - id: accueil
+    titre: { fr: Ce que voient vos invités, en: What your guests see }
+    suite: true
+    zoom: false
+    action: cliquer
+    cible: { texte: { fr: Retourner à l'accueil, en: Return to home }, exact: true, index: 0 }
+    delai: 20
+    duree: 2
+  - id: accueil-pret
+    titre: { fr: Ce que voient vos invités, en: What your guests see }
+    suite: true
+    zoom: false
+    action: attendre
+    cible: { role: button, name: { fr: Rejoindre une réunion, en: Join a meeting } }
+    delai: 40
+    duree: 1
+  - id: rejoindre
+    titre: { fr: Ce que voient vos invités, en: What your guests see }
+    suite: true
+    voix:
+      fr: Vos invités ouvrent le lien dans leur navigateur. Ils peuvent aussi cliquer sur Rejoindre une réunion, sur l'accueil de Twake Visio,
+      en: Your guests open the link in their browser. They can also click Join a meeting on the Twake Visio home page,
+    action: cliquer
+    cible: { role: button, name: { fr: Rejoindre une réunion, en: Join a meeting } }
+    delai: 30
+    duree: 3
+  - id: champ
+    titre: { fr: Ce que voient vos invités, en: What your guests see }
+    suite: true
+    voix:
+      fr: coller le lien complet ou le code de la réunion,
+      en: paste the meeting link or code,
+    action: cliquer
+    cible: { role: textbox, name: { fr: Lien complet ou code de la réunion, en: Meeting link }, exact: false }
+    duree: 1.5
+  - id: coller
+    titre: { fr: Ce que voient vos invités, en: What your guests see }
+    suite: true
+    zoom: false
+    action: touche
+    touche: Control+V
+    duree: 2
+  - id: rejoindre-reunion
+    titre: { fr: Ce que voient vos invités, en: What your guests see }
+    suite: true
+    voix:
+      fr: puis cliquer sur Rejoindre la réunion.
+      en: then click Join meeting.
+    action: cliquer
+    cible: { role: button, name: { fr: Rejoindre la réunion, en: Join meeting } }
+    duree: 3
+  - id: avant-entree
+    titre: { fr: Avant d’entrer, en: Before coming in }
+    voix:
+      fr: Avant d'entrer, ils voient l'image de leur caméra, peuvent couper leur micro ou leur caméra et choisir leurs appareils.
+      en: Before coming in, they see their camera image, can turn off their microphone or camera and choose their devices.
+    zoom: false
+    action: attendre
+    cible: { role: heading, name: { fr: Rejoindre la réunion ?, en: Join the meeting? } }
+    delai: 30
+    duree: 6
+  - id: nom
+    titre: { fr: Avant d’entrer, en: Before coming in }
+    suite: true
+    voix:
+      fr: Avec l'accès Ouvrir, ils saisissent leur nom dans Votre nom, puis cliquent sur Rejoindre pour entrer.
+      en: With the Open access, they type their name in Your name, then click Join to come in.
+    action: montrer
+    cible: { role: button, name: { fr: Rejoindre, en: Join } }
+    duree: 6
+remise_en_etat:
+  - { action: touche, touche: Escape }
+  - action: cliquer
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    si: { role: button, name: { fr: Quitter, en: Leave } }
+  - { action: attendre, secondes: 2 }
+  - { action: aller }
+  - { action: attendre, secondes: 4 }
+  - action: cliquer
+    cible: { css: 'a:text-is("Se connecter"), button:text-is("Se connecter"), a:text-is("Log in"), button:text-is("Log in"), a:text-is("Sign in"), button:text-is("Sign in")', index: 0 }
+    si: { css: 'a:text-is("Se connecter"), button:text-is("Se connecter"), a:text-is("Log in"), button:text-is("Log in"), a:text-is("Sign in"), button:text-is("Sign in")', index: 0 }
+  - action: attendre
+    cible: { role: button, name: { fr: Créer une réunion, en: Create a meeting } }
+    delai: 40
+  - action: verifier
+    cible: { role: button, name: { fr: Quitter, en: Leave } }
+    absent: true
