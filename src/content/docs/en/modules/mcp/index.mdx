@@ -26,6 +26,8 @@ import Prompt from '../../../../../components/Prompt.astro';
 import exemplePlan from '../../../../../assets/mcp/exemple-mail-plan.webp';
 import exempleLot from '../../../../../assets/mcp/exemple-taches-lot.webp';
 
+The [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) is the open standard that connects an AI agent to tools and data. Twake.ai uses it in two ways: [Twake.ai MCP](#act-in-your-apps) connects your AI agent to your apps, Mail, Calendar, Drive, Chat, Space and Project, to read and act under your control; and [Twake Academy](#ask-twake-academy), this site, is itself an MCP server: your AI assistant finds the answers to your questions about Twake.ai there, with no account or token.
+
 <Videos />
 
 ## Key points
@@ -41,9 +43,33 @@ import exempleLot from '../../../../../assets/mcp/exemple-taches-lot.webp';
 
 <Illustration src={mcp} largeur="640px" alt="The MCP Twake.ai banner in ASCII art, in gradient colours, on a terminal background: “Your sovereign Digital Workplace, connected to your AI agent”, for Mail, Calendar, Drive, Chat, Space and Project" legende="MCP Twake.ai: the whole platform inside your AI agents" />
 
-## Overview
+## Two MCP servers
 
-The [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) is the open standard that connects an AI agent to tools and data. Twake.ai MCP installs and connects the six open source MCP servers of the platform: you ask in plain words, "Summarize my unread emails from today" or "Which tasks are due this week?", and the agent reads or acts in Twake.
+| | Twake.ai MCP | Twake Academy |
+|---|---|---|
+| What for | Read and act in your email, calendars, files, conversations, spaces and tasks | Find on this site the answer to a question about Twake.ai |
+| AI agents | Claude Code, Hermes, Claude Desktop, Cursor, VS Code, and an export for any other | Claude Code, ChatGPT, OpenCode, Hermes Agent, Claude Desktop or any MCP client |
+| Setup | `npx mcp-twake-ai setup` | The address `https://twake-academy.twake.app/mcp` |
+| Sign-in | Your Twake.ai account, once | No account or token |
+| Writes | Approved by you, one by one or as a batch | None: read-only |
+
+## Ask Twake Academy
+
+You can also use this site from your AI assistant. In Claude Code, one line is enough:
+
+```bash
+claude mcp add --transport http twake-academy https://twake-academy.twake.app/mcp
+```
+
+Then ask your question as you would ask a colleague:
+
+<Prompt libelle="What you ask your assistant">In Twake.ai, how do I send a large file to a client?</Prompt>
+
+The assistant searches the site’s pages, in English or French, and answers with links to them. The server only reads the site’s public content: pages, frequently asked questions and videos; it writes nothing and does not record the questions asked. For ChatGPT, OpenCode, Hermes Agent, Claude Desktop and other MCP clients, follow the guide [Ask Twake Academy from your AI assistant](/en/guides/assistant-ia/).
+
+## Act in your apps
+
+Twake.ai MCP installs and connects the six open source MCP servers of the platform: you ask in plain words, "Summarize my unread emails from today" or "Which tasks are due this week?", and the agent reads or acts in Twake.
 
 ## One-click install
 
