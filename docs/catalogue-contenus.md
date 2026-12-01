@@ -121,6 +121,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 
 ### Signature, Softphonie
 - « Bientôt disponible » : pas de vidéo avant leur disponibilité.
+- L'entrée **Signer** du menu des fichiers du Drive, visible sur le compte de démo, n'est pas encore la signature électronique (Michel, 2026-12-01) : la page Signature reste « Bientôt disponible », aucune page ni vidéo ne montre cette entrée.
 
 ### Sécurité et Administration
 - ✅ Publiées le 2026-11-28, pages de référence sans mode opératoire (aucun accès administrateur), FR et EN : Sécurité (hébergement et certifications, authentification et accès, chiffrement, protection des données et RGPD, attaques et incidents, disponibilité et sauvegardes) et Administration (organisation et domaines, utilisateurs et équipes, administration de la messagerie, partages et traçabilité). Sources : V7, pages du site, business.support.twake.app, dépôts publics (tmail-backend, Twake Mail Admin, WebAdmin Proxy, Open Bastion), mémoire technique ECS (faits marqués « dans l'offre ECS »). Restent `[À COMPLÉTER]` : hébergeurs du SaaS hors ECS, sous-traitance (art. 28), boîtes chiffrées dans le SaaS, Open Bastion en production, audits des autres modules, journal des actions d'administration, captures de Twake Mail Admin.
