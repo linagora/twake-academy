@@ -1,5 +1,5 @@
-// Comptes Twake pilotés par le studio : celui de Michel (par défaut) et le compte de démo de Twake Academy.
-// STUDIO_COMPTE=michel|demo choisit le profil Chromium, la session SSO, l'écran virtuel, le port VNC et l'instance.
+// Comptes Twake pilotés par le studio : le compte de démo de Twake Academy (par défaut) et celui de Michel.
+// STUDIO_COMPTE=demo|michel choisit le profil Chromium, la session SSO, l'écran virtuel, le port VNC et l'instance.
 // Les scénarios et aperçus sont écrits une seule fois : leurs adresses d'instance (mmaudet-drive.twake.linagora.com)
 // et les identifiants de leurs données de démo (dossier du Drive, agenda, salon…) sont réécrits pour le compte choisi
 // (adapterAuCompte). Les applications communes (mail-ng, calendar-ng, chat-ng, space…) gardent leur adresse.
@@ -110,9 +110,12 @@ export const COMPTES = {
 	},
 };
 
-/** Compte choisi par STUDIO_COMPTE (michel par défaut). Une valeur inconnue arrête tout : jamais le compte de Michel par erreur. */
+/**
+ * Compte choisi par STUDIO_COMPTE : le compte de démo par défaut, celui de Michel seulement sur demande
+ * (STUDIO_COMPTE=michel). Une valeur inconnue arrête tout : jamais le compte de Michel par erreur.
+ */
 export function compteChoisi(valeur) {
-	const nom = valeur === undefined || valeur === '' ? 'michel' : valeur;
+	const nom = valeur === undefined || valeur === '' ? 'demo' : valeur;
 	if (!Object.hasOwn(COMPTES, nom)) throw new Error(`STUDIO_COMPTE=${nom} : « michel » ou « demo » attendu.`);
 	return COMPTES[nom];
 }

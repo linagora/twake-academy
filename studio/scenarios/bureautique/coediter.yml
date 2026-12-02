@@ -3,7 +3,7 @@
 # Libellés relevés le 2026-11-28 sur le compte de démo (Drive, OnlyOffice 9.4).
 #
 # Accord de Michel (2026-11-28) : le compte de démo partage le document avec lui (mmaudet@linagora.com), il reçoit
-# l'e-mail de partage. Pendant la prise, le studio de Michel (sans STUDIO_COMPTE, sous son verrou, pris après celui du
+# l'e-mail de partage. Pendant la prise, le studio de Michel (STUDIO_COMPTE=michel, sous son verrou, pris après celui du
 # compte de démo) lit ce nouvel e-mail par JMAP sans rien afficher de sa boîte, ouvre le lien du document (page du
 # compte de démo, rien de son Drive) et y tape un texte de démo : son curseur et son nom apparaissent dans la vidéo.
 # Lancement des deux côtés : scratchpad du lot, outils/coedition.sh (voir le rapport du lot).

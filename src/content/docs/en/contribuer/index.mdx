@@ -19,15 +19,17 @@ The whole site comes from Markdown files in a Git repository: no CMS, no databas
 
 French is the source language: a page is written in French first, then translated into English.
 
+Two pages complement this one: the [video and voice charter](/en/contribuer/charte-videos/), which keeps all videos consistent, and [Set up your agent](/en/contribuer/agent/), to work with Claude Code the way the editorial lead does.
+
 ## The workflow at a glance
 
 <Steps>
 
 1. **Pick a topic**: a feature to present, a page to complete (the `[À COMPLÉTER]` markers on the site) or a translation.
-2. **Create a branch** in the GitLab repository.
+2. **Create a branch** in the GitHub repository `linagora/twake-academy`.
 3. **Produce**: write the page; for a feature, write the studio scenario, then record the screenshots and the video.
 4. **Check locally** with `npm run check`, then review the page in the browser.
-5. **Open a merge request**: continuous integration runs the checks again, including the leak test.
+5. **Open a pull request**: GitHub runs the checks again (`npm run check`, including the leak test, and the studio tests).
 6. **Review and approval** by the editorial lead, who approves the screenshots and videos, then uploads the videos to YouTube.
 7. **Merge and publish**: a maintainer merges into `main`, then publishes both versions with `scripts/deploy-k8s.sh`.
 
@@ -35,10 +37,10 @@ French is the source language: a page is written in French first, then translate
 
 | Role | What they do |
 |---|---|
-| Writer | Writes and translates pages, opens merge requests |
+| Writer | Writes and translates pages, opens pull requests |
 | Video producer | Writes the studio scenarios, records the screenshots and videos |
-| Editorial lead (Michel-Marie Maudet) | Approves changes to an account before a recording, approves the content, uploads the videos to YouTube |
-| Maintainer (currently Michel-Marie Maudet) | Merges merge requests and publishes the site |
+| Editorial lead (Michel-Marie Maudet) | Grants access (GitHub, OpenBao), approves changes to an account before a recording, approves the content, publishes the videos on YouTube |
+| Maintainer (currently Michel-Marie Maudet) | Merges pull requests and publishes the site |
 
 :::caution[Three rules above all]
 - **Internal content must never appear in the public version.** Every page declares its audience, and `npm run check` verifies it.
@@ -53,15 +55,15 @@ French is the source language: a page is written in French first, then translate
 | Tool | Details |
 |---|---|
 | LINAGORA account | SSO login, access to the internal version |
-| Access to the GitLab project | [À COMPLÉTER: project address] (permission to create branches and merge requests) |
-| Git | Branches, commit messages in French |
+| Access to the GitHub repository | `linagora/twake-academy`, private: send your GitHub username to the editorial lead, who gives you access |
+| Git | SSH key added to GitHub; branches, commit messages in French |
 | Node.js | Version 24 LTS, or at least 22.23.4 (Astro 7 minimum), with npm |
-| Text editor | Your choice. Claude Code is recommended: the repository provides its instructions (`CLAUDE.md`) and two skills (see “Downloads”) |
+| Text editor | Your choice. Claude Code is recommended: the repository provides its instructions (`CLAUDE.md`) and two skills (see [Set up your agent](/en/contribuer/agent/)) |
 
 Installation:
 
 ```bash
-git clone [À COMPLÉTER: GitLab project address] twake-academy
+git clone git@github.com:linagora/twake-academy.git
 cd twake-academy
 npm ci
 npm run dev          # internal version, everything is visible; npm run dev:public for the public one
@@ -76,9 +78,9 @@ The site opens at http://localhost:4321. On a remote server, run `npm run dev --
 | Linux machine | Tested on Ubuntu 24.04. The studio displays Chromium on a virtual screen |
 | System packages | `xvfb`, `x11vnc`, `xauth`, `xdotool`, `ffmpeg` |
 | Studio | `cd studio && npm install && npx playwright install chromium` |
-| VNC client | To log in to the SSO once in the studio's browser (on a Mac, the Finder's one is enough) |
-| OpenBao access | Namespace `twakeacademy/demos` on https://obao.linagora.com: the voice API key (Gradium) and the FR/EN voices are stored there. [À COMPLÉTER: who to ask for access] |
-| Twake demo account | The account dedicated to recordings, with no real data. [À COMPLÉTER: account username, to be created] |
+| OpenBao access | Namespace `twakeacademy/demos` on https://obao.linagora.com: the voice API key (Gradium), both voices and the demo account credentials are stored there. Ask the editorial lead for access |
+| Twake demo account | `twake-academy@linagora.com`, with no real data, shared by all producers: see the [charter](/en/contribuer/charte-videos/#the-shared-demo-account) |
+| faster-whisper | Check transcription of the voice-over: `pip install --user faster-whisper` |
 | Disk space | A few GB free for the renders |
 
 ### To publish (maintainers)
@@ -111,7 +113,7 @@ Docker, Kubernetes access to the `twake-academy` namespace and read access to Op
 
 4. **Write**: address the reader formally (“vous” in French), keep sentences short, put interface labels in **bold** and exactly as they appear on screen. On an action page, one step is one gesture, followed by its screenshot.
 
-5. **Add the images** next to the page (`./01-parametres.png`), never in `public/`. Each one has alt text that says what it shows and what is highlighted. Images must carry no metadata: `npm run check:images` verifies it.
+5. **Add the images** next to the page (`./01-parametres.png`), never in `public/`. Each one has alt text that says what it shows and what is highlighted, and a caption in quotes: `![Le menu des paramètres](./01-parametres.png "Le menu des paramètres")`. Images must carry no metadata: `npm run check:images` verifies it.
 
 6. **Internal passage in a public page**: wrap it in an `<Interne>…</Interne>` block, in an `.mdx` file. It is removed from the public build.
 
@@ -119,7 +121,7 @@ Docker, Kubernetes access to the `twake-academy` namespace and read access to Op
 
 8. **Check**: `npm run check` runs the tests, the image check, `astro check`, the leak test, both builds and the links. Then review the page with `npm run dev`.
 
-9. **Open the merge request**, with a clear commit message in French. After approval and merge, the maintainer publishes: the page is online a few minutes later.
+9. **Open the pull request** (`gh pr create`, or from GitHub), with clear commit messages in French. After approval and merge, the maintainer publishes: the page is online a few minutes later.
 
 </Steps>
 
@@ -135,9 +137,9 @@ The scenario is a YAML file that describes each gesture, its title and its sente
 
 <Steps>
 
-1. **Fetch the secrets**, once: log in to OpenBao, then run `npm run secrets` in `studio/`. The Gradium key and the voices are copied to `~/.config/twake-academy-studio/`.
+1. **Fetch the secrets**, once: log in to OpenBao, then run `npm run secrets` in `studio/`. The Gradium key, the voices and the demo account credentials are copied to `~/.config/twake-academy-studio/`.
 
-2. **Log in to the demo account**: `npm run login` opens the studio's browser, reachable over VNC on `localhost:5901`. Log in to the SSO and open each application once. Do it again when a recording stops on “Session expirée” (session expired).
+2. **Book a slot** on the shared demo account (see the [charter](/en/contribuer/charte-videos/#the-shared-demo-account)), then **connect the studio**: `npm run login` logs in to the demo account with a script and opens each application once. When the session expires, the studio logs back in on its own.
 
 3. **Explore read-only**: `npm run explorer -- <url> --langue fr --clic "button:Paramètres"` saves a screenshot and the accessibility tree after each click. Note the exact path and labels, in French then in English. While exploring, never click a button that saves, sends or deletes.
 
@@ -151,7 +153,7 @@ The scenario is a YAML file that describes each gesture, its title and its sente
 
    For an email, use the demo data (`npm run donnees`) and `garde_envoi: true`.
 
-6. **Rehearse**: `npm run tournage -- <module>/<action> --langue fr --mode repetition`, until a run completes without errors.
+6. **Rehearse**: first check the account's state (`npm run tournage -- <module>/<action> --langue fr --verifier-seulement`), then `npm run tournage -- <module>/<action> --langue fr --mode repetition`, until a run completes without errors.
 
 7. **Produce**, in French then in English:
 
@@ -168,9 +170,9 @@ The scenario is a YAML file that describes each gesture, its title and its sente
    - each screenshot: the right target is outlined, and no real data is visible;
    - the video, one frame every 2 seconds, and the raw footage frame by frame over sensitive areas;
    - the subtitles;
-   - the voice-over: a sentence that stumbles is regenerated, and the `diction` field fixes a pronunciation without changing the subtitle.
+   - the voice-over: listen to it, then transcribe the final video (`npm run transcrire -- <file.mp4>`). A sentence that stumbles or a suspicious word is redone (see the [charter](/en/contribuer/charte-videos/#checking-each-take)).
 
-9. **Deliver**: the screenshots and the page go in the merge request. The videos, subtitles and thumbnails go to the editorial lead: [À COMPLÉTER: upload folder]. After uploading them to YouTube, the editorial lead sends back the IDs. Add them in `youtube:`, with the thumbnail copied next to the page as `miniature.png`.
+9. **Deliver**: the screenshots and the page go in the pull request. The videos, subtitles and thumbnails go to the editorial lead: [À COMPLÉTER: upload folder]. After uploading them to YouTube, the editorial lead sends back the IDs. Add them in `youtube:`, with the thumbnail copied next to the page as `miniature.png`.
 
 </Steps>
 
@@ -181,7 +183,7 @@ The scenario is a YAML file that describes each gesture, its title and its sente
 - If a recording ends with exit code 2, restoring the account failed: check the account by hand before doing anything else.
 :::
 
-**Writing the voice-over**: one sentence states the gesture and its effect (“Click Create. The new identity appears in the list”). Avoid acronyms spelled out letter by letter: in French, “I A” creates a silence, while “IA” reads naturally.
+**Writing the voice-over**: one sentence states the gesture and its effect (“Click Create. The new identity appears in the list”). The voices, the pronunciation of acronyms and the check of each take are set by the [video and voice charter](/en/contribuer/charte-videos/).
 
 ## Downloads
 
@@ -198,4 +200,4 @@ The skills and templates are written in French, like the rest of the repository.
 
 ## Need help?
 
-[À COMPLÉTER: contributors' discussion space or channel, and the editorial lead's contact]
+The editorial lead, Michel-Marie Maudet, answers questions and grants access. [À COMPLÉTER: contributors' discussion space or channel]

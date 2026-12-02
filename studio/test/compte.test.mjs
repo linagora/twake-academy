@@ -9,10 +9,11 @@ import { adapterAuCompte, APPLICATIONS, COMPTES, compteChoisi } from '../lib/com
 const run = promisify(execFile);
 const STUDIO = join(import.meta.dirname, '..');
 
-test('compteChoisi : Michel par défaut, demo sur demande, toute autre valeur refusée', () => {
-	assert.equal(compteChoisi(undefined), COMPTES.michel);
-	assert.equal(compteChoisi(''), COMPTES.michel);
+test('compteChoisi : compte de démo par défaut, Michel sur demande, toute autre valeur refusée', () => {
+	assert.equal(compteChoisi(undefined), COMPTES.demo);
+	assert.equal(compteChoisi(''), COMPTES.demo);
 	assert.equal(compteChoisi('demo'), COMPTES.demo);
+	assert.equal(compteChoisi('michel'), COMPTES.michel);
 	for (const faux of ['démo', 'Demo', 'toString', 'mmaudet']) assert.throws(() => compteChoisi(faux), /michel.*demo/);
 });
 
@@ -91,8 +92,13 @@ async function lireConfig(env) {
 	return JSON.parse(stdout);
 }
 
-test('sans STUDIO_COMPTE, le studio garde le profil, la session, l’écran et le VNC de Michel', async () => {
-	const c = await lireConfig({});
+test('sans STUDIO_COMPTE, le studio pilote le compte de démo : un contributeur qui oublie la variable ne filme pas sa boîte', async () => {
+	assert.equal((await lireConfig({})).compte, 'demo');
+	assert.equal((await lireConfig({ STUDIO_COMPTE: '' })).compte, 'demo');
+});
+
+test('STUDIO_COMPTE=michel garde le profil, la session, l’écran et le VNC de Michel', async () => {
+	const c = await lireConfig({ STUDIO_COMPTE: 'michel' });
 	assert.deepEqual(c, { compte: 'michel', profil: '/secrets/chromium-profile', session: '/secrets/session-cookies.json', ecran: ':99', vnc: 5901, verrou: c.verrou, identifiants: null });
 	assert.ok(c.verrou.endsWith('/.cache/twake-academy-studio.lock'));
 });

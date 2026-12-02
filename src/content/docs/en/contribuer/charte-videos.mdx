@@ -1,0 +1,109 @@
+---
+title: Video and voice charter
+description: The rules that keep all Twake Academy videos consistent, whoever produces them.
+audience: interne
+sidebar:
+  label: Video charter
+  order: 1
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+All Twake Academy videos must look as if they came from the same hand: same visual treatment, same voices, same way of saying things. This page sets the rules. It complements the [Contribute](/en/contribuer/) page, which describes the production pipeline step by step.
+
+## The principle: everything comes from the studio
+
+Consistency does not rely on everyone's discipline, but on the tool. The studio (`studio/`) produces by itself:
+
+- the format, 1920 × 1080;
+- the visual treatment: opening, numbered step titles, zooms on the gesture, subtitles and thumbnail;
+- the file names: `twake-<module>-<action>-<langue>`;
+- the YouTube title, description and playlist, computed from the scenario.
+
+Hence rule no. 1: **every video comes from the studio.** No screen recording made by hand, no editing in other software, no added music, no voice recorded on a microphone. The only exception is the demonstration of a tool the studio cannot drive, a desktop AI agent for example: `npm run enregistrement` turns it into a video, with the editorial lead's prior approval.
+
+## The voices
+
+| Language | Voice |
+|---|---|
+| French | Michel-Marie Maudet's cloned voice |
+| English | Garrett, from the Gradium catalogue |
+
+- `npm run secrets` copies these two voices from OpenBao: they are the same for everyone. Never use `npm run voix -- definir` or `npm run voix -- cloner`.
+- The French voice belongs to a real person: it is only used for Twake Academy videos, never for anything else.
+- The videos are declared on YouTube as altered or synthetic content, since the voices are generated. The editorial lead takes care of this at publication.
+
+## Writing the voice-over text
+
+- **One step, one gesture**: the sentence states the gesture, then its effect. “Click Create. The new identity appears in the list.”
+- **Formal address** (“vous” in French), short sentences, no technical jargon.
+- **The exact interface labels**, in the language of the take, noted with `npm run explorer`. The English text says the same thing as the French one, with the English labels.
+- **Make nothing up**: no figure, customer or feature that does not come from the sources in the repository.
+- **The official names**: Twake.ai for the suite, Twake Mail, Twake Drive, Twake Chat… for the modules.
+
+## Pronunciation: the `diction` field
+
+The voice reads the text as it is written. When it mispronounces a word, the step's `diction` field gives the synthesis another spelling, without changing the subtitle.
+
+| Case | What to write in `diction` |
+|---|---|
+| Spelled-out acronym, here MCP | In French, « èm-cé-pé »; in English, « M-C-P ». « M C P » and « M.C.P. » fail in both languages: the French voice said « Monsieur C P ». |
+| Acronym at the start of a sentence, in French | Put a word in front of it (« Avec MCP Twake.ai, … »): otherwise a silence follows the acronym. |
+| ECS, in French | The separate letters: « E, C, S ». |
+| IA, in French | « IA » reads naturally. « I A » creates a silence. |
+| Twake.ai | It is pronounced the English way, like « AI » in English. The transcription cannot hear the difference: flag this word to the editorial lead so that they listen to it. |
+| Button label in the infinitive, in French | The existing scenarios write the past participle: « Cliquez sur Créé » for the « Créer » button. |
+
+## Checking each take
+
+The synthetic voice varies from one generation to the next: a sentence that worked yesterday can stumble today. Before you deliver a video:
+
+<Steps>
+
+1. **Listen to all of it**, with headphones.
+
+2. **Transcribe the final video**: `npm run transcrire -- out/<module>/<action>/<langue>/twake-<module>-<action>-<langue>.mp4` in `studio/`. You need faster-whisper, once: `pip install --user faster-whisper`. The command shows each sentence with its timings, and flags silences longer than 0.6 s and suspicious words. It exits with code 2 if it finds a suspicious word.
+
+3. **Treat any odd word as a defect**, never as a transcription error: « Monsieur », « million », « Méga », or an unknown word in place of an expected one.
+
+4. **Redo the faulty sentence**: `voix.json` gives the `.wav` file of each step, in `out/<module>/<action>/<langue>/voix/`. Delete that file, fix `diction` if needed, run `npm run voix -- generer` again, then the film and the edit. Repeat until the transcription is clean.
+
+</Steps>
+
+A voice error found after publication means removing the video and publishing a new one: YouTube does not let you replace the audio of a video that is online.
+
+## The shared demo account
+
+All videos are recorded on the demo account `twake-academy@linagora.com`. It contains only fictitious data, and the studio drives it by default. Its credentials come with `npm run secrets`, and the studio logs back in to it on its own, without VNC.
+
+This account is shared: the interface language applies to the whole account, and the demo data is common to everyone. Two recordings at the same time get in each other's way.
+
+- **One person at a time**: book a slot before you record. [À COMPLÉTER: where to book a slot]
+- **At the start and at the end of your slot**, check the account's state: `npm run tournage -- <module>/<action> --langue fr --verifier-seulement` (code 0: everything is in place).
+- **Hand the account back in French**, with its demo data intact. Do not change its password or its display name (“Twake Academy”).
+- **Code 2** at the end of a take: the account was not restored. Restore it by hand before you release the slot, and tell the editorial lead.
+- **Code 4 on the first gesture**, or an interface in the wrong language: someone may be recording at the same time. Stop and check the bookings.
+- **Never use `STUDIO_COMPTE=michel`**: this account is reserved for the editorial lead's studio.
+
+## What the picture can show
+
+- **Demo data only**: the data sets in `studio/donnees/` (`npm run donnees`) and fictitious contacts in `.example`. What the take creates is called “Démo Academy” and disappears at the end (the scenario's `changements` and `remise_en_etat`).
+- **Nobody is notified**: an invitation, a named share, a delegation, a forward or a booking is filled in with a fictitious contact, shown, then cancelled without ever being confirmed. No email is sent (`garde_envoi: true`), and no Twake Chat message either (`garde_chat: true`).
+- **Masks** over any area that could show real data, for example the LINAGORA directory in the “Mes contacts” address book.
+- **A frame-by-frame review** of sensitive areas: data in clear text sometimes lasts only a few frames.
+
+## Titles and deliverables
+
+- **One video per action page**, showing the page's gesture. Its title is the page title, starting with a verb: “Activer un message d'absence” in French, “Turn on an out-of-office message” in English. A module's introduction video is called “Premiers pas avec Twake Mail” or “Getting started with Twake Mail”.
+- **French and English, always together**: `twake-<module>-<action>-fr` and `-en`, each as `.mp4` (video), `.vtt` (subtitles) and `.png` (thumbnail). Never rename these files.
+- **Publishing is up to the editorial lead**: they put the video online on the [@twakeai](https://www.youtube.com/@twakeai) channel, with its subtitles, thumbnail and playlist, then give you the ID to add to the page. Do not put any Twake Academy video on another channel.
+
+## Before you deliver
+
+- The studio produced the video, from start to finish.
+- The voices are the ones from OpenBao, in French and in English.
+- Each sentence states the gesture and its effect, with the exact labels.
+- The transcription is clean, with no suspicious word, and the words the transcription does not hear well (“Twake.ai”) are flagged.
+- No real data on screen, checked frame by frame.
+- The demo account is restored (`--verifier-seulement`: code 0), in French.
+- The six files `twake-<module>-<action>-{fr,en}.{mp4,vtt,png}` are ready.

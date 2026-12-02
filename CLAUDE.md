@@ -44,6 +44,7 @@ src/
   assets/       logos, captures
 scripts/        check-leaks.mjs, …
 deploy/         Dockerfile, nginx.conf, docker-compose.interne.yml (oauth2-proxy)
+.github/workflows/   vérifications des pull requests
 .gitlab-ci.yml
 ```
 
@@ -64,6 +65,15 @@ La variable `KB_AUDIENCE` (`public` | `interne`, défaut `interne` en dev) pilot
 - Si un choix d'architecture n'est pas couvert ici ou dans la SPEC, choisis l'option la plus simple et la plus standard Starlight, et note-la dans `docs/DECISIONS.md` (une ligne de contexte, la décision, la raison).
 - Le serveur tourne sur un VPS : lance le dev avec `npm run dev -- --host 0.0.0.0` et rappelle à l'utilisateur la commande de tunnel SSH `ssh -L 4321:localhost:4321 <user>@<vps>` pour voir le site dans son navigateur.
 - Ne pousse vers un dépôt distant que si l'utilisateur le demande.
+
+## Travailler à plusieurs
+
+Le guide des contributeurs est dans la version interne du site : `src/content/docs/fr/contribuer/` (workflow, charte des vidéos et des voix, configuration de l'agent).
+
+- Une branche et une pull request par sujet, sur GitHub (`linagora/twake-academy`). GitHub relance `npm run check` et les tests du studio (`.github/workflows/verifications.yml`).
+- Seul le mainteneur publie le site (`scripts/deploy-k8s.sh`) et pousse sur `main`. Seul le responsable éditorial publie les vidéos sur YouTube (chaîne @twakeai).
+- Le studio pilote par défaut le compte de démo partagé (`twake-academy@linagora.com`) ; `STUDIO_COMPTE=michel` est réservé au studio du responsable éditorial.
+- Une règle valable pour tous s'écrit dans le dépôt (ce fichier, les skills de `.claude/skills/`, le guide), jamais seulement dans la mémoire privée d'un agent.
 
 ## Sources disponibles dans ce dépôt
 

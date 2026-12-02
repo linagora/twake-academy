@@ -1,0 +1,98 @@
+---
+title: Configurer son agent
+description: Installer Claude Code et le régler pour contribuer à Twake Academy comme le responsable éditorial, en quelques minutes.
+audience: interne
+sidebar:
+  label: Configurer son agent
+  order: 2
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Le responsable éditorial écrit les pages et produit les vidéos de Twake Academy avec un agent IA, Claude Code, qui travaille dans le dépôt : il lit les consignes, rédige, lance le studio, vérifie, puis propose ses modifications. Cette page explique comment travailler de la même façon.
+
+## Ce que l'agent sait déjà
+
+Vous n'avez rien à lui apprendre : le dépôt contient ses consignes, et Claude Code les charge tout seul quand il travaille dans le projet.
+
+| Fichier | Contenu |
+|---|---|
+| `CLAUDE.md` | Les consignes du projet, lues à chaque session : pile technique, règles non négociables, façon de travailler |
+| `.claude/skills/twake-academy-page/` | Rédiger une page : emplacements, plan, style, vérifications |
+| `.claude/skills/twake-academy-video/` | Produire une vidéo avec le studio : sécurité du compte, voix, relecture |
+| `AGENTS.md` | Le point d'entrée des autres agents (OpenCode, Codex…), qui renvoie aux mêmes fichiers |
+
+Une règle valable pour tous se corrige donc **dans le dépôt**, par une pull request, jamais seulement dans la mémoire de votre agent. Claude Code garde des notes personnelles dans `~/.claude/projects/<projet>/memory/`, sur votre machine : personne d'autre ne les voit.
+
+## Installer
+
+<Steps>
+
+1. **Claude Code** : `curl -fsSL https://claude.ai/install.sh | bash`, puis `claude --version`. Il faut un abonnement Claude payant ou un compte Claude Console : l'offre gratuite ne donne pas accès à Claude Code.
+
+2. **Les outils du projet** : Git, Node.js 24, et la commande `gh` de GitHub (`gh auth login`), qui permet à l'agent d'ouvrir les pull requests.
+
+3. **Le dépôt**, une fois que le responsable éditorial vous l'a ouvert (envoyez-lui votre identifiant GitHub) :
+
+   ```bash
+   git clone git@github.com:linagora/twake-academy.git
+   cd twake-academy
+   npm ci
+   ```
+
+4. **Pour les vidéos seulement** : les prérequis du studio (page [Contribuer](/fr/contribuer/#pour-produire-des-vidéos)), puis `npm run secrets` dans `studio/`, après votre connexion à OpenBao.
+
+5. **Lancez l'agent** dans le dossier du dépôt : `claude`. Sur un serveur, lancez-le dans `tmux` : la session survit à une coupure de la connexion SSH.
+
+</Steps>
+
+## Poser les garde-fous
+
+Le mainteneur seul publie le site et le pousse sur `main`. Dites-le aussi aux réglages de Claude Code, dans un fichier qui ne regarde que vous : `.claude/settings.local.json`, à la racine du dépôt (ajoutez-le à votre `.gitignore` si vous le créez à la main).
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "Bash(./scripts/deploy-k8s.sh *)",
+      "Bash(git push origin main *)"
+    ]
+  }
+}
+```
+
+Ces règles évitent un faux pas, elles ne remplacent pas la consigne. Gardez le mode de permission par défaut au début : l'agent demande avant chaque commande, et vous voyez ce qu'il fait. Le mode `acceptEdits`, qui accepte les modifications de fichiers sans demander, vient quand vous êtes à l'aise.
+
+## Le premier message
+
+Ouvrez chaque sujet par un message qui fixe le cadre, par exemple :
+
+```text
+Lis CLAUDE.md et la page src/content/docs/fr/contribuer/index.mdx.
+Je veux créer la page action « <titre de l'action> » du module <module>, avec sa vidéo.
+Réponds en français. Crée d'abord une branche. Pose-moi les vraies décisions sous forme
+de questions, avec ta recommandation en premier, et avance seul sur le reste.
+Avant toute modification d'un compte Twake, montre-moi la liste des changements.
+```
+
+## Travailler avec l'agent
+
+- **Une branche par sujet**, une pull request par sujet.
+- **Les décisions vous reviennent** : l'agent les pose sous forme de questions, avec sa recommandation. Les choix techniques courants, il les prend seul et les note dans `docs/DECISIONS.md` (une ligne de contexte, la décision, la raison).
+- **Ne rien inventer** : une information absente des sources s'écrit `[À COMPLÉTER]`. Demandez à l'agent d'où vient chaque chiffre.
+- **Vérifier avant chaque commit** : `npm run check`, puis une relecture dans le navigateur (`npm run dev`). Sur un serveur, ouvrez un tunnel : `ssh -L 4321:localhost:4321 <utilisateur>@<serveur>`.
+- **Des commits en français**, clairs, un par étape.
+- **Relire soi-même** ce que l'agent a produit : chaque capture, chaque vidéo, la transcription de chaque voix (voir la [charte des vidéos et des voix](/fr/contribuer/charte-videos/)).
+- **La pull request** : l'agent l'ouvre avec `gh pr create`. Sa description dit ce qui change, cite les sources et liste ce qui reste `[À COMPLÉTER]`. GitHub relance alors les vérifications.
+
+## Ce que l'agent ne fait jamais
+
+- Publier le site (`scripts/deploy-k8s.sh`) ou pousser sur `main` : c'est le rôle du mainteneur.
+- Publier une vidéo sur YouTube : c'est le rôle du responsable éditorial.
+- Piloter le compte Twake du responsable éditorial (`STUDIO_COMPTE=michel`) : les tournages se font sur le compte de démo.
+- Afficher ou commiter un secret (`~/.config/twake-academy-studio/`), ou commiter `studio/out/` : ses fichiers peuvent montrer des données réelles.
+- Envoyer un mail, un message ou une invitation depuis un compte Twake.
+
+## Avec un autre agent
+
+OpenCode, Codex et la plupart des agents lisent `AGENTS.md` à la racine du dépôt. Il les renvoie à `CLAUDE.md` et aux deux skills, qui sont de simples fichiers Markdown : les règles sont les mêmes, seule l'installation change. Claude Code, lui, lit `CLAUDE.md`.

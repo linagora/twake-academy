@@ -1,6 +1,8 @@
 # Contribuer à Twake Academy
 
-Ce guide s'adresse aux rédactrices et rédacteurs, sans connaissances techniques. Toutes les pages du site sont de simples fichiers texte au format Markdown, rangés dans le dossier `src/content/docs/`. On les modifie dans GitLab, puis une autre personne relit la modification avant publication.
+Ce guide s'adresse aux rédactrices et rédacteurs, sans connaissances techniques. Toutes les pages du site sont de simples fichiers texte au format Markdown, rangés dans le dossier `src/content/docs/`. On les modifie dans le dépôt GitHub du projet, [linagora/twake-academy](https://github.com/linagora/twake-academy) (privé : envoyez votre identifiant GitHub au responsable éditorial pour y accéder), puis une autre personne relit la modification avant publication.
+
+Le guide complet des contributeurs, avec la charte des vidéos et des voix et la configuration d'un agent IA, est dans la version interne du site, rubrique « Contribuer » (`src/content/docs/fr/contribuer/`).
 
 Une règle avant tout : **n'inventez rien.** Chiffres, clients et fonctionnalités doivent venir de la présentation officielle (`docs/sources/presentation-twake-v7.fr.md` et `.en.md`) ou du site officiel d'un composant, cité en lien. Quand une information manque, écrivez `[À COMPLÉTER]`.
 
@@ -39,7 +41,7 @@ L'adresse d'une page suit son emplacement : `fr/modules/mail/index.mdx` devient 
 
 ## 2. Modifier une page existante
 
-Le plus simple : sur le site, cliquez sur **« Modifier le Markdown »** en bas de la page. GitLab ouvre le fichier dans son éditeur. Sinon, ouvrez le fichier dans GitLab et cliquez sur **Modifier**.
+Ouvrez le fichier sur GitHub, puis cliquez sur le crayon (**Edit this file**) : GitHub ouvre le fichier dans son éditeur.
 
 Un fichier commence par un en-tête entre deux lignes `---`, puis le texte :
 
@@ -61,7 +63,7 @@ Modifiez le texte, puis passez à l'étape [11](#11-faire-relire-et-publier).
 
 Le plus sûr est de **copier une page existante** qui ressemble à celle que vous voulez, puis de l'adapter.
 
-1. Dans GitLab, ouvrez le dossier voulu, par exemple `src/content/docs/fr/guides/`.
+1. Sur GitHub, ouvrez le dossier voulu, par exemple `src/content/docs/fr/guides/`, puis **Add file › Create new file**.
 2. Créez un fichier dont le nom deviendra l'adresse : `deleguer-sa-boite.mdx`, en minuscules, sans espace ni accent.
 3. Collez le contenu de la page copiée et adaptez l'en-tête :
 
@@ -229,7 +231,7 @@ Les libellés de l'interface (menus, boutons, accueil) se trouvent dans `src/con
 
 ## 10. Prévisualiser
 
-**Avec l'équipe technique** : la chaîne GitLab construit les deux versions à chaque modification. Demandez un aperçu si besoin.
+**Avec l'équipe technique** : GitHub vérifie chaque pull request (les deux versions sont construites, le test de fuite passe), mais ne publie pas d'aperçu. Demandez-en un si besoin.
 
 **Sur votre poste** (une seule installation, puis deux commandes) :
 
@@ -241,9 +243,9 @@ La page se met à jour à chaque enregistrement du fichier.
 
 ## 11. Faire relire et publier
 
-1. Enregistrez votre modification sur une **nouvelle branche** : GitLab le propose quand vous validez.
-2. Ouvrez une **merge request** et décrivez ce que vous avez changé, en citant la source des chiffres.
-3. La chaîne automatique vérifie la page. Si elle échoue, le message explique pourquoi (voir [12](#12-en-cas-derreur)).
+1. Enregistrez votre modification sur une **nouvelle branche** : GitHub le propose quand vous validez (**Create a new branch for this commit and start a pull request**).
+2. Ouvrez la **pull request** et décrivez ce que vous avez changé, en citant la source des chiffres.
+3. GitHub vérifie la page (« Vérifications »). Si elle échoue, le message explique pourquoi (voir [12](#12-en-cas-derreur)).
 4. Une personne relit et fusionne : la page est publiée au déploiement suivant.
 
 ## 12. En cas d'erreur
@@ -257,4 +259,4 @@ La page se met à jour à chaque enregistrement du fichier.
 | `Vidéos pas encore tournées (A_COMPLETER)` | Simple avertissement : la liste des vidéos à tourner |
 | Erreur dans l'en-tête (`title`, `audience`…) | Vérifiez l'indentation (deux espaces) et les guillemets |
 
-En cas de doute, ouvrez la merge request quand même et demandez de l'aide dans sa description.
+En cas de doute, ouvrez la pull request quand même et demandez de l'aide dans sa description.

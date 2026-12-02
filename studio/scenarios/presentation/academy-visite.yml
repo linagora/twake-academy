@@ -4,7 +4,7 @@
 # langue_temoins (le garde-fou de langue ne reconnaît pas l'hôte du site et ne touche donc à aucun compte), ni
 # changements ; remise_en_etat vide. Aucune vidéo YouTube lancée : les façades ne chargent rien avant le clic, et
 # aucun geste ne clique dessus.
-# Tourné sur le studio de Michel (écran :99, sans STUDIO_COMPTE), sous flock ~/.cache/twake-academy-studio.lock.
+# Tourné sur le studio de Michel (écran :99, STUDIO_COMPTE=michel), sous flock ~/.cache/twake-academy-studio.lock.
 # Sélecteurs relevés le 2026-11-30 sur le site en ligne (navigateur neuf, sans compte).
 # Étapes « -aller » et « -placer » : navigation, défilement et curseur mis en place, hors des plans. Les autres étapes
 # sont les plans de la vidéo ; leur durée (une par langue) suit les mots de la voix qu'elles illustrent (transcription

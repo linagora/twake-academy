@@ -5,10 +5,12 @@ description: Produire les captures, la voix et la vidéo d'une fonctionnalité T
 
 # Présenter une fonctionnalité en vidéo
 
-Lis d'abord `studio/README.md` (commandes, options du scénario, relecture). Exemple complet : `studio/scenarios/mail/message-absence.yml` ; modèle : `docs/modeles/scenario.yml`.
+Lis d'abord `studio/README.md` (commandes, options du scénario, relecture) et la charte des vidéos et des voix (`src/content/docs/fr/contribuer/charte-videos.mdx`). Exemple complet : `studio/scenarios/mail/message-absence.yml` ; modèle : `docs/modeles/scenario.yml`.
 
 ## Règles de sécurité (vrai compte Twake)
 
+- **Compte de démo seulement** : le studio pilote par défaut le compte de démo partagé (`twake-academy@linagora.com`, données fictives). Ne jamais utiliser `STUDIO_COMPTE=michel` : ce compte est réservé au studio du responsable éditorial. Le compte de démo est partagé : un créneau réservé par tournage, `--verifier-seulement` au début et à la fin, compte rendu en français avec ses données de démo intactes ; code 4 au premier geste = quelqu'un tourne peut-être en même temps, s'arrêter.
+- **Personne n'est prévenu** : ce que la prise crée s'appelle « Démo Academy » et disparaît à la fin. Une invitation, un partage nominatif, une délégation, un transfert ou une réservation se remplit avec un contact fictif en `.example`, se montre, puis s'annule sans jamais être validé. `garde_chat: true` pour Twake Chat.
 - **Explorer en lecture seule** (`npm run explorer`) : ne jamais cliquer sur un bouton qui enregistre, envoie ou supprime pendant l'exploration.
 - **Accord préalable** : présenter au responsable éditorial la liste exacte des modifications que le scénario fera sur le compte, et attendre son accord avant le premier tournage.
 - **Aucun envoi** : jamais de mail envoyé ni de destinataire saisi à l'écran. Scénario Mail : `garde_envoi: true`.
@@ -22,8 +24,8 @@ Lis d'abord `studio/README.md` (commandes, options du scénario, relecture). Exe
 
 ```bash
 cd studio
-npm run secrets                                               # clé Gradium et voix depuis OpenBao (une fois)
-npm run login                                                 # session SSO, par VNC (quand elle expire)
+npm run secrets                                               # clé Gradium, voix et compte de démo depuis OpenBao (une fois)
+npm run login                                                 # compte de démo : connexion par script, sans VNC
 npm run explorer -- <url> --langue fr --clic "button:Paramètres"   # relevé des libellés
 npm run tournage -- <module>/<action> --langue fr --mode repetition
 npm run tournage -- <module>/<action> --langue fr --mode captures   # captures dans le dossier de la page
@@ -36,12 +38,15 @@ Puis la même chose avec `--langue en`. Livrables : `out/<module>/<action>/<lang
 
 ## Voix
 
-- Phrases courtes, naturelles, au vouvoiement, qui disent le geste et son effet. La voix lit le texte tel quel : un sigle épelé (« I A ») crée des silences ; utiliser `diction` pour corriger la prononciation sans changer le sous-titre.
-- Écouter chaque phrase générée ; régénérer une phrase qui bute.
+- **Deux voix pour tout le site**, copiées d'OpenBao par `npm run secrets` : la voix clonée de Michel-Marie Maudet en français, Garrett (catalogue Gradium) en anglais. Jamais `npm run voix -- definir` ni `cloner`. La voix française est celle d'une personne réelle : seulement pour les vidéos de Twake Academy.
+- **Texte** : phrases courtes, au vouvoiement, qui disent le geste puis son effet, avec les libellés exacts de l'interface dans la langue de la prise. Rien qui ne vienne des sources.
+- **`diction`** corrige la prononciation sans changer le sous-titre : MCP s'écrit « èm-cé-pé » en français et « M-C-P » en anglais (« M C P » et « M.C.P. » échouent : la voix française a dit « Monsieur C P ») ; en français, jamais de sigle en début de phrase (« Avec MCP Twake.ai, … ») ; ECS en français : « E, C, S » ; « IA » et non « I A » ; bouton à l'infinitif en français : le participe (« Cliquez sur Créé »). « Twake.ai » se dit à l'anglaise : la transcription n'entend pas la différence, le signaler pour une écoute humaine.
+- **Contrôle** : la synthèse varie d'une prise à l'autre. Écouter, puis `npm run transcrire -- <fichier.mp4>` (faster-whisper : `pip install --user faster-whisper`) sur la vidéo finale. Tout mot étrange (« Monsieur », « million », « Méga », un mot inconnu à la place d'un mot attendu) est un défaut, jamais un bruit de la transcription. Refaire la phrase : supprimer son `.wav` (nommé dans `voix.json`, dossier `out/<module>/<action>/<langue>/voix/`), corriger `diction` au besoin, relancer `voix generer`, le film et le montage, jusqu'à une transcription propre. Une vidéo publiée ne peut pas changer de son : elle serait à retirer et republier.
 
 ## Relecture avant livraison
 
 - Ouvrir chaque capture : la cible est encadrée, aucune donnée réelle visible.
 - Extraire une image toutes les 2 s de la vidéo et les relire ; contrôler le film brut image par image sur les zones sensibles.
 - Lire les sous-titres `.vtt`.
-- Livrer au responsable éditorial les `.mp4`, `.vtt` et `.png` : il valide et téléverse sur YouTube, puis donne les identifiants à ajouter dans la page (`youtube:`), avec `miniature.png` copiée à côté de la page.
+- Lire la transcription (`npm run transcrire`) : code 0, aucun mot suspect.
+- Livrer au responsable éditorial les `.mp4`, `.vtt` et `.png`, en français et en anglais : il valide et publie sur la chaîne @twakeai, puis donne les identifiants à ajouter dans la page (`youtube:`), avec `miniature.png` copiée à côté de la page. Ne jamais publier soi-même sur YouTube, ni sur une autre chaîne.

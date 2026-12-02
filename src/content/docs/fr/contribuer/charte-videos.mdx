@@ -1,0 +1,109 @@
+---
+title: Charte des vidéos et des voix
+description: Les règles qui gardent toutes les vidéos de Twake Academy homogènes, quelle que soit la personne qui les produit.
+audience: interne
+sidebar:
+  label: Charte des vidéos
+  order: 1
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Toutes les vidéos de Twake Academy doivent sembler sortir de la même main : même habillage, mêmes voix, même façon de dire les choses. Cette page fixe les règles. Elle complète la page [Contribuer](/fr/contribuer/), qui décrit la chaîne de production pas à pas.
+
+## Le principe : tout sort du studio
+
+L'homogénéité ne repose pas sur la discipline de chacun, mais sur l'outil. Le studio (`studio/`) produit lui-même :
+
+- le format, en 1920 × 1080 ;
+- l'habillage : ouverture, titres d'étape numérotés, zooms sur le geste, sous-titres et miniature ;
+- le nom des fichiers : `twake-<module>-<action>-<langue>` ;
+- le titre, la description et la playlist YouTube, calculés depuis le scénario.
+
+D'où la règle n° 1 : **toute vidéo sort du studio.** Pas d'enregistrement d'écran fait à la main, pas de montage dans un autre logiciel, pas de musique ajoutée, pas de voix enregistrée au micro. La seule exception est la démonstration d'un outil que le studio ne peut pas piloter, un agent IA de bureau par exemple : `npm run enregistrement` en tire la vidéo, avec l'accord préalable du responsable éditorial.
+
+## Les voix
+
+| Langue | Voix |
+|---|---|
+| Français | La voix clonée de Michel-Marie Maudet |
+| Anglais | Garrett, du catalogue Gradium |
+
+- `npm run secrets` copie ces deux voix depuis OpenBao : elles sont les mêmes pour tout le monde. N'utilisez jamais `npm run voix -- definir` ni `npm run voix -- cloner`.
+- La voix française est celle d'une personne réelle : elle ne sert qu'aux vidéos de Twake Academy, jamais à un autre usage.
+- Les vidéos sont déclarées sur YouTube comme contenu modifié ou synthétique, puisque les voix sont générées. Le responsable éditorial s'en charge à la publication.
+
+## Écrire le texte de la voix
+
+- **Une étape, un geste** : la phrase dit le geste, puis son effet. « Cliquez sur Créer. La nouvelle identité apparaît dans la liste. »
+- **Vouvoiement**, phrases courtes, aucun jargon technique.
+- **Les libellés exacts de l'interface**, dans la langue de la prise, relevés avec `npm run explorer`. Le texte anglais dit la même chose que le français, avec les libellés anglais.
+- **Ne rien inventer** : aucun chiffre, client ou fonctionnalité qui ne vienne des sources du dépôt.
+- **Les noms officiels** : Twake.ai pour la suite, Twake Mail, Twake Drive, Twake Chat… pour les modules.
+
+## Prononciation : le champ `diction`
+
+La voix lit le texte tel qu'il est écrit. Quand elle prononce mal un mot, le champ `diction` de l'étape donne une autre orthographe à la synthèse, sans changer le sous-titre.
+
+| Cas | Ce qu'il faut écrire dans `diction` |
+|---|---|
+| Sigle épelé, ici MCP | En français, « èm-cé-pé » ; en anglais, « M-C-P ». « M C P » et « M.C.P. » échouent dans les deux langues : la voix française a dit « Monsieur C P ». |
+| Sigle en début de phrase, en français | Mettez un mot devant (« Avec MCP Twake.ai, … ») : sinon un silence suit le sigle. |
+| ECS, en français | Les lettres séparées : « E, C, S ». |
+| IA | « IA » se lit naturellement. « I A » crée un silence. |
+| Twake.ai | Il se prononce à l'anglaise, comme « AI » en anglais. La transcription n'entend pas la différence : signalez ce mot au responsable éditorial pour qu'il l'écoute. |
+| Bouton à l'infinitif, en français | Les scénarios existants écrivent le participe : « Cliquez sur Créé » pour le bouton « Créer ». |
+
+## Contrôler chaque prise
+
+La voix de synthèse varie d'une génération à l'autre : une phrase réussie hier peut buter aujourd'hui. Avant de livrer une vidéo :
+
+<Steps>
+
+1. **Écoutez-la en entier**, au casque.
+
+2. **Transcrivez la vidéo finale** : `npm run transcrire -- out/<module>/<action>/<langue>/twake-<module>-<action>-<langue>.mp4` dans `studio/`. Il faut faster-whisper, une fois : `pip install --user faster-whisper`. La commande affiche chaque phrase avec ses temps, signale les silences de plus de 0,6 s et les mots suspects. Elle sort avec le code 2 si elle trouve un mot suspect.
+
+3. **Traitez tout mot étrange comme un défaut**, jamais comme une erreur de la transcription : « Monsieur », « million », « Méga », ou un mot inconnu à la place d'un mot attendu.
+
+4. **Refaites la phrase fautive** : `voix.json` donne le fichier `.wav` de chaque étape, dans `out/<module>/<action>/<langue>/voix/`. Supprimez ce fichier, corrigez au besoin `diction`, relancez `npm run voix -- generer`, puis le film et le montage. Recommencez jusqu'à une transcription propre.
+
+</Steps>
+
+Une erreur de voix découverte après la publication oblige à retirer la vidéo et à en publier une nouvelle : YouTube ne permet pas de remplacer le son d'une vidéo en ligne.
+
+## Le compte de démo partagé
+
+Toutes les vidéos se tournent sur le compte de démo `twake-academy@linagora.com`. Il ne contient que des données fictives, et le studio le pilote par défaut. Ses identifiants arrivent avec `npm run secrets`, et le studio s'y reconnecte tout seul, sans VNC.
+
+Ce compte est partagé : la langue de l'interface vaut pour tout le compte, et les données de démo sont communes. Deux tournages en même temps se gênent.
+
+- **Une seule personne à la fois** : réservez un créneau avant de tourner. [À COMPLÉTER : où réserver un créneau]
+- **Au début et à la fin du créneau**, relisez l'état du compte : `npm run tournage -- <module>/<action> --langue fr --verifier-seulement` (code 0 : tout est en place).
+- **Rendez le compte en français**, avec ses données de démo intactes. Ne changez ni son mot de passe, ni son nom affiché (« Twake Academy »).
+- **Code 2** à la fin d'une prise : le compte n'a pas été remis en état. Remettez-le à la main avant de libérer le créneau, et prévenez le responsable éditorial.
+- **Code 4 au premier geste**, ou une interface dans la mauvaise langue : quelqu'un tourne peut-être en même temps. Arrêtez-vous et vérifiez les réservations.
+- **N'utilisez jamais `STUDIO_COMPTE=michel`** : ce compte est réservé au studio du responsable éditorial.
+
+## Ce que l'image peut montrer
+
+- **Des données de démo seulement** : les jeux de `studio/donnees/` (`npm run donnees`) et des contacts fictifs en `.example`. Ce que la prise crée s'appelle « Démo Academy » et disparaît à la fin (`changements` et `remise_en_etat` du scénario).
+- **Personne n'est prévenu** : une invitation, un partage nominatif, une délégation, un transfert ou une réservation se remplit avec un contact fictif, se montre, puis s'annule sans jamais être validé. Aucun mail ne part (`garde_envoi: true`), aucun message de Twake Chat non plus (`garde_chat: true`).
+- **Des masques** sur toute zone qui pourrait montrer une donnée réelle, par exemple l'annuaire de LINAGORA dans le carnet « Mes contacts ».
+- **Une relecture image par image** des zones sensibles : une donnée en clair ne dure parfois que quelques images.
+
+## Titres et livrables
+
+- **Une vidéo par page action**, qui montre le geste de la page. Son titre est celui de la page, avec un verbe à l'infinitif : « Activer un message d'absence ». La vidéo de présentation d'un module s'appelle « Premiers pas avec Twake Mail » ou « Getting started with Twake Mail ».
+- **Français et anglais, toujours ensemble** : `twake-<module>-<action>-fr` et `-en`, chacune en `.mp4` (vidéo), `.vtt` (sous-titres) et `.png` (miniature). Ne renommez jamais ces fichiers.
+- **La publication revient au responsable éditorial** : il met la vidéo en ligne sur la chaîne [@twakeai](https://www.youtube.com/@twakeai), avec ses sous-titres, sa miniature et sa playlist, puis donne l'identifiant à ajouter dans la page. Ne mettez aucune vidéo de Twake Academy sur une autre chaîne.
+
+## Avant de livrer
+
+- Le studio a produit la vidéo, de bout en bout.
+- Les voix sont celles d'OpenBao, en français et en anglais.
+- Chaque phrase dit le geste et son effet, avec les libellés exacts.
+- La transcription est propre, sans mot suspect, et les mots que la transcription n'entend pas bien (« Twake.ai ») sont signalés.
+- Aucune donnée réelle à l'image, vérifié image par image.
+- Le compte de démo est remis en état (`--verifier-seulement` : code 0), en français.
+- Les six fichiers `twake-<module>-<action>-{fr,en}.{mp4,vtt,png}` sont prêts.

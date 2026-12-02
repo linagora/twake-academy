@@ -119,7 +119,7 @@ docker build -f deploy/Dockerfile --build-arg KB_AUDIENCE=public \
 | `OIDC_ISSUER_URL`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Client OIDC (Twake IAM) |
 | `ALLOWED_EMAIL_DOMAIN`, `COOKIE_SECRET`, `TRUSTED_PROXY_IPS` | oauth2-proxy |
 
-**Intégration continue** (`.gitlab-ci.yml`) : `check`, puis `build:public` (échoue si `check:leaks` échoue) et `build:interne`, artefacts séparés. La construction et la publication d'images restent à brancher sur le registre choisi.
+**Intégration continue** : sur GitHub, `.github/workflows/verifications.yml` lance `npm run check` et les tests du studio sur chaque pull request et sur `main` ; rien n'y est publié (mise en ligne : `scripts/deploy-k8s.sh`). `.gitlab-ci.yml`, plus ancien, fait les mêmes vérifications et garde les deux builds en artefacts.
 
 **Production** : version publique sur https://twake-academy.twake.app, version interne sur https://twake-academy-interne.twake.app (oauth2-proxy, Twake IAM `sso.linagora.com`). Elles tournent sur le cluster Kubernetes Scaleway, namespace `twake-academy` (manifestes `deploy/k8s/`). `scripts/deploy-k8s.sh` construit les deux images du commit courant, les pousse dans Harbor (`harbor.linagora.com/twake-academy-demos`), puis applique les manifestes. Les secrets (robots Harbor, client OIDC, clé du cookie) sont dans OpenBao (`obao.linagora.com`, namespace `twakeacademy/demos`) ; le cluster les lit par External Secrets.
 

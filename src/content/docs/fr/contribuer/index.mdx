@@ -17,15 +17,17 @@ Cette page s'adresse aux collaborateurs de LINAGORA qui écrivent des pages ou p
 
 Tout le site vient de fichiers Markdown dans un dépôt Git : pas de CMS ni de base de données. Une page se crée en copiant une page existante. Les mêmes sources produisent deux versions : la publique, https://twake-academy.twake.app, et l'interne, https://twake-academy-interne.twake.app, réservée aux comptes LINAGORA.
 
+Deux pages complètent celle-ci : la [charte des vidéos et des voix](/fr/contribuer/charte-videos/), qui garde toutes les vidéos homogènes, et [Configurer son agent](/fr/contribuer/agent/), pour travailler avec Claude Code comme le responsable éditorial.
+
 ## Le workflow en bref
 
 <Steps>
 
 1. **Choisir un sujet** : une fonctionnalité à présenter, une page à compléter (les `[À COMPLÉTER]` du site) ou une traduction.
-2. **Créer une branche** dans le dépôt GitLab.
+2. **Créer une branche** dans le dépôt GitHub `linagora/twake-academy`.
 3. **Produire** : rédiger la page ; pour une fonctionnalité, écrire le scénario du studio, puis tourner les captures et la vidéo.
 4. **Vérifier en local** avec `npm run check`, puis relire la page dans le navigateur.
-5. **Ouvrir une merge request** : l'intégration continue relance les vérifications, dont le test de fuite.
+5. **Ouvrir une pull request** : GitHub relance les vérifications (`npm run check`, dont le test de fuite, et les tests du studio).
 6. **Relecture et validation** par le responsable éditorial. Il valide les captures et les vidéos, puis téléverse ces dernières sur YouTube.
 7. **Fusion et publication** : un mainteneur fusionne dans `main`, puis publie les deux versions avec `scripts/deploy-k8s.sh`.
 
@@ -33,10 +35,10 @@ Tout le site vient de fichiers Markdown dans un dépôt Git : pas de CMS ni de b
 
 | Rôle | Ce qu'il fait |
 |---|---|
-| Rédacteur | Écrit et traduit les pages, ouvre les merge requests |
+| Rédacteur | Écrit et traduit les pages, ouvre les pull requests |
 | Producteur vidéo | Écrit les scénarios du studio, tourne les captures et les vidéos |
-| Responsable éditorial (Michel-Marie Maudet) | Accepte les modifications d'un compte avant un tournage, valide les contenus, téléverse les vidéos sur YouTube |
-| Mainteneur (aujourd'hui Michel-Marie Maudet) | Fusionne les merge requests et publie le site |
+| Responsable éditorial (Michel-Marie Maudet) | Ouvre les accès (GitHub, OpenBao), accepte les modifications d'un compte avant un tournage, valide les contenus, publie les vidéos sur YouTube |
+| Mainteneur (aujourd'hui Michel-Marie Maudet) | Fusionne les pull requests et publie le site |
 
 :::caution[Trois règles avant tout]
 - **Le contenu interne ne doit jamais apparaître dans la version publique.** Chaque page déclare son audience, et `npm run check` le vérifie.
@@ -51,15 +53,15 @@ Tout le site vient de fichiers Markdown dans un dépôt Git : pas de CMS ni de b
 | Outil | Détail |
 |---|---|
 | Compte LINAGORA | Connexion au SSO, accès à la version interne |
-| Accès au projet GitLab | [À COMPLÉTER : adresse du projet] (droit de créer des branches et des merge requests) |
-| Git | Branches, commits en français |
+| Accès au dépôt GitHub | `linagora/twake-academy`, privé : envoyez votre identifiant GitHub au responsable éditorial, qui vous l'ouvre |
+| Git | Clé SSH déclarée sur GitHub ; branches, commits en français |
 | Node.js | Version 24 LTS, ou au moins 22.23.4 (minimum d'Astro 7), avec npm |
-| Éditeur de texte | Au choix. Claude Code est recommandé : le dépôt fournit ses consignes (`CLAUDE.md`) et deux skills (voir « À télécharger ») |
+| Éditeur de texte | Au choix. Claude Code est recommandé : le dépôt fournit ses consignes (`CLAUDE.md`) et deux skills (voir [Configurer son agent](/fr/contribuer/agent/)) |
 
 Installation :
 
 ```bash
-git clone [À COMPLÉTER : adresse du projet GitLab] twake-academy
+git clone git@github.com:linagora/twake-academy.git
 cd twake-academy
 npm ci
 npm run dev          # version interne, tout est visible ; npm run dev:public pour la publique
@@ -74,9 +76,9 @@ Le site s'ouvre sur http://localhost:4321. Sur un serveur distant, lancez `npm r
 | Machine Linux | Testé sur Ubuntu 24.04. Le studio affiche Chromium sur un écran virtuel |
 | Paquets système | `xvfb`, `x11vnc`, `xauth`, `xdotool`, `ffmpeg` |
 | Studio | `cd studio && npm install && npx playwright install chromium` |
-| Client VNC | Pour se connecter une fois au SSO dans le navigateur du studio (sur Mac, celui du Finder suffit) |
-| Accès OpenBao | Namespace `twakeacademy/demos` sur https://obao.linagora.com : la clé de l'API de voix (Gradium) et les voix FR/EN y sont rangées. [À COMPLÉTER : à qui demander l'accès] |
-| Compte Twake de démo | Le compte dédié aux tournages, sans données réelles. [À COMPLÉTER : identifiant du compte, à créer] |
+| Accès OpenBao | Namespace `twakeacademy/demos` sur https://obao.linagora.com : la clé de l'API de voix (Gradium), les deux voix et les identifiants du compte de démo y sont rangés. Demandez l'accès au responsable éditorial |
+| Compte Twake de démo | `twake-academy@linagora.com`, sans données réelles, partagé par tous les producteurs : voir la [charte](/fr/contribuer/charte-videos/#le-compte-de-démo-partagé) |
+| faster-whisper | Transcription de contrôle de la voix : `pip install --user faster-whisper` |
 | Espace disque | Quelques Go libres pour les rendus |
 
 ### Pour publier (mainteneurs)
@@ -109,7 +111,7 @@ Docker, l'accès Kubernetes au namespace `twake-academy` et l'accès en lecture 
 
 4. **Rédigez** : vouvoiement, phrases courtes, libellés de l'interface en **gras** et exactement comme à l'écran. Sur une page action, une étape correspond à un geste, suivi de sa capture.
 
-5. **Ajoutez les images** à côté de la page (`./01-parametres.png`), jamais dans `public/`. Chacune a un texte alternatif qui dit ce qu'elle montre et ce qui est encadré. Les images ne doivent porter aucune métadonnée : `npm run check:images` le vérifie.
+5. **Ajoutez les images** à côté de la page (`./01-parametres.png`), jamais dans `public/`. Chacune a un texte alternatif qui dit ce qu'elle montre et ce qui est encadré, et une légende entre guillemets : `![Le menu des paramètres](./01-parametres.png "Le menu des paramètres")`. Les images ne doivent porter aucune métadonnée : `npm run check:images` le vérifie.
 
 6. **Passage interne dans une page publique** : entourez-le d'un bloc `<Interne>…</Interne>`, dans un fichier `.mdx`. Il disparaît du build public.
 
@@ -117,7 +119,7 @@ Docker, l'accès Kubernetes au namespace `twake-academy` et l'accès en lecture 
 
 8. **Vérifiez** : `npm run check` lance les tests, le contrôle des images, `astro check`, le test de fuite, les deux builds et les liens. Relisez ensuite la page avec `npm run dev`.
 
-9. **Ouvrez la merge request**, avec un commit clair en français. Après validation et fusion, le mainteneur publie : la page est en ligne quelques minutes plus tard.
+9. **Ouvrez la pull request** (`gh pr create`, ou depuis GitHub), avec des commits clairs en français. Après validation et fusion, le mainteneur publie : la page est en ligne quelques minutes plus tard.
 
 </Steps>
 
@@ -133,9 +135,9 @@ Le scénario est un fichier YAML qui décrit chaque geste, son titre et sa phras
 
 <Steps>
 
-1. **Récupérez les secrets**, une fois : connectez-vous à OpenBao, puis lancez `npm run secrets` dans `studio/`. La clé Gradium et les voix sont copiées dans `~/.config/twake-academy-studio/`.
+1. **Récupérez les secrets**, une fois : connectez-vous à OpenBao, puis lancez `npm run secrets` dans `studio/`. La clé Gradium, les voix et les identifiants du compte de démo sont copiés dans `~/.config/twake-academy-studio/`.
 
-2. **Connectez-vous au compte de démo** : `npm run login` ouvre le navigateur du studio, joignable en VNC sur `localhost:5901`. Connectez-vous au SSO et ouvrez une fois chaque application. Recommencez quand le tournage s'arrête sur « Session expirée ».
+2. **Réservez un créneau** sur le compte de démo partagé (voir la [charte](/fr/contribuer/charte-videos/#le-compte-de-démo-partagé)), puis **connectez le studio** : `npm run login` se connecte au compte de démo par script et ouvre une fois chaque application. Quand la session expire, le studio se reconnecte tout seul.
 
 3. **Explorez en lecture seule** : `npm run explorer -- <url> --langue fr --clic "button:Paramètres"` enregistre une capture et l'arbre d'accessibilité après chaque clic. Relevez le chemin et les libellés exacts, en français puis en anglais. Pendant l'exploration, ne cliquez jamais sur un bouton qui enregistre, envoie ou supprime.
 
@@ -149,7 +151,7 @@ Le scénario est un fichier YAML qui décrit chaque geste, son titre et sa phras
 
    Pour un mail, utilisez les données de démo (`npm run donnees`) et `garde_envoi: true`.
 
-6. **Répétez** : `npm run tournage -- <module>/<action> --langue fr --mode repetition`, jusqu'à un passage sans erreur.
+6. **Répétez** : relisez d'abord l'état du compte (`npm run tournage -- <module>/<action> --langue fr --verifier-seulement`), puis `npm run tournage -- <module>/<action> --langue fr --mode repetition`, jusqu'à un passage sans erreur.
 
 7. **Produisez**, en français puis en anglais :
 
@@ -166,9 +168,9 @@ Le scénario est un fichier YAML qui décrit chaque geste, son titre et sa phras
    - chaque capture : la bonne cible est encadrée, et aucune donnée réelle n'est visible ;
    - la vidéo, une image toutes les 2 secondes, et le film brut image par image sur les zones sensibles ;
    - les sous-titres ;
-   - la voix : une phrase qui bute se régénère, et le champ `diction` corrige une prononciation sans changer le sous-titre.
+   - la voix : écoutez-la, puis transcrivez la vidéo finale (`npm run transcrire -- <fichier.mp4>`). Une phrase qui bute ou un mot suspect se refait (voir la [charte](/fr/contribuer/charte-videos/#contrôler-chaque-prise)).
 
-9. **Livrez** : les captures et la page partent dans la merge request. Les vidéos, sous-titres et miniatures vont au responsable éditorial : [À COMPLÉTER : dossier de dépôt]. Après le téléversement sur YouTube, il renvoie les identifiants. Ajoutez-les dans `youtube:`, avec la miniature copiée à côté de la page sous le nom `miniature.png`.
+9. **Livrez** : les captures et la page partent dans la pull request. Les vidéos, sous-titres et miniatures vont au responsable éditorial : [À COMPLÉTER : dossier de dépôt]. Après le téléversement sur YouTube, il renvoie les identifiants. Ajoutez-les dans `youtube:`, avec la miniature copiée à côté de la page sous le nom `miniature.png`.
 
 </Steps>
 
@@ -179,7 +181,7 @@ Le scénario est un fichier YAML qui décrit chaque geste, son titre et sa phras
 - Si le tournage se termine avec le code 2, la remise en état a échoué : vérifiez le compte à la main avant toute autre action.
 :::
 
-**Écrire la voix** : une phrase dit le geste et son effet (« Cliquez sur Créer. La nouvelle identité apparaît dans la liste »). Évitez les sigles épelés : « I A » crée un silence, « IA » se lit naturellement.
+**Écrire la voix** : une phrase dit le geste et son effet (« Cliquez sur Créer. La nouvelle identité apparaît dans la liste »). Les voix, la prononciation des sigles et le contrôle de chaque prise sont fixés par la [charte des vidéos et des voix](/fr/contribuer/charte-videos/).
 
 ## À télécharger
 
@@ -194,4 +196,4 @@ Les deux skills sont aussi dans le dépôt (`.claude/skills/`) : Claude Code les
 
 ## Besoin d'aide
 
-[À COMPLÉTER : espace ou canal de discussion des contributeurs, et contact du responsable éditorial]
+Le responsable éditorial, Michel-Marie Maudet, répond aux questions et ouvre les accès. [À COMPLÉTER : espace ou canal de discussion des contributeurs]

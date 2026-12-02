@@ -1,0 +1,54 @@
+# Vérifications de chaque pull request (et de main) : mêmes contrôles que `npm run check` en local,
+# dont le test de fuite du contenu interne, plus les tests unitaires du studio.
+# Rien n'est publié ici : la mise en ligne reste faite par un mainteneur (scripts/deploy-k8s.sh).
+name: Vérifications
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifications-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  site:
+    name: Site (npm run check)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Historique complet : dates « Mis à jour le » exactes.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Tests, images, astro check, test de fuite (public, espaces clients), index MCP, build interne, liens.
+      - run: npm run check
+
+  studio:
+    name: Studio (tests unitaires)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test

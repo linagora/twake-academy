@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compteChoisi } from './compte.mjs';
 
-/** Compte Twake piloté (STUDIO_COMPTE=michel|demo, michel par défaut) : profil, session, écran et instance. */
+/** Compte Twake piloté (STUDIO_COMPTE=demo|michel, demo par défaut) : profil, session, écran et instance. */
 export const COMPTE = compteChoisi(process.env.STUDIO_COMPTE);
 export const SECRETS_DIR = process.env.STUDIO_SECRETS_DIR ?? join(homedir(), '.config', 'twake-academy-studio');
 export const PROFILE_DIR = join(SECRETS_DIR, COMPTE.profil);

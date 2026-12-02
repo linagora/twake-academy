@@ -17,6 +17,7 @@
     "animation": "node bin/animation.mjs",
     "enregistrement": "node bin/enregistrement.mjs",
     "voix": "node bin/voix.mjs",
+    "transcrire": "python3 bin/transcrire.py",
     "donnees": "node bin/donnees.mjs",
     "secrets": "node bin/secrets.mjs",
     "youtube-navigateur": "node bin/youtube-navigateur.mjs",

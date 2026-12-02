@@ -8,6 +8,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+// Connexion par VNC : celle du compte de Michel (le compte de démo se connecte par script).
 test('login garde les cookies de session SSO quand on l’arrête par SIGTERM', async () => {
 	const server = createServer((req, res) => {
 		res.setHeader('Set-Cookie', 'sso=ouvert; Path=/'); // cookie de session : pas d'expiration
@@ -17,7 +18,7 @@ test('login garde les cookies de session SSO quand on l’arrête par SIGTERM', 
 	const secrets = await mkdtemp(join(tmpdir(), 'kb-secrets-'));
 	const login = spawn(process.execPath, ['bin/login.mjs', `http://127.0.0.1:${server.address().port}/`], {
 		cwd: join(import.meta.dirname, '..', '..'),
-		env: { ...process.env, STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':96', STUDIO_VNC_PORT: '5998' },
+		env: { ...process.env, STUDIO_COMPTE: 'michel', STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':96', STUDIO_VNC_PORT: '5998' },
 		stdio: ['pipe', 'pipe', 'inherit'],
 	});
 	try {
@@ -44,7 +45,7 @@ test('login ne passe jamais le mot de passe VNC en argument de commande (visible
 	await chmod(join(bin, 'x11vnc'), 0o755);
 	const login = spawn(process.execPath, ['bin/login.mjs', 'about:blank'], {
 		cwd: join(import.meta.dirname, '..', '..'),
-		env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':96', STUDIO_VNC_PORT: '5998' },
+		env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, STUDIO_COMPTE: 'michel', STUDIO_SECRETS_DIR: secrets, STUDIO_DISPLAY: ':96', STUDIO_VNC_PORT: '5998' },
 		stdio: ['pipe', 'pipe', 'inherit'],
 	});
 	try {
