@@ -7,7 +7,11 @@
 # (michelmarie) avait disparu du namespace avec son rôle.
 # Ni suppression, ni exec, ni accès à un autre namespace ou aux ressources du cluster. Secrets : seulement les deux que
 # le script touche, sans création (un Secret créé pourrait porter un nouveau jeton de compte de service) ni lecture des
-# autres (registre, comptes clients, TLS, jeton de ce compte).
+# autres (registre, comptes clients, TLS, jeton de ce compte). ExternalSecrets et SecretStore : lecture seule (un
+# changement de secrets.yaml s'applique avec une clé d'administration), car le contrôleur External Secrets écrit les
+# Secrets qu'ils décrivent : les modifier permettrait de lui faire fabriquer un jeton ou recopier un autre secret.
+# Le reste (créer un Deployment, donc un pod qui monte un secret du namespace) ne se borne pas par RBAC : une politique
+# d'admission du cluster (images du seul projet Harbor) le fermerait.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -48,9 +52,15 @@ rules:
   - apiGroups: [policy]
     resources: [poddisruptionbudgets]
     verbs: [get, list, watch, create, update, patch]
+  # deploy/k8s les réapplique sans changement (kubectl apply se contente alors de les lire) ; scripts/deploy-k8s.sh
+  # comptes force la resynchronisation de twake-academy-comptes par une annotation.
   - apiGroups: [external-secrets.io]
     resources: [externalsecrets, secretstores]
-    verbs: [get, list, watch, create, update, patch]
+    verbs: [get, list, watch]
+  - apiGroups: [external-secrets.io]
+    resources: [externalsecrets]
+    resourceNames: [twake-academy-comptes]
+    verbs: [patch]
   # Lecture seule, pour suivre un déploiement.
   - apiGroups: [apps]
     resources: [replicasets]
