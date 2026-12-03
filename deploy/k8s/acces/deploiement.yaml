@@ -2,9 +2,12 @@
 # twake-academy. Hors de la kustomization (ce compte ne peut pas créer de rôles) : appliqué par un administrateur du
 # cluster, avec sa propre clé :
 #   kubectl apply -f deploy/k8s/acces/deploiement.yaml
-# Le jeton (Secret twake-academy-deploy-jeton, sans expiration) va dans ~/.kube/twake-academy.yaml, droits 600 ; le
-# supprimer le révoque. Recréé le 2026-12-03 : le compte précédent (michelmarie) avait disparu du namespace avec son rôle.
-# Ni suppression, ni exec, ni accès à un autre namespace ou aux ressources du cluster.
+# Le jeton (Secret twake-academy-deploy-jeton, sans expiration) va dans ~/.kube/twake-academy.yaml, droits 600.
+# Révocation : supprimer le compte de service, ou son Secret de jeton. Recréé le 2026-12-03 : le compte précédent
+# (michelmarie) avait disparu du namespace avec son rôle.
+# Ni suppression, ni exec, ni accès à un autre namespace ou aux ressources du cluster. Secrets : seulement les deux que
+# le script touche, sans création (un Secret créé pourrait porter un nouveau jeton de compte de service) ni lecture des
+# autres (registre, comptes clients, TLS, jeton de ce compte).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -26,10 +29,16 @@ metadata:
   name: twake-academy-deploy
   namespace: twake-academy
 rules:
-  # Ce que deploy/k8s applique, plus le secret openbao-approle (scripts/deploy-k8s.sh secrets).
+  # Ce que deploy/k8s applique.
   - apiGroups: ['']
-    resources: [services, secrets, configmaps]
+    resources: [services, configmaps]
     verbs: [get, list, watch, create, update, patch]
+  # scripts/deploy-k8s.sh secrets réécrit openbao-approle (qui doit exister : sa création revient à un administrateur) ;
+  # la publication lit twake-academy-oauth2 pour savoir si le client OIDC est là.
+  - apiGroups: ['']
+    resources: [secrets]
+    resourceNames: [openbao-approle, twake-academy-oauth2]
+    verbs: [get, update, patch]
   - apiGroups: [apps]
     resources: [deployments]
     verbs: [get, list, watch, create, update, patch]
