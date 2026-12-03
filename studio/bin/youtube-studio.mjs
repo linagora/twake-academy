@@ -72,6 +72,9 @@ const S = {
 	nomFichier: 'ytcp-video-metadata-editor-sidepanel ytcp-video-info',
 	options: 'ytcp-icon-button#overflow-menu-button',
 	supprimer: 'tp-yt-paper-item[test-id="VIDEO_DELETE"]',
+	// Confirmation de suppression, relevée le 2026-12-03 : case « Je comprends… » puis « Supprimer définitivement ».
+	supprimerCase: 'ytcp-checkbox-lit#confirm-checkbox',
+	supprimerBouton: 'ytcp-button#confirm-button',
 };
 // Réponse JSON que la liste des contenus reçoit de Studio, une par page (videoId, title, channelId, status).
 const LISTE_VIDEOS = /\/youtubei\/v1\/creator\/list_creator_videos/;
@@ -565,7 +568,22 @@ async function supprimer(videoId, essai) {
 			console.log('Essai : rien n’a été supprimé');
 			return 0;
 		}
-		throw new Error('Suppression : sélecteurs de la confirmation pas encore relevés (lancer --essai)');
+		const texte = await dialogue.innerText();
+		if (!/Supprimer définitivement/.test(texte) || !texte.includes(titre.trim())) throw new Error(`Confirmation inattendue, rien n'est supprimé :\n${texte.trim()}`);
+		await dialogue.locator(S.supprimerCase).click();
+		if ((await dialogue.locator(`${S.supprimerCase} #checkbox`).getAttribute('aria-checked').catch(() => null)) === 'false') throw new Error('Case de confirmation restée décochée : rien n’est supprimé');
+		await garde(page);
+		await dialogue.locator(S.supprimerBouton).filter({ hasText: 'Supprimer définitivement' }).click();
+		// La page de lecture d'une vidéo supprimée ne répond plus à oEmbed.
+		for (let i = 0; i < 24; i++) {
+			const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`);
+			if (!res.ok) {
+				console.log(`Supprimée : ${videoId} (« ${titre.trim()} ») — oEmbed ${res.status}`);
+				return 0;
+			}
+			await sleep(5000);
+		}
+		throw new Error(`${videoId} répond encore à oEmbed deux minutes après la suppression : à vérifier dans YouTube Studio`);
 	} finally {
 		await context.close().catch(() => {});
 		await stopProcess(xvfb);
