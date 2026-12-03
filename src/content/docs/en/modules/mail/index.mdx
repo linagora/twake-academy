@@ -4,7 +4,7 @@ description: The first universal mail suite built on JMAP, powered by the Apache
 audience: public
 module: mail
 tagline: The first universal mail suite built on JMAP, powered by the Apache James server.
-tags: [Web client, Mobile app, JMAP protocol]
+tags: [Web client, JMAP protocol]
 playlist: PLBdeYdQZeTeA
 videos:
   - youtube: 0fAoZ1h8QOs
@@ -41,7 +41,6 @@ import Captures from '../../../../../components/Captures.astro';
 import Videos from '../../../../../components/Videos.astro';
 import ModuleActions from '../../../../../components/ModuleActions.astro';
 import web from './apercu-web.png';
-import mobile from './apercu-mobile.png';
 
 <Videos />
 
@@ -59,7 +58,7 @@ import mobile from './apercu-mobile.png';
 
 Twake Mail is built on the Apache James server, developed within the Apache Software Foundation. It is a collaborative mail suite that reduces your environmental footprint and integrates seamlessly with the rest of Twake.ai: open a Drive file straight from an email, find your contacts everywhere.
 
-<Captures web={web} mobile={mobile} legendeWeb="Web client" legendeMobile="Mobile app" alt="Twake Mail on a folder of demo e-mails" />
+<Captures web={web} legendeWeb="Web client" alt="Twake Mail on a folder of demo e-mails" />
 
 ## What would you like to do?
 
@@ -126,6 +125,5 @@ LINAGORA's teams help write the JMAP standards, and contributed the JMAP impleme
 ## Technologies used
 
 - **Server**: Twake Mail adapts and extends [Apache James](https://james.apache.org/), the Apache Software Foundation's mail server (Apache 2.0 license), which speaks SMTP, LMTP, POP3, IMAP, ManageSieve and JMAP. LINAGORA's extensions (filtering, team mailboxes, encrypted mailboxes, rate limiting, restoring deleted e-mails…) are published under the AGPL-3.0 license.
-- **Mobile app**: a cross-platform JMAP client, under the AGPL-3.0 license, that works with any JMAP server.
 
-Links: [Twake Mail website](https://twake-mail.com/) · [server source code](https://github.com/linagora/tmail-backend) · [mobile app source code](https://github.com/linagora/tmail-flutter) · [Apache James](https://james.apache.org/) · [JMAP](https://jmap.io/)
+Links: [Twake Mail website](https://twake-mail.com/) · [server source code](https://github.com/linagora/tmail-backend) · [Apache James](https://james.apache.org/) · [JMAP](https://jmap.io/)

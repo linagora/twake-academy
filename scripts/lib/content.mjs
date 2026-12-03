@@ -7,6 +7,7 @@ import { parse as parseYaml } from 'yaml';
 import { DEFAULT_PAGE_AUDIENCE, isVisible } from '../../src/config/audiences.mjs';
 import { CLIENTS_DIR, clientPageId, inClientModules } from '../../src/config/clients.mjs';
 import { pageModuleKey } from '../../src/lib/module-pages.mjs';
+import { pageRescue } from '../../src/config/rescue.mjs';
 
 export const DOCS_DIR = 'src/content/docs';
 
@@ -45,7 +46,7 @@ export function listPages(docsDir = DOCS_DIR) {
 
 /** Même règle que src/plugins/audience-loader.mjs : audience publiée, et module souscrit dans un espace client. */
 export function isShown(page, build, client) {
-	return isVisible(page.audience, build) && (!client || inClientModules(pageModuleKey({ id: page.id, data: page.data }), client));
+	return pageRescue(page.id) && isVisible(page.audience, build) && (!client || inClientModules(pageModuleKey({ id: page.id, data: page.data }), client));
 }
 
 /** Pages réservées d'un client (clients/<id>/docs/) : identifiant `<langue>/mon-espace/…`, audience `client:<id>`. */

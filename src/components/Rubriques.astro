@@ -7,7 +7,8 @@
  */
 import Icon from './Icon.astro';
 import SidebarList from './SidebarList.astro';
-import { rubriques } from '../lib/sidebar';
+import { flattenLinks, rubriques, type SidebarGroup } from '../lib/sidebar';
+import { getModule, rescueModuleRank } from '../data/modules';
 import { pagesById, splitPathname } from '../lib/pages';
 
 interface Props {
@@ -23,12 +24,47 @@ const internalPaths = new Set(
 	[...pages.values()].filter((page) => page.data.audience !== 'public').map((page) => splitPathname(`/${page.id}/`).path)
 );
 const isInternal = (href: string) => internalPaths.has(splitPathname(href).path);
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
+const modulePaths: Record<string, string> = {};
+for (const page of pages.values()) {
+	const module = getModule(page.data.module);
+	if (module) modulePaths[splitPathname(`/${page.id}/`).path] = module.key;
+}
+const keyOf = (entry: (typeof sidebar)[number]) => {
+	const first = entry.type === 'link' ? entry : flattenLinks(entry.entries)[0];
+	return first ? modulePaths[splitPathname(first.href).path] : undefined;
+};
+const sections = rubriques(sidebar);
+const isModules = (rubrique: (typeof sections)[number]) => rubrique.type === 'groupe' &&
+	flattenLinks(rubrique.entries).some((link) => splitPathname(link.href).path === 'modules');
+const moduleGroup = sidebar.find((entry): entry is SidebarGroup => entry.type === 'group' &&
+	flattenLinks(entry.entries).some((link) => splitPathname(link.href).path === 'modules'));
+const moduleCategories = (entries: typeof sidebar): SidebarGroup[] => {
+	if (!moduleGroup) return [];
+	const select = (soon: boolean) => entries
+		.filter((entry) => { const key = keyOf(entry); return key && Boolean(getModule(key)?.bientot) === soon; })
+		.sort((a, b) => rescueModuleRank(keyOf(a)) - rescueModuleRank(keyOf(b)))
+		.map((entry) => keyOf(entry) === 'agenda' ? { ...entry, label: 'Calendar' } : entry);
+	return [
+		{ ...moduleGroup, label: locale === 'en' ? 'Available' : 'Disponibles', entries: select(false) },
+		{ ...moduleGroup, label: locale === 'en' ? 'Coming soon' : 'Bientôt disponibles', entries: select(true) },
+	].filter((group) => group.entries.length > 0);
+};
 ---
 
 <div class:list={['kb-sidebar', { 'kb-sidebar--menu': variante === 'menu' }]}>
 	{
-		rubriques(sidebar).map((rubrique) =>
-			rubrique.type === 'lien' ? (
+		sections.map((rubrique) =>
+			isModules(rubrique) && rubrique.type === 'groupe' ? (
+				<details class="kb-rubrique" open={rubrique.ouverte}>
+					<summary class:list={['kb-rubrique__titre', { 'kb-rubrique__titre--courante': rubrique.ouverte }]}>
+						<span>{rubrique.label}</span>
+						<Icon name="chevron-down" size={16} class="kb-rubrique__chevron" />
+					</summary>
+					<SidebarList internalPaths={internalPaths} entries={moduleCategories(rubrique.entries)} openGroups />
+					<SidebarList internalPaths={internalPaths} entries={rubrique.entries.filter((entry) => !keyOf(entry) && !flattenLinks([entry]).some((link) => splitPathname(link.href).path === 'modules'))} />
+				</details>
+			) : rubrique.type === 'lien' ? (
 				<a
 					href={rubrique.link.href}
 					aria-current={rubrique.link.isCurrent ? 'page' : undefined}
@@ -57,6 +93,7 @@ const isInternal = (href: string) => internalPaths.has(splitPathname(href).path)
 		gap: 6px;
 		font-size: 14px;
 	}
+	.kb-rubrique__titre:focus-visible { outline: 3px solid var(--kb-red); outline-offset: 2px; }
 	.kb-rubrique__titre {
 		display: flex;
 		align-items: center;

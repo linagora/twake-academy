@@ -20,6 +20,14 @@ export interface Module {
 	bientot?: boolean;
 }
 
+/** Ordre de la navigation Rescue et des liens précédent / suivant. */
+export const RESCUE_MODULE_ORDER = ['mail', 'chat', 'visio', 'drive', 'office', 'contacts', 'notes', 'agenda', 'space', 'grist', 'docs', 'bigbluebutton'];
+
+export function rescueModuleRank(key: string | undefined): number {
+	const index = RESCUE_MODULE_ORDER.indexOf(key ?? '');
+	return index < 0 ? RESCUE_MODULE_ORDER.length : index;
+}
+
 export const MODULES: Module[] = [
 	{
 		key: 'space',
@@ -29,6 +37,7 @@ export const MODULES: Module[] = [
 		tint: '#EDF1FD',
 		pill: '#CCD7FA',
 		icon: '<rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="9" height="7" rx="1"/><rect x="16" y="14" width="5" height="7" rx="1"/>',
+		bientot: true,
 	},
 	{
 		key: 'mail',
@@ -111,6 +120,7 @@ export const MODULES: Module[] = [
 		tint: '#F3F0FF',
 		pill: '#DCD2FB',
 		icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+		bientot: true,
 	},
 	{
 		key: 'notes',
@@ -128,6 +138,7 @@ export const MODULES: Module[] = [
 		color: '#0B7285',
 		tint: '#E6F4F7',
 		icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+		bientot: true,
 	},
 ];
 

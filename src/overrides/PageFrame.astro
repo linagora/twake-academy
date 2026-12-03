@@ -8,9 +8,12 @@
 import Agrandir from '../components/Agrandir.astro';
 import Faq from '../components/Faq.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import AssistanceFlottante from '../components/AssistanceFlottante.astro';
+import { splitPathname } from '../lib/pages';
 
 const { hasSidebar, entry } = Astro.locals.starlightRoute;
 const fullWidth = entry.data.fullWidth;
+const isModulesPage = splitPathname(Astro.url.pathname).path === 'modules';
 ---
 
 <div class="kb-page">
@@ -27,7 +30,8 @@ const fullWidth = entry.data.fullWidth;
 		}
 		<div class="main-frame"><slot /></div>
 	</div>
-	{!hasSidebar && <SiteFooter />}
+	{(!hasSidebar || isModulesPage) && <SiteFooter />}
+	<AssistanceFlottante />
 	<Agrandir />
 	{entry.data.gabarit === 'faq' && <Faq />}
 </div>
@@ -40,7 +44,7 @@ const fullWidth = entry.data.fullWidth;
 	}
 	.kb-page__header {
 		position: sticky;
-		top: calc(-1 * var(--kb-banner-height));
+		top: 0;
 		z-index: var(--sl-z-index-navbar);
 	}
 	.kb-layout {

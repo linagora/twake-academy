@@ -50,11 +50,6 @@ export function moduleEntries(
 		.sort((a, b) => moduleRank(a.module.key) - moduleRank(b.module.key));
 }
 
-/** URL de la même page sur l'autre version du site (publique ↔ interne). */
-export function otherVersionUrl(pathname: string, target: 'public' | 'interne'): string {
-	return new URL(pathname, SITE_URLS[target]).href;
-}
-
 /**
  * Déconnexion (build interne) : endpoint standard d'oauth2-proxy, puis retour sur la même
  * langue du site public. En démo, Hermes traduit cette adresse en déconnexion Authelia.

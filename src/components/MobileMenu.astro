@@ -7,14 +7,13 @@
 import Brand from './Brand.astro';
 import Icon from './Icon.astro';
 import Rubriques from './Rubriques.astro';
-import { BUILD_KIND } from '../config/site';
 import { DEFAULT_LOCALE, LOCALE_ENTRIES, languageSwitchHref, pagesById } from '../lib/pages';
-import { navLinks, signOutUrl, spacesPath, spacesUrl } from '../lib/navigation';
+import { navLinks } from '../lib/navigation';
 
 const { locale = 'fr', entry } = Astro.locals.starlightRoute;
 const t = Astro.locals.t;
 const pages = await pagesById();
-const links = navLinks(pages, locale, Astro.url.pathname);
+const links = navLinks(pages, locale, Astro.url.pathname).filter((link) => link.key !== 'admin');
 const locales = LOCALE_ENTRIES;
 ---
 
@@ -71,27 +70,6 @@ const locales = LOCALE_ENTRIES;
 		</section>
 	</div>
 
-	<div class="kb-menu__foot">
-		{
-			BUILD_KIND === 'public' ? (
-				<a class="kb-menu__staff" href={spacesUrl(locale)}>
-					<Icon name="lock" size={17} />
-					{t('kb.signIn')}
-				</a>
-			) : (
-				<Fragment>
-					<a class="kb-menu__staff kb-menu__switch" href={spacesPath(locale)} data-kb-switch hidden={BUILD_KIND === 'client'}>
-						<Icon name="arrow-right" size={17} />
-						{t('kb.user.switchSpace')}
-					</a>
-					<a class="kb-menu__staff kb-menu__signout" href={signOutUrl(locale)}>
-						<Icon name="arrow-left" size={17} />
-						{t('kb.user.signOut')}
-					</a>
-				</Fragment>
-			)
-		}
-	</div>
 </div>
 
 <script>
@@ -213,35 +191,5 @@ const locales = LOCALE_ENTRIES;
 	}
 	.kb-menu__nav :global(svg) {
 		color: #8a93a6;
-	}
-	.kb-menu__foot {
-		flex: 0 0 auto;
-		padding: 16px 20px 28px;
-		border-top: 1px solid var(--kb-border);
-	}
-	.kb-menu__staff.kb-menu__switch,
-	.kb-menu__staff.kb-menu__signout {
-		background: #fff;
-		color: var(--kb-navy);
-		border: 1px solid var(--kb-border);
-	}
-	.kb-menu__staff {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 10px;
-		height: 52px;
-		border-radius: 14px;
-		background: var(--kb-navy);
-		color: #fff;
-		font-size: 15px;
-		font-weight: 600;
-		text-decoration: none;
-	}
-	.kb-menu__staff[hidden] {
-		display: none;
-	}
-	.kb-menu__switch:not([hidden]) + .kb-menu__signout {
-		margin-top: 10px;
 	}
 </style>

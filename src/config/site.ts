@@ -71,23 +71,18 @@ export const NAV: Record<BuildKind, NavItem[]> = {
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
-		{ key: 'guides', path: 'guides' },
 		{ key: 'admin', path: 'administration' },
-		{ key: 'news', path: 'nouveautes', homeOnly: true },
 	],
 	interne: [
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
-		{ key: 'presales', path: 'avant-vente' },
-		{ key: 'projects', path: 'projets' },
 	],
 	client: [
 		{ key: 'mySpace', path: 'mon-espace' },
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
-		{ key: 'guides', path: 'guides' },
 		{ key: 'admin', path: 'administration', menuOnly: true },
 	],
 };
@@ -99,7 +94,6 @@ export const FOOTER: { key: FooterKey; links: ({ key: FooterKey } & ({ path: str
 		links: [
 			{ key: 'features', path: 'modules' },
 			{ key: 'videos', path: 'videos' },
-			{ key: 'news', path: 'nouveautes' },
 			{ key: 'faq', path: 'faq' },
 		],
 	},

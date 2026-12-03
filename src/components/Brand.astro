@@ -2,7 +2,7 @@
 /** Logo Twake AI + « Academy » (+ pastille « Collaborateurs » dans le build interne). */
 import { Image } from 'astro:assets';
 import logo from '../assets/twake-logo.png';
-import { BUILD, CLIENT } from '../config/site';
+import { CLIENT } from '../config/site';
 import { pageUrl } from '../lib/pages';
 
 interface Props {
@@ -21,7 +21,6 @@ const clientName = CLIENT ? (CLIENT.nom[locale] ?? CLIENT.nom.fr) : undefined;
 <a class:list={['kb-brand', `kb-brand--${size}`]} href={pageUrl(locale)}>
 	<Image src={logo} alt="Twake AI" height={height} densities={[1, 2]} loading="eager" />
 	<span class="kb-brand__academy">{t('kb.academy')}</span>
-	{BUILD === 'interne' && <span class="kb-brand__pill">{t('kb.staffPill')}</span>}
 	{CLIENT && clientLogo && <Image src={clientLogo} alt={clientName ?? ''} height={height} class="kb-brand__client" loading="eager" />}
 	{CLIENT && !clientLogo && <span class="kb-brand__pill">{clientName}</span>}
 </a>

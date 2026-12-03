@@ -6,9 +6,9 @@
 import Icon from '../components/Icon.astro';
 import ModuleIcon from '../components/ModuleIcon.astro';
 import { getModule, localized } from '../data/modules';
-import { BUILD, CLIENT } from '../config/site';
+import { CLIENT } from '../config/site';
 import { LOCALE_ENTRIES, findPage, localizedPathname, pageUrl, pagesById, splitPathname } from '../lib/pages';
-import { otherVersionUrl } from '../lib/navigation';
+import { termesRecherche } from '../config/recherche';
 
 const route = Astro.locals.starlightRoute;
 const { entry, toc } = route;
@@ -26,16 +26,20 @@ const crumbs = segments.slice(0, -1).flatMap((_, index) => {
 
 const [otherLocale, other] = LOCALE_ENTRIES.find(([code]) => code !== locale) ?? [];
 const otherLang = other?.lang;
-const isPublicPage = entry.data.audience === 'public';
 // Gabarit FAQ : les pastilles des thèmes, juste en dessous, remplacent « Sur cette page » sur mobile.
 const tocItems = entry.data.gabarit === 'faq' ? [] : (toc?.items.filter((item) => item.slug !== '_top') ?? []);
 const module = getModule(entry.data.module);
+// Les guides héritent du statut de leur page module, sans modifier leur titre ni leur frontmatter.
+const modulePage = segments[0] === 'modules' && segments[1] ? findPage(pages, locale, `modules/${segments[1]}`) : undefined;
+const pageModule = module ?? getModule(modulePage?.data.module);
 // Espace client : adresse de l'instance du client pour ce module (clients/<id>/client.yml).
 const instanceUrl = module ? CLIENT?.instance[module.key] : undefined;
 // Les pages pleine largeur (accueil, vidéothèque) affichent leur propre titre.
 const hidden = entry.data.fullWidth;
+const searchTerms = termesRecherche(locale, path);
 ---
 
+{searchTerms && <meta data-pagefind-meta="intentions[content]" content={searchTerms} />}
 {!hidden && (<Fragment>
 
 <div class="kb-title-bar">
@@ -59,19 +63,6 @@ const hidden = entry.data.fullWidth;
 		)
 	}
 	{
-		BUILD === 'interne' && isPublicPage && (
-			<div class="kb-version kb-desktop-only" role="group" aria-labelledby="kb-version-label">
-				<span id="kb-version-label">{t('kb.version.label')}</span>
-				<div class="kb-version__switch">
-					<a href={otherVersionUrl(Astro.url.pathname, 'public')}>{t('kb.version.public')}</a>
-					<a href={Astro.url.pathname} aria-current="true">
-						{t('kb.version.interne')}
-					</a>
-				</div>
-			</div>
-		)
-	}
-	{
 		otherLocale && otherLang && (
 			<a class="kb-read-in kb-mobile-only" href={localizedPathname(Astro.url.pathname, otherLocale)} hreflang={otherLang} lang={otherLang}>
 				{t('kb.lang.readIn', { lng: otherLang })}
@@ -83,9 +74,8 @@ const hidden = entry.data.fullWidth;
 <div class:list={['kb-title', { 'kb-title--module': module }]}>
 	{module && <ModuleIcon module={module.key} size={72} class="kb-title__icon" />}
 	<div class="kb-title__text">
-	<h1 id="_top">{entry.data.title}</h1>
-	{module?.bientot && <p class="kb-bientot">{Astro.locals.t('kb.module.bientot')}</p>}
-	{instanceUrl && module && (
+	<h1 id="_top" data-pagefind-meta={pageModule?.bientot ? 'title' : undefined}>{entry.data.title}{pageModule?.bientot && <span class="kb-bientot"> · {t('kb.module.bientot')}</span>}</h1>
+	{instanceUrl && module && !module.bientot && (
 		<a class="kb-button-navy kb-title__instance" href={instanceUrl}>
 			{t('kb.instance.open', { produit: localized(module.product, locale) })}
 			<Icon name="arrow-right" size={16} />
@@ -172,30 +162,6 @@ const hidden = entry.data.fullWidth;
 		color: var(--kb-navy);
 		font-weight: 500;
 	}
-	.kb-version {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		font-size: 13px;
-		color: var(--kb-slate);
-	}
-	.kb-version__switch {
-		display: flex;
-		background: var(--kb-bg-chip);
-		border-radius: 999px;
-		padding: 3px;
-		font-weight: 600;
-	}
-	.kb-version__switch a {
-		padding: 6px 12px;
-		border-radius: 999px;
-		color: var(--kb-slate);
-		text-decoration: none;
-	}
-	.kb-version__switch a[aria-current='true'] {
-		background: #fff;
-		color: var(--kb-navy);
-	}
 	.kb-read-in {
 		display: inline-flex;
 		align-items: center;
@@ -259,6 +225,8 @@ const hidden = entry.data.fullWidth;
 		max-width: 680px;
 	}
 	.kb-bientot {
+		display: inline-block;
+		margin-left: 8px;
 		align-self: flex-start;
 		margin: 0;
 		padding: 5px 12px;

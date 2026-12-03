@@ -12,7 +12,7 @@ interface Props {
 
 const { columns = 5 } = Astro.props;
 const locale = Astro.locals.starlightRoute.locale ?? 'fr';
-const modules = moduleEntries(await pagesById(), locale);
+const modules = moduleEntries(await pagesById(), locale).sort((a, b) => Number(Boolean(a.module.bientot)) - Number(Boolean(b.module.bientot)));
 ---
 
 {

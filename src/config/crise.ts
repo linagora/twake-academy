@@ -27,31 +27,31 @@ export const GESTES: { titre: Texte; texte: Texte; path?: string }[] = [
 	{
 		titre: { fr: 'Se connecter', en: 'Sign in' },
 		texte: {
-			fr: 'Ouvrez Twake.ai à l’adresse communiquée par la cellule de crise, avec vos identifiants habituels.',
-			en: 'Open Twake.ai at the address given by the crisis unit, with your usual credentials.',
+			fr: 'Ouvrez Twake.ai à l’adresse communiquée par la cellule de crise. Modalités de connexion : [À COMPLÉTER].',
+			en: 'Open Twake.ai at the address provided by the crisis unit. Sign-in instructions: [TO BE COMPLETED].',
 		},
 	},
 	{
 		titre: { fr: 'Rejoindre le salon de crise', en: 'Join the crisis room' },
 		texte: {
-			fr: 'Toutes les alertes et décisions passent par le salon de crise du Chat. Activez ses notifications.',
-			en: 'All alerts and decisions go through the crisis room in Chat. Turn on its notifications.',
+			fr: 'Rejoignez le salon de crise dans Chat. Modalités d’accès : [À COMPLÉTER].',
+			en: 'Join the crisis room in Chat. Access instructions: [TO BE COMPLETED].',
 		},
-		path: 'modules/chat/notifications',
+		path: 'guides/salon-crise',
 	},
 	{
 		titre: { fr: 'Rejoindre les points de situation', en: 'Join the status meetings' },
 		texte: {
-			fr: 'Les points de situation se tiennent en visio. Le lien est dans l’invitation de l’Agenda et dans le salon.',
-			en: 'Status meetings are held by video. The link is in the Calendar invitation and in the room.',
+			fr: 'Rejoignez le point de situation en visio. Lien et modalités d’accès : [À COMPLÉTER].',
+			en: 'Join the status meeting by video. Link and access instructions: [TO BE COMPLETED].',
 		},
 		path: 'modules/visio',
 	},
 	{
 		titre: { fr: 'Retrouver les documents de crise', en: 'Find the crisis documents' },
 		texte: {
-			fr: 'Main courante, annuaire de crise et procédures sont partagés dans le Drive : travaillez toujours sur la version partagée.',
-			en: 'Log, crisis directory and procedures are shared in Drive: always work on the shared version.',
+			fr: 'Retrouvez les documents de crise dans Drive. Emplacement : [À COMPLÉTER].',
+			en: 'Find the crisis documents in Drive. Location: [TO BE COMPLETED].',
 		},
 		path: 'modules/drive/retrouver-fichier',
 	},
@@ -123,6 +123,12 @@ export const BESOINS: { module: string; titre: Texte; texte: Texte; guides: stri
 		guides: ['modules/contacts/rechercher-contact', 'modules/contacts/partager-carnet'],
 	},
 	{
+		module: 'notes',
+		titre: { fr: 'Prendre des notes', en: 'Take notes' },
+		texte: { fr: 'Créer une note pour conserver les informations utiles.', en: 'Create a note to keep useful information.' },
+		guides: ['modules/notes/creer-une-note'],
+	},
+	{
 		module: 'grist',
 		titre: { fr: 'Suivre les actions', en: 'Track actions' },
 		texte: {
@@ -156,12 +162,12 @@ export const VIDEOS_CRISE = { modules: ['chat', 'visio', 'drive', 'mail', 'agend
 export const AIDE = {
 	titre: { fr: 'Besoin d’aide ?', en: 'Need help?' },
 	texte: {
-		fr: 'Accès impossible, compte bloqué, question sur un outil : contactez l’assistance de la cellule de crise.',
-		en: 'Can’t sign in, account locked, question about a tool: contact the crisis unit’s support.',
+		fr: 'Accès impossible, compte bloqué, question sur un outil : contactez l’assistance.',
+		en: 'Can’t sign in, account locked, question about a tool: contact support.',
 	},
 	contacts: [
-		{ label: { fr: 'Assistance', en: 'Support' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-		{ label: { fr: 'Horaires', en: 'Hours' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
+		{ type: 'tel', label: { fr: 'Téléphone', en: 'Phone' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
+		{ type: 'email', label: { fr: 'E-mail', en: 'Email' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
 	],
 	faq: 'faq',
 };

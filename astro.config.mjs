@@ -43,19 +43,6 @@ export default defineConfig({
 	// Astro n'ajoute pas le préfixe à la cible d'une redirection : elle est donnée entière.
 	redirects: {
 		'/': client ? `/${client.id}/fr/` : '/fr/',
-		// Pages de « Déployer » renommées ou supprimées (2026-11-21).
-		...Object.fromEntries(
-			['fr', 'en'].flatMap((langue) =>
-				[
-					['planning-type', 'methodologie-migration'],
-					['phasage', 'methodologie-migration'],
-					['migration', 'outillage-migration'],
-				].map(([ancienne, nouvelle]) => [
-					`/${langue}/deployer/${ancienne}/`,
-					`${client ? `/${client.id}` : ''}/${langue}/deployer/${nouvelle}/`,
-				])
-			)
-		),
 	},
 	markdown: {
 		// Retire les blocs <Interne> du build public avant toute compilation.
@@ -96,6 +83,8 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Twake Academy',
+			// Les intentions complètent les titres et les textes, sans masquer les autres résultats.
+			pagefind: { ranking: { metaWeights: { title: 10, intentions: 3 } } },
 			// 404 personnalisée dans src/pages/404.astro (une entrée de contenu « 404 » entre en conflit de route).
 			disable404Route: true,
 			favicon: '/favicon.png',
@@ -140,7 +129,6 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'pourquoi-twake' } }],
 				},
 				{ label: 'Modules', translations: { en: 'Modules' }, items: [{ autogenerate: { directory: 'modules' } }] },
-				{ label: 'Guides', translations: { en: 'Guides' }, items: [{ autogenerate: { directory: 'guides' } }] },
 				{
 					label: 'Administration',
 					translations: { en: 'Administration' },
@@ -162,23 +150,9 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'ecosysteme' } }],
 				},
 				{
-					label: 'Déployer Twake.ai',
-					translations: { en: 'Deploy Twake.ai' },
-					items: [{ autogenerate: { directory: 'deployer' } }],
-				},
-				{
 					label: 'Questions fréquentes',
 					translations: { en: 'Frequently asked questions' },
 					items: [{ autogenerate: { directory: 'faq' } }],
-				},
-				{
-					label: 'Interne',
-					translations: { en: 'Internal' },
-					items: [
-						{ autogenerate: { directory: 'avant-vente' } },
-						{ autogenerate: { directory: 'projets' } },
-						{ autogenerate: { directory: 'contribuer' } },
-					],
 				},
 			],
 		}),
