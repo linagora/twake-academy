@@ -21,7 +21,8 @@ const clientId = clientIdOf(build);
 const client = clientId ? loadClient(clientId) : undefined;
 const CLIENTS_SITE_URL = process.env.CLIENTS_SITE_URL || 'https://academy-clients.twake.example';
 // Espace client : préfixe des liens et pages publiées (liens Markdown, liens ajoutés par le gabarit FAQ).
-const clientLinks = client ? { base: `/${client.id}`, published: publishedIds(build, client) } : {};
+// Branche de gestion de crise : hors espace client aussi, un lien vers une page retirée devient du texte.
+const clientLinks = client ? { base: `/${client.id}`, published: publishedIds(build, client) } : { published: publishedIds(build) };
 
 // URLs des deux sites, à fournir au build (voir docs/DECISIONS.md).
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://academy.twake.example';
@@ -42,15 +43,6 @@ export default defineConfig({
 	// Astro n'ajoute pas le préfixe à la cible d'une redirection : elle est donnée entière.
 	redirects: {
 		'/': client ? `/${client.id}/fr/` : '/fr/',
-		// Pages déplacées de « Déployer » vers « Pourquoi Twake.ai » (2026-11-21).
-		...Object.fromEntries(
-			['fr', 'en'].flatMap((langue) =>
-				['couverture-m365', 'feuille-de-route'].map((page) => [
-					`/${langue}/deployer/${page}/`,
-					`${client ? `/${client.id}` : ''}/${langue}/pourquoi-twake/${page}/`,
-				])
-			)
-		),
 		// Pages de « Déployer » renommées ou supprimées (2026-11-21).
 		...Object.fromEntries(
 			['fr', 'en'].flatMap((langue) =>

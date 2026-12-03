@@ -6,12 +6,12 @@ import { DEFAULT_LOCALE, LOCALES } from '../config/locales.mjs';
  *
  * Espace client : le lien reçoit le préfixe `/<id>` ; s'il vise une page absente du build
  * (module non souscrit, page interne), il devient du texte simple.
- * Builds public et interne : aucun traitement (check:links y signale les liens cassés).
+ * Builds public et interne (branche de gestion de crise, modules retirés) : seul le repli en texte s'applique.
  *
  * @param {{ base?: string, published?: Set<string> }} options
  */
 export function internalLinksPlugin({ base = '', published } = {}) {
-	if (!base) return () => undefined;
+	if (!base && !published) return () => undefined;
 	return () => ({
 		name: 'twake-internal-links',
 		link(node, ctx) {
@@ -20,7 +20,7 @@ export function internalLinksPlugin({ base = '', published } = {}) {
 			if (published && !isPublished(target, published)) {
 				ctx.replaceNode(node, { type: 'text', value: ctx.textContent(node) });
 			} else {
-				ctx.setProperty(node, 'url', `${base}${node.url}`);
+				if (base) ctx.setProperty(node, 'url', `${base}${node.url}`);
 			}
 		},
 	});

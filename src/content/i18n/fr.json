@@ -8,7 +8,6 @@
 	"kb.nav.label": "Navigation principale",
 	"kb.nav.why": "Pourquoi Twake.ai",
 	"kb.nav.features": "Fonctionnalités",
-	"kb.nav.mcp": "MCP",
 	"kb.nav.videos": "Vidéos",
 	"kb.nav.guides": "Guides",
 	"kb.nav.admin": "Administration",
@@ -83,7 +82,7 @@
 	"kb.library.empty": "Aucune vidéo publiée pour l’instant.",
 	"kb.home.title": "Accueil",
 	"kb.home.heading": "Base de connaissance de la suite collaborative Twake.ai",
-	"kb.home.lead": "Pour chaque module de Twake.ai, des démos vidéo, des guides pas à pas et des fiches pratiques : de la messagerie à l’assistant IA, en passant par les contacts, l’agenda, le Drive et la visio.",
+	"kb.home.lead": "Pour chaque module de Twake.ai, des démos vidéo, des guides pas à pas et des fiches pratiques : messagerie, contacts, agenda, Drive, visio et chat.",
 	"kb.home.searchPlaceholder": "Rechercher un guide, une fonctionnalité, une vidéo…",
 	"kb.home.searchPlaceholderShort": "Guide, fonction, vidéo…",
 	"kb.home.searchButton": "Rechercher",
@@ -144,9 +143,8 @@
 	"kb.faq.copie": "Lien copié",
 	"kb.faq.copieImpossible": "Copie impossible : le lien est dans la barre d’adresse",
 	"kb.faq.aide.titre": "Vous n’avez pas trouvé ?",
-	"kb.faq.aide.texte": "Cherchez dans tout le site, parcourez les guides module par module, ou posez votre question à votre assistant IA.",
+	"kb.faq.aide.texte": "Cherchez dans tout le site ou parcourez les guides module par module.",
 	"kb.faq.aide.chercher": "Rechercher dans tout le site",
 	"kb.faq.aide.modules": "Guides des modules",
-	"kb.faq.aide.administration": "Guides d’administration",
-	"kb.faq.aide.assistant": "Depuis votre assistant IA"
+	"kb.faq.aide.administration": "Guides d’administration"
 }

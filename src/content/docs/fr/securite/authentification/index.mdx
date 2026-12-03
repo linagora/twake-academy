@@ -11,12 +11,11 @@ import Interne from '../../../../../components/Interne.astro';
 
 Tous les services de Twake.ai s’appuient sur une seule identité, fournie par [Twake IAM](/fr/technologie/twake-iam/). Vous vous connectez une fois, et les mêmes règles d’accès s’appliquent partout.
 
-<Essentiel icones="cle, terminal, cadenas, robot" colonnes={2}>
+<Essentiel icones="cle, terminal, cadenas">
 
 - **Authentification forte** : LemonLDAP::NG, le fournisseur d’identité de Twake IAM, ajoute un second facteur et des règles d’accès par application.
 - **Accès à privilèges** : Open Bastion fait décider le SSO des accès des administrateurs aux serveurs.
 - **Mots de passe** : Twake Pass range et partage les mots de passe, chiffrés de bout en bout.
-- **Agents IA** : MCP Twake.ai se connecte avec votre identité, sans secret écrit dans la configuration des agents.
 
 </Essentiel>
 
@@ -57,7 +56,6 @@ L’extension de navigateur de Twake Pass est issue de Cozy, et fondée sur le c
 ## Les autres accès
 
 - **Visio** : l’authentification passe par Twake.ai, et les invitations sont sécurisées. Voir [Twake Visio](/fr/modules/visio/).
-- **Agents IA** : MCP Twake.ai se connecte en OpenID Connect ; le jeton reste dans le trousseau du système, et chaque écriture est soumise à votre approbation. Voir [MCP](/fr/modules/mcp/).
 - **Consoles d’administration** : l’administrateur de la messagerie s’authentifie lui aussi en OpenID Connect, et ses droits sont limités à son profil. Voir l’[administration de la messagerie](/fr/administration/messagerie/).
 
 <Interne>

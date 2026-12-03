@@ -17,7 +17,7 @@ Twake.ai se déploie de trois façons :
 - **Services managés** : une infrastructure dédiée, lorsque la qualification SecNumCloud est nécessaire ;
 - **Sur site** : dans le centre de données de l’organisation. Les deux prérequis les plus forts sont une infrastructure Kubernetes et un stockage objet S3 performant.
 
-<Illustration src={architecture} alt="Schéma d’architecture de Twake.ai : HAProxy et Twake IAM devant les services, reliés aux IAM des organisations clientes ; plateforme et applications (Platform metadata, Jobs Scheduler, Platform Apps), cache partagé Redis et bus de messages RabbitMQ ; services Drive, Mail, Calendar, Chat, Docs, Visio et Grist de La Suite, OnlyOffice ; couche de données CouchDB, Swift, OpenSearch, Cassandra, PostgreSQL, MongoDB ; supervision avec Vault, Ansible, Grafana, Salt, Graylog, Zabbix et Metabase" legende="Principes d’architecture : modularité et intégration profonde" />
+<Illustration src={architecture} alt="Schéma d’architecture de Twake.ai : HAProxy et Twake IAM devant les services, reliés aux IAM des organisations clientes ; plateforme et applications (Platform metadata, Jobs Scheduler, Platform Apps), cache partagé Redis et bus de messages RabbitMQ ; services Drive, Mail, Calendar, Chat, Docs et Visio de La Suite, OnlyOffice ; couche de données CouchDB, Swift, OpenSearch, Cassandra, PostgreSQL, MongoDB ; supervision avec Vault, Ansible, Grafana, Salt, Graylog, Zabbix et Metabase" legende="Principes d’architecture : modularité et intégration profonde" />
 
 ## Supervision transverse
 

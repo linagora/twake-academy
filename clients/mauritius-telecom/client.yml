@@ -1,8 +1,0 @@
-# Espace Mauritius Telecom (prototype des espaces clients : docs/superpowers/specs/2026-11-21-espaces-clients-design.md).
-# Personnes invitées : invites.local.yml, ignoré par Git. Logo officiel et adresses d'instance : [À COMPLÉTER].
-nom: { fr: Mauritius Telecom, en: Mauritius Telecom }
-groupe: mauritius-telecom # [À COMPLÉTER] groupe définitif dans Twake IAM
-modules: [mail, chat, ia]
-accueil:
-  fr: Bienvenue dans l'espace Mauritius Telecom.
-  en: Welcome to the Mauritius Telecom space.

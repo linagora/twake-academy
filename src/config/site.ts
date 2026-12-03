@@ -70,7 +70,6 @@ export const NAV: Record<BuildKind, NavItem[]> = {
 	public: [
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
-		{ key: 'mcp', path: 'modules/mcp' },
 		{ key: 'videos', path: 'videos' },
 		{ key: 'guides', path: 'guides' },
 		{ key: 'admin', path: 'administration' },
@@ -79,7 +78,6 @@ export const NAV: Record<BuildKind, NavItem[]> = {
 	interne: [
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
-		{ key: 'mcp', path: 'modules/mcp' },
 		{ key: 'videos', path: 'videos' },
 		{ key: 'presales', path: 'avant-vente' },
 		{ key: 'projects', path: 'projets' },
@@ -88,7 +86,6 @@ export const NAV: Record<BuildKind, NavItem[]> = {
 		{ key: 'mySpace', path: 'mon-espace' },
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
-		{ key: 'mcp', path: 'modules/mcp' },
 		{ key: 'videos', path: 'videos' },
 		{ key: 'guides', path: 'guides' },
 		{ key: 'admin', path: 'administration', menuOnly: true },

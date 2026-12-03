@@ -1,53 +1,54 @@
 ---
 /**
- * Page d'accueil (maquettes Main, Main-EN, Mobile-Accueil) : héros et recherche,
- * capture Twake Space, grille des modules, démos vidéo, parcours.
- * Modules et vidéos sont lus dans les pages du build courant.
+ * Accueil « gestion de crise » (branche de gestion de crise) : héros avec les informations utiles,
+ * premiers gestes, outil par besoin, démos vidéo, modules, assistance. Textes dans src/config/crise.ts.
  */
-import { Image } from 'astro:assets';
-import spaceScreenshot from '../../assets/space.jpg';
 import Icon from '../Icon.astro';
 import ModuleIcon from '../ModuleIcon.astro';
 import ModuleGrid from '../ModuleGrid.astro';
 import VideoThumb from '../VideoThumb.astro';
-import { HOME_VIDEOS, PATHS, POPULAR_SEARCHES } from '../../config/home';
-import { BUILD_KIND, CLIENT } from '../../config/site';
-import { localized } from '../../data/modules';
+import { AIDE, BESOINS, GESTES, HERO, INFOS, RECHERCHES, VIDEOS_CRISE, texte } from '../../config/crise';
+import { getModule, localized } from '../../data/modules';
 import { findPage, pageUrl, pagesById } from '../../lib/pages';
 import { moduleEntries } from '../../lib/navigation';
-import { allVideos, embedUrl, OVERVIEW_PATH } from '../../lib/videos';
+import { allVideos, embedUrl } from '../../lib/videos';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale ?? 'fr';
 const lang = route.lang ?? locale;
 const t = Astro.locals.t;
 const pages = await pagesById();
+const tx = (value: { fr: string; en: string }) => texte(value, locale);
+
+/** Lien et titre d'une page du build, `undefined` si elle n'y est pas. */
+const lien = (path: string | undefined) => {
+	const page = path ? findPage(pages, locale, path) : undefined;
+	return page && path ? { href: pageUrl(locale, path), title: page.data.title } : undefined;
+};
 
 const modules = moduleEntries(pages, locale);
 const moduleKeys = new Set(modules.map((entry) => entry.module.key));
-const searches = (POPULAR_SEARCHES[locale] ?? POPULAR_SEARCHES.fr ?? []).filter(
-	(search) => !search.module || moduleKeys.has(search.module)
-);
-// Message d'accueil de l'espace client (clients/<id>/client.yml).
-const welcome = CLIENT?.accueil ? (CLIENT.accueil[locale] ?? CLIENT.accueil.fr) : undefined;
+const searches = (RECHERCHES[locale] ?? RECHERCHES.fr).filter((search) => !search.module || moduleKeys.has(search.module));
 
-// Vidéos mises en avant : la présentation générale, la première vidéo de chaque module choisi, puis les autres.
+const gestes = GESTES.map((geste) => ({ ...geste, lien: lien(geste.path) }));
+const besoins = BESOINS.filter((besoin) => moduleKeys.has(besoin.module)).map((besoin) => ({
+	...besoin,
+	nom: localized(getModule(besoin.module)!.name, locale),
+	href: modules.find((entry) => entry.module.key === besoin.module)?.href,
+	guides: besoin.guides.flatMap((path) => lien(path) ?? []),
+}));
+
+// Vidéos mises en avant : la première vidéo de chaque module de crise, puis les autres de ces modules.
 const videos = await allVideos(locale);
-const overviewHref = pageUrl(locale, OVERVIEW_PATH);
 const featured = [
-	...videos.filter((video) => video.pageHref === overviewHref),
-	...HOME_VIDEOS.modules.flatMap((key) => videos.find((video) => video.module?.key === key) ?? []),
-	...videos,
+	...VIDEOS_CRISE.modules.flatMap((key) => videos.find((video) => video.module?.key === key) ?? []),
+	...videos.filter((video) => video.module && VIDEOS_CRISE.modules.includes(video.module.key)),
 ]
 	.filter((video, index, list) => list.findIndex((other) => other.key === video.key) === index)
-	.slice(0, HOME_VIDEOS.count)
+	.slice(0, VIDEOS_CRISE.count)
 	.map((video) => ({ ...video, embed: video.youtube ? embedUrl({ youtube: video.youtube }, lang) : undefined }));
 const libraryHref = findPage(pages, locale, 'videos') ? pageUrl(locale, 'videos') : undefined;
-
-const paths = PATHS.map((item) => ({
-	...item,
-	href: findPage(pages, locale, item.path) ? pageUrl(locale, item.path) : undefined,
-}));
+const faq = lien(AIDE.faq);
 ---
 
 <div class="kb-home not-content">
@@ -56,84 +57,124 @@ const paths = PATHS.map((item) => ({
 		<span class="kb-hero__circle kb-hero__circle--sm" aria-hidden="true"></span>
 		<div class="kb-container kb-hero__inner">
 			<div class="kb-hero__main">
-			<h1 id="_top">{t('kb.home.heading')}</h1>
-			<p class="kb-hero__lead">{t('kb.home.lead')}</p>
-			{welcome && <p class="kb-hero__welcome">{welcome}</p>}
-			<button type="button" class="kb-hero__search" data-kb-search>
-				<Icon name="search" size={22} class="kb-hero__search-icon" />
-				<span class="kb-hero__placeholder">
-					<span class="kb-hero__placeholder-long">{t('kb.home.searchPlaceholder')}</span>
-					<span class="kb-hero__placeholder-short">{t('kb.home.searchPlaceholderShort')}</span>
-				</span>
-				<kbd class="kb-search-field__kbd kb-hero__kbd" aria-hidden="true">Ctrl K</kbd>
-				<span class="kb-hero__submit">
-					<span class="kb-hero__submit-text">{t('kb.home.searchButton')}</span>
-					<Icon name="search" size={20} class="kb-hero__submit-icon" />
-				</span>
-			</button>
-			{
-				searches.length > 0 && (
-					<div class="kb-hero__popular">
-						<span id="kb-popular">{t('kb.home.popular')}</span>
-						<ul aria-labelledby="kb-popular">
-							{searches.map((search) => (
-								<li>
-									<button type="button" data-kb-search data-query={search.query}>
-										{search.label}
-									</button>
-								</li>
-							))}
-						</ul>
-					</div>
-				)
-			}
+				<p class="kb-crise__badge"><span class="kb-crise__dot" aria-hidden="true"></span>{tx(HERO.surtitre)}</p>
+				<h1 id="_top">{tx(HERO.titre)}</h1>
+				<p class="kb-hero__lead">{tx(HERO.texte)}</p>
+				<button type="button" class="kb-hero__search" data-kb-search>
+					<Icon name="search" size={22} class="kb-hero__search-icon" />
+					<span class="kb-hero__placeholder">
+						<span class="kb-hero__placeholder-long">{t('kb.home.searchPlaceholder')}</span>
+						<span class="kb-hero__placeholder-short">{t('kb.home.searchPlaceholderShort')}</span>
+					</span>
+					<kbd class="kb-search-field__kbd kb-hero__kbd" aria-hidden="true">Ctrl K</kbd>
+					<span class="kb-hero__submit">
+						<span class="kb-hero__submit-text">{t('kb.home.searchButton')}</span>
+						<Icon name="search" size={20} class="kb-hero__submit-icon" />
+					</span>
+				</button>
+				{
+					searches.length > 0 && (
+						<div class="kb-hero__popular">
+							<span id="kb-popular">{t('kb.home.popular')}</span>
+							<ul aria-labelledby="kb-popular">
+								{searches.map((search) => (
+									<li>
+										<button type="button" data-kb-search data-query={search.query}>
+											{search.label}
+										</button>
+									</li>
+								))}
+							</ul>
+						</div>
+					)
+				}
 			</div>
-			{
-				modules.length > 0 && (
-					<nav class="kb-hero__modules" aria-label={t('kb.home.modulesNav')}>
-						<ul>
-							{modules.map((entry) => (
-								<li>
-									<a class:list={['kb-hero__tile', { 'kb-hero__tile--bientot': entry.module.bientot }]} href={entry.href}>
-										<ModuleIcon module={entry.module.key} size={48} class="kb-hero__tile-icon" />
-										<span class="kb-hero__tile-name">{localized(entry.module.name, locale)}</span>
-										{entry.module.bientot && <span class="kb-hero__tile-bientot">{t('kb.module.bientotCourt')}</span>}
-									</a>
-								</li>
-							))}
-						</ul>
-					</nav>
-				)
-			}
+			<aside class="kb-crise__infos" aria-labelledby="kb-crise-infos">
+				<h2 id="kb-crise-infos">{locale === 'en' ? 'Key information' : 'Informations utiles'}</h2>
+				<dl>
+					{
+						INFOS.map((info) => (
+							<div>
+								<dt>{tx(info.label)}</dt>
+								<dd>{tx(info.valeur)}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</aside>
 		</div>
 	</section>
 
-	{
-		modules.length > 0 && (
-			<section class="kb-container kb-section" aria-labelledby="kb-home-modules">
-				<div class="kb-section__head">
-					<div class="kb-section__titles">
-						<p class="kb-eyebrow-red">{t('kb.home.modulesEyebrow')}</p>
-						<h2 id="kb-home-modules">{t(BUILD_KIND === 'client' ? 'kb.home.modulesHeadingClient' : 'kb.home.modulesHeading')}</h2>
-					</div>
-					<p class="kb-section__lead">{t('kb.home.modulesLead')}</p>
-				</div>
-				<ModuleGrid />
-			</section>
-		)
-	}
+	<section class="kb-container kb-section" aria-labelledby="kb-crise-gestes">
+		<div class="kb-section__head">
+			<div class="kb-section__titles">
+				<p class="kb-eyebrow-red">{locale === 'en' ? 'First steps' : 'Premiers gestes'}</p>
+				<h2 id="kb-crise-gestes">{locale === 'en' ? 'Up and running in four steps' : 'Opérationnel en quatre étapes'}</h2>
+			</div>
+		</div>
+		<ol class="kb-crise__gestes">
+			{
+				gestes.map((geste, index) => (
+					<li class="kb-crise__geste">
+						<span class="kb-crise__num" aria-hidden="true">{index + 1}</span>
+						<h3>{tx(geste.titre)}</h3>
+						<p>{tx(geste.texte)}</p>
+						{geste.lien && (
+							<a href={geste.lien.href}>
+								{geste.lien.title}
+								<Icon name="arrow-right" size={16} />
+							</a>
+						)}
+					</li>
+				))
+			}
+		</ol>
+	</section>
 
 	{
-		moduleKeys.has('space') && (
-		<div class="kb-container kb-shot">
-			<figure>
-				<div class="kb-shot__bar" aria-hidden="true">
-					<span></span><span></span><span></span>
-					<span class="kb-shot__caption">{t('kb.home.screenshotCaption')}</span>
+		besoins.length > 0 && (
+			<section class="kb-container kb-section" aria-labelledby="kb-crise-besoins">
+				<div class="kb-section__head">
+					<div class="kb-section__titles">
+						<p class="kb-eyebrow-red">{locale === 'en' ? 'By need' : 'Par besoin'}</p>
+						<h2 id="kb-crise-besoins">{locale === 'en' ? 'Which tool for which need?' : 'Quel outil pour quel besoin ?'}</h2>
+					</div>
+					<p class="kb-section__lead">
+						{locale === 'en'
+							? 'Each card points to the module and to the short guides that matter most during a crisis.'
+							: 'Chaque carte mène au module et aux guides courts les plus utiles en situation de crise.'}
+					</p>
 				</div>
-				<Image src={spaceScreenshot} alt={t('kb.home.screenshotAlt')} widths={[640, 960, 1280, 1600]} sizes="(min-width: 1280px) 1216px, calc(100vw - 40px)" loading="eager" fetchpriority="high" />
-			</figure>
-		</div>
+				<ul class="kb-crise__besoins">
+					{besoins.map((besoin) => (
+						<li class="kb-crise__besoin">
+							<div class="kb-crise__besoin-head">
+								<ModuleIcon module={besoin.module} size={44} />
+								<span>{besoin.nom}</span>
+							</div>
+							<h3>{tx(besoin.titre)}</h3>
+							<p>{tx(besoin.texte)}</p>
+							{besoin.guides.length > 0 && (
+								<ul class="kb-crise__guides">
+									{besoin.guides.map((guide) => (
+										<li>
+											<a href={guide.href}>
+												<Icon name="arrow-right" size={14} />
+												{guide.title}
+											</a>
+										</li>
+									))}
+								</ul>
+							)}
+							{besoin.href && (
+								<a class="kb-crise__module" href={besoin.href}>
+									{locale === 'en' ? `All about ${besoin.nom}` : `Tout sur ${besoin.nom}`}
+								</a>
+							)}
+						</li>
+					))}
+				</ul>
+			</section>
 		)
 	}
 
@@ -143,7 +184,7 @@ const paths = PATHS.map((item) => ({
 				<div class="kb-section__head">
 					<div class="kb-section__titles">
 						<p class="kb-eyebrow-red">{t('kb.home.videosEyebrow')}</p>
-						<h2 id="kb-home-videos">{t('kb.home.videosHeading')}</h2>
+						<h2 id="kb-home-videos">{locale === 'en' ? 'One minute to get started' : 'Une minute pour s’y mettre'}</h2>
 					</div>
 					{libraryHref && (
 						<a class="kb-section__more" href={libraryHref}>
@@ -207,34 +248,44 @@ const paths = PATHS.map((item) => ({
 		)
 	}
 
-	<section class="kb-paths" aria-labelledby="kb-home-paths">
-		<div class="kb-container">
+	{
+		modules.length > 0 && (
+			<section class="kb-container kb-section" aria-labelledby="kb-home-modules">
+				<div class="kb-section__head">
+					<div class="kb-section__titles">
+						<p class="kb-eyebrow-red">{t('kb.home.modulesEyebrow')}</p>
+						<h2 id="kb-home-modules">{locale === 'en' ? 'Your tools' : 'Vos outils'}</h2>
+					</div>
+					<p class="kb-section__lead">{t('kb.home.modulesLead')}</p>
+				</div>
+				<ModuleGrid />
+			</section>
+		)
+	}
+
+	<section class="kb-paths" aria-labelledby="kb-crise-aide">
+		<div class="kb-container kb-crise__aide">
 			<div class="kb-section__titles">
-				<p class="kb-eyebrow-red">{t('kb.home.pathsEyebrow')}</p>
-				<h2 id="kb-home-paths">{t('kb.home.pathsHeading')}</h2>
+				<p class="kb-eyebrow-red">{locale === 'en' ? 'Support' : 'Assistance'}</p>
+				<h2 id="kb-crise-aide">{tx(AIDE.titre)}</h2>
+				<p class="kb-crise__aide-text">{tx(AIDE.texte)}</p>
+				{faq && (
+					<a class="kb-section__more" href={faq.href}>
+						{faq.title}
+						<Icon name="arrow-right" size={18} />
+					</a>
+				)}
 			</div>
-			<ul class="kb-paths__grid">
+			<dl class="kb-crise__aide-contacts">
 				{
-					paths.map((item) => {
-						const Tag = item.href ? 'a' : 'div';
-						return (
-							<li>
-								<Tag class:list={['kb-path', { 'kb-path--dark': item.dark }]} href={item.href}>
-									<span class="kb-path__eyebrow">{t(`kb.home.path.${item.key}.eyebrow`)}</span>
-									<span class="kb-path__title">{t(`kb.home.path.${item.key}.title`)}</span>
-									<span class="kb-path__text">{t(`kb.home.path.${item.key}.text`)}</span>
-									{item.href && (
-										<span class="kb-path__cta">
-											{t(`kb.home.path.${item.key}.cta`)}
-											<Icon name="arrow-right" size={18} />
-										</span>
-									)}
-								</Tag>
-							</li>
-						);
-					})
+					AIDE.contacts.map((contact) => (
+						<div>
+							<dt>{tx(contact.label)}</dt>
+							<dd>{tx(contact.valeur)}</dd>
+						</div>
+					))
 				}
-			</ul>
+			</dl>
 		</div>
 	</section>
 </div>
@@ -937,6 +988,216 @@ const paths = PATHS.map((item) => ({
 		.kb-path__cta {
 			padding-top: 8px;
 			font-size: 14px;
+		}
+	}
+
+	/* Accueil de crise */
+	.kb-crise__badge {
+		margin: 0;
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		padding: 6px 14px;
+		border-radius: 999px;
+		background: var(--kb-red);
+		color: #fff;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.kb-crise__dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #fff;
+	}
+	.kb-crise__infos {
+		align-self: center;
+		padding: 28px;
+		border-radius: 20px;
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.16);
+	}
+	.kb-home .kb-crise__infos h2 {
+		font-size: 20px;
+		color: #fff;
+		margin-bottom: 16px;
+	}
+	.kb-crise__infos dl,
+	.kb-crise__aide-contacts {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.kb-crise__infos dt,
+	.kb-crise__aide-contacts dt {
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--kb-on-navy-3);
+	}
+	.kb-crise__infos dd,
+	.kb-crise__aide-contacts dd {
+		margin: 2px 0 0;
+		font-size: 16px;
+		font-weight: 600;
+		color: #fff;
+		overflow-wrap: anywhere;
+	}
+	.kb-crise__gestes,
+	.kb-crise__besoins,
+	.kb-crise__guides {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.kb-crise__gestes {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.kb-crise__geste,
+	.kb-crise__besoin {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 28px;
+		background: #fff;
+		border: 1px solid var(--kb-border);
+		border-radius: 20px;
+	}
+	.kb-crise__num {
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--kb-navy);
+		color: #fff;
+		font-family: var(--kb-font-heading);
+		font-weight: 700;
+		font-size: 18px;
+	}
+	.kb-home .kb-crise__geste h3,
+	.kb-home .kb-crise__besoin h3 {
+		font-size: 20px;
+		line-height: 1.25;
+		color: var(--kb-navy);
+	}
+	.kb-crise__geste p,
+	.kb-crise__besoin p {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--kb-slate);
+	}
+	.kb-crise__geste a,
+	.kb-crise__module {
+		margin-top: auto;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 44px;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--kb-red);
+		text-decoration: none;
+	}
+	.kb-crise__geste a:hover,
+	.kb-crise__module:hover {
+		color: var(--kb-red-dark);
+		text-decoration: underline;
+	}
+	.kb-crise__besoins {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.kb-crise__besoin-head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--kb-slate);
+	}
+	.kb-crise__guides {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+	.kb-crise__guides a {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		font-size: 15px;
+		color: var(--kb-navy);
+		text-decoration: none;
+		border-top: 1px solid var(--kb-border);
+	}
+	.kb-crise__guides a:hover {
+		color: var(--kb-red);
+	}
+	.kb-paths:has(.kb-crise__aide) {
+		background: var(--kb-navy);
+		border-top: 0;
+	}
+	.kb-crise__aide {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		gap: 48px;
+		align-items: center;
+	}
+	.kb-home .kb-crise__aide h2 {
+		color: #fff;
+	}
+	.kb-crise__aide-text {
+		margin: 0;
+		font-size: 17px;
+		line-height: 1.6;
+		color: var(--kb-on-navy-2);
+		max-width: 560px;
+	}
+	.kb-crise__aide .kb-section__more {
+		color: #fff;
+	}
+	/* Sur fond marine, le rouge n'atteint pas le contraste AA. */
+	.kb-crise__aide .kb-eyebrow-red {
+		color: var(--kb-on-navy-2);
+	}
+	.kb-crise__aide-contacts {
+		padding: 28px;
+		border-radius: 20px;
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.16);
+	}
+	@media (max-width: 75rem) {
+		.kb-crise__gestes,
+		.kb-crise__besoins {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 63.99rem) {
+		.kb-crise__aide {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+		}
+	}
+	@media (max-width: 50rem) {
+		.kb-crise__gestes,
+		.kb-crise__besoins {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 12px;
+		}
+		.kb-crise__geste,
+		.kb-crise__besoin,
+		.kb-crise__infos,
+		.kb-crise__aide-contacts {
+			padding: 20px;
+			border-radius: 16px;
 		}
 	}
 </style>

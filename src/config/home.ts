@@ -5,13 +5,11 @@ export const POPULAR_SEARCHES: Record<string, { label: string; query: string; mo
 	fr: [
 		{ label: 'Déléguer sa boîte mail', query: 'délégation', module: 'mail' },
 		{ label: 'Synchroniser l’agenda avec Outlook', query: 'Outlook', module: 'agenda' },
-		{ label: 'Compte rendu IA d’une visio', query: 'compte rendu', module: 'visio' },
 		{ label: 'Migrer depuis Exchange', query: 'Exchange' },
 	],
 	en: [
 		{ label: 'Delegate a mailbox', query: 'delegate', module: 'mail' },
 		{ label: 'Sync your calendar with Outlook', query: 'Outlook', module: 'agenda' },
-		{ label: 'AI meeting minutes', query: 'minutes', module: 'visio' },
 		{ label: 'Migrate from Exchange', query: 'Exchange' },
 	],
 };

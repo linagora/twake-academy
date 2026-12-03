@@ -3,23 +3,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadClient } from '../../src/config/clients.mjs';
-import { listClientPages, publishedIds, readInvites } from './content.mjs';
+import { publishedIds, readInvites } from './content.mjs';
 
-test('listClientPages : identifiants mon-espace et audience du client', () => {
-	const pages = listClientPages('mauritius-telecom');
-	assert.deepEqual(pages.map((page) => page.id).sort(), ['en/mon-espace', 'fr/mon-espace']);
-	assert.ok(pages.every((page) => page.audience === 'client:mauritius-telecom'));
-	assert.deepEqual(listClientPages('inexistant'), []);
-});
-
-test('publishedIds : modules souscrits et pages réservées du seul client', () => {
-	const ids = publishedIds('client:mauritius-telecom', loadClient('mauritius-telecom'));
-	assert.ok(ids.has('fr/modules/mail'));
-	assert.ok(ids.has('fr/mon-espace'));
-	assert.ok(!ids.has('fr/modules/drive'));
-	assert.ok(!ids.has('fr/avant-vente'));
-});
+// Branche de gestion de crise : aucun espace client dans le dépôt, les tests sur Mauritius Telecom sont retirés.
 
 test('publishedIds : ni page réservée ni contenu client hors des espaces', () => {
 	const ids = publishedIds('public');

@@ -9,7 +9,7 @@ test('présentation complète en français : valide, sans repli', async () => {
 	assert.deepEqual(v.problemes, []);
 	assert.deepEqual(replis, []);
 	assert.equal(v.diapos.length, 6);
-	assert.match(v.diapos[0].texte, /La suite collaborative\nsouveraine/);
+	assert.match(v.diapos[0].texte, /Gérer la crise avec\nTwake.ai/);
 	assert.match(v.diapos[2].texte, /Twake Mail, la première messagerie universelle basée sur JMAP/);
 	assert.match(v.diapos[3].texte, /60 000\+/);
 	assert.match(v.diapos[5].texte, /Twake IAM/);
@@ -21,7 +21,7 @@ test('présentation complète en anglais : valide, sans repli (le repli est couv
 	assert.deepEqual(v.problemes, []);
 	assert.deepEqual(replis, []);
 	assert.match(v.diapos[3].texte, /60,000\+/);
-	assert.match(v.diapos[0].texte, /The sovereign\ncollaborative suite/);
+	assert.match(v.diapos[0].texte, /Manage the crisis with\nTwake.ai/);
 	assert.match(v.diapos[5].notes, /proxy\/broker/);
 });
 

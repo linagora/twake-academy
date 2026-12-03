@@ -111,7 +111,8 @@ test('loadClients refuse deux clients sur le même groupe', () => {
 });
 
 test('les espaces du dépôt sont valides', () => {
-	assert.deepEqual(loadClients().map((client) => client.id), ['docaposte', 'mauritius-telecom']);
+	// Branche de gestion de crise : aucun espace client.
+	assert.deepEqual(loadClients().map((client) => client.id), []);
 });
 
 test('clientPageId range les pages réservées sous <langue>/mon-espace/', () => {

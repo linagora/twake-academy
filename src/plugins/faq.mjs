@@ -303,7 +303,6 @@ function aide(t, lien) {
 	const liens = [
 		['modules', 'kb.faq.aide.modules'],
 		['administration', 'kb.faq.aide.administration'],
-		['guides/assistant-ia', 'kb.faq.aide.assistant'],
 	].flatMap(([path, key]) => {
 		const href = lien(path);
 		return href ? [element('a', { href, className: ['kb-faq-bouton'] }, [text(t(key))])] : [];

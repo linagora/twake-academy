@@ -1,12 +1,12 @@
 ---
 title: Twake.ai APIs
-description: The open interfaces of Twake.ai, to integrate its services into your applications and AI agents.
+description: The open interfaces of Twake.ai, to integrate its services into your applications.
 audience: public
 sidebar:
   order: 4
 ---
 
-Each Twake.ai service relies on an open protocol or a documented API. The same interfaces serve the Twake applications, the [MCP servers](/en/modules/mcp/) and your own integrations.
+Each Twake.ai service relies on an open protocol or a documented API. The same interfaces serve the Twake applications and your own integrations.
 
 ## Interfaces by service
 
@@ -33,6 +33,6 @@ Twake.ai relies on [LemonLDAP::NG](https://www.lemonldap-ng.org/), the free sing
 - **Service provider only**: Twake.ai connects to the organization's existing SSO and federates identities, on the "bring your own SSO" principle.
 - **Identity provider**: when the organization has no directory or identity repository, or wants to move away from Microsoft Active Directory or Entra ID, Twake.ai becomes its identity provider, with complete identity management tools built on open source components (LemonLDAP::NG, [LDAP-REST](https://github.com/linagora/ldap-rest)).
 
-Apps and agents authenticate with OpenID Connect. MCP Twake.ai, for example, uses OIDC with PKCE and keeps the refresh token in the system keychain.
+Apps authenticate with OpenID Connect.
 
 [TO BE COMPLETED: developer portal, quotas, API access terms]

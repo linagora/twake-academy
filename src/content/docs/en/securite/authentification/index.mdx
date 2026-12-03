@@ -11,12 +11,11 @@ import Interne from '../../../../../components/Interne.astro';
 
 Every Twake.ai service relies on a single identity, provided by [Twake IAM](/en/technologie/twake-iam/). You sign in once, and the same access rules apply everywhere.
 
-<Essentiel icones="cle, terminal, cadenas, robot" colonnes={2}>
+<Essentiel icones="cle, terminal, cadenas">
 
 - **Strong authentication**: LemonLDAP::NG, Twake IAM's identity provider, adds a second factor and per-application access rules.
 - **Privileged access**: Open Bastion lets the SSO decide administrators' access to servers.
 - **Passwords**: Twake Pass stores and shares passwords, end-to-end encrypted.
-- **AI agents**: MCP Twake.ai connects with your identity, with no secret written in the agents' configuration.
 
 </Essentiel>
 
@@ -57,7 +56,6 @@ The Twake Pass browser extension comes from Cozy, and is based on Bitwarden's co
 ## Other access
 
 - **Video**: authentication goes through Twake.ai, and invitations are secure. See [Twake Visio](/en/modules/visio/).
-- **AI agents**: MCP Twake.ai connects with OpenID Connect; the token stays in the system keychain, and every write requires your approval. See [MCP](/en/modules/mcp/).
 - **Admin consoles**: mail administrators also authenticate with OpenID Connect, and their rights are limited to their profile. See [mail administration](/en/administration/messagerie/).
 
 <Interne>

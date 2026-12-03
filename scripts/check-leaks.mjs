@@ -24,8 +24,6 @@ import { DOCS_DIR, isShown, listClientPages, listPages, readInvites, walk } from
 /** Sentinelles : chaîne → audience de la page et du bloc réservés qui la portent. */
 const SENTINELS = {
 	'SENTINELLE-INTERNE-7f3a': 'interne',
-	'SENTINELLE-CLIENT-DOCAPOSTE-2c9d': 'client:docaposte',
-	'SENTINELLE-CLIENT-MAURITIUS-8e41': 'client:mauritius-telecom',
 };
 const MIN_FRAGMENT_LENGTH = 24;
 const BLOCK_PATTERN = /<(Interne|Client)(\s[^>]*)?>([\s\S]*?)<\/\1>/g;
