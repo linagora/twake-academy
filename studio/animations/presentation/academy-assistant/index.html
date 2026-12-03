@@ -171,7 +171,7 @@
 	// repérés par transcription (faster-whisper), plus 0,2 s (la voix part 0,2 s après le début de l'étape au montage).
 	// À reprendre si la voix change.
 	const MOTS = {
-		fr: { contenu: 0.2, agents: [1.75, 2.75], mcp: 3.55, fenetre: 4.75, demandez: 5.1, frappe: [7.0, 9.45], envoi: 9.65, outil: 10.05, ok: 10.6, reponse: [10.7, 12.6], lien: 12.85, clic: 13.3 },
+		fr: { contenu: 0.2, agents: [1.89, 2.78], mcp: 3.22, fenetre: 4.35, demandez: 4.7, frappe: [6.38, 8.75], envoi: 8.87, outil: 9.61, ok: 10.04, reponse: [10.11, 11.63], lien: 11.86, clic: 12.31 },
 		en: { contenu: 0.2, agents: [1.95, 2.65], mcp: 3.0, fenetre: 4.9, demandez: 5.4, frappe: [6.6, 8.15], envoi: 8.35, outil: 8.75, ok: 9.3, reponse: [9.4, 10.9], lien: 11.1, clic: 11.55 },
 	}[langue];
 	const tl = gsap.timeline({ paused: true });

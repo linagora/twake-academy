@@ -13,4 +13,4 @@ page: { fr: /fr/guides/assistant-ia/, en: /en/guides/assistant-ia/ }
 etapes:
   - id: echange
     titre: { fr: Votre assistant IA, en: Your AI assistant }
-    duree: { fr: 13.72, en: 11.96 }
+    duree: { fr: 12.83, en: 11.96 }

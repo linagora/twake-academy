@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Transcription de contrôle de la voix d'une vidéo livrée (faster-whisper, modèle small, sur le processeur).
 
-    npm run transcrire -- out/mail/message-absence/fr/twake-mail-message-absence-fr.mp4 [autres .mp4…]
+    npm run transcrire -- out/mail/message-absence/fr/twake-mail-message-absence-fr.mp4 [autres .mp4…] [--langue en]
 
-La langue se lit dans le nom du fichier (…-fr.mp4, …-en.mp4). Chaque phrase s'affiche avec son début et sa fin ; un
+La langue se lit dans le nom du fichier (…-fr.mp4, …-en.mp4) ; --langue l'impose, et retire le vocabulaire donné au
+modèle (qui écrit « Twake.ai » quoi que dise la voix) : une transcription anglaise d'une voix française vérifie que
+« Twake.ai » fait entendre un seul « AI » (« Twake AI », et non « Twake Hay High »). Chaque phrase s'affiche avec son début et sa fin ; un
 silence de plus de 0,6 s entre deux mots est signalé (PAUSE), de même qu'un mot suspect : sigle mal lu (« Monsieur »
 pour MCP), nombre inventé (« million », « méga »). Code 2 si un mot suspect apparaît : reprendre la phrase (voir la page
 « Charte des vidéos et des voix »). Installation, une fois : pip install --user faster-whisper
@@ -30,7 +32,15 @@ def langue_de(fichier: Path) -> str:
 
 
 def main() -> int:
-    fichiers = [Path(f) for f in sys.argv[1:]]
+    args = sys.argv[1:]
+    imposee = None
+    if '--langue' in args:
+        i = args.index('--langue')
+        imposee = args[i + 1] if i + 1 < len(args) else None
+        if imposee not in VOCABULAIRE:
+            sys.exit('--langue fr ou --langue en attendu')
+        del args[i:i + 2]
+    fichiers = [Path(f) for f in args]
     if not fichiers:
         print(__doc__)
         return 1
@@ -41,9 +51,10 @@ def main() -> int:
     modele = WhisperModel('small', device='cpu', compute_type='int8')
     suspects = 0
     for fichier in fichiers:
-        langue = langue_de(fichier)
-        segments, _ = modele.transcribe(str(fichier), language=langue, initial_prompt=VOCABULAIRE[langue], word_timestamps=True)
-        print(f'\n=== {fichier.name}')
+        langue = imposee or langue_de(fichier)
+        vocabulaire = None if imposee else VOCABULAIRE[langue]
+        segments, _ = modele.transcribe(str(fichier), language=langue, initial_prompt=vocabulaire, word_timestamps=True)
+        print(f'\n=== {fichier.name}' + (f' (transcription en {langue})' if imposee else ''))
         for s in segments:
             mots = list(s.words or [])
             pauses = [f'{mots[i].start:.1f} s (+{mots[i].start - mots[i - 1].end:.1f})'

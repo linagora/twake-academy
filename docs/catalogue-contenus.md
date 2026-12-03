@@ -22,7 +22,7 @@ Les écrans Twake des vidéos CNB datent de 2023 : T-Mail et l'ancien agenda ont
 | Vidéo | Contenu | Place |
 |---|---|---|
 | ✅ **Twake.ai en 3 minutes** (FR, EN), publiée sur YouTube le 2026-11-22 (FR gUFNkPMv0W8, EN QFVJFDMEz6w) | La suite collaborative souveraine, open source, conçue et opérée par LINAGORA (V7) ; Space comme point d'entrée ; tour rapide de Mail, Contacts, Agenda, Drive, OnlyOffice, Chat, Visio, Assistant IA ; MCP, Docs, Grist ; mobile et synchronisation ; hébergement en France | En tête de la section « Démos vidéo » de l'accueil et de la vidéothèque, et sur la page « Fonctionnalités » (tous les modules) qui la déclare ; épinglée sur la chaîne YouTube |
-| ✅ **Découvrir Twake Academy** (FR, EN), publiée sur YouTube le 2026-11-30 (FR dfQRc64sqms, EN CCefZfyxbso) | L'intérêt pour Twake.ai et l'ECS (centrale d'achat CANUT), ce qu'on trouve sur le site (fonctionnalités et démos, pages pratiques, guides, FAQ), puis l'accès par MCP : échange réel avec Claude Code (« Twake.ai a-t-il des applications mobiles ? ») jusqu'à la page Applications mobiles | Accueil, juste après « Twake.ai en 3 minutes », et tête de la vidéothèque |
+| ✅ **Découvrir Twake Academy** (FR, EN), publiée sur YouTube le 2026-11-30, version française refaite le 2026-12-03 (FR 6caBzXOzafM, EN CCefZfyxbso) | L'intérêt pour Twake.ai et l'ECS (centrale d'achat CANUT), ce qu'on trouve sur le site (fonctionnalités et démos, pages pratiques, guides, FAQ), puis l'accès par MCP : échange réel avec Claude Code (« Twake.ai a-t-il des applications mobiles ? ») jusqu'à la page Applications mobiles | Accueil, juste après « Twake.ai en 3 minutes », et tête de la vidéothèque |
 
 ## Guides transverses (rubrique Guides)
 

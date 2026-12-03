@@ -49,9 +49,10 @@ The voice reads the text as it is written. When it mispronounces a word, the ste
 |---|---|
 | Spelled-out acronym, here MCP | In French, « èm-cé-pé »; in English, « M-C-P ». « M C P » and « M.C.P. » fail in both languages: the French voice said « Monsieur C P ». |
 | Acronym at the start of a sentence, in French | Put a word in front of it (« Avec MCP Twake.ai, … »): otherwise a silence follows the acronym. |
-| ECS, in French | The separate letters: « E, C, S ». |
+| ECS, in French | The acronym as it is, in one go: « l'ECS ». Letters separated by commas (« E, C, S ») make the E melt into the article: the voice says « le, C, S ». |
+| CANUT, in French | « Canu »: the T is silent. |
 | IA, in French | « IA » reads naturally. « I A » creates a silence. |
-| Twake.ai | It is pronounced the English way, like « AI » in English. The transcription cannot hear the difference: flag this word to the editorial lead so that they listen to it. |
+| Twake.ai | « AI » is said the English way, in one go. In French, write « Twake haieail », with « haie » and « ail » joined: « Twake AI » is read « a-i » the French way, and « Twake haie-aïe » makes « AI » heard twice. In English, « Twake AI ». Takes vary: an English transcription (`--langue en`) must hear a single « AI ». Still have the editorial lead listen to this word. |
 | Button label in the infinitive, in French | The existing scenarios write the past participle: « Cliquez sur Créé » for the « Créer » button. |
 
 ## Checking each take
@@ -103,7 +104,7 @@ This account is shared: the interface language applies to the whole account, and
 - The studio produced the video, from start to finish.
 - The voices are the ones from OpenBao, in French and in English.
 - Each sentence states the gesture and its effect, with the exact labels.
-- The transcription is clean, with no suspicious word, and the words the transcription does not hear well (“Twake.ai”) are flagged.
+- The transcription is clean, with no suspicious word, and the words the transcription does not hear well (“Twake.ai”, “ECS”) are flagged.
 - No real data on screen, checked frame by frame.
 - The demo account is restored (`--verifier-seulement`: code 0), in French.
 - The six files `twake-<module>-<action>-{fr,en}.{mp4,vtt,png}` are ready.

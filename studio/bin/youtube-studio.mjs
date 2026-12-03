@@ -1,18 +1,24 @@
 // studio/bin/youtube-studio.mjs
 // Publication d'une vidéo sur la chaîne @twakeai par YouTube Studio, dans le navigateur de athena
 // (lib/youtube-navigateur.mjs) : pas de quota d'API.
-//   npm run youtube-studio -- publier <module/action> --langue fr|en [--video <id>]
+//   npm run youtube-studio -- publier <module/action> --langue fr|en [--video <id> | --remplace <id>]
 // Sans --video, cherche d'abord une vidéo de la chaîne au même titre ou au nom du fichier (liste des contenus de Studio),
-// sinon téléverse le .mp4. Aucun appel à l'API YouTube. Pose titre, description, langue, public visé, « Oui » à
-// « Utilisation de l'IA » (voix de synthèse), miniature et playlist du module, publie les sous-titres (.vtt) dans la
+// sinon téléverse le .mp4. --remplace <id> écarte de cette recherche l'ancienne vidéo, au même titre, que le nouveau .mp4
+// remplace (YouTube ne permet pas de changer le son d'une vidéo en ligne) : la nouvelle est téléversée, puis complétée.
+// Aucun appel à l'API YouTube. Pose titre, description, langue, public visé, « Oui » à « Utilisation de l'IA » (voix
+// de synthèse), miniature et playlist du module, publie les sous-titres (.vtt) dans la
 // langue de la vidéo, puis la passe en Publique si tous les contrôles sont bons. Relancée, elle complète ce qui manque
 // sans rien dupliquer.
 //   npm run youtube-studio -- declarer-ia [--video <id>]
 // Répond « Oui » à « Utilisation de l'IA » sur chaque vidéo citée dans le frontmatter des pages du site (youtube:),
 // ou sur la seule vidéo --video ; ne change rien d'autre. Ignore une vidéo déjà à « Oui » et toute vidéo d'une autre
-// chaîne. Toujours sous le verrou du navigateur :
+// chaîne.
+//   npm run youtube-studio -- supprimer --video <id> [--essai]
+// Supprime définitivement une vidéo de la chaîne remplacée par une autre, seulement si aucune page du dépôt ni la
+// vidéothèque du site en ligne ne la cite plus. --essai ouvre la confirmation de YouTube Studio, la décrit et la referme
+// sans rien supprimer. Toujours sous le verrou du navigateur :
 //   flock -w 3600 ~/.cache/twake-academy-youtube.lock npm run youtube-studio -- publier …
-// Codes de sortie : 0 publique et complète (declarer-ia : aucun échec) · 2 laissée privée, ou publique incomplète
+// Codes de sortie : 0 publique et complète (declarer-ia : aucun échec ; supprimer : supprimée) · 2 laissée privée, ou publique incomplète
 // (declarer-ia : au moins un échec) · 3 session Google expirée · 4 pas sur la chaîne Twake AI (arrêt avant toute
 // écriture suivante) · 1 autre erreur.
 import { existsSync } from 'node:fs';
@@ -64,6 +70,8 @@ const S = {
 	comptes: 'ytd-account-item-renderer',
 	pageSuivante: 'ytcp-table-footer #navigate-after',
 	nomFichier: 'ytcp-video-metadata-editor-sidepanel ytcp-video-info',
+	options: 'ytcp-icon-button#overflow-menu-button',
+	supprimer: 'tp-yt-paper-item[test-id="VIDEO_DELETE"]',
 };
 // Réponse JSON que la liste des contenus reçoit de Studio, une par page (videoId, title, channelId, status).
 const LISTE_VIDEOS = /\/youtubei\/v1\/creator\/list_creator_videos/;
@@ -389,7 +397,9 @@ async function poserSousTitres(page, context, videoId, langueVideo, vtt) {
 		await avecTemps.waitFor({ state: 'visible', timeout: 15000 });
 		if (!/synchronisation|timing/i.test(await avecTemps.innerText())) throw new Error(`Import des sous-titres : choix inattendu « ${await avecTemps.innerText()} »`);
 		await avecTemps.click();
-		const [selecteur] = await Promise.all([page.waitForEvent('filechooser', { timeout: 15000 }), dialogue.locator('#confirm-button').click()]);
+		// « Continuer » n'a plus d'identifiant (#confirm-button jusqu'à fin novembre 2026) : repéré par son libellé.
+		const continuer = dialogue.locator('ytcp-button').filter({ hasText: /^\s*Continuer\s*$/ });
+		const [selecteur] = await Promise.all([page.waitForEvent('filechooser', { timeout: 15000 }), continuer.click()]);
 		await selecteur.setFiles(vtt);
 		await page.waitForTimeout(5000);
 		if (!(await publierBrouillonSousTitres(page, langueVideo, premier))) throw new Error('Sous-titres importés, mais introuvables dans l’éditeur de YouTube Studio');
@@ -444,7 +454,7 @@ async function oembed(videoId) {
 	return false;
 }
 
-async function publier(id, langueVideo, videoId) {
+async function publier(id, langueVideo, videoId, remplacee) {
 	const scenario = localiser(await loadScenario(id), langueVideo);
 	const attendu = attenduDe(scenario, langueVideo);
 	const fichiers = cheminsLivrables(id, langueVideo, existsSync);
@@ -461,7 +471,8 @@ async function publier(id, langueVideo, videoId) {
 		await assurerChaine(page);
 		if (!videoId) {
 			const videos = await videosDeLaChaine(page);
-			const existante = videoExistante(videos, attendu);
+			if (remplacee && !videos.some((v) => v.id === remplacee)) throw new Error(`--remplace ${remplacee} : vidéo absente de la chaîne ${CHAINE.nom}`);
+			const existante = videoExistante(videos.filter((v) => v.id !== remplacee), attendu);
 			console.log(`Vidéos de la chaîne lues dans Studio : ${videos.length}`);
 			if (existante) {
 				videoId = existante.id;
@@ -512,6 +523,53 @@ async function videosDesPages() {
 		for (const id of idsYoutube(await readFile(join(SITE_DOCS, f), 'utf8'))) pages.set(id, [...(pages.get(id) ?? []), f]);
 	}
 	return pages;
+}
+
+/** Pages de la vidéothèque du site en ligne qui citent encore la vidéo (la version publiée peut retarder sur le dépôt). */
+async function citeeEnLigne(videoId) {
+	const pages = [];
+	for (const langue of ['fr', 'en']) {
+		const url = `https://twake-academy.twake.app/${langue}/videos/`;
+		const res = await fetch(url);
+		if (!res.ok) throw new Error(`${url} : HTTP ${res.status}, impossible de vérifier que le site ne cite plus ${videoId}`);
+		if ((await res.text()).includes(videoId)) pages.push(url);
+	}
+	return pages;
+}
+
+/** Supprime définitivement une vidéo de la chaîne que le site ne cite plus ; --essai s'arrête à la confirmation. */
+async function supprimer(videoId, essai) {
+	const pages = (await videosDesPages()).get(videoId);
+	if (pages) throw new Error(`${videoId} est encore citée par ${pages.join(', ')} : retirez-la du site avant de la supprimer`);
+	const enLigne = await citeeEnLigne(videoId);
+	if (enLigne.length) throw new Error(`${videoId} est encore citée par le site en ligne (${enLigne.join(', ')}) : publiez d'abord le site`);
+	const xvfb = await startXvfb({ display: YOUTUBE.display });
+	const { context, page } = await ouvrirYoutube();
+	try {
+		await assurerChaine(page);
+		const info = await lecteur(context, videoId); // arrêt (code 4) si la vidéo est d'une autre chaîne
+		if (!info.chaine) throw new Error(`Chaîne de ${videoId} illisible sur sa page de lecture (${info.raison ?? 'sans raison'}) : rien n'est supprimé`);
+		await ouvrir(page, `${STUDIO}/video/${videoId}/edit`);
+		await garde(page);
+		await page.locator(S.titre).waitFor({ state: 'visible', timeout: 60000 });
+		const titre = await page.locator(S.titre).innerText();
+		await page.locator(S.options).click();
+		await page.locator(S.supprimer).click();
+		const dialogue = page.locator('tp-yt-paper-dialog, ytcp-dialog').filter({ visible: true }).last();
+		await dialogue.waitFor({ timeout: 15000 });
+		if (essai) {
+			console.log(`Confirmation de suppression de ${videoId} (« ${titre} ») :\n${(await dialogue.innerText()).trim()}`);
+			console.log(await dialogue.evaluate((d) => [...d.querySelectorAll('ytcp-checkbox-lit, tp-yt-paper-checkbox, ytcp-button, button')]
+				.filter((e) => e.offsetParent).map((e) => `${e.tagName.toLowerCase()}#${e.id} « ${e.innerText.trim()} »`).join('\n')));
+			await page.keyboard.press('Escape');
+			console.log('Essai : rien n’a été supprimé');
+			return 0;
+		}
+		throw new Error('Suppression : sélecteurs de la confirmation pas encore relevés (lancer --essai)');
+	} finally {
+		await context.close().catch(() => {});
+		await stopProcess(xvfb);
+	}
 }
 
 /** « Oui » à « Utilisation de l'IA » sur chaque vidéo, sans rien changer d'autre. */
@@ -574,9 +632,16 @@ async function declarerIa(ids) {
 	return bilan.echec ? 2 : 0;
 }
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string' }, video: { type: 'string' } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { langue: { type: 'string' }, video: { type: 'string' }, remplace: { type: 'string' }, essai: { type: 'boolean' } } });
 try {
-	if (values.video && !/^[\w-]{11}$/.test(values.video)) throw new Error(`--video ${values.video} : identifiant YouTube attendu (11 caractères)`);
+	for (const option of ['video', 'remplace']) {
+		if (values[option] && !/^[\w-]{11}$/.test(values[option])) throw new Error(`--${option} ${values[option]} : identifiant YouTube attendu (11 caractères)`);
+	}
+	if (values.video && values.remplace) throw new Error('--video et --remplace s’excluent : --video complète une vidéo, --remplace en téléverse une nouvelle');
+	if (positionals[0] === 'supprimer') {
+		if (!values.video) throw new Error('supprimer --video <id> : identifiant de la vidéo à supprimer attendu');
+		process.exit(await supprimer(values.video, values.essai));
+	}
 	if (positionals[0] === 'declarer-ia') {
 		const pages = await videosDesPages();
 		if (values.video && !pages.has(values.video)) console.log(`${values.video} n'est cité par aucune page du site`);
@@ -585,10 +650,10 @@ try {
 		process.exit(await declarerIa(ids));
 	}
 	if (positionals[0] !== 'publier' || !positionals[1] || !['fr', 'en'].includes(values.langue)) {
-		console.error('Commandes : publier <module/action> --langue fr|en [--video <id>] · declarer-ia [--video <id>]');
+		console.error('Commandes : publier <module/action> --langue fr|en [--video <id> | --remplace <id>] · declarer-ia [--video <id>] · supprimer --video <id> [--essai]');
 		process.exit(1);
 	}
-	process.exit(await publier(positionals[1], values.langue, values.video));
+	process.exit(await publier(positionals[1], values.langue, values.video, values.remplace));
 } catch (error) {
 	console.error(error.message);
 	process.exit(error.code ?? 1);
