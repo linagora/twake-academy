@@ -74,6 +74,9 @@ etapes:
     voix:
       fr: Et l'assistant Twake AI vous aide à résumer, corriger ou traduire votre texte. Bonne découverte !
       en: And the Twake AI assistant helps you summarise, correct or translate your text. Enjoy!
+    diction:
+      fr: Et l'assistant Twake haieail vous aide à résumer, corriger ou traduire votre texte. Bonne découverte !
+      en: And the Twake AI assistant helps you summarise, correct or translate your text. Enjoy!
     action: cliquer
     cible: { role: button, name: { fr: Aide à la rédaction, en: Help me write } }
     duree: 6

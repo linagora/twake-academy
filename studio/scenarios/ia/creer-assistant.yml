@@ -32,6 +32,9 @@ etapes:
     voix:
       fr: Dans Twake AI, cliquez sur Assistant, dans le volet de gauche, pour afficher vos assistants.
       en: Click Assistant, in the left pane of Twake AI, to show the list of your assistants.
+    diction:
+      fr: Dans Twake haieail, cliquez sur Assistant, dans le volet de gauche, pour afficher vos assistants.
+      en: Click Assistant, in the left pane of Twake AI, to show the list of your assistants.
     action: cliquer
     cible: { role: button, name: Assistant }
     duree: 3

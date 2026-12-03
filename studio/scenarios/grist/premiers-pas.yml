@@ -22,6 +22,9 @@ etapes:
     voix:
       fr: Bienvenue dans Grist, le tableur collaboratif de La Suite numérique, intégré à Twake.ai.
       en: Welcome to Grist, the collaborative spreadsheet from La Suite numérique, built into Twake.ai.
+    diction:
+      fr: Bienvenue dans Grist, le tableur collaboratif de La Suite numérique, intégré à Twake haieail.
+      en: Welcome to Grist, the collaborative spreadsheet from La Suite numérique, built into Twake.ai.
     action: montrer
     cible: { rect: [265, 150, 765, 140] }
     duree: 5

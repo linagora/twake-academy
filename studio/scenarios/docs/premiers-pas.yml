@@ -23,6 +23,9 @@ etapes:
     voix:
       fr: Bienvenue dans Docs, l'éditeur de notes collaboratives de La Suite numérique, intégré à Twake.ai.
       en: Welcome to Docs, the collaborative note editor from La Suite numérique, built into Twake.ai.
+    diction:
+      fr: Bienvenue dans Docs, l'éditeur de notes collaboratives de La Suite numérique, intégré à Twake haieail.
+      en: Welcome to Docs, the collaborative note editor from La Suite numérique, built into Twake.ai.
     action: montrer
     cible: { rect: [655, 60, 910, 140] }
     duree: 5

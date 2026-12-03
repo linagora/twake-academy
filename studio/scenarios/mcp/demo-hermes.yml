@@ -38,7 +38,7 @@ etapes:
       fr: "Avec MCP Twake.ai, l'agent Hermes travaille dans Twake. Une seule demande, en langage courant : retrouver un mail, ranger sa pièce jointe dans le Drive, et préparer une réponse."
       en: "With Twake.ai MCP, the Hermes agent works inside Twake. One request, in plain language: find an e-mail, file its attachment in the Drive, and prepare a reply."
     diction:
-      fr: "Avec èm-cé-pé Twake AI, l'agent Hermès travaille dans Twake. Une seule demande, en langage courant : retrouver un mail, ranger sa pièce jointe dans le Drive, et préparer une réponse."
+      fr: "Avec èm-cé-pé Twake haieail, l'agent Hermès travaille dans Twake. Une seule demande, en langage courant : retrouver un mail, ranger sa pièce jointe dans le Drive, et préparer une réponse."
       en: "With Twake AI M-C-P, the Hermes agent works inside Twake. One request, in plain language: find an e-mail, file its attachment in the Drive, and prepare a reply."
     source: { fr: [9, 15.3], en: [7, 11.3] }
     # Le champ de saisie, en bas : le titre de l'étape passe en haut pour ne pas cacher la demande.

@@ -3,9 +3,10 @@
 
     npm run transcrire -- out/mail/message-absence/fr/twake-mail-message-absence-fr.mp4 [autres .mp4…] [--langue en]
 
-La langue se lit dans le nom du fichier (…-fr.mp4, …-en.mp4) ; --langue l'impose, et retire le vocabulaire donné au
-modèle (qui écrit « Twake.ai » quoi que dise la voix) : une transcription anglaise d'une voix française vérifie que
-« Twake.ai » fait entendre un seul « AI » (« Twake AI », et non « Twake Hay High »). Chaque phrase s'affiche avec son début et sa fin ; un
+La langue se lit dans le nom du fichier (…-fr.mp4, …-en.mp4) ; --langue l'impose, avec un vocabulaire réduit à « Twake,
+LINAGORA. » (le vocabulaire complet écrit « Twake.ai » quoi que dise la voix ; sans vocabulaire, « Twake » en début de
+phrase n'est pas entendu). Contrôle de « Twake.ai » dans une voix française : --langue en puis --langue fr doivent
+chacune entendre « Twake AI », un seul « AI » (et non « Twake I .I. » ou « Twake Hay High »). Chaque phrase s'affiche avec son début et sa fin ; un
 silence de plus de 0,6 s entre deux mots est signalé (PAUSE), de même qu'un mot suspect : sigle mal lu (« Monsieur »
 pour MCP), nombre inventé (« million », « méga »). Code 2 si un mot suspect apparaît : reprendre la phrase (voir la page
 « Charte des vidéos et des voix »). Installation, une fois : pip install --user faster-whisper
@@ -52,7 +53,7 @@ def main() -> int:
     suspects = 0
     for fichier in fichiers:
         langue = imposee or langue_de(fichier)
-        vocabulaire = None if imposee else VOCABULAIRE[langue]
+        vocabulaire = 'Twake, LINAGORA.' if imposee else VOCABULAIRE[langue]
         segments, _ = modele.transcribe(str(fichier), language=langue, initial_prompt=vocabulaire, word_timestamps=True)
         print(f'\n=== {fichier.name}' + (f' (transcription en {langue})' if imposee else ''))
         for s in segments:

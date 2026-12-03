@@ -31,6 +31,9 @@ etapes:
     voix:
       fr: Dans Twake AI, cliquez sur Nouveau chat.
       en: In Twake AI, click New chat.
+    diction:
+      fr: Dans Twake haieail, cliquez sur Nouveau chat.
+      en: In Twake AI, click New chat.
     action: cliquer
     cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
     duree: 3
@@ -68,6 +71,9 @@ etapes:
     titre: { fr: La réponse et ses sources, en: The answer and its sources }
     voix:
       fr: Twake AI répond à partir de vos documents. Sous la réponse, un bouton indique combien de documents ont servi.
+      en: Twake AI answers from your documents. Below the answer, a button shows how many documents were used.
+    diction:
+      fr: Twake-haieail répond à partir de vos documents. Sous la réponse, un bouton indique combien de documents ont servi.
       en: Twake AI answers from your documents. Below the answer, a button shows how many documents were used.
     zoom: false
     action: attendre

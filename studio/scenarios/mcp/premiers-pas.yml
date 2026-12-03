@@ -19,7 +19,7 @@ etapes:
     # « MCP » : lu « Monsieur C P » en français, « Micro-P's » ou « six million » en anglais ; épelé ici. En français, en tête de
     # phrase, il était suivi d'une pause : la phrase commence par « Avec » (et « Et » pour la dernière).
     diction:
-      fr: Avec èm-cé-pé Twake AI, vos agents IA sont reliés à toute la plateforme Twake AI.
+      fr: Avec èm-cé-pé Twake haieail, vos agents IA sont reliés à toute la plateforme Twake haieail.
       en: Twake AI M-C-P connects your AI agents to the whole Twake AI platform.
     duree: 4
   - id: installation
@@ -76,6 +76,6 @@ etapes:
       fr: Et MCP Twake.ai est open source. Bonne découverte !
       en: Twake.ai MCP is open source. Enjoy!
     diction:
-      fr: Et èm-cé-pé Twake AI est open source. Bonne découverte !
+      fr: Et èm-cé-pé Twake haieail est open source. Bonne découverte !
       en: Twake AI M-C-P is open source. Enjoy!
     duree: 5

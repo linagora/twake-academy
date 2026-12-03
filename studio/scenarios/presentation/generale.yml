@@ -20,7 +20,7 @@ etapes:
       fr: "Twake.ai, c'est la suite collaborative souveraine, open source, conçue et opérée par LINAGORA : messagerie, agenda, visio, documents, chat et IA, dans un espace de travail unique, hébergé en France."
       en: "Twake.ai is the sovereign collaborative suite, open source, designed and operated by LINAGORA: mail, calendar, video, documents, chat and AI, in a single workspace hosted in France."
     diction:
-      fr: "Twake AI, c'est la suite collaborative souveraine, open source, conçue et opérée par Linagora : messagerie, agenda, visio, documents, chat et IA, dans un espace de travail unique, hébergé en France."
+      fr: "Twake-haieail, c'est la suite collaborative souveraine, open source, conçue et opérée par Linagora : messagerie, agenda, visio, documents, chat et IA, dans un espace de travail unique, hébergé en France."
       en: "Twake AI is the sovereign collaborative suite, open source, designed and operated by Linagora: mail, calendar, video, documents, chat and AI, in a single workspace hosted in France."
     duree: 6
   - id: space
@@ -94,6 +94,9 @@ etapes:
     voix:
       fr: "Twake AI résume, rédige et cherche dans vos contenus, sur des modèles open source hébergés en France."
       en: "Twake AI summarizes, writes and searches your content, on open models hosted in France."
+    diction:
+      fr: "Twake-haieail résume, rédige et cherche dans vos contenus, sur des modèles open source hébergés en France."
+      en: "Twake AI summarizes, writes and searches your content, on open models hosted in France."
     plans:
       - { film: ia/premiers-pas, etape: reponse }
   - id: suite-numerique
@@ -110,7 +113,7 @@ etapes:
       fr: "Et avec MCP Twake.ai, une seule installation relie vos agents IA à Mail, Agenda, Drive, Chat, Space et Project."
       en: "And with Twake.ai MCP, a single installation connects your AI agents to Mail, Calendar, Drive, Chat, Space and Project."
     diction:
-      fr: "Et avec èm-cé-pé Twake AI, une seule installation relie vos agents IA à Mail, Agenda, Drive, Chat, Space et Project."
+      fr: "Et avec èm-cé-pé Twake haieail, une seule installation relie vos agents IA à Mail, Agenda, Drive, Chat, Space et Project."
       en: "And with Twake AI M-C-P, a single installation connects your AI agents to Mail, Calendar, Drive, Chat, Space and Project."
     plans:
       - { film: mcp/premiers-pas, etape: serveurs }
@@ -128,6 +131,6 @@ etapes:
       fr: "Véritable open source, en SaaS, dédiée ou sur site, Twake.ai ne vous enferme pas : vous restez parce que vous pouvez partir. Retrouvez toutes les démos sur Twake Academy."
       en: "Truly open source, as SaaS, dedicated or on-premise, Twake.ai doesn't lock you in: you stay because you can leave. Find all the demos on Twake Academy."
     diction:
-      fr: "Véritable open source, en SaaS, dédiée ou sur site, Twake AI ne vous enferme pas : vous restez parce que vous pouvez partir. Retrouvez toutes les démos sur Twake Academy."
+      fr: "Véritable open source, en SaaS, dédiée ou sur site, Twake haieail ne vous enferme pas : vous restez parce que vous pouvez partir. Retrouvez toutes les démos sur Twake Academy."
       en: "Truly open source, as SaaS, dedicated or on-premise, Twake AI doesn't lock you in: you stay because you can leave. Find all the demos on Twake Academy."
     duree: 6

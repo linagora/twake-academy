@@ -24,6 +24,9 @@ etapes:
     voix:
       fr: Bienvenue dans Twake AI, l'assistant de Twake.ai. Ses réponses peuvent s'appuyer sur les fichiers de votre Drive.
       en: Welcome to Twake AI, the Twake.ai assistant. Its answers can draw on the files in your Drive.
+    diction:
+      fr: Bienvenue dans Twake haieail, l'assistant de Twake haieail. Ses réponses peuvent s'appuyer sur les fichiers de votre Drive.
+      en: Welcome to Twake AI, the Twake.ai assistant. Its answers can draw on the files in your Drive.
     action: montrer
     cible: { rect: [840, 340, 480, 100] }
     duree: 5
@@ -69,6 +72,9 @@ etapes:
     titre: { fr: La réponse, en: The answer }
     voix:
       fr: Twake AI répond en quelques secondes, sur des modèles ouverts et hébergés en France.
+      en: Twake AI answers in a few seconds, using open models hosted in France.
+    diction:
+      fr: Twake-haieail répond en quelques secondes, sur des modèles ouverts et hébergés en France.
       en: Twake AI answers in a few seconds, using open models hosted in France.
     action: montrer
     cible: { rect: [690, 60, 780, 140] }

@@ -30,7 +30,7 @@ etapes:
       fr: Bienvenue dans BigBlueButton, le service de webinars de Twake.ai. Vos salles de réunion sont listées ici.
       en: Welcome to BigBlueButton, the webinar service of Twake.ai. Your meeting rooms are listed here.
     diction:
-      fr: Bienvenue dans BigBlueButton, le service de webinars de Twake AI. Vos salles de réunion sont listées ici.
+      fr: Bienvenue dans BigBlueButton, le service de webinars de Twake haieail. Vos salles de réunion sont listées ici.
       en: Welcome to BigBlueButton, the webinar service of Twake AI. Your meeting rooms are listed here.
     action: montrer
     cible: { texte: twake academy's Room, exact: false, index: 0 }

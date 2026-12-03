@@ -50,6 +50,9 @@ etapes:
     voix:
       fr: Le panneau Demander à Twake AI s'ouvre à droite.
       en: The Ask Twake AI panel opens on the right.
+    diction:
+      fr: Le panneau Demander à Twake haieail s'ouvre à droite.
+      en: The Ask Twake AI panel opens on the right.
     zoom: false
     action: attendre
     cible: { role: button, name: { fr: Résumer, en: Summary } }

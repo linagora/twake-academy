@@ -31,6 +31,9 @@ etapes:
     voix:
       fr: Dans Twake AI, cliquez sur Nouveau chat.
       en: In Twake AI, click New chat.
+    diction:
+      fr: Dans Twake haieail, cliquez sur Nouveau chat.
+      en: In Twake AI, click New chat.
     action: cliquer
     cible: { role: button, name: { fr: Nouveau chat, en: New chat } }
     duree: 3
@@ -68,6 +71,9 @@ etapes:
     titre: { fr: Le résumé, en: The summary }
     voix:
       fr: Twake AI résume le texte en quelques secondes.
+      en: Twake AI summarizes the text in a few seconds.
+    diction:
+      fr: Twake-haieail résume le texte en quelques secondes.
       en: Twake AI summarizes the text in a few seconds.
     # Réponse terminée : ses boutons (Copier, Réessayer) ne s'affichent qu'une fois l'écriture finie.
     zoom: false
