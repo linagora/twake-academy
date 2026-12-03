@@ -1,0 +1,68 @@
+# Compte de publication de Twake Academy : ce que scripts/deploy-k8s.sh peut faire, dans le seul namespace
+# twake-academy. Hors de la kustomization (ce compte ne peut pas créer de rôles) : appliqué par un administrateur du
+# cluster, avec sa propre clé :
+#   kubectl apply -f deploy/k8s/acces/deploiement.yaml
+# Le jeton (Secret twake-academy-deploy-jeton, sans expiration) va dans ~/.kube/twake-academy.yaml, droits 600 ; le
+# supprimer le révoque. Recréé le 2026-12-03 : le compte précédent (michelmarie) avait disparu du namespace avec son rôle.
+# Ni suppression, ni exec, ni accès à un autre namespace ou aux ressources du cluster.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: twake-academy-deploy
+  namespace: twake-academy
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: twake-academy-deploy-jeton
+  namespace: twake-academy
+  annotations:
+    kubernetes.io/service-account.name: twake-academy-deploy
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: twake-academy-deploy
+  namespace: twake-academy
+rules:
+  # Ce que deploy/k8s applique, plus le secret openbao-approle (scripts/deploy-k8s.sh secrets).
+  - apiGroups: ['']
+    resources: [services, secrets, configmaps]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, networkpolicies]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [policy]
+    resources: [poddisruptionbudgets]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [external-secrets.io]
+    resources: [externalsecrets, secretstores]
+    verbs: [get, list, watch, create, update, patch]
+  # Lecture seule, pour suivre un déploiement.
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: ['']
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [events.k8s.io]
+    resources: [events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: twake-academy-deploy
+  namespace: twake-academy
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: twake-academy-deploy
+subjects:
+  - kind: ServiceAccount
+    name: twake-academy-deploy
+    namespace: twake-academy
