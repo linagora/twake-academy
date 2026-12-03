@@ -122,6 +122,15 @@ export const BESOINS: { module: string; titre: Texte; texte: Texte; guides: stri
 		},
 		guides: ['modules/contacts/rechercher-contact', 'modules/contacts/partager-carnet'],
 	},
+	{
+		module: 'grist',
+		titre: { fr: 'Suivre les actions', en: 'Track actions' },
+		texte: {
+			fr: 'Un tableau des actions avec responsable et statut, trié et filtré pour chaque point de situation.',
+			en: 'An action table with owner and status, sorted and filtered for each status meeting.',
+		},
+		guides: ['modules/grist/colonne-a-choix', 'modules/grist/trier-filtrer'],
+	},
 ];
 
 /** Recherches proposées sous le champ de recherche. */

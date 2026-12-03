@@ -1,0 +1,54 @@
+---
+title: Configurer une colonne à choix
+description: Limiter une colonne à une liste de valeurs, choisies dans une liste déroulante.
+audience: public
+sidebar:
+  order: 6
+videos:
+  - youtube: VWZgFg7x7mk
+    miniature: ./miniature.png
+    titre: { fr: "Configurer une colonne à choix", en: "Set up a choice column" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : + › Ajouter une colonne de type › Choix unique · environ 2 minutes.
+
+<Steps>
+
+1. Dans le document Grist, cliquez sur **+**, à droite du dernier en-tête de colonne.
+
+   ![Un document Grist de démonstration, avec le bouton + encadré à droite de l’en-tête Statut](./01-plus.png "Ajouter une colonne")
+
+2. Survolez **Ajouter une colonne de type**, puis choisissez **Choix unique**.
+
+   ![Le menu du bouton + et son sous-menu des types, avec Choix unique encadré](./02-type.png "Choisir le type Choix unique")
+
+3. Dans **LIBELLÉ DE LA COLONNE**, saisissez le nom de la colonne, ici « Priorité », puis cliquez sur **Sauvegarder**.
+
+   ![La fenêtre du libellé de la nouvelle colonne, avec le libellé Priorité et le bouton Sauvegarder encadrés](./03-nom.png "Nommer la colonne")
+
+4. Le panneau de création, à droite, montre la colonne : **TYPE DE COLONNE** indique **Choix unique**. Sous **CHOIX**, cliquez sur **Aucun choix n’est configuré**.
+
+   ![Le panneau de la colonne Priorité, avec la zone Aucun choix n’est configuré encadrée sous CHOIX](./04-choix.png "Ouvrir la liste des choix")
+
+5. Saisissez chaque valeur, suivie de la touche Entrée : ici « Haute », « Moyenne » et « Basse ». Cliquez ensuite sur **Sauvegarder**, sous la liste.
+
+   ![La liste des choix Haute, Moyenne et Basse encadrée dans le panneau, au-dessus des boutons Sauvegarder et Annuler](./05-saisir.png "Saisir les choix")
+
+6. Dans une cellule de la colonne, appuyez sur Entrée : la liste des choix s’affiche. Choisissez une valeur.
+
+   ![Une cellule de la colonne Priorité en cours de saisie, avec la liste Haute, Moyenne et Basse ouverte](./06-cellule.png "Choisir une valeur")
+
+7. La valeur s’affiche dans la cellule, sous forme d’étiquette.
+
+   ![La colonne Priorité, avec la valeur Haute dans la première ligne](./07-resultat.png "La valeur choisie")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Le type **Choix multiple**, dans le même sous-menu, accepte plusieurs valeurs par cellule (voir la [documentation de Grist sur les types de colonnes](https://support.getgrist.com/col-types/), en anglais). Le type d’une colonne existante se change dans le panneau de création, onglet **Colonne**, rubrique **TYPE DE COLONNE**.
+:::

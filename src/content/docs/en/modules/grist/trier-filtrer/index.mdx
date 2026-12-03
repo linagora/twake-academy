@@ -1,0 +1,64 @@
+---
+title: Sort and filter a table
+description: Order the rows of a Grist table and show only the ones you need, without deleting anything.
+audience: public
+sidebar:
+  order: 7
+videos:
+  - youtube: e7Ldr6gImkg
+    miniature: ./miniature.png
+    titre: { fr: "Trier et filtrer un tableau", en: "Sort and filter a table" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: column menu › **Sort** **A-Z**; column menu › **Filter Data**; **Save** or revert · about 2 minutes.
+
+## Sort the rows
+
+<Steps>
+
+1. In the Grist document, hover over the header of the column to sort, here **Due date**, then click the small arrow to the right of its name. In the menu, on the **Sort** line, click **A-Z** for ascending order, or **Z-A** for descending order.
+
+   ![The Due date column menu, with A-Z framed on the Sort line](./01-trier.png "Sort a column")
+
+2. The rows are sorted, here from the nearest due date to the furthest. **Save** and a revert button appear at the top right of the table: as long as you do not save, the sort only changes your own view.
+
+   ![The table sorted by ascending due date, with the Save and revert buttons framed](./02-trie.png "The sorted table")
+
+</Steps>
+
+## Filter the rows
+
+<Steps>
+
+1. Open the menu of the column to filter in the same way, here **Status**, then click **Filter Data**.
+
+   ![The Status column menu, with Filter Data framed](./03-filtrer.png "Filter Data")
+
+2. The list of the column’s values appears, with the number of rows for each one. Uncheck the values to hide, here **Done**, then click **Close**.
+
+   ![The list of values of the Status column, with the Done checkbox unchecked and the Close button framed](./04-valeurs.png "Choose the values")
+
+3. Only the rows you want remain. The filter appears in a bar above the table, as a button named after the column: click it to change it.
+
+   ![The filtered table, without the completed task, with the Status filter and the Save and revert buttons framed](./05-filtre.png "The filtered table")
+
+</Steps>
+
+## Keep or cancel the sort and filter
+
+<Steps>
+
+1. To keep this sort and filter, click **Save**: they will apply every time the page is opened, by you or by your collaborators (you need to be able to edit the document; see [Grist’s documentation](https://support.getgrist.com/search-sort-filter/)). To go back to the original view, click the revert button to the right of **Save** (its tooltip: “Revert sort & filter settings”).
+
+   ![The revert button framed, to the right of Save, above the filtered table](./06-retablir.png "Go back to the original view")
+
+</Steps>
+
+:::tip[Good to know]
+Sorting and filtering only change the view: no row is deleted or modified, and you can sort a document even without edit rights. To sort on several columns or combine filters, see [Grist’s documentation on sorting and filtering](https://support.getgrist.com/search-sort-filter/).
+:::

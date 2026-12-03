@@ -1,0 +1,66 @@
+---
+title: Animer un webinar avec sous-groupes
+description: Préparer une salle, présenter vos diapositives, puis répartir les participants en ateliers.
+audience: public
+sidebar:
+  order: 5
+videos:
+  - youtube: s_qf2FReg9I
+    miniature: ./miniature.png
+    titre: { fr: "Animer un webinar avec sous-groupes", en: "Run a webinar with breakout rooms" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : BBB › + Nouvelle salle › Commencer la réunion › roue dentée des utilisateurs › Créer des salles pour les groupes de travail · environ 5 minutes.
+
+<Steps>
+
+1. Depuis l’accueil de Twake.ai, ouvrez **BBB** (à la première visite, cliquez sur **S’identifier**). Cliquez sur **+ Nouvelle salle**, saisissez le **Nom de la salle**, puis cliquez sur **Créer une salle**. La page de la salle s’ouvre.
+
+   ![La fenêtre Créer une nouvelle salle, avec le nom « Démo Academy » saisi et encadré, et les boutons Fermer et Créer une salle](./01-nouvelle-salle.png "Créer la salle")
+
+2. Dans l’onglet **Documents**, déposez votre présentation : elle s’affichera dès l’ouverture de la réunion.
+
+   ![L’onglet Documents de la salle Démo Academy, avec la présentation « Présentation du projet Horizon.pdf » chargée et encadrée](./02-presentation.png "Charger la présentation")
+
+3. Pour inviter les participants, cliquez sur **Copier** : le lien de la salle est copié. Envoyez-le par mail ou dans un salon de discussion.
+
+   ![La page de la salle, avec le bouton Copier encadré, à gauche de Commencer la réunion](./03-lien.png "Copier le lien d’invitation")
+
+4. À l’heure du webinar, cliquez sur **Commencer la réunion**.
+
+   ![La page de la salle, avec le bouton Commencer la réunion encadré](./04-demarrer.png "Commencer la réunion")
+
+5. Choisissez comment rejoindre l’audio : **Parler et écouter**, pour présenter au micro, ou **Écoute seule**.
+
+   ![La fenêtre « Comment désirez-vous rejoindre la réunion ? », avec les choix Parler et écouter et Écoute seule encadrés](./05-audio.png "Rejoindre l’audio")
+
+6. Cliquez sur le bouton de la caméra, en bas de l’écran, vérifiez l’aperçu, puis cliquez sur **Démarrer le partage**. Votre présentation est au centre, votre webcam au-dessus.
+
+   ![La fenêtre Paramètres de la webcam : aperçu de la caméra, qualité, luminosité, et le bouton Démarrer le partage encadré](./06-webcam.png "Partager sa webcam")
+
+7. Pour lancer les ateliers, cliquez sur la roue dentée de la liste des utilisateurs, puis sur **Créer des salles pour les groupes de travail**.
+
+   ![Le menu de la roue dentée des utilisateurs, avec l’entrée Créer des salles pour les groupes de travail encadrée](./07-gerer.png "Créer les groupes de travail")
+
+8. Choisissez le **Nombre de réunions** et la **Durée (minutes)**, puis répartissez les participants : glissez leur nom dans une salle, cliquez sur **Affecter aléatoirement**, ou cochez **Autoriser les participants à choisir la salle de réunion privée qu’ils souhaitent rejoindre**. Cliquez sur **Créer**.
+
+   ![La fenêtre Salles pour les groupes de travail : nombre de réunions, durée, options, répartition entre les salles, avec la case « Autoriser les participants à choisir… » cochée et le bouton Créer encadrés](./08-sous-groupes.png "Répartir les participants")
+
+9. Les participants sont invités à rejoindre leur salle. La rubrique **Salles pour les groupes de travail** apparaît dans la colonne de gauche, avec le temps restant.
+
+   ![La colonne de gauche de la réunion, avec la rubrique Salles pour les groupes de travail encadrée et sa durée restante](./09-salles.png "Les groupes de travail sont ouverts")
+
+10. Pour clore le webinar, cliquez sur le bouton rouge en haut à droite, puis sur **Mettre fin à la réunion pour tous les utilisateurs**. Confirmez dans la fenêtre « Fin Démo Academy » (le nom de votre salle) avec **Mettre fin à la réunion pour tous les utilisateurs**.
+
+    ![Le menu du bouton Quitter : Quitter la réunion, et Mettre fin à la réunion pour tous les utilisateurs encadré](./10-fin.png "Mettre fin à la réunion")
+
+</Steps>
+
+:::tip[Bon à savoir]
+À la fin de la durée choisie, les salles se ferment et les participants reviennent automatiquement dans la réunion principale. Les salles de sous-groupe ne sont pas enregistrées. Voir la [documentation de BigBlueButton](https://bigbluebutton.com/docs/help/moderator-guide/create-and-manage-breakout-rooms).
+:::

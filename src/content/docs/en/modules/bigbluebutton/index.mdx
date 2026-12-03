@@ -1,0 +1,87 @@
+---
+title: BigBlueButton
+description: Webinars, training sessions and virtual classrooms with up to 150 participants by default, with breakout rooms and native presentation sharing.
+audience: public
+module: bigbluebutton
+tagline: Easily host hundreds of participants with professional-grade features.
+tags: [Webinars, Breakout rooms, Browser]
+playlist: PLbAUaCBOMvuU
+videos:
+  - youtube: M2c210W5Iv8
+    miniature: ./miniature-premiers-pas.png
+    titre: { fr: "Premiers pas avec BigBlueButton", en: "Getting started with BigBlueButton" }
+sidebar:
+  order: 5
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import Videos from '../../../../../components/Videos.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
+
+<Videos />
+
+## Key points
+
+<Essentiel icones="utilisateurs, couches, partage, ecrans">
+
+- **150 participants**: by default, and hundreds in a single room if needed.
+- **Breakout groups**: focused discussions or collaborative work: workshops, exercises, brainstorming.
+- **Native sharing**: presentations, documents and videos shared in the interface, without screen sharing.
+- **Cross-platform**: all browsers.
+
+</Essentiel>
+
+## Overview
+
+BigBlueButton is the Twake.ai webinar service, ideal for public presentations, training sessions and schools. It is an open source web conferencing system designed for online learning: everyone creates their own rooms and sessions, or joins other people's with a link. On the Twake.ai home page, the application is called **BBB**.
+
+![A BigBlueButton demo meeting: the “Horizon project” presentation in the center, the presenter's webcam, the public chat and the user list on the left](./apercu-web.png "A BigBlueButton meeting")
+
+:::tip[Twake Visio or BigBlueButton?]
+For a team meeting, [Twake Visio](/en/modules/visio/) is enough. For a webinar, a training session or a workshop in breakout groups, choose BigBlueButton.
+:::
+
+## What would you like to do?
+
+<ModuleActions module="bigbluebutton" />
+
+## Features
+
+Running a webinar with breakout rooms has its own page, above. BigBlueButton also lets you:
+
+### Prepare your rooms
+
+**+ New Room** creates a room, with its own link. On the room page, **Copy Join Link** copies this link to invite participants and **Start Meeting** opens the room. The **Presentation** tab takes the slides to show in advance, **Access** shares the room with other users (**+ Share Access**) and **Recordings** lists the recorded sessions.
+
+![The Academy demo room page: Copy Join Link and Start Meeting buttons, Recordings, Presentation, Access and Settings tabs, and the demo presentation uploaded in Presentation](./fonction-salle.png "A room and its presentation")
+
+### Control access
+
+The **Settings** tab renames the room, generates an access code for viewers or for moderators, and sets the room: recording allowed, signed-in users only, moderator approval before joining, any user can start the meeting, all users join as moderators, users muted when they join.
+
+![The Settings tab of the Academy demo room: room name, access codes for viewers and moderators, and the six user settings](./fonction-parametres.png "Room settings")
+
+### Present and engage
+
+During the meeting, the **+** button, at the bottom left, uploads and manages presentations, starts a poll or a quiz, shares an external video, activates a timer or stopwatch and shares a camera as content. The presentation can be annotated with the whiteboard tools.
+
+![A demo meeting with the + button menu open: Upload/Manage presentations, Start a poll/quiz, Share an external video, Activate timer/stopwatch and Share camera as content](./fonction-actions.png "The + menu")
+
+### Manage participants
+
+The gear of the user list mutes all users except the presenter, locks viewers, sets the guest policy, saves user names, creates breakout rooms and opens the **Learning Analytics Dashboard**.
+
+![The user list gear menu in a demo meeting: mute all users except presenter, lock viewers, guest policy, save user names, create breakout rooms and Learning Analytics Dashboard](./fonction-utilisateurs.png "Manage participants")
+
+### Split into breakout rooms
+
+The **Breakout Rooms** window sets the number of rooms and their duration, assigns participants (drag and drop, **Randomly assign**, or let users choose) and can save each room's whiteboard and shared notes.
+
+![The Breakout Rooms window: number of rooms, duration in minutes, options, and the assignment of participants to rooms](./fonction-sous-groupes.png "Breakout rooms")
+
+## Technologies used
+
+- **BigBlueButton**: an open source virtual classroom, under the LGPL-3.0 license. Real-time audio, video, slides with whiteboard annotations, chat and screen sharing; polls, reactions, multi-user whiteboard, shared notes and breakout rooms; a learning analytics dashboard for moderators; recording and playback.
+- **Greenlight**: the room interface (creation, settings, presentation, recordings), also under the LGPL-3.0 license.
+
+Links: [BigBlueButton website](https://bigbluebutton.org/) · [BigBlueButton documentation](https://docs.bigbluebutton.org/) · [create and manage breakout rooms](https://bigbluebutton.com/docs/help/moderator-guide/create-and-manage-breakout-rooms) · [BigBlueButton source code](https://github.com/bigbluebutton/bigbluebutton) · [Greenlight source code](https://github.com/bigbluebutton/greenlight)

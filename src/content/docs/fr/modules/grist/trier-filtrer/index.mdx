@@ -1,0 +1,64 @@
+---
+title: Trier et filtrer un tableau
+description: Classer les lignes d’un tableau Grist et n’afficher que celles qui vous intéressent, sans rien supprimer.
+audience: public
+sidebar:
+  order: 7
+videos:
+  - youtube: AytVm7UBzXU
+    miniature: ./miniature.png
+    titre: { fr: "Trier et filtrer un tableau", en: "Sort and filter a table" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**En bref** : menu de la colonne › **Trier** **A-Z** ; menu de la colonne › **Filtrer les données** ; **Enregistrer** ou rétablir · environ 2 minutes.
+
+## Trier les lignes
+
+<Steps>
+
+1. Dans le document Grist, survolez l’en-tête de la colonne à trier, ici **Échéance**, puis cliquez sur la petite flèche à droite de son nom. Dans le menu, à la ligne **Trier**, cliquez sur **A-Z** pour l’ordre croissant, ou sur **Z-A** pour l’ordre décroissant.
+
+   ![Le menu de la colonne Échéance, avec A-Z encadré sur la ligne Trier](./01-trier.png "Trier une colonne")
+
+2. Les lignes sont classées, ici de l’échéance la plus proche à la plus lointaine. En haut à droite du tableau apparaissent **Enregistrer** et un bouton de retour en arrière : tant que vous n’enregistrez pas, le tri ne change que votre affichage.
+
+   ![Le tableau trié par échéance croissante, avec les boutons Enregistrer et de retour en arrière encadrés](./02-trie.png "Le tableau trié")
+
+</Steps>
+
+## Filtrer les lignes
+
+<Steps>
+
+1. Ouvrez de la même façon le menu de la colonne à filtrer, ici **Statut**, puis cliquez sur **Filtrer les données**.
+
+   ![Le menu de la colonne Statut, avec Filtrer les données encadré](./03-filtrer.png "Filtrer les données")
+
+2. La liste des valeurs de la colonne s’affiche, avec le nombre de lignes de chacune. Décochez les valeurs à masquer, ici **Terminé**, puis cliquez sur **Close** (ce bouton est en anglais dans l’interface française de Grist).
+
+   ![La liste des valeurs de la colonne Statut, avec la case Terminé décochée et le bouton Close encadrés](./04-valeurs.png "Choisir les valeurs")
+
+3. Seules les lignes voulues restent affichées. Le filtre apparaît dans une barre au-dessus du tableau, sous la forme d’un bouton qui porte le nom de la colonne : cliquez dessus pour le modifier.
+
+   ![Le tableau filtré, sans la tâche terminée, avec le filtre Statut et les boutons Enregistrer et de retour en arrière encadrés](./05-filtre.png "Le tableau filtré")
+
+</Steps>
+
+## Garder ou annuler le tri et le filtre
+
+<Steps>
+
+1. Pour garder ce tri et ce filtre, cliquez sur **Enregistrer** : ils s’appliqueront à chaque ouverture de la page, pour vous comme pour vos collaborateurs (il faut pouvoir modifier le document ; voir la [documentation de Grist](https://support.getgrist.com/search-sort-filter/), en anglais). Pour revenir à l’affichage d’origine, cliquez sur le bouton de retour en arrière, à droite d’**Enregistrer** (sa bulle d’aide, en anglais : « Revert sort & filter settings »).
+
+   ![Le bouton de retour en arrière encadré, à droite d’Enregistrer, au-dessus du tableau filtré](./06-retablir.png "Revenir à l’affichage d’origine")
+
+</Steps>
+
+:::tip[Bon à savoir]
+Trier et filtrer ne change que l’affichage : aucune ligne n’est supprimée ni modifiée, et vous pouvez trier un document même sans droit de modification. Pour trier sur plusieurs colonnes ou combiner des filtres, voir la [documentation de Grist sur le tri et le filtrage](https://support.getgrist.com/search-sort-filter/) (en anglais).
+:::

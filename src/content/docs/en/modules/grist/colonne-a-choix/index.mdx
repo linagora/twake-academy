@@ -1,0 +1,54 @@
+---
+title: Set up a choice column
+description: Limit a column to a list of values, picked from a dropdown list.
+audience: public
+sidebar:
+  order: 6
+videos:
+  - youtube: RryNa0F3b4M
+    miniature: ./miniature.png
+    titre: { fr: "Configurer une colonne à choix", en: "Set up a choice column" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: + › Add column with type › Choice · about 2 minutes.
+
+<Steps>
+
+1. In the Grist document, click **+**, to the right of the last column header.
+
+   ![A demo Grist document, with the + button framed to the right of the Status header](./01-plus.png "Add a column")
+
+2. Hover over **Add column with type**, then choose **Choice**.
+
+   ![The + button menu and its submenu of types, with Choice framed](./02-type.png "Choose the Choice type")
+
+3. In **COLUMN LABEL**, type the column name, here “Priority”, then click **Save**.
+
+   ![The label box of the new column, with the label Priority and the Save button framed](./03-nom.png "Name the column")
+
+4. The creator panel, on the right, shows the column: **COLUMN TYPE** reads **Choice**. Under **CHOICES**, click **No choices configured**.
+
+   ![The panel of the Priority column, with the No choices configured box framed under CHOICES](./04-choix.png "Open the list of choices")
+
+5. Type each value, followed by the Enter key: here “High”, “Medium” and “Low”. Then click **Save**, below the list.
+
+   ![The choices High, Medium and Low framed in the panel, above the Save and Cancel buttons](./05-saisir.png "Type the choices")
+
+6. In a cell of the column, press Enter: the list of choices opens. Pick a value.
+
+   ![A cell of the Priority column being edited, with the list High, Medium and Low open](./06-cellule.png "Pick a value")
+
+7. The value shows in the cell as a label.
+
+   ![The Priority column, with the value High in the first row](./07-resultat.png "The chosen value")
+
+</Steps>
+
+:::tip[Good to know]
+The **Choice List** type, in the same submenu, accepts several values per cell (see the [Grist documentation on column types](https://support.getgrist.com/col-types/)). To change the type of an existing column, use the creator panel, **Column** tab, **COLUMN TYPE** section.
+:::

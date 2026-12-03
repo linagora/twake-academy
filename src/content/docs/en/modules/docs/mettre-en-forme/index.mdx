@@ -1,0 +1,48 @@
+---
+title: Format a note with blocks
+description: Add headings, check lists, tables or images to a Docs note by typing “/”.
+audience: public
+sidebar:
+  order: 7
+videos:
+  - youtube: lztueXzEtqg
+    miniature: ./miniature.png
+    titre: { fr: "Mettre en forme une note avec les blocs", en: "Format a note with blocks" }
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Videos from '../../../../../../components/Videos.astro';
+
+<Videos />
+
+**At a glance**: “/” at the start of a line › choose the block; select text › formatting bar · about 2 minutes.
+
+A Docs note is made of blocks: paragraphs, headings, lists, tables, images… Each line is a block, which you choose from the keyboard.
+
+<Steps>
+
+1. Open the note in Docs (see [Create a Docs note from the Drive](/en/modules/docs/creer-depuis-le-drive/)). On an empty line, type **/**: the block menu opens. It offers **Headings**, **Basic blocks** (**Quote**, **Numbered List**, **Bullet List**, **Check List**, **Code Block**, **Callout**, **Divider**…), **Advanced** blocks such as **Table**, and **Media**: image, video, audio or file.
+
+   ![The Docs block menu, opened below the slash typed in a demo note, framed](./01-menu.png "The block menu")
+
+2. Type a few letters to filter the menu, for example “heading”, then click the block you want, here **Heading 2**, and write your heading. A block’s keyboard shortcut, when it has one, is shown on the right.
+
+   ![The menu filtered by the word heading, with Heading 2 framed](./02-titre.png "Choose a heading")
+
+3. Press Enter to go to the next line, type **/** then “list”, and choose **Check List**: each line gets a checkbox. Press Enter twice to leave the list.
+
+   ![The menu filtered by the word list, with Check List framed, below the Kick-off workshop heading](./03-liste.png "Choose a check list")
+
+4. To format a word or a phrase, select it: a bar appears, with the block type (**Paragraph**), **Bold**, **Italic**, **Underline**, **Strike**, alignment, **Colors**, indentation, **Create link** and **M** (tooltip “Convert Markdown”).
+
+   ![The formatting bar, framed, above the selected word approved](./04-barre.png "The formatting bar")
+
+5. Click **Bold**, for example: the selected word turns bold. The note is saved as you go: there is nothing to confirm.
+
+   ![The formatted demo note: the Kick-off workshop heading, a two-item check list and a paragraph whose word approved is bold, with the active Bold button framed in the bar](./05-resultat.png "The formatted note")
+
+</Steps>
+
+:::tip[Good to know]
+Without opening the menu, Markdown shortcuts also create headings and lists: see step 4 of [Create a Docs note from the Drive](/en/modules/docs/creer-depuis-le-drive/).
+:::
