@@ -18,6 +18,7 @@ const termes: Record<string, string> = {
 	'modules/agenda/creer-rendez-vous': 'créer un rendez-vous ajouter calendrier agenda',
 	'guides/salon-crise': 'comment rejoindre le salon de crise rejoindre un salon chat discussion',
 	'guides/assistance': 'comment contacter l’assistance aide problème de connexion connextion mot de passe oublié',
+	'connexion': 'connexion se connecter twake rescue franceconnect franceconnect+ identification identifiant mot de passe',
 };
 
 export function termesRecherche(locale: string, path: string): string | undefined {

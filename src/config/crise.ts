@@ -27,15 +27,16 @@ export const INFOS: { label: Texte; valeur: Texte }[] = [
 ];
 
 /** Les premiers gestes, dans l'ordre. */
-export const GESTES: { titre: Texte; texte: Texte; path?: string; href?: string; action?: Texte }[] = [
+export const GESTES: { titre: Texte; texte: Texte; path?: string; href?: string; action?: Texte; guide?: string }[] = [
 	{
-		titre: { fr: 'Se connecter à Twake.ai', en: 'Sign in to Twake.ai' },
+		titre: { fr: 'Se connecter à Twake Rescue', en: 'Sign in to Twake Rescue' },
 		texte: {
-			fr: 'Ouvrez Twake.ai et connectez-vous via FranceConnect.',
-			en: 'Open Twake.ai and sign in using FranceConnect.',
+			fr: 'Accédez à votre espace de travail Twake Rescue en vous identifiant via FranceConnect+.',
+			en: 'Access your Twake Rescue workspace by signing in with FranceConnect+.',
 		},
 		href: CONNEXION,
 		action: { fr: 'Se connecter', en: 'Sign in' },
+		guide: 'connexion',
 	},
 	{
 		titre: { fr: 'Rejoindre le canal de diffusion', en: 'Join the broadcast channel' },

@@ -32,7 +32,7 @@ const searches = (RECHERCHES[locale] ?? RECHERCHES.fr).flatMap((search) => {
 	return moduleKeys.has(search.module) && page ? [{ ...search, href: page.href }] : [];
 });
 
-const gestes = GESTES.map((geste) => ({ ...geste, lien: geste.href && geste.action ? { href: geste.href, title: tx(geste.action) } : lien(geste.path) }));
+const gestes = GESTES.map((geste) => ({ ...geste, lien: geste.href && geste.action ? { href: geste.href, title: tx(geste.action) } : lien(geste.path), guideLien: lien(geste.guide) }));
 const besoins = BESOINS.filter((besoin) => moduleKeys.has(besoin.module) && !getModule(besoin.module)?.bientot).map((besoin) => ({
 	...besoin,
 	nom: localized(getModule(besoin.module)!.name, locale),
@@ -128,11 +128,12 @@ const faq = lien(AIDE.faq);
 						<h3>{tx(geste.titre)}</h3>
 						<p>{tx(geste.texte)}</p>
 						{geste.lien && (
-							<a href={geste.lien.href}>
+							<a class:list={{ 'kb-crise__connexion-geste': Boolean(geste.guideLien) }} href={geste.lien.href}>
 								{geste.lien.title}
 								<Icon name="arrow-right" size={16} />
 							</a>
 						)}
+						{geste.guideLien && <a class="kb-crise__guide-connexion" href={geste.guideLien.href}>{locale === 'en' ? 'How do I sign in?' : 'Comment se connecter ?'} <Icon name="arrow-right" size={16} /></a>}
 						{geste.action && !geste.lien && <button class="kb-crise__indisponible" type="button" disabled>{tx(geste.action)} <span>({locale === 'en' ? 'link to be provided' : 'lien à compléter'})</span></button>}
 					</li>
 				))
@@ -1118,6 +1119,9 @@ const faq = lien(AIDE.faq);
 		text-decoration: underline;
 	}
 	.kb-crise__geste p a { color: var(--kb-red-dark); font-weight: 600; }
+	.kb-crise__geste > .kb-crise__guide-connexion { margin-top: 0; color: var(--kb-navy); }
+	.kb-crise__geste > .kb-crise__connexion-geste { align-self: flex-start; padding: 8px 14px; border-radius: 10px; background: var(--kb-navy); color: #fff; }
+	.kb-crise__geste > .kb-crise__connexion-geste:hover { background: var(--kb-navy-2); color: #fff; text-decoration: none; }
 	.kb-crise__indisponible { margin-top: auto; padding: 0; min-height: 44px; border: 0; background: none; color: var(--kb-slate); font: inherit; font-size: 15px; font-weight: 600; text-align: left; }
 	.kb-crise__indisponible span { font-weight: 400; }
 	.kb-crise__module :global(svg) {
