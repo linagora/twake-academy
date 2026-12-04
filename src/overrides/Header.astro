@@ -145,22 +145,12 @@ const dense = !showSearchField;
 		display: none;
 	}
 	/* Plus étroit, les rubriques ne tiennent plus : loupe et menu ☰, comme sur mobile. */
-	@media (min-width: 68.75rem) {
-		.kb-header__inner:not(.kb-header__inner--dense) .kb-header__mobile {
-			display: none;
-		}
-	}
-	@media (min-width: 80rem) {
+	@media (min-width: 64rem) {
 		.kb-header__mobile {
 			display: none;
 		}
 	}
-	@media (max-width: 79.99rem) {
-		.kb-header__inner--dense .kb-header__large {
-			display: none;
-		}
-	}
-	@media (max-width: 68.74rem) {
+	@media (max-width: 63.99rem) {
 		.kb-header__large {
 			display: none;
 		}

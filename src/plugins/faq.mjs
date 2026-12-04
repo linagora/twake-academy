@@ -302,7 +302,6 @@ function outils(t, themes) {
 function aide(t, lien) {
 	const liens = [
 		['modules', 'kb.faq.aide.modules'],
-		['administration', 'kb.faq.aide.administration'],
 	].flatMap(([path, key]) => {
 		const href = lien(path);
 		return href ? [element('a', { href, className: ['kb-faq-bouton'] }, [text(t(key))])] : [];

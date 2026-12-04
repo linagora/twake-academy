@@ -5,13 +5,7 @@ import { AIDE, texte } from '../config/crise';
 const locale = Astro.locals.starlightRoute.locale ?? 'fr';
 const contacts = AIDE.contacts.map((contact) => {
 	const valeur = texte(contact.valeur, locale).trim();
-	const telephone = valeur.replace(/[\s().-]/g, '');
-	const href = contact.type === 'tel' && /^\+?[0-9]{6,15}$/.test(telephone)
-		? `tel:${telephone}`
-		: contact.type === 'email' && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(valeur)
-			? `mailto:${encodeURIComponent(valeur).replace('%40', '@')}`
-			: undefined;
-	return { label: texte(contact.label, locale), valeur, href };
+	return { label: texte(contact.label, locale), valeur, href: contact.href };
 });
 ---
 

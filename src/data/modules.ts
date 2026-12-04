@@ -21,7 +21,7 @@ export interface Module {
 }
 
 /** Ordre de la navigation Rescue et des liens précédent / suivant. */
-export const RESCUE_MODULE_ORDER = ['mail', 'chat', 'visio', 'drive', 'office', 'contacts', 'notes', 'agenda', 'space', 'grist', 'docs', 'bigbluebutton'];
+export const RESCUE_MODULE_ORDER = ['mail', 'chat', 'visio', 'drive', 'office', 'contacts', 'notes', 'agenda', 'space', 'grist', 'docs'];
 
 export function rescueModuleRank(key: string | undefined): number {
 	const index = RESCUE_MODULE_ORDER.indexOf(key ?? '');
@@ -77,8 +77,8 @@ export const MODULES: Module[] = [
 	},
 	{
 		key: 'office',
-		name: { fr: 'OnlyOffice', en: 'OnlyOffice' },
-		product: { fr: 'OnlyOffice', en: 'OnlyOffice' },
+		name: { fr: 'Office', en: 'Office' },
+		product: { fr: 'Office', en: 'Office' },
 		color: '#0E7C70',
 		tint: '#E6F6F4',
 		pill: '#BDEBE4',
@@ -101,16 +101,6 @@ export const MODULES: Module[] = [
 		tint: '#E8F5EC',
 		pill: '#C3F0CF',
 		icon: '<path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
-	},
-	{
-		key: 'bigbluebutton',
-		name: { fr: 'BigBlueButton', en: 'BigBlueButton' },
-		product: { fr: 'BigBlueButton', en: 'BigBlueButton' },
-		color: '#9C36B5',
-		tint: '#F8F0FC',
-		pill: '#EEBEFA',
-		icon: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
-		bientot: true,
 	},
 	{
 		key: 'docs',

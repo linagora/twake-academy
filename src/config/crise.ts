@@ -5,47 +5,46 @@
 
 type Texte = { fr: string; en: string };
 
+export const CONNEXION = 'https://sso.mintshelter.twake-demo.app';
+/** À renseigner lorsque le lien du canal de diffusion sera communiqué. */
+export const CANAL_DIFFUSION: string | undefined = undefined;
+export const ASSISTANCE_EMAIL = 'support@twake.app';
+export const ASSISTANCE_HREF = `mailto:${ASSISTANCE_EMAIL}`;
+
 export const HERO = {
 	surtitre: { fr: 'Cellule de crise', en: 'Crisis unit' },
 	titre: { fr: 'Gérer la crise avec Twake.ai', en: 'Manage the crisis with Twake.ai' },
 	texte: {
-		fr: 'À la suite de l’incident, la coordination passe par Twake.ai. Vous trouverez ici les premiers gestes, l’outil adapté à chaque besoin et des guides courts, avec vidéo, pour être opérationnel en quelques minutes.',
-		en: 'Following the incident, coordination moves to Twake.ai. Here you will find the first steps, the right tool for each need and short guides, with videos, to get up and running in minutes.',
+		fr: 'Connectez-vous à Twake.ai et retrouvez les premiers gestes et les guides utiles pour gérer la crise.',
+		en: 'Sign in to Twake.ai and find the first steps and useful guides for managing the crisis.',
 	} satisfies Texte,
 };
 
 /** Encadré « Informations utiles » du héros : à remplir avec le client. */
 export const INFOS: { label: Texte; valeur: Texte }[] = [
-	{ label: { fr: 'Adresse de connexion', en: 'Sign-in address' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-	{ label: { fr: 'Salon de crise (Chat)', en: 'Crisis room (Chat)' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-	{ label: { fr: 'Visio permanente', en: 'Standing video call' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
+	{ label: { fr: 'Fil de discussion', en: 'Discussion thread' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
 	{ label: { fr: 'Points de situation', en: 'Status meetings' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
 ];
 
 /** Les premiers gestes, dans l'ordre. */
-export const GESTES: { titre: Texte; texte: Texte; path?: string }[] = [
+export const GESTES: { titre: Texte; texte: Texte; path?: string; href?: string; action?: Texte }[] = [
 	{
-		titre: { fr: 'Se connecter', en: 'Sign in' },
+		titre: { fr: 'Se connecter à Twake.ai', en: 'Sign in to Twake.ai' },
 		texte: {
-			fr: 'Ouvrez Twake.ai à l’adresse communiquée par la cellule de crise. Modalités de connexion : [À COMPLÉTER].',
-			en: 'Open Twake.ai at the address provided by the crisis unit. Sign-in instructions: [TO BE COMPLETED].',
+			fr: 'Ouvrez Twake.ai et connectez-vous via FranceConnect.',
+			en: 'Open Twake.ai and sign in using FranceConnect.',
 		},
+		href: CONNEXION,
+		action: { fr: 'Se connecter', en: 'Sign in' },
 	},
 	{
-		titre: { fr: 'Rejoindre le salon de crise', en: 'Join the crisis room' },
+		titre: { fr: 'Rejoindre le canal de diffusion', en: 'Join the broadcast channel' },
 		texte: {
-			fr: 'Rejoignez le salon de crise dans Chat. Modalités d’accès : [À COMPLÉTER].',
-			en: 'Join the crisis room in Chat. Access instructions: [TO BE COMPLETED].',
+			fr: 'Rejoignez le canal de diffusion dédié à la gestion de crise pour recevoir les informations importantes, les consignes et les points de situation.',
+			en: 'Join the crisis management broadcast channel to receive important information, instructions and situation updates.',
 		},
-		path: 'guides/salon-crise',
-	},
-	{
-		titre: { fr: 'Rejoindre les points de situation', en: 'Join the status meetings' },
-		texte: {
-			fr: 'Rejoignez le point de situation en visio. Lien et modalités d’accès : [À COMPLÉTER].',
-			en: 'Join the status meeting by video. Link and access instructions: [TO BE COMPLETED].',
-		},
-		path: 'modules/visio',
+		href: CANAL_DIFFUSION,
+		action: { fr: 'Rejoindre le canal de diffusion', en: 'Join the broadcast channel' },
 	},
 	{
 		titre: { fr: 'Retrouver les documents de crise', en: 'Find the crisis documents' },
@@ -140,18 +139,18 @@ export const BESOINS: { module: string; titre: Texte; texte: Texte; guides: stri
 ];
 
 /** Recherches proposées sous le champ de recherche. */
-export const RECHERCHES: Record<string, { label: string; query: string; module?: string }[]> = {
+export const RECHERCHES: Record<string, { label: string; path: string; module: string }[]> = {
 	fr: [
-		{ label: 'Créer un salon', query: 'salon', module: 'chat' },
-		{ label: 'Partager son écran', query: 'partager écran', module: 'visio' },
-		{ label: 'Lien de partage sécurisé', query: 'lien sécurisé', module: 'drive' },
-		{ label: 'Boîte partagée', query: 'boîte partagée', module: 'mail' },
+		{ label: 'Envoyer un message', path: 'modules/chat/reagir-repondre-thread', module: 'chat' },
+		{ label: 'Rejoindre une visio', path: 'modules/visio/inviter-participants', module: 'visio' },
+		{ label: 'Envoyer un e-mail', path: 'modules/mail/rediger-repondre-transferer', module: 'mail' },
+		{ label: 'Accéder aux documents partagés', path: 'modules/drive/retrouver-fichier', module: 'drive' },
 	],
 	en: [
-		{ label: 'Create a room', query: 'room', module: 'chat' },
-		{ label: 'Share your screen', query: 'share screen', module: 'visio' },
-		{ label: 'Secure sharing link', query: 'secure link', module: 'drive' },
-		{ label: 'Shared mailbox', query: 'shared mailbox', module: 'mail' },
+		{ label: 'Send a message', path: 'modules/chat/reagir-repondre-thread', module: 'chat' },
+		{ label: 'Join a video meeting', path: 'modules/visio/inviter-participants', module: 'visio' },
+		{ label: 'Send an email', path: 'modules/mail/rediger-repondre-transferer', module: 'mail' },
+		{ label: 'Access shared documents', path: 'modules/drive/retrouver-fichier', module: 'drive' },
 	],
 };
 
@@ -166,8 +165,7 @@ export const AIDE = {
 		en: 'Can’t sign in, account locked, question about a tool: contact support.',
 	},
 	contacts: [
-		{ type: 'tel', label: { fr: 'Téléphone', en: 'Phone' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-		{ type: 'email', label: { fr: 'E-mail', en: 'Email' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
+		{ label: { fr: 'E-mail', en: 'Email' }, valeur: { fr: ASSISTANCE_EMAIL, en: ASSISTANCE_EMAIL }, href: ASSISTANCE_HREF },
 	],
 	faq: 'faq',
 };

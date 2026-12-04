@@ -1,6 +1,7 @@
 // Réglages du site : navigation, liens externes, URL des deux versions.
 // Les libellés sont traduits dans src/content/i18n/<langue>.json (clés kb.*).
 import { buildKind } from './audiences.mjs';
+import { CONNEXION } from './crise';
 
 type Strings = keyof typeof import('../content/i18n/fr.json');
 /** Suffixes des clés de traduction commençant par `P` (ex. « features » pour kb.nav.features). */
@@ -100,7 +101,7 @@ export const FOOTER: { key: FooterKey; links: ({ key: FooterKey } & ({ path: str
 	{
 		key: 'twake',
 		links: [
-			{ key: 'twakeSite', href: LINKS.twake },
+			{ key: 'twakeSite', href: CONNEXION },
 			{ key: 'demo', href: LINKS.demo },
 			{ key: 'source', href: LINKS.source },
 		],

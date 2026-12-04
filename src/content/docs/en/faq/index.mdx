@@ -35,19 +35,11 @@ See [support](/en/#kb-crise-aide).
 
 Twake.ai is a complete workspace, published by LINAGORA. It brings together email, chat, video meetings, the Drive and collaborative editing, shared calendars, tasks, notes and a password manager, with a single sign-in and search across all apps. All the code is open source, with no hidden proprietary component.
 
-See [all the features](/en/modules/) and [what sets us apart](/en/pourquoi-twake/ce-qui-nous-distingue/).
-
-### Do I need a separate login for each app?
-
-No. Every Twake.ai service relies on a single identity, provided by Twake IAM: you sign in once, and the same access rules apply everywhere. Sign-in can ask for a second factor, such as a code sent by email or SMS. Your organization can also keep its own identity provider, for example Entra ID or Active Directory.
-
-See [authentication and access](/en/securite/authentification/).
+See [all the features](/en/modules/).
 
 ### How do I activate my account?
 
 When an administrator of your organization creates your account from the administration dashboard, you receive an invitation by email, valid for seven days. You activate your account from the link you received and choose your password; your Twake ID, which serves as your mail and chat address, cannot be changed afterwards.
-
-See [the lifecycle of an account](/en/administration/utilisateurs-equipes/#the-lifecycle-of-an-account).
 
 ### How do I change the interface language?
 
@@ -80,12 +72,6 @@ See [delegate your mailbox](/en/modules/mail/delegation/).
 A team mailbox is created by your mail administrators, and you open it from your own Twake Mail, without switching accounts. At the top right of the message list, click **Viewing my email**, then choose the mailbox under **Team mailboxes**.
 
 See [work in a shared mailbox](/en/modules/mail/boite-partagee/).
-
-### Can I recover a deleted message?
-
-Yes. The Twake Mail double-bottom trash lets you restore a deleted message: you give criteria to find the messages to recover. Administrators can also restore a user’s trash.
-
-See [availability and backups](/en/securite/disponibilite/).
 
 ## Calendar and contacts
 
@@ -157,7 +143,7 @@ See [schedule a meeting](/en/modules/visio/planifier-reunion/).
 
 They can be. When you create a group, the **End-to-end encryption** option makes its messages readable by its members only: even the platform administrator cannot read an encrypted conversation. Once on, encryption cannot be turned off.
 
-See [create a room and invite members](/en/modules/chat/creer-un-salon/) and [encryption](/en/securite/chiffrement/).
+See [create a room and invite members](/en/modules/chat/creer-un-salon/).
 
 ### Can I invite an external partner to a Twake Space space?
 
@@ -171,7 +157,7 @@ See [invite an external partner](/en/modules/space/inviter-un-partenaire/).
 
 Yes. Twake Calendar can be reached from native mobile and desktop clients, including Outlook and Thunderbird: a calendar’s **Share** dialog gives its CalDAV address, to sync it with other software or a phone. The Outlook software installed on the computer keeps working, over IMAP and with calendar sync, but without MAPI: Exchange-specific features are to be planned for.
 
-See [share and sync a calendar](/en/modules/agenda/#share-and-sync-a-calendar) and [prerequisites and Microsoft dependencies](/en/deployer/prerequis/).
+See [share and sync a calendar](/en/modules/agenda/#share-and-sync-a-calendar).
 
 ### Can I get my Drive files on my computer?
 
@@ -184,85 +170,3 @@ See [Twake Drive on the web and on the desktop](/en/modules/drive/#on-the-web-an
 Yes. OnlyOffice Desktop Editors, the free OnlyOffice desktop app, opens the documents of the folder synced by Twake Desktop. Each save sends the new version to the Drive.
 
 See [work on your computer with OnlyOffice Desktop](/en/modules/bureautique/ordinateur/).
-
-## Security and data
-
-### Where is my data hosted?
-
-It depends on the deployment mode. As SaaS, operated by LINAGORA, your data is hosted in France, on HDS-certified storage; a dedicated infrastructure is offered when SecNumCloud qualification is required; installed on premises, Twake.ai keeps your data in your infrastructure. These certifications are those of the partner hosting provider, not of LINAGORA.
-
-See [hosting and certifications](/en/securite/hebergement/).
-
-<Interne>
-
-LINAGORA’s SecNumCloud qualification is under way, not obtained: never present it as achieved. The ECS technical proposal gives two timelines for it, which must not be mixed up: a target in the first quarter of 2027 for the SaaS offers (§ 8.4), or LinShare first, with an accreditation visa hoped for by April 2027 at the latest (§ 7.1.1). Check with the ECS team before naming a qualified hosting provider: the details are in the internal block of [hosting and certifications](/en/securite/hebergement/).
-
-</Interne>
-
-### Is Twake.ai GDPR-compliant?
-
-Yes. The code is open and auditable, data stays in open formats and protocols, and sharing links are restricted by default. In the ECS offer, LINAGORA acts as a processor under the GDPR and provides the tools for erasure, rectification and portability of data.
-
-See [data protection and GDPR](/en/securite/protection-donnees/).
-
-### Are exchanges encrypted?
-
-Yes, at several levels. In the ECS offer, traffic uses TLS 1.2 or later and data is encrypted with AES-256 on storage media; Twake Chat rooms can also be encrypted end to end, and Twake Pass encrypts passwords on the user’s device.
-
-See [encryption](/en/securite/chiffrement/).
-
-### Can I get my data back if I leave Twake.ai?
-
-Yes: the platform is reversible at any time, in open formats. Your data remains reachable through standards, JMAP for mail, CalDAV and CardDAV for calendar and contacts, Matrix for chat, and Office file formats do not change.
-
-See [data protection and GDPR](/en/securite/protection-donnees/).
-
-### What are the availability commitments?
-
-In the ECS offer, guaranteed availability is 99.8%, measured monthly. If an availability zone fails, failover to another zone happens with a maximum data loss (RPO) under 15 minutes and recovery (RTO) in under an hour, for mail and Drive.
-
-See [availability and backups](/en/securite/disponibilite/).
-
-<Interne>
-
-These RPO and RTO apply to the failure of one zone, not to a full disaster: if the main data centre is lost, the ECS recovery plan provides for an RPO under 1 hour and an RTO under 4 hours for critical services. The 99.8% means at most 86 minutes and 24 seconds of downtime per month, excluding planned maintenance and force majeure, with penalties.
-
-</Interne>
-
-## Deployment and migration
-
-### Can we install Twake.ai on our own servers?
-
-Yes: the suite is installed in your data centre or private cloud, and your teams administer it; a hybrid deployment is also possible, depending on the sensitivity of user groups. An on-premises installation relies on Kubernetes, object storage, PostgreSQL, Cassandra and OpenSearch.
-
-See [prerequisites and Microsoft dependencies](/en/deployer/prerequis/) and [architecture](/en/technologie/architecture/).
-
-### How do we migrate from Exchange or Microsoft 365?
-
-Migration is tooled from Exchange, Outlook, OneDrive, SharePoint and Teams: mailboxes and archives, folder hierarchies, contacts, calendars, files and shared links. Twake Migrator, the data migration tool, serves both switchover methods, all at once or in waves. Both guarantee data integrity, service continuity and full traceability. Your mail software needs no reconfiguration, if the IMAP secret is retrieved in Twake IAM.
-
-See [migration tooling](/en/deployer/outillage-migration/) and [your challenges](/en/pourquoi-twake/enjeux/).
-
-### How long does a migration take?
-
-The switchover runs in four phases, each with its own duration: scoping (1 to 6 weeks), migration and switchover (2 weeks to 6 months), the probation phase (2 weeks to 6 months), then regular service, throughout the contract. A dedicated project manager, a steering committee and a monitoring committee support you.
-
-See [migration methodology](/en/deployer/methodologie-migration/).
-
-### Does Twake.ai cover all of Microsoft 365?
-
-Not all of it yet. According to the October 2026 assessment, Twake.ai is equivalent for mail, files, meetings and webinars, lists and identity. The gaps are minor for the office suite (no VBA macros), SharePoint, chat and notes. Telephony, Purview and the Power Platform are partly covered, and device management only to a limited extent. Each delivery of the 2027 roadmap targets one of these gaps.
-
-See [functional coverage against Microsoft 365](/en/pourquoi-twake/couverture-m365/) and [2027 roadmap](/en/pourquoi-twake/feuille-de-route/).
-
-<Interne>
-
-When you hear the objection “it is not a like-for-like alternative”, show the coverage product by product, the migration methodology and the Gendarmerie nationale reference, then offer to start with plan B: see the objections to prepare in [for whom, and for what](/en/pourquoi-twake/pour-qui/).
-
-</Interne>
-
-### How can the public sector order Twake.ai?
-
-Through the ECS, the sovereign collaborative environment built on Twake.ai: the framework agreement of the CANUT purchasing body lets you order without a new competitive tender, in five steps. It is open to CANUT members: local authorities and social housing providers, social and medico-social institutions, educational institutions, public agencies and other eligible bodies.
-
-See [the ECS for the public sector](/en/deployer/ecs/).

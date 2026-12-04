@@ -4,7 +4,7 @@ const termes: Record<string, string> = {
 	'modules/chat': 'chat discussion conversation salon message',
 	'modules/visio': 'visio visioconférence visoconférence réunion vidéo appel vidéo comment rejoindre une réunion participer à une réunion',
 	'modules/drive': 'drive fichiers stockage documents',
-	'modules/bureautique': 'onlyoffice bureautique word excel documents collaboratifs',
+	'modules/bureautique': 'office onlyoffice bureautique word excel documents collaboratifs',
 	'modules/contacts': 'contacts collègues carnet adresses',
 	'modules/agenda': 'calendar calandar calendrier agenda rendez-vous',
 	'modules/notes': 'notes prise de notes',

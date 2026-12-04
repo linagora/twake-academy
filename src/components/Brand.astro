@@ -1,7 +1,7 @@
 ---
-/** Logo Twake AI + « Academy » (+ pastille « Collaborateurs » dans le build interne). */
+/** Logo Twake Rescue et identité client éventuelle. */
 import { Image } from 'astro:assets';
-import logo from '../assets/twake-logo.png';
+import logo from '../assets/rescue.svg?url';
 import { CLIENT } from '../config/site';
 import { pageUrl } from '../lib/pages';
 
@@ -10,7 +10,6 @@ interface Props {
 }
 const { size = 'desktop' } = Astro.props;
 const { locale = 'fr' } = Astro.locals.starlightRoute;
-const t = Astro.locals.t;
 const height = size === 'mobile' ? 20 : 26;
 // Logo du client : seul son dossier est atteignable (alias @client, astro.config.mjs).
 const logos = import.meta.glob<{ default: ImageMetadata }>('@client/logo.{svg,png}', { eager: true });
@@ -19,8 +18,7 @@ const clientName = CLIENT ? (CLIENT.nom[locale] ?? CLIENT.nom.fr) : undefined;
 ---
 
 <a class:list={['kb-brand', `kb-brand--${size}`]} href={pageUrl(locale)}>
-	<Image src={logo} alt="Twake AI" height={height} densities={[1, 2]} loading="eager" />
-	<span class="kb-brand__academy">{t('kb.academy')}</span>
+	<img src={logo} alt="Twake Rescue" width="185" height="32" loading="eager" />
 	{CLIENT && clientLogo && <Image src={clientLogo} alt={clientName ?? ''} height={height} class="kb-brand__client" loading="eager" />}
 	{CLIENT && !clientLogo && <span class="kb-brand__pill">{clientName}</span>}
 </a>
@@ -39,13 +37,13 @@ const clientName = CLIENT ? (CLIENT.nom[locale] ?? CLIENT.nom.fr) : undefined;
 		display: block;
 	}
 	.kb-brand--desktop img {
-		height: 26px;
+		height: 32px;
 	}
 	.kb-brand--mobile {
 		gap: 8px;
 	}
 	.kb-brand--mobile img {
-		height: 20px;
+		height: 25px;
 	}
 	/* L'en-tête passe en version mobile sous 1100 px : logo réduit, sans pastille. */
 	@media (max-width: 68.74rem) {
@@ -53,30 +51,10 @@ const clientName = CLIENT ? (CLIENT.nom[locale] ?? CLIENT.nom.fr) : undefined;
 			gap: 8px;
 			min-width: 0;
 		}
-		.kb-brand--desktop img {
-			height: 20px;
-		}
-		.kb-brand--desktop .kb-brand__academy {
-			font-size: 16px;
-			padding-left: 8px;
-		}
+		.kb-brand--desktop img { height: 28px; }
 		.kb-brand--desktop .kb-brand__pill {
 			display: none;
 		}
-	}
-	/* « Academy » mis en avant à côté du logo (retour de Michel) : plus grand, gras, marine. */
-	.kb-brand__academy {
-		font-family: var(--kb-font-heading);
-		font-weight: 700;
-		font-size: 20px;
-		color: var(--kb-navy);
-		padding-left: 12px;
-		border-left: 1px solid var(--kb-border);
-		line-height: 1.6;
-	}
-	.kb-brand--mobile .kb-brand__academy {
-		font-size: 16px;
-		padding-left: 8px;
 	}
 	.kb-brand__client {
 		margin-left: 4px;

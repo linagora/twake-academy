@@ -10,6 +10,7 @@ import SidebarList from './SidebarList.astro';
 import { flattenLinks, rubriques, type SidebarGroup } from '../lib/sidebar';
 import { getModule, rescueModuleRank } from '../data/modules';
 import { pagesById, splitPathname } from '../lib/pages';
+import { ASSISTANCE_HREF } from '../config/crise';
 
 interface Props {
 	variante?: 'barre' | 'menu';
@@ -84,6 +85,7 @@ const moduleCategories = (entries: typeof sidebar): SidebarGroup[] => {
 			)
 		)
 	}
+	<a href={ASSISTANCE_HREF} class="kb-rubrique__titre"><span>{locale === 'en' ? 'Support' : 'Assistance'}</span></a>
 </div>
 
 <style>

@@ -130,21 +130,6 @@ export default defineConfig({
 				},
 				{ label: 'Modules', translations: { en: 'Modules' }, items: [{ autogenerate: { directory: 'modules' } }] },
 				{
-					label: 'Administration',
-					translations: { en: 'Administration' },
-					items: [{ autogenerate: { directory: 'administration' } }],
-				},
-				{
-					label: 'Technologies',
-					translations: { en: 'Technologies' },
-					items: [{ autogenerate: { directory: 'technologie' } }],
-				},
-				{
-					label: 'Sécurité',
-					translations: { en: 'Security' },
-					items: [{ autogenerate: { directory: 'securite' } }],
-				},
-				{
 					label: 'Écosystème',
 					translations: { en: 'Ecosystem' },
 					items: [{ autogenerate: { directory: 'ecosysteme' } }],
