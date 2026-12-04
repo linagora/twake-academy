@@ -22,7 +22,11 @@ const client = clientId ? loadClient(clientId) : undefined;
 const CLIENTS_SITE_URL = process.env.CLIENTS_SITE_URL || 'https://academy-clients.twake.example';
 // Espace client : préfixe des liens et pages publiées (liens Markdown, liens ajoutés par le gabarit FAQ).
 // Branche de gestion de crise : hors espace client aussi, un lien vers une page retirée devient du texte.
-const clientLinks = client ? { base: `/${client.id}`, published: publishedIds(build, client) } : { published: publishedIds(build) };
+// KB_BASE (ex. `/doc`) : site public ou interne servi sous un chemin plutôt qu'à la racine d'un domaine.
+const SITE_BASE = client ? `/${client.id}` : (process.env.KB_BASE || '').replace(/\/+$/, '').replace(/^(?=[^/])/, '/');
+const clientLinks = client
+	? { base: SITE_BASE, published: publishedIds(build, client) }
+	: { ...(SITE_BASE ? { base: SITE_BASE } : {}), published: publishedIds(build) };
 
 // URLs des deux sites, à fournir au build (voir docs/DECISIONS.md).
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://academy.twake.example';
@@ -35,14 +39,14 @@ const isTestPage = (/** @type {string} */ url) => /\/_tests\//.test(url);
 
 export default defineConfig({
 	site: client ? CLIENTS_SITE_URL : build === 'public' ? PUBLIC_SITE_URL : INTERNAL_SITE_URL,
-	// Espace client servi sous /<id>/ (deploy/nginx/clients.conf).
-	...(client ? { base: `/${client.id}` } : {}),
+	// Espace client servi sous /<id>/ (deploy/nginx/clients.conf), ou chemin donné par KB_BASE.
+	...(SITE_BASE ? { base: SITE_BASE } : {}),
 	outDir: client ? `./dist/clients/${client.id}` : `./dist/${build}`,
 	// Cache de contenu séparé par build : aucune entrée d'un autre build ne peut resservir.
 	cacheDir: `./node_modules/.astro-${build.replace(':', '-')}`,
 	// Astro n'ajoute pas le préfixe à la cible d'une redirection : elle est donnée entière.
 	redirects: {
-		'/': client ? `/${client.id}/fr/` : '/fr/',
+		'/': `${SITE_BASE}/fr/`,
 	},
 	markdown: {
 		// Retire les blocs <Interne> du build public avant toute compilation.
