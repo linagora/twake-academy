@@ -23,8 +23,8 @@ export const HERO = {
 };
 
 /** Encadré « Informations utiles » du héros : à remplir avec le client. */
-export const INFOS: { label: Texte; valeur: Texte; href?: string }[] = [
-	{ label: { fr: 'Canal de diffusion', en: 'Broadcast channel' }, valeur: { fr: 'Rejoindre le canal', en: 'Join the channel' }, href: CANAL_DIFFUSION },
+export const INFOS: { label: Texte; valeur: Texte; href?: string; note?: Texte }[] = [
+	{ label: { fr: 'Canal de diffusion', en: 'Broadcast channel' }, valeur: { fr: 'Rejoindre le canal', en: 'Join the channel' }, href: CANAL_DIFFUSION, note: { fr: '(après connexion)', en: '(after signing in)' } },
   { label: { fr: 'Documents de crise', en: 'Crisis documents' }, valeur: { fr: 'Accéder aux documents', en: 'Access the documents' }, href: DOCUMENTS_CRISE },
 ];
 
@@ -43,8 +43,8 @@ export const GESTES: { titre: Texte; texte: Texte; path?: string; href?: string;
 	{
 		titre: { fr: 'Rejoindre le canal de diffusion', en: 'Join the broadcast channel' },
 		texte: {
-			fr: 'Rejoignez le canal de diffusion dédié à la gestion de crise pour recevoir les informations importantes, les consignes et les points de situation.',
-			en: 'Join the crisis management broadcast channel to receive important information, instructions and situation updates.',
+			fr: 'Connectez-vous d’abord à Twake Rescue, puis rejoignez le canal pour recevoir les informations importantes, les consignes et les points de situation.',
+			en: 'First sign in to Twake Rescue, then join the channel for important information, instructions and situation updates.',
 		},
 		href: CANAL_DIFFUSION,
 		action: { fr: 'Rejoindre le canal de diffusion', en: 'Join the broadcast channel' },
