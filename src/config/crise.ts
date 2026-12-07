@@ -6,10 +6,12 @@
 type Texte = { fr: string; en: string };
 
 export const CONNEXION = 'https://sso.mintshelter.twake-demo.app';
-/** À renseigner lorsque le lien du canal de diffusion sera communiqué. */
-export const CANAL_DIFFUSION: string | undefined = undefined;
+export const CANAL_DIFFUSION = 'https://chat-mintshelterb67be4.tc-apps.twake.app/rooms/%23informations-de-crise%3Amintshelter.twake-demo.app';
+export const DOCUMENTS_CRISE = 'https://adminmintshelterb67be4-drive.twake.app/public?sharecode=FckKOsjZtcxG';
 export const ASSISTANCE_EMAIL = 'support@twake.app';
 export const ASSISTANCE_HREF = `mailto:${ASSISTANCE_EMAIL}`;
+export const ASSISTANCE_TELEPHONE = '+33 972 213 475';
+export const ASSISTANCE_TELEPHONE_HREF = 'tel:+33972213475';
 
 export const HERO = {
 	surtitre: { fr: 'Cellule de crise', en: 'Crisis unit' },
@@ -21,9 +23,9 @@ export const HERO = {
 };
 
 /** Encadré « Informations utiles » du héros : à remplir avec le client. */
-export const INFOS: { label: Texte; valeur: Texte }[] = [
-	{ label: { fr: 'Fil de discussion', en: 'Discussion thread' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-	{ label: { fr: 'Points de situation', en: 'Status meetings' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
+export const INFOS: { label: Texte; valeur: Texte; href?: string }[] = [
+	{ label: { fr: 'Canal de diffusion', en: 'Broadcast channel' }, valeur: { fr: 'Rejoindre le canal', en: 'Join the channel' }, href: CANAL_DIFFUSION },
+  { label: { fr: 'Documents de crise', en: 'Crisis documents' }, valeur: { fr: 'Accéder aux documents', en: 'Access the documents' }, href: DOCUMENTS_CRISE },
 ];
 
 /** Les premiers gestes, dans l'ordre. */
@@ -50,10 +52,11 @@ export const GESTES: { titre: Texte; texte: Texte; path?: string; href?: string;
 	{
 		titre: { fr: 'Retrouver les documents de crise', en: 'Find the crisis documents' },
 		texte: {
-			fr: 'Retrouvez les documents de crise dans Drive. Emplacement : [À COMPLÉTER].',
-			en: 'Find the crisis documents in Drive. Location: [TO BE COMPLETED].',
+			fr: 'Retrouvez les documents de crise dans Drive.',
+			en: 'Find the crisis documents in Drive.',
 		},
-		path: 'modules/drive/retrouver-fichier',
+		href: DOCUMENTS_CRISE,
+		action: { fr: 'Accéder aux documents de crise', en: 'Access crisis documents' },
 	},
 ];
 
@@ -167,6 +170,7 @@ export const AIDE = {
 	},
 	contacts: [
 		{ label: { fr: 'E-mail', en: 'Email' }, valeur: { fr: ASSISTANCE_EMAIL, en: ASSISTANCE_EMAIL }, href: ASSISTANCE_HREF },
+		{ label: { fr: 'Téléphone', en: 'Phone' }, valeur: { fr: ASSISTANCE_TELEPHONE, en: ASSISTANCE_TELEPHONE }, href: ASSISTANCE_TELEPHONE_HREF },
 	],
 	faq: 'faq',
 };

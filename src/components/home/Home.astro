@@ -7,7 +7,7 @@ import Icon from '../Icon.astro';
 import ModuleIcon from '../ModuleIcon.astro';
 import VideoThumb from '../VideoThumb.astro';
 import { AIDE, ASSISTANCE_HREF, BESOINS, CONNEXION, GESTES, HERO, INFOS, RECHERCHES, VIDEOS_CRISE, texte } from '../../config/crise';
-import { getModule, localized } from '../../data/modules';
+import { getModule, localized, rescueModuleRank } from '../../data/modules';
 import { findPage, pageUrl, pagesById } from '../../lib/pages';
 import { moduleEntries } from '../../lib/navigation';
 import { allVideos, embedUrl } from '../../lib/videos';
@@ -33,7 +33,7 @@ const searches = (RECHERCHES[locale] ?? RECHERCHES.fr).flatMap((search) => {
 });
 
 const gestes = GESTES.map((geste) => ({ ...geste, lien: geste.href && geste.action ? { href: geste.href, title: tx(geste.action) } : lien(geste.path), guideLien: lien(geste.guide) }));
-const besoins = BESOINS.filter((besoin) => moduleKeys.has(besoin.module) && !getModule(besoin.module)?.bientot).map((besoin) => ({
+const besoins = BESOINS.filter((besoin) => moduleKeys.has(besoin.module) && !getModule(besoin.module)?.bientot).sort((a, b) => rescueModuleRank(a.module) - rescueModuleRank(b.module)).map((besoin) => ({
 	...besoin,
 	nom: localized(getModule(besoin.module)!.name, locale),
 	href: modules.find((entry) => entry.module.key === besoin.module)?.href,
@@ -104,7 +104,7 @@ const faq = lien(AIDE.faq);
 						INFOS.map((info) => (
 							<div>
 								<dt>{tx(info.label)}</dt>
-								<dd>{tx(info.valeur)}</dd>
+								<dd>{info.href ? <a href={info.href}>{tx(info.valeur)}</a> : tx(info.valeur)}</dd>
 							</div>
 						))
 					}
@@ -1053,6 +1053,11 @@ const faq = lien(AIDE.faq);
 		font-weight: 600;
 		color: #fff;
 		overflow-wrap: anywhere;
+	}
+	.kb-crise__infos dd a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 	.kb-crise__gestes,
 	.kb-crise__besoins,

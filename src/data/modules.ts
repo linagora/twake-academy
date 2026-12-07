@@ -21,7 +21,7 @@ export interface Module {
 }
 
 /** Ordre de la navigation Rescue et des liens précédent / suivant. */
-export const RESCUE_MODULE_ORDER = ['mail', 'chat', 'visio', 'drive', 'office', 'contacts', 'notes', 'agenda', 'space', 'grist', 'docs'];
+export const RESCUE_MODULE_ORDER = ['mail', 'chat', 'visio', 'drive', 'agenda', 'office', 'notes', 'contacts', 'space', 'grist', 'docs'];
 
 export function rescueModuleRank(key: string | undefined): number {
 	const index = RESCUE_MODULE_ORDER.indexOf(key ?? '');
@@ -56,6 +56,7 @@ export const MODULES: Module[] = [
 		tint: '#FFF0F6',
 		pill: '#FFDEEB',
 		icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v2M8 2v2"/><circle cx="12" cy="11" r="3"/><path d="M7 20a5 5 0 0 1 10 0"/>',
+		bientot: true,
 	},
 	{
 		key: 'agenda',

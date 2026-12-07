@@ -6,7 +6,7 @@
  */
 import Icon from './Icon.astro';
 import VideoThumb from './VideoThumb.astro';
-import { localized, MODULES } from '../data/modules';
+import { localized, MODULES, rescueModuleRank } from '../data/modules';
 import { LINKS } from '../config/site';
 import { allVideos, embedUrl, watchUrl } from '../lib/videos';
 
@@ -19,9 +19,9 @@ const videos = (await allVideos(locale)).map((video) => ({
 	...video,
 	embed: video.youtube ? embedUrl({ youtube: video.youtube }, lang) : undefined,
 }));
-const chips = MODULES.map((module) => ({
+const chips = [...MODULES].sort((a, b) => Number(Boolean(a.bientot)) - Number(Boolean(b.bientot)) || rescueModuleRank(a.key) - rescueModuleRank(b.key)).map((module) => ({
 	key: module.key,
-	label: localized(module.name, locale),
+	label: `${localized(module.name, locale)}${module.bientot ? ` · ${t('kb.module.bientot')}` : ''}`,
 	count: videos.filter((video) => video.module?.key === module.key).length,
 })).filter((chip) => chip.count > 0);
 const countOne = t('kb.library.count_one');
@@ -56,7 +56,7 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 							{video.description && <span class="kb-library__now-desc">{video.description}</span>}
 							<span class="kb-library__now-links">
 								<a class="kb-library__now-product" href={video.pageHref}>
-									{video.product}
+									{video.product}{video.module?.bientot && ` · ${t('kb.module.bientot')}`}
 								</a>
 								{video.youtube && (
 									<a class="kb-library__now-youtube" href={watchUrl(video.youtube)} target="_blank" rel="noopener">
@@ -130,7 +130,7 @@ const countLabel = (count: number) => (count === 1 ? countOne : countOther).repl
 										available={Boolean(video.embed)}
 									/>
 									{video.description && <span class="kb-library__card-desc">{video.description}</span>}
-									<span class="kb-library__card-product">{video.product}</span>
+									<span class="kb-library__card-product">{video.product}{video.module?.bientot && ` · ${t('kb.module.bientot')}`}</span>
 								</button>
 							</li>
 						))}

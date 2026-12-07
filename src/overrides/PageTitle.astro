@@ -74,7 +74,7 @@ const searchTerms = termesRecherche(locale, path);
 <div class:list={['kb-title', { 'kb-title--module': module }]}>
 	{module && <ModuleIcon module={module.key} size={72} class="kb-title__icon" />}
 	<div class="kb-title__text">
-	<h1 id="_top" data-pagefind-meta={pageModule?.bientot ? 'title' : undefined}>{entry.data.title}{pageModule?.bientot && <span class="kb-bientot"> · {t('kb.module.bientot')}</span>}</h1>
+	<h1 id="_top" data-pagefind-meta={pageModule?.bientot ? 'title' : undefined}>{entry.data.title}{pageModule?.bientot && <>{' '}<span class="kb-bientot">{t('kb.module.bientot')}</span></>}</h1>
 	{instanceUrl && module && !module.bientot && (
 		<a class="kb-button-navy kb-title__instance" href={instanceUrl}>
 			{t('kb.instance.open', { produit: localized(module.product, locale) })}
@@ -226,15 +226,18 @@ const searchTerms = termesRecherche(locale, path);
 	}
 	.kb-bientot {
 		display: inline-block;
-		margin-left: 8px;
-		align-self: flex-start;
-		margin: 0;
-		padding: 5px 12px;
+		margin-left: 10px;
+		padding: 6px 12px;
 		border-radius: 999px;
 		background: var(--kb-pink-50);
 		color: var(--kb-red-dark);
-		font-size: 13px;
+		font-family: var(--sl-font);
+		font-size: 14px;
 		font-weight: 600;
+		letter-spacing: normal;
+		line-height: 1.4;
+		vertical-align: middle;
+		white-space: nowrap;
 	}
 	.kb-title__instance {
 		align-self: flex-start;
