@@ -9,35 +9,29 @@
 import Search from '@astrojs/starlight/components/Search.astro';
 import Brand from '../components/Brand.astro';
 import Icon from '../components/Icon.astro';
-import InternalBanner from '../components/InternalBanner.astro';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
 import MobileMenu from '../components/MobileMenu.astro';
 import SearchTrigger from '../components/SearchTrigger.astro';
-import UserAvatar from '../components/UserAvatar.astro';
-import { BUILD, BUILD_KIND } from '../config/site';
 import { pagesById } from '../lib/pages';
-import { navLinks, spacesUrl } from '../lib/navigation';
+import { navLinks } from '../lib/navigation';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale ?? 'fr';
 const t = Astro.locals.t;
 const isHome = route.id === locale;
-const showSearchField = !isHome || BUILD_KIND !== 'public';
-const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((link) => !link.menuOnly && (isHome || !link.homeOnly));
+const showSearchField = !isHome;
+const links = navLinks(await pagesById(), locale, Astro.url.pathname).filter((link) => link.key !== 'admin' && !link.menuOnly && (isHome || !link.homeOnly));
 // Accueil public (sept rubriques et « Se connecter ») et builds avec pastille : passent au menu ☰ plus tôt.
-const dense = !showSearchField || BUILD_KIND !== 'public';
+const dense = !showSearchField;
 ---
 
-{BUILD_KIND !== 'public' && <InternalBanner />}
 <div class="kb-header">
 	<div class:list={['kb-header__inner', { 'kb-header__inner--home': !showSearchField, 'kb-header__inner--dense': dense }]}>
 		<Brand />
-		{showSearchField && (
-			<div class:list={['kb-header__large kb-header__search', { 'kb-header__search--loupe': isHome }]}>
-				{!isHome && <SearchTrigger variant="field" />}
-				<SearchTrigger variant="icon" />
-			</div>
-		)}
+		<div class:list={['kb-header__large kb-header__search', { 'kb-header__search--loupe': isHome }]}>
+			{!isHome && <SearchTrigger variant="field" />}
+			<SearchTrigger variant="icon" />
+		</div>
 		{links.length > 0 && (
 			<nav class="kb-header__large kb-header__nav" aria-label={t('kb.nav.label')}>
 				{links.map((link) => (
@@ -49,13 +43,6 @@ const dense = !showSearchField || BUILD_KIND !== 'public';
 		)}
 		<div class="kb-header__large kb-header__end">
 			<LanguageSwitch />
-			{BUILD_KIND !== 'public' && <UserAvatar />}
-			{BUILD === 'public' && isHome && (
-				<a class="kb-button-navy" href={spacesUrl(locale)}>
-					<Icon name="lock" size={16} />
-					{t('kb.signIn')}
-				</a>
-			)}
 		</div>
 		<div class="kb-header__mobile">
 			<SearchTrigger variant="icon" />
@@ -102,8 +89,6 @@ const dense = !showSearchField || BUILD_KIND !== 'public';
 	}
 	.kb-header__inner--home .kb-header__nav {
 		gap: 16px;
-		margin-inline-start: 0;
-		flex: 1 1 auto;
 	}
 	.kb-header__nav a {
 		color: var(--kb-navy);
@@ -118,9 +103,6 @@ const dense = !showSearchField || BUILD_KIND !== 'public';
 		align-items: center;
 		gap: 12px;
 		flex-shrink: 0;
-	}
-	.kb-header__inner--home .kb-header__end {
-		margin-inline-start: auto;
 	}
 	.kb-header__mobile {
 		display: flex;
@@ -163,22 +145,12 @@ const dense = !showSearchField || BUILD_KIND !== 'public';
 		display: none;
 	}
 	/* Plus étroit, les rubriques ne tiennent plus : loupe et menu ☰, comme sur mobile. */
-	@media (min-width: 68.75rem) {
-		.kb-header__inner:not(.kb-header__inner--dense) .kb-header__mobile {
-			display: none;
-		}
-	}
-	@media (min-width: 80rem) {
+	@media (min-width: 64rem) {
 		.kb-header__mobile {
 			display: none;
 		}
 	}
-	@media (max-width: 79.99rem) {
-		.kb-header__inner--dense .kb-header__large {
-			display: none;
-		}
-	}
-	@media (max-width: 68.74rem) {
+	@media (max-width: 63.99rem) {
 		.kb-header__large {
 			display: none;
 		}

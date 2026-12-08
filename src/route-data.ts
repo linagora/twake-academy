@@ -4,7 +4,7 @@
 // 2. Table des matières : ajoute « Démos vidéo » aux pages qui affichent <Videos /> (son titre
 //    est rendu par le composant, pas par le Markdown, donc Starlight ne le voit pas).
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
-import { getModule, localized, moduleRank } from './data/modules';
+import { getModule, localized, rescueModuleRank } from './data/modules';
 import { findPage, pagesById, splitPathname } from './lib/pages';
 import { flattenLinks, organizeModules, pagesSeules } from './lib/sidebar';
 import { hasVideoSection } from './lib/videos';
@@ -17,12 +17,12 @@ export const onRequest = defineRouteMiddleware(async (context) => {
 	const pages = await pagesById();
 	const moduleAt = (href: string) => {
 		const module = getModule(findPage(pages, locale, splitPathname(href).path)?.data.module);
-		return module ? { name: localized(module.name, locale), rank: moduleRank(module.key) } : undefined;
+		return module ? { name: localized(module.name, locale), rank: rescueModuleRank(module.key) } : undefined;
 	};
 	// Page hors module rangée après un module (frontmatter `apres`).
 	const rankAt = (href: string) => {
 		const apres = findPage(pages, locale, splitPathname(href).path)?.data.apres;
-		return apres ? moduleRank(apres) + 0.5 : undefined;
+		return apres ? rescueModuleRank(apres) + 0.5 : undefined;
 	};
 	// Libellés d'origine (titres des pages) pour « Précédent / Suivant ».
 	const titles = new Map(flattenLinks(route.sidebar).map((link) => [link.href, link.label]));

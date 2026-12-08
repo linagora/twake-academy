@@ -38,7 +38,6 @@
 	--kb-sidebar-width: 250px;
 	--kb-toc-width: 220px;
 	--kb-header-height: 72px;
-	--kb-banner-height: 0px;
 
 	/* Variables Starlight */
 	--sl-color-white: var(--kb-navy);
@@ -81,11 +80,6 @@
 	--sl-main-pad: 32px 0 80px;
 }
 
-/* Hauteur du bandeau interne (il défile, l'en-tête reste collé). */
-:root:has(.kb-banner) {
-	--kb-banner-height: 38px;
-}
-
 @media (max-width: 68.74rem) {
 	:root,
 	:root[data-theme='light'],
@@ -102,9 +96,6 @@
 		--kb-h1-page: 36px;
 		--kb-h2-content: 24px;
 		--sl-main-pad: 20px 0 56px;
-	}
-	:root:has(.kb-banner) {
-		--kb-banner-height: 56px;
 	}
 }
 

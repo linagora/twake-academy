@@ -22,7 +22,11 @@ const client = clientId ? loadClient(clientId) : undefined;
 const CLIENTS_SITE_URL = process.env.CLIENTS_SITE_URL || 'https://academy-clients.twake.example';
 // Espace client : préfixe des liens et pages publiées (liens Markdown, liens ajoutés par le gabarit FAQ).
 // Branche de gestion de crise : hors espace client aussi, un lien vers une page retirée devient du texte.
-const clientLinks = client ? { base: `/${client.id}`, published: publishedIds(build, client) } : { published: publishedIds(build) };
+// KB_BASE (ex. `/doc`) : site public ou interne servi sous un chemin plutôt qu'à la racine d'un domaine.
+const SITE_BASE = client ? `/${client.id}` : (process.env.KB_BASE || '').replace(/\/+$/, '').replace(/^(?=[^/])/, '/');
+const clientLinks = client
+	? { base: SITE_BASE, published: publishedIds(build, client) }
+	: { ...(SITE_BASE ? { base: SITE_BASE } : {}), published: publishedIds(build) };
 
 // URLs des deux sites, à fournir au build (voir docs/DECISIONS.md).
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://academy.twake.example';
@@ -35,27 +39,14 @@ const isTestPage = (/** @type {string} */ url) => /\/_tests\//.test(url);
 
 export default defineConfig({
 	site: client ? CLIENTS_SITE_URL : build === 'public' ? PUBLIC_SITE_URL : INTERNAL_SITE_URL,
-	// Espace client servi sous /<id>/ (deploy/nginx/clients.conf).
-	...(client ? { base: `/${client.id}` } : {}),
+	// Espace client servi sous /<id>/ (deploy/nginx/clients.conf), ou chemin donné par KB_BASE.
+	...(SITE_BASE ? { base: SITE_BASE } : {}),
 	outDir: client ? `./dist/clients/${client.id}` : `./dist/${build}`,
 	// Cache de contenu séparé par build : aucune entrée d'un autre build ne peut resservir.
 	cacheDir: `./node_modules/.astro-${build.replace(':', '-')}`,
 	// Astro n'ajoute pas le préfixe à la cible d'une redirection : elle est donnée entière.
 	redirects: {
-		'/': client ? `/${client.id}/fr/` : '/fr/',
-		// Pages de « Déployer » renommées ou supprimées (2026-11-21).
-		...Object.fromEntries(
-			['fr', 'en'].flatMap((langue) =>
-				[
-					['planning-type', 'methodologie-migration'],
-					['phasage', 'methodologie-migration'],
-					['migration', 'outillage-migration'],
-				].map(([ancienne, nouvelle]) => [
-					`/${langue}/deployer/${ancienne}/`,
-					`${client ? `/${client.id}` : ''}/${langue}/deployer/${nouvelle}/`,
-				])
-			)
-		),
+		'/': `${SITE_BASE}/fr/`,
 	},
 	markdown: {
 		// Retire les blocs <Interne> du build public avant toute compilation.
@@ -96,6 +87,8 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Twake Academy',
+			// Les intentions complètent les titres et les textes, sans masquer les autres résultats.
+			pagefind: { ranking: { metaWeights: { title: 10, intentions: 3 } } },
 			// 404 personnalisée dans src/pages/404.astro (une entrée de contenu « 404 » entre en conflit de route).
 			disable404Route: true,
 			favicon: '/favicon.png',
@@ -140,45 +133,15 @@ export default defineConfig({
 					items: [{ autogenerate: { directory: 'pourquoi-twake' } }],
 				},
 				{ label: 'Modules', translations: { en: 'Modules' }, items: [{ autogenerate: { directory: 'modules' } }] },
-				{ label: 'Guides', translations: { en: 'Guides' }, items: [{ autogenerate: { directory: 'guides' } }] },
-				{
-					label: 'Administration',
-					translations: { en: 'Administration' },
-					items: [{ autogenerate: { directory: 'administration' } }],
-				},
-				{
-					label: 'Technologies',
-					translations: { en: 'Technologies' },
-					items: [{ autogenerate: { directory: 'technologie' } }],
-				},
-				{
-					label: 'Sécurité',
-					translations: { en: 'Security' },
-					items: [{ autogenerate: { directory: 'securite' } }],
-				},
 				{
 					label: 'Écosystème',
 					translations: { en: 'Ecosystem' },
 					items: [{ autogenerate: { directory: 'ecosysteme' } }],
 				},
 				{
-					label: 'Déployer Twake.ai',
-					translations: { en: 'Deploy Twake.ai' },
-					items: [{ autogenerate: { directory: 'deployer' } }],
-				},
-				{
 					label: 'Questions fréquentes',
 					translations: { en: 'Frequently asked questions' },
 					items: [{ autogenerate: { directory: 'faq' } }],
-				},
-				{
-					label: 'Interne',
-					translations: { en: 'Internal' },
-					items: [
-						{ autogenerate: { directory: 'avant-vente' } },
-						{ autogenerate: { directory: 'projets' } },
-						{ autogenerate: { directory: 'contribuer' } },
-					],
 				},
 			],
 		}),

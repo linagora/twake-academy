@@ -49,7 +49,6 @@ import Captures from '../../../../../components/Captures.astro';
 import Videos from '../../../../../components/Videos.astro';
 import ModuleActions from '../../../../../components/ModuleActions.astro';
 import web from './apercu-web.png';
-import mobile from './apercu-mobile.png';
 
 <Videos />
 
@@ -68,7 +67,7 @@ import mobile from './apercu-mobile.png';
 
 Twake Drive brings together the folders and documents of individuals and teams: a fast web interface, real-time sync on the workstation and shares managed centrally. It has undergone three security audits and penetration tests, and has more than 60,000 B2C users.
 
-<Captures web={web} mobile={mobile} legendeWeb="Web client" legendeMobile="Mobile app" alt="Twake Drive on a demo folder" />
+<Captures web={web} legendeWeb="Web client" alt="Twake Drive on a demo folder" />
 
 ## What would you like to do?
 
@@ -106,11 +105,10 @@ The version history lists a file's versions: the last 20 are kept automatically,
 
 ![The versions of a demo document: the current version and an earlier one, each available for download](./fonction-versions.png "A file's versions")
 
-## On the web, on the desktop and on mobile
+## On the web and on the desktop
 
 - **Web client**: a fast, intuitive interface, in every browser.
 - **Twake Desktop**, the sync client: your files stay available on your computer and are backed up on the web, in real time; version history is preserved. The app lives in the menu bar (a small cloud): one click shows the latest synced files and the preferences.
-- **Mobile app**: your folders and documents on your phone.
 
 Changes propagate quickly, which secures collaborative work and avoids version conflicts.
 
@@ -127,6 +125,6 @@ The [office suite](/en/modules/bureautique/) opens directly in the Drive and sta
 
 ## Technologies used
 
-Twake Drive is free software developed by LINAGORA, under the AGPL v3 license. It relies on cozy-stack, the server at the heart of Twake.ai, which serves the applications, handles authentication and syncs data with the mobile apps.
+Twake Drive is free software developed by LINAGORA, under the AGPL v3 license. It relies on cozy-stack, the server at the heart of Twake.ai, which serves the applications, and handles authentication.
 
 Links: [Twake Drive website](https://twake-drive.com/) · [Twake Drive source code](https://github.com/linagora/twake-drive) · [cozy-stack source code](https://github.com/linagora/cozy-stack) · [cozy-stack documentation](https://docs.cozy.io/en/cozy-stack/)

@@ -7,9 +7,10 @@ interface Props {
 	entries: SidebarEntry[];
 	internalPaths: Set<string>;
 	nested?: boolean;
+	openGroups?: boolean;
 }
 
-const { entries, internalPaths, nested = false } = Astro.props;
+const { entries, internalPaths, nested = false, openGroups = false } = Astro.props;
 const t = Astro.locals.t;
 const isInternal = (href: string) => internalPaths.has(splitPathname(href).path);
 ---
@@ -24,7 +25,7 @@ const isInternal = (href: string) => internalPaths.has(splitPathname(href).path)
 						{isInternal(entry.href) && <Icon name="lock" size={14} label={t('kb.sidebar.interne')} class="kb-side-lock" />}
 					</a>
 				) : (
-					<details open={groupHasCurrent(entry)} class:list={{ 'kb-side-group--current': groupHasCurrent(entry) }}>
+					<details open={openGroups || groupHasCurrent(entry)} class:list={{ 'kb-side-group--current': groupHasCurrent(entry) }}>
 						<summary class="kb-side-link">
 							<span>{entry.label}</span>
 							<Icon name="chevron-down" size={16} class="kb-side-chevron" />
@@ -67,6 +68,10 @@ const isInternal = (href: string) => internalPaths.has(splitPathname(href).path)
 	}
 	.kb-side-link:hover {
 		color: var(--kb-red);
+	}
+	.kb-side-link:focus-visible {
+		outline: 3px solid var(--kb-red);
+		outline-offset: 2px;
 	}
 	.kb-side-list--nested .kb-side-link {
 		min-height: 34px;

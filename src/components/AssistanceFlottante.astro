@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import { AIDE, texte } from '../config/crise';
+
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
+const contacts = AIDE.contacts.map((contact) => {
+	const valeur = texte(contact.valeur, locale).trim();
+	return { label: texte(contact.label, locale), valeur, href: contact.href };
+});
+---
+
+<details class="kb-assistance">
+	<summary class="kb-assistance__bouton" aria-label={locale === 'en' ? 'Contact support' : 'Contacter l’assistance'}>
+		<Icon name="headset" size={24} />
+		<span>{locale === 'en' ? 'Support' : 'Assistance'}</span>
+	</summary>
+	<div class="kb-assistance__panneau">
+		<p class="kb-assistance__titre">{locale === 'en' ? 'Contact support' : 'Contactez l’assistance'}</p>
+		<dl>
+			{contacts.map((contact) => (
+				<div>
+					<dt>{contact.label}</dt>
+					<dd>{contact.href ? <a href={contact.href}>{contact.valeur}</a> : contact.valeur}</dd>
+				</div>
+			))}
+		</dl>
+	</div>
+</details>
+
+<style>
+	.kb-assistance { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; }
+	.kb-assistance__bouton { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 999px; background: var(--kb-navy); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; box-shadow: 0 4px 16px rgb(10 32 74 / 22%); }
+	.kb-assistance__bouton::-webkit-details-marker { display: none; }
+	.kb-assistance__bouton:hover { background: var(--kb-navy-2); }
+	.kb-assistance__bouton:focus-visible, .kb-assistance__panneau a:focus-visible { outline: 3px solid var(--kb-red); outline-offset: 3px; }
+	.kb-assistance__panneau { position: absolute; right: 0; bottom: calc(100% + 12px); width: min(300px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--kb-border); border-radius: 16px; background: #fff; color: var(--kb-navy); box-shadow: 0 8px 24px rgb(10 32 74 / 16%); }
+	.kb-assistance__titre { margin: 0 0 16px; font-weight: 600; font-size: 17px; }
+	dl { display: grid; gap: 12px; margin: 0; }
+	dt { color: var(--kb-slate); font-size: 14px; }
+	dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+	a { color: var(--kb-red-dark); }
+	@media (max-width: 50rem) {
+		.kb-assistance__bouton { width: 48px; padding: 0; }
+		.kb-assistance__bouton span { display: none; }
+	}
+</style>

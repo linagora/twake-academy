@@ -4,14 +4,13 @@
  * (rendue ailleurs dans l'en-tête, avec son raccourci Ctrl/Cmd + K).
  */
 import Icon from './Icon.astro';
-import { BUILD } from '../config/site';
 
 interface Props {
 	variant: 'field' | 'icon';
 }
 const { variant } = Astro.props;
 const t = Astro.locals.t;
-const placeholder = t(BUILD === 'interne' ? 'kb.search.placeholderInterne' : 'kb.search.placeholder');
+const placeholder = t('kb.search.placeholder');
 ---
 
 {
@@ -19,7 +18,7 @@ const placeholder = t(BUILD === 'interne' ? 'kb.search.placeholderInterne' : 'kb
 		<button type="button" class="kb-search-field" data-kb-search>
 			<Icon name="search" size={18} />
 			<span class="kb-search-field__placeholder">{placeholder}</span>
-			{BUILD !== 'interne' && <kbd class="kb-search-field__kbd" aria-hidden="true">Ctrl K</kbd>}
+			<kbd class="kb-search-field__kbd" aria-hidden="true">Ctrl K</kbd>
 		</button>
 	) : (
 		<button type="button" class="kb-icon-button" data-kb-search aria-label={t('kb.search.open')}>

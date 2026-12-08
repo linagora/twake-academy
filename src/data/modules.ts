@@ -20,6 +20,14 @@ export interface Module {
 	bientot?: boolean;
 }
 
+/** Ordre de la navigation Rescue et des liens précédent / suivant. */
+export const RESCUE_MODULE_ORDER = ['mail', 'chat', 'visio', 'drive', 'agenda', 'office', 'notes', 'contacts', 'space', 'grist', 'docs'];
+
+export function rescueModuleRank(key: string | undefined): number {
+	const index = RESCUE_MODULE_ORDER.indexOf(key ?? '');
+	return index < 0 ? RESCUE_MODULE_ORDER.length : index;
+}
+
 export const MODULES: Module[] = [
 	{
 		key: 'space',
@@ -29,6 +37,7 @@ export const MODULES: Module[] = [
 		tint: '#EDF1FD',
 		pill: '#CCD7FA',
 		icon: '<rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="9" height="7" rx="1"/><rect x="16" y="14" width="5" height="7" rx="1"/>',
+		bientot: true,
 	},
 	{
 		key: 'mail',
@@ -47,6 +56,7 @@ export const MODULES: Module[] = [
 		tint: '#FFF0F6',
 		pill: '#FFDEEB',
 		icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v2M8 2v2"/><circle cx="12" cy="11" r="3"/><path d="M7 20a5 5 0 0 1 10 0"/>',
+		bientot: true,
 	},
 	{
 		key: 'agenda',
@@ -68,8 +78,8 @@ export const MODULES: Module[] = [
 	},
 	{
 		key: 'office',
-		name: { fr: 'OnlyOffice', en: 'OnlyOffice' },
-		product: { fr: 'OnlyOffice', en: 'OnlyOffice' },
+		name: { fr: 'Office', en: 'Office' },
+		product: { fr: 'Office', en: 'Office' },
 		color: '#0E7C70',
 		tint: '#E6F6F4',
 		pill: '#BDEBE4',
@@ -94,16 +104,6 @@ export const MODULES: Module[] = [
 		icon: '<path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
 	},
 	{
-		key: 'bigbluebutton',
-		name: { fr: 'BigBlueButton', en: 'BigBlueButton' },
-		product: { fr: 'BigBlueButton', en: 'BigBlueButton' },
-		color: '#9C36B5',
-		tint: '#F8F0FC',
-		pill: '#EEBEFA',
-		icon: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
-		bientot: true,
-	},
-	{
 		key: 'docs',
 		name: { fr: 'Docs', en: 'Docs' },
 		product: { fr: 'Docs', en: 'Docs' },
@@ -111,6 +111,7 @@ export const MODULES: Module[] = [
 		tint: '#F3F0FF',
 		pill: '#DCD2FB',
 		icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+		bientot: true,
 	},
 	{
 		key: 'notes',
@@ -128,6 +129,7 @@ export const MODULES: Module[] = [
 		color: '#0B7285',
 		tint: '#E6F4F7',
 		icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+		bientot: true,
 	},
 ];
 

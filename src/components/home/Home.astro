@@ -5,10 +5,9 @@
  */
 import Icon from '../Icon.astro';
 import ModuleIcon from '../ModuleIcon.astro';
-import ModuleGrid from '../ModuleGrid.astro';
 import VideoThumb from '../VideoThumb.astro';
-import { AIDE, BESOINS, GESTES, HERO, INFOS, RECHERCHES, VIDEOS_CRISE, texte } from '../../config/crise';
-import { getModule, localized } from '../../data/modules';
+import { AIDE, ASSISTANCE_HREF, BESOINS, CONNEXION, GESTES, HERO, INFOS, RECHERCHES, VIDEOS_CRISE, texte } from '../../config/crise';
+import { getModule, localized, rescueModuleRank } from '../../data/modules';
 import { findPage, pageUrl, pagesById } from '../../lib/pages';
 import { moduleEntries } from '../../lib/navigation';
 import { allVideos, embedUrl } from '../../lib/videos';
@@ -28,10 +27,13 @@ const lien = (path: string | undefined) => {
 
 const modules = moduleEntries(pages, locale);
 const moduleKeys = new Set(modules.map((entry) => entry.module.key));
-const searches = (RECHERCHES[locale] ?? RECHERCHES.fr).filter((search) => !search.module || moduleKeys.has(search.module));
+const searches = (RECHERCHES[locale] ?? RECHERCHES.fr).flatMap((search) => {
+	const page = lien(search.path);
+	return moduleKeys.has(search.module) && page ? [{ ...search, href: page.href }] : [];
+});
 
-const gestes = GESTES.map((geste) => ({ ...geste, lien: lien(geste.path) }));
-const besoins = BESOINS.filter((besoin) => moduleKeys.has(besoin.module)).map((besoin) => ({
+const gestes = GESTES.map((geste) => ({ ...geste, lien: geste.href && geste.action ? { href: geste.href, title: tx(geste.action) } : lien(geste.path), guideLien: lien(geste.guide) }));
+const besoins = BESOINS.filter((besoin) => moduleKeys.has(besoin.module) && !getModule(besoin.module)?.bientot).sort((a, b) => rescueModuleRank(a.module) - rescueModuleRank(b.module)).map((besoin) => ({
 	...besoin,
 	nom: localized(getModule(besoin.module)!.name, locale),
 	href: modules.find((entry) => entry.module.key === besoin.module)?.href,
@@ -41,10 +43,12 @@ const besoins = BESOINS.filter((besoin) => moduleKeys.has(besoin.module)).map((b
 // Vidéos mises en avant : la première vidéo de chaque module de crise, puis les autres de ces modules.
 const videos = await allVideos(locale);
 const featured = [
+	...videos.filter((video) => video.key === 'modules#0'),
 	...VIDEOS_CRISE.modules.flatMap((key) => videos.find((video) => video.module?.key === key) ?? []),
 	...videos.filter((video) => video.module && VIDEOS_CRISE.modules.includes(video.module.key)),
 ]
 	.filter((video, index, list) => list.findIndex((other) => other.key === video.key) === index)
+	.filter((video) => Boolean(video.youtube))
 	.slice(0, VIDEOS_CRISE.count)
 	.map((video) => ({ ...video, embed: video.youtube ? embedUrl({ youtube: video.youtube }, lang) : undefined }));
 const libraryHref = findPage(pages, locale, 'videos') ? pageUrl(locale, 'videos') : undefined;
@@ -60,6 +64,10 @@ const faq = lien(AIDE.faq);
 				<p class="kb-crise__badge"><span class="kb-crise__dot" aria-hidden="true"></span>{tx(HERO.surtitre)}</p>
 				<h1 id="_top">{tx(HERO.titre)}</h1>
 				<p class="kb-hero__lead">{tx(HERO.texte)}</p>
+				<nav class="kb-crise__quick" aria-label={locale === 'en' ? 'Quick access' : 'Accès rapide'}>
+					<a class="kb-crise__connexion" href={CONNEXION}>{locale === 'en' ? 'Sign in' : 'Se connecter'} <Icon name="arrow-right" size={16} /></a>
+					<a href={ASSISTANCE_HREF}>{locale === 'en' ? 'Contact support' : 'Contacter l’assistance'} <Icon name="arrow-right" size={16} /></a>
+				</nav>
 				<button type="button" class="kb-hero__search" data-kb-search>
 					<Icon name="search" size={22} class="kb-hero__search-icon" />
 					<span class="kb-hero__placeholder">
@@ -79,9 +87,9 @@ const faq = lien(AIDE.faq);
 							<ul aria-labelledby="kb-popular">
 								{searches.map((search) => (
 									<li>
-										<button type="button" data-kb-search data-query={search.query}>
+										<a href={search.href}>
 											{search.label}
-										</button>
+										</a>
 									</li>
 								))}
 							</ul>
@@ -96,7 +104,7 @@ const faq = lien(AIDE.faq);
 						INFOS.map((info) => (
 							<div>
 								<dt>{tx(info.label)}</dt>
-								<dd>{tx(info.valeur)}</dd>
+								<dd>{info.href ? <a href={info.href}>{tx(info.valeur)}</a> : tx(info.valeur)}{info.note && <> · {info.noteHref ? <a href={info.noteHref}>{tx(info.note)}</a> : tx(info.note)}</>}</dd>
 							</div>
 						))
 					}
@@ -109,7 +117,7 @@ const faq = lien(AIDE.faq);
 		<div class="kb-section__head">
 			<div class="kb-section__titles">
 				<p class="kb-eyebrow-red">{locale === 'en' ? 'First steps' : 'Premiers gestes'}</p>
-				<h2 id="kb-crise-gestes">{locale === 'en' ? 'Up and running in four steps' : 'Opérationnel en quatre étapes'}</h2>
+				<h2 id="kb-crise-gestes">{locale === 'en' ? 'Up and running in three steps' : 'Opérationnel en trois étapes'}</h2>
 			</div>
 		</div>
 		<ol class="kb-crise__gestes">
@@ -120,11 +128,13 @@ const faq = lien(AIDE.faq);
 						<h3>{tx(geste.titre)}</h3>
 						<p>{tx(geste.texte)}</p>
 						{geste.lien && (
-							<a href={geste.lien.href}>
+							<a class:list={{ 'kb-crise__connexion-geste': Boolean(geste.guideLien) }} href={geste.lien.href}>
 								{geste.lien.title}
 								<Icon name="arrow-right" size={16} />
 							</a>
 						)}
+						{geste.guideLien && <a class="kb-crise__guide-connexion" href={geste.guideLien.href}>{locale === 'en' ? 'How do I sign in?' : 'Comment se connecter ?'} <Icon name="arrow-right" size={16} /></a>}
+						{geste.action && !geste.lien && <button class="kb-crise__indisponible" type="button" disabled>{tx(geste.action)} <span>({locale === 'en' ? 'link to be provided' : 'lien à compléter'})</span></button>}
 					</li>
 				))
 			}
@@ -133,17 +143,13 @@ const faq = lien(AIDE.faq);
 
 	{
 		besoins.length > 0 && (
+			<div class="kb-besoins-background">
 			<section class="kb-container kb-section" aria-labelledby="kb-crise-besoins">
 				<div class="kb-section__head">
 					<div class="kb-section__titles">
 						<p class="kb-eyebrow-red">{locale === 'en' ? 'By need' : 'Par besoin'}</p>
 						<h2 id="kb-crise-besoins">{locale === 'en' ? 'Which tool for which need?' : 'Quel outil pour quel besoin ?'}</h2>
 					</div>
-					<p class="kb-section__lead">
-						{locale === 'en'
-							? 'Each card points to the module and to the short guides that matter most during a crisis.'
-							: 'Chaque carte mène au module et aux guides courts les plus utiles en situation de crise.'}
-					</p>
 				</div>
 				<ul class="kb-crise__besoins">
 					{besoins.map((besoin) => (
@@ -153,7 +159,6 @@ const faq = lien(AIDE.faq);
 								<span>{besoin.nom}</span>
 							</div>
 							<h3>{tx(besoin.titre)}</h3>
-							<p>{tx(besoin.texte)}</p>
 							{besoin.guides.length > 0 && (
 								<ul class="kb-crise__guides">
 									{besoin.guides.map((guide) => (
@@ -168,13 +173,15 @@ const faq = lien(AIDE.faq);
 							)}
 							{besoin.href && (
 								<a class="kb-crise__module" href={besoin.href}>
-									{locale === 'en' ? `All about ${besoin.nom}` : `Tout sur ${besoin.nom}`}
+									{locale === 'en' ? `View the ${besoin.nom} guide` : `Consulter le guide ${besoin.nom}`}
+									<Icon name="arrow-right" size={16} />
 								</a>
 							)}
 						</li>
 					))}
 				</ul>
 			</section>
+			</div>
 		)
 	}
 
@@ -187,8 +194,8 @@ const faq = lien(AIDE.faq);
 						<h2 id="kb-home-videos">{locale === 'en' ? 'One minute to get started' : 'Une minute pour s’y mettre'}</h2>
 					</div>
 					{libraryHref && (
-						<a class="kb-section__more" href={libraryHref}>
-							{t('kb.home.videosAll')}
+						<a class="kb-section__more kb-section__video-button" href={libraryHref}>
+							{locale === 'en' ? 'View the video library' : 'Voir la vidéothèque'}
 							<Icon name="arrow-right" size={18} />
 						</a>
 					)}
@@ -248,21 +255,6 @@ const faq = lien(AIDE.faq);
 		)
 	}
 
-	{
-		modules.length > 0 && (
-			<section class="kb-container kb-section" aria-labelledby="kb-home-modules">
-				<div class="kb-section__head">
-					<div class="kb-section__titles">
-						<p class="kb-eyebrow-red">{t('kb.home.modulesEyebrow')}</p>
-						<h2 id="kb-home-modules">{locale === 'en' ? 'Your tools' : 'Vos outils'}</h2>
-					</div>
-					<p class="kb-section__lead">{t('kb.home.modulesLead')}</p>
-				</div>
-				<ModuleGrid />
-			</section>
-		)
-	}
-
 	<section class="kb-paths" aria-labelledby="kb-crise-aide">
 		<div class="kb-container kb-crise__aide">
 			<div class="kb-section__titles">
@@ -281,7 +273,7 @@ const faq = lien(AIDE.faq);
 					AIDE.contacts.map((contact) => (
 						<div>
 							<dt>{tx(contact.label)}</dt>
-							<dd>{tx(contact.valeur)}</dd>
+							<dd><a href={contact.href}>{tx(contact.valeur)}</a></dd>
 						</div>
 					))
 				}
@@ -348,7 +340,7 @@ const faq = lien(AIDE.faq);
 	}
 	.kb-hero__inner {
 		position: relative;
-		padding-block: 88px 96px;
+		padding-block: 64px 72px;
 		display: grid;
 		grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
 		align-items: center;
@@ -360,6 +352,13 @@ const faq = lien(AIDE.faq);
 		gap: 28px;
 		min-width: 0;
 	}
+	.kb-crise__quick { display: flex; flex-wrap: wrap; gap: 12px; }
+	.kb-crise__quick a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.55); border-radius: 10px; color: #fff; font-weight: 600; text-decoration: none; }
+	.kb-crise__quick a:hover { background: rgba(255,255,255,.12); }
+	.kb-crise__quick a.kb-crise__connexion { background: #fff; border-color: #fff; color: var(--kb-navy); }
+	.kb-crise__quick a.kb-crise__connexion:hover { background: var(--kb-bg-chip); }
+	.kb-home a:focus-visible, .kb-home button:focus-visible { outline: 3px solid var(--kb-red); outline-offset: 3px; }
+	.kb-crise__quick a:focus-visible { outline-color: #fff; }
 	.kb-hero__modules ul {
 		list-style: none;
 		margin: 0;
@@ -516,7 +515,10 @@ const faq = lien(AIDE.faq);
 		padding: 0;
 		display: contents;
 	}
-	.kb-hero__popular button {
+	.kb-hero__popular a {
+		display: inline-flex;
+		align-items: center;
+		text-decoration: none;
 		min-height: 36px;
 		color: #fff;
 		background: rgba(255, 255, 255, 0.08);
@@ -528,12 +530,12 @@ const faq = lien(AIDE.faq);
 		cursor: pointer;
 		position: relative;
 	}
-	.kb-hero__popular button::after {
+	.kb-hero__popular a::after {
 		content: '';
 		position: absolute;
 		inset: -4px 0;
 	}
-	.kb-hero__popular button:hover {
+	.kb-hero__popular a:hover {
 		background: rgba(255, 255, 255, 0.16);
 	}
 
@@ -556,7 +558,7 @@ const faq = lien(AIDE.faq);
 		align-items: center;
 		gap: 8px;
 		padding: 0 18px;
-		background: var(--kb-bg-soft);
+		background: var(--kb-bg-chip);
 		border-bottom: 1px solid var(--kb-border);
 	}
 	.kb-shot__bar > span:not(.kb-shot__caption) {
@@ -579,6 +581,10 @@ const faq = lien(AIDE.faq);
 	/* Sections */
 	.kb-section {
 		padding-block: var(--home-gap) 40px;
+	}
+	.kb-besoins-background {
+		background: var(--kb-bg-soft);
+		padding-bottom: 32px;
 	}
 	.kb-section--videos {
 		padding-block: 72px;
@@ -622,6 +628,8 @@ const faq = lien(AIDE.faq);
 	.kb-section__more:hover {
 		color: var(--kb-red);
 	}
+	.kb-section__video-button { padding: 10px 18px; border-radius: 10px; background: var(--kb-navy); color: #fff; }
+	.kb-section__video-button:hover { background: var(--kb-navy-2); color: #fff; }
 
 	/* Démos vidéo */
 	.kb-featured {
@@ -911,7 +919,7 @@ const faq = lien(AIDE.faq);
 		.kb-hero__popular > span {
 			flex-basis: 100%;
 		}
-		.kb-hero__popular button {
+		.kb-hero__popular a {
 			min-height: 44px;
 			text-align: left;
 		}
@@ -1046,6 +1054,11 @@ const faq = lien(AIDE.faq);
 		color: #fff;
 		overflow-wrap: anywhere;
 	}
+	.kb-crise__infos dd a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
 	.kb-crise__gestes,
 	.kb-crise__besoins,
 	.kb-crise__guides {
@@ -1055,7 +1068,7 @@ const faq = lien(AIDE.faq);
 	}
 	.kb-crise__gestes {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 20px;
 	}
 	.kb-crise__geste,
@@ -1093,7 +1106,7 @@ const faq = lien(AIDE.faq);
 		line-height: 1.6;
 		color: var(--kb-slate);
 	}
-	.kb-crise__geste a,
+	.kb-crise__geste > a,
 	.kb-crise__module {
 		margin-top: auto;
 		display: inline-flex;
@@ -1110,10 +1123,27 @@ const faq = lien(AIDE.faq);
 		color: var(--kb-red-dark);
 		text-decoration: underline;
 	}
+	.kb-crise__geste p a { color: var(--kb-red-dark); font-weight: 600; }
+	.kb-crise__geste > .kb-crise__guide-connexion { margin-top: 0; color: var(--kb-navy); }
+	.kb-crise__geste > .kb-crise__connexion-geste { align-self: flex-start; padding: 8px 14px; border-radius: 10px; background: var(--kb-navy); color: #fff; }
+	.kb-crise__geste > .kb-crise__connexion-geste:hover { background: var(--kb-navy-2); color: #fff; text-decoration: none; }
+	.kb-crise__indisponible { margin-top: auto; padding: 0; min-height: 44px; border: 0; background: none; color: var(--kb-slate); font: inherit; font-size: 15px; font-weight: 600; text-align: left; }
+	.kb-crise__indisponible span { font-weight: 400; }
+	.kb-crise__module :global(svg) {
+		flex-shrink: 0;
+	}
 	.kb-crise__besoins {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 20px;
+	}
+	.kb-crise__besoin {
+		gap: 16px;
+		padding: 24px;
+		border-radius: 16px;
+	}
+	.kb-crise__besoin h3 {
+		min-height: 2.5em;
 	}
 	.kb-crise__besoin-head {
 		display: flex;
@@ -1126,7 +1156,8 @@ const faq = lien(AIDE.faq);
 	.kb-crise__guides {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: 0;
+		margin-top: 4px;
 	}
 	.kb-crise__guides a {
 		display: flex;
@@ -1137,9 +1168,14 @@ const faq = lien(AIDE.faq);
 		color: var(--kb-navy);
 		text-decoration: none;
 		border-top: 1px solid var(--kb-border);
+		padding-block: 9px;
+		line-height: 1.4;
 	}
 	.kb-crise__guides a:hover {
 		color: var(--kb-red);
+	}
+	.kb-crise__guides a :global(svg) {
+		flex: 0 0 14px;
 	}
 	.kb-paths:has(.kb-crise__aide) {
 		background: var(--kb-navy);
@@ -1174,6 +1210,7 @@ const faq = lien(AIDE.faq);
 		background: rgba(255, 255, 255, 0.08);
 		border: 1px solid rgba(255, 255, 255, 0.16);
 	}
+	.kb-crise__aide-contacts a { color: inherit; }
 	@media (max-width: 75rem) {
 		.kb-crise__gestes,
 		.kb-crise__besoins {
@@ -1187,6 +1224,7 @@ const faq = lien(AIDE.faq);
 		}
 	}
 	@media (max-width: 50rem) {
+		.kb-crise__besoin h3 { min-height: 0; }
 		.kb-crise__gestes,
 		.kb-crise__besoins {
 			grid-template-columns: minmax(0, 1fr);

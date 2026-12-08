@@ -4,6 +4,7 @@ import { DEFAULT_PAGE_AUDIENCE, clientIdOf, currentBuild, isVisible } from '../c
 import { CLIENTS_DIR, clientPageId, inClientModules, loadClient } from '../config/clients.mjs';
 import { pageModuleKey } from '../lib/module-pages.mjs';
 import { scopedStore } from './scoped-store.mjs';
+import { pageRescue } from '../config/rescue.mjs';
 
 /**
  * Loader Starlight qui ne garde que les pages visibles dans le build courant.
@@ -25,7 +26,7 @@ export function audienceDocsLoader() {
 			const clientId = clientIdOf(build);
 			const client = clientId ? loadClient(clientId) : undefined;
 			const visible = (entry) =>
-				isVisible(entry.data?.audience ?? DEFAULT_PAGE_AUDIENCE, build) &&
+				pageRescue(entry.id) && isVisible(entry.data?.audience ?? DEFAULT_PAGE_AUDIENCE, build) &&
 				(!client || inClientModules(pageModuleKey(entry), client));
 
 			// Le cache de contenu peut provenir d'un autre build (dev puis dev:public) :

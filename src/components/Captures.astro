@@ -12,9 +12,9 @@ import { Image } from 'astro:assets';
 
 interface Props {
 	web: ImageMetadata;
-	mobile: ImageMetadata;
+	mobile?: ImageMetadata;
 	legendeWeb: string;
-	legendeMobile: string;
+	legendeMobile?: string;
 	/** Description commune, complétée par chaque légende pour le texte alternatif. */
 	alt: string;
 }
@@ -23,7 +23,7 @@ const en = (Astro.locals.starlightRoute.locale ?? 'fr') === 'en';
 const t = en ? { agrandir: 'Enlarge' } : { agrandir: 'Agrandir' };
 const captures = [
 	{ classe: 'kb-captures__web', image: web, legende: legendeWeb, widths: [800, 1280, 1920], sizes: '(max-width: 50rem) 100vw, 720px' },
-	{ classe: 'kb-captures__mobile', image: mobile, legende: legendeMobile, widths: [360, 540, 1080], sizes: '(max-width: 50rem) 60vw, 220px' },
+	...(mobile && legendeMobile ? [{ classe: 'kb-captures__mobile', image: mobile, legende: legendeMobile, widths: [360, 540, 1080], sizes: '(max-width: 50rem) 60vw, 220px' }] : []),
 ];
 ---
 
@@ -54,6 +54,9 @@ const captures = [
 	}
 	.kb-captures figure {
 		margin: 0;
+	}
+	.kb-captures:has(> figure:only-child) {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.kb-captures__ouvrir {
 		display: block;

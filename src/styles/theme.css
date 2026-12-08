@@ -36,7 +36,6 @@ body {
 	border-radius: 4px;
 }
 .kb-hero,
-.kb-banner,
 .kb-videos__section,
 .kb-library__hero,
 .kb-path--dark,
@@ -453,4 +452,9 @@ site-search dialog .dialog-frame {
 	border: 1px solid var(--kb-border);
 	border-radius: 12px;
 	box-shadow: 0 12px 32px -16px rgba(10, 32, 74, 0.35);
+}
+/* Les mots-clés servent au classement, ils ne sont pas un contenu de résultat. */
+[data-pagefind-ui-meta='intentions'],
+.pagefind-ui__result-tags:has(> [data-pagefind-ui-meta='intentions']:only-child) {
+	display: none;
 }

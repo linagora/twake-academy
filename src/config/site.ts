@@ -1,6 +1,7 @@
 // Réglages du site : navigation, liens externes, URL des deux versions.
 // Les libellés sont traduits dans src/content/i18n/<langue>.json (clés kb.*).
 import { buildKind } from './audiences.mjs';
+import { CONNEXION } from './crise';
 
 type Strings = keyof typeof import('../content/i18n/fr.json');
 /** Suffixes des clés de traduction commençant par `P` (ex. « features » pour kb.nav.features). */
@@ -71,23 +72,18 @@ export const NAV: Record<BuildKind, NavItem[]> = {
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
-		{ key: 'guides', path: 'guides' },
 		{ key: 'admin', path: 'administration' },
-		{ key: 'news', path: 'nouveautes', homeOnly: true },
 	],
 	interne: [
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
-		{ key: 'presales', path: 'avant-vente' },
-		{ key: 'projects', path: 'projets' },
 	],
 	client: [
 		{ key: 'mySpace', path: 'mon-espace' },
 		{ key: 'why', path: 'pourquoi-twake/pour-qui', section: 'pourquoi-twake' },
 		{ key: 'features', path: 'modules' },
 		{ key: 'videos', path: 'videos' },
-		{ key: 'guides', path: 'guides' },
 		{ key: 'admin', path: 'administration', menuOnly: true },
 	],
 };
@@ -99,14 +95,13 @@ export const FOOTER: { key: FooterKey; links: ({ key: FooterKey } & ({ path: str
 		links: [
 			{ key: 'features', path: 'modules' },
 			{ key: 'videos', path: 'videos' },
-			{ key: 'news', path: 'nouveautes' },
 			{ key: 'faq', path: 'faq' },
 		],
 	},
 	{
 		key: 'twake',
 		links: [
-			{ key: 'twakeSite', href: LINKS.twake },
+			{ key: 'twakeSite', href: CONNEXION },
 			{ key: 'demo', href: LINKS.demo },
 			{ key: 'source', href: LINKS.source },
 		],

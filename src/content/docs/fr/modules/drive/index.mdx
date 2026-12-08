@@ -49,7 +49,6 @@ import Captures from '../../../../../components/Captures.astro';
 import Videos from '../../../../../components/Videos.astro';
 import ModuleActions from '../../../../../components/ModuleActions.astro';
 import web from './apercu-web.png';
-import mobile from './apercu-mobile.png';
 
 <Videos />
 
@@ -68,7 +67,7 @@ import mobile from './apercu-mobile.png';
 
 Twake Drive réunit les dossiers et documents de chacun et des équipes : une interface web rapide, une synchronisation en temps réel sur le poste de travail et des partages administrés de façon centralisée. Il a fait l’objet de trois audits de sécurité et tests d’intrusion, et compte plus de 60 000 utilisateurs B2C.
 
-<Captures web={web} mobile={mobile} legendeWeb="Client web" legendeMobile="Application mobile" alt="Twake Drive sur un dossier de démonstration" />
+<Captures web={web} legendeWeb="Client web" alt="Twake Drive sur un dossier de démonstration" />
 
 ## Que voulez-vous faire ?
 
@@ -106,11 +105,10 @@ Le menu **…** d’un fichier le renomme, le déplace, le duplique, l’ajoute 
 
 ![Les versions d’un document de démonstration : la version actuelle et une version précédente, chacune téléchargeable](./fonction-versions.png "Les versions d’un fichier")
 
-## Sur le web, sur ordinateur et sur mobile
+## Sur le web et sur ordinateur
 
 - **Client web** : une interface rapide et intuitive, dans tous les navigateurs.
 - **Twake Desktop**, le client de synchronisation : vos fichiers restent accessibles sur votre ordinateur et sont sauvegardés sur le web, en temps réel ; l’historique des versions est conservé. L’application vit dans la barre des menus (un petit nuage) : un clic affiche les derniers fichiers synchronisés et les préférences.
-- **Application mobile** : vos dossiers et documents sur votre téléphone.
 
 Les modifications se diffusent rapidement, ce qui sécurise le travail à plusieurs et évite les conflits de versions.
 
@@ -129,6 +127,6 @@ La [suite bureautique](/fr/modules/bureautique/) s’ouvre directement dans le D
 
 ## Technologies utilisées
 
-Twake Drive est un logiciel libre développé par LINAGORA, sous licence AGPL v3. Il s’appuie sur cozy-stack, le serveur au cœur de Twake.ai, qui sert les applications, gère l’authentification et synchronise les données avec les applications mobiles.
+Twake Drive est un logiciel libre développé par LINAGORA, sous licence AGPL v3. Il s’appuie sur cozy-stack, le serveur au cœur de Twake.ai, qui sert les applications, et gère l’authentification.
 
 Liens : [site de Twake Drive](https://twake-drive.com/) · [code source de Twake Drive](https://github.com/linagora/twake-drive) · [code source de cozy-stack](https://github.com/linagora/cozy-stack) · [documentation de cozy-stack](https://docs.cozy.io/en/cozy-stack/)

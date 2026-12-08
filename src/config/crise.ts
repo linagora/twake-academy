@@ -5,55 +5,58 @@
 
 type Texte = { fr: string; en: string };
 
+export const CONNEXION = 'https://sso.mintshelter.twake-demo.app';
+export const CANAL_DIFFUSION = 'https://chat-mintshelterb67be4.tc-apps.twake.app/rooms/%23informations-de-crise%3Amintshelter.twake-demo.app';
+export const DOCUMENTS_CRISE = 'https://adminmintshelterb67be4-drive.twake.app/public?sharecode=FckKOsjZtcxG';
+export const ASSISTANCE_EMAIL = 'support@twake.app';
+export const ASSISTANCE_HREF = `mailto:${ASSISTANCE_EMAIL}`;
+export const ASSISTANCE_TELEPHONE = '+33 972 213 475';
+export const ASSISTANCE_TELEPHONE_HREF = 'tel:+33972213475';
+
 export const HERO = {
 	surtitre: { fr: 'Cellule de crise', en: 'Crisis unit' },
 	titre: { fr: 'Gérer la crise avec Twake.ai', en: 'Manage the crisis with Twake.ai' },
 	texte: {
-		fr: 'À la suite de l’incident, la coordination passe par Twake.ai. Vous trouverez ici les premiers gestes, l’outil adapté à chaque besoin et des guides courts, avec vidéo, pour être opérationnel en quelques minutes.',
-		en: 'Following the incident, coordination moves to Twake.ai. Here you will find the first steps, the right tool for each need and short guides, with videos, to get up and running in minutes.',
+		fr: 'Gestes et guides pour gérer la crise avec une suite collaborative.',
+		en: 'First steps and guides to manage a crisis with a collaborative suite.',
 	} satisfies Texte,
 };
 
 /** Encadré « Informations utiles » du héros : à remplir avec le client. */
-export const INFOS: { label: Texte; valeur: Texte }[] = [
-	{ label: { fr: 'Adresse de connexion', en: 'Sign-in address' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-	{ label: { fr: 'Salon de crise (Chat)', en: 'Crisis room (Chat)' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-	{ label: { fr: 'Visio permanente', en: 'Standing video call' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-	{ label: { fr: 'Points de situation', en: 'Status meetings' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
+export const INFOS: { label: Texte; valeur: Texte; href?: string; note?: Texte; noteHref?: string }[] = [
+	{ label: { fr: 'Canal de diffusion (à rejoindre après connexion)', en: 'Broadcast channel (join after signing in)' }, valeur: { fr: 'Rejoindre le canal de crise', en: 'Join the crisis channel' }, href: CANAL_DIFFUSION, note: { fr: 'Se connecter', en: 'Sign in' }, noteHref: CONNEXION },
+	{ label: { fr: 'Documents de crise', en: 'Crisis documents' }, valeur: { fr: 'Accéder aux documents de crise', en: 'Access crisis documents' }, href: DOCUMENTS_CRISE },
 ];
 
 /** Les premiers gestes, dans l'ordre. */
-export const GESTES: { titre: Texte; texte: Texte; path?: string }[] = [
+export const GESTES: { titre: Texte; texte: Texte; path?: string; href?: string; action?: Texte; guide?: string }[] = [
 	{
-		titre: { fr: 'Se connecter', en: 'Sign in' },
+		titre: { fr: 'Se connecter à Twake Rescue', en: 'Sign in to Twake Rescue' },
 		texte: {
-			fr: 'Ouvrez Twake.ai à l’adresse communiquée par la cellule de crise, avec vos identifiants habituels.',
-			en: 'Open Twake.ai at the address given by the crisis unit, with your usual credentials.',
+			fr: 'Accédez à votre espace de travail Twake Rescue en vous identifiant via FranceConnect+.',
+			en: 'Access your Twake Rescue workspace by signing in with FranceConnect+.',
 		},
+		href: CONNEXION,
+		action: { fr: 'Se connecter', en: 'Sign in' },
+		guide: 'connexion',
 	},
 	{
-		titre: { fr: 'Rejoindre le salon de crise', en: 'Join the crisis room' },
+		titre: { fr: 'Utiliser un canal de diffusion', en: 'Use a broadcast channel' },
 		texte: {
-			fr: 'Toutes les alertes et décisions passent par le salon de crise du Chat. Activez ses notifications.',
-			en: 'All alerts and decisions go through the crisis room in Chat. Turn on its notifications.',
+			fr: 'Rejoignez le canal de crise pour diffuser des points de situation, recevoir les informations importantes et les consignes.',
+			en: 'Join the crisis channel to share situation updates and receive important information and instructions.',
 		},
-		path: 'modules/chat/notifications',
+		href: CANAL_DIFFUSION,
+		action: { fr: 'Rejoindre le canal de crise', en: 'Join the crisis channel' },
 	},
 	{
-		titre: { fr: 'Rejoindre les points de situation', en: 'Join the status meetings' },
+		titre: { fr: 'Retrouver les documents partagés pour la crise', en: 'Find shared crisis documents' },
 		texte: {
-			fr: 'Les points de situation se tiennent en visio. Le lien est dans l’invitation de l’Agenda et dans le salon.',
-			en: 'Status meetings are held by video. The link is in the Calendar invitation and in the room.',
+			fr: 'Retrouvez dans Drive les documents sur la communication et la coordination en situation de crise, les outils collaboratifs Twake Rescue et les bons réflexes à adopter.',
+			en: 'Find documents in Drive on crisis communication and coordination, Twake Rescue collaboration tools, and good practices during a crisis.',
 		},
-		path: 'modules/visio',
-	},
-	{
-		titre: { fr: 'Retrouver les documents de crise', en: 'Find the crisis documents' },
-		texte: {
-			fr: 'Main courante, annuaire de crise et procédures sont partagés dans le Drive : travaillez toujours sur la version partagée.',
-			en: 'Log, crisis directory and procedures are shared in Drive: always work on the shared version.',
-		},
-		path: 'modules/drive/retrouver-fichier',
+		href: DOCUMENTS_CRISE,
+		action: { fr: 'Accéder aux documents de crise', en: 'Access crisis documents' },
 	},
 ];
 
@@ -123,6 +126,12 @@ export const BESOINS: { module: string; titre: Texte; texte: Texte; guides: stri
 		guides: ['modules/contacts/rechercher-contact', 'modules/contacts/partager-carnet'],
 	},
 	{
+		module: 'notes',
+		titre: { fr: 'Prendre des notes', en: 'Take notes' },
+		texte: { fr: 'Créer une note pour conserver les informations utiles.', en: 'Create a note to keep useful information.' },
+		guides: ['modules/notes/creer-une-note'],
+	},
+	{
 		module: 'grist',
 		titre: { fr: 'Suivre les actions', en: 'Track actions' },
 		texte: {
@@ -134,18 +143,20 @@ export const BESOINS: { module: string; titre: Texte; texte: Texte; guides: stri
 ];
 
 /** Recherches proposées sous le champ de recherche. */
-export const RECHERCHES: Record<string, { label: string; query: string; module?: string }[]> = {
+export const RECHERCHES: Record<string, { label: string; path: string; module: string }[]> = {
 	fr: [
-		{ label: 'Créer un salon', query: 'salon', module: 'chat' },
-		{ label: 'Partager son écran', query: 'partager écran', module: 'visio' },
-		{ label: 'Lien de partage sécurisé', query: 'lien sécurisé', module: 'drive' },
-		{ label: 'Boîte partagée', query: 'boîte partagée', module: 'mail' },
+		{ label: 'Envoyer un message instantané', path: 'modules/chat/reagir-repondre-thread', module: 'chat' },
+		{ label: 'Rejoindre une visio', path: 'modules/visio/inviter-participants', module: 'visio' },
+		{ label: 'Envoyer un e-mail', path: 'modules/mail/rediger-repondre-transferer', module: 'mail' },
+		{ label: 'Accéder aux documents partagés', path: 'modules/drive/retrouver-fichier', module: 'drive' },
+		{ label: 'Coéditer un tableau ou document', path: 'modules/bureautique/coediter', module: 'office' },
 	],
 	en: [
-		{ label: 'Create a room', query: 'room', module: 'chat' },
-		{ label: 'Share your screen', query: 'share screen', module: 'visio' },
-		{ label: 'Secure sharing link', query: 'secure link', module: 'drive' },
-		{ label: 'Shared mailbox', query: 'shared mailbox', module: 'mail' },
+		{ label: 'Send an instant message', path: 'modules/chat/reagir-repondre-thread', module: 'chat' },
+		{ label: 'Join a video meeting', path: 'modules/visio/inviter-participants', module: 'visio' },
+		{ label: 'Send an email', path: 'modules/mail/rediger-repondre-transferer', module: 'mail' },
+		{ label: 'Access shared documents', path: 'modules/drive/retrouver-fichier', module: 'drive' },
+		{ label: 'Co-edit a spreadsheet or document', path: 'modules/bureautique/coediter', module: 'office' },
 	],
 };
 
@@ -156,12 +167,12 @@ export const VIDEOS_CRISE = { modules: ['chat', 'visio', 'drive', 'mail', 'agend
 export const AIDE = {
 	titre: { fr: 'Besoin d’aide ?', en: 'Need help?' },
 	texte: {
-		fr: 'Accès impossible, compte bloqué, question sur un outil : contactez l’assistance de la cellule de crise.',
-		en: 'Can’t sign in, account locked, question about a tool: contact the crisis unit’s support.',
+		fr: 'Accès impossible, compte bloqué, question sur un outil : contactez l’assistance.',
+		en: 'Can’t sign in, account locked, question about a tool: contact support.',
 	},
 	contacts: [
-		{ label: { fr: 'Assistance', en: 'Support' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
-		{ label: { fr: 'Horaires', en: 'Hours' }, valeur: { fr: '[À COMPLÉTER]', en: '[TO BE COMPLETED]' } },
+		{ label: { fr: 'E-mail', en: 'Email' }, valeur: { fr: ASSISTANCE_EMAIL, en: ASSISTANCE_EMAIL }, href: ASSISTANCE_HREF },
+		{ label: { fr: 'Téléphone', en: 'Phone' }, valeur: { fr: ASSISTANCE_TELEPHONE, en: ASSISTANCE_TELEPHONE }, href: ASSISTANCE_TELEPHONE_HREF },
 	],
 	faq: 'faq',
 };
