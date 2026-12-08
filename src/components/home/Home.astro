@@ -104,7 +104,7 @@ const faq = lien(AIDE.faq);
 						INFOS.map((info) => (
 							<div>
 								<dt>{tx(info.label)}</dt>
-								<dd>{info.href ? <a href={info.href}>{tx(info.valeur)}</a> : tx(info.valeur)}{info.note && <> {tx(info.note)}</>}</dd>
+								<dd>{info.href ? <a href={info.href}>{tx(info.valeur)}</a> : tx(info.valeur)}{info.note && <> · {info.noteHref ? <a href={info.noteHref}>{tx(info.note)}</a> : tx(info.note)}</>}</dd>
 							</div>
 						))
 					}

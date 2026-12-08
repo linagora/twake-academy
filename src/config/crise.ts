@@ -17,15 +17,15 @@ export const HERO = {
 	surtitre: { fr: 'Cellule de crise', en: 'Crisis unit' },
 	titre: { fr: 'Gérer la crise avec Twake.ai', en: 'Manage the crisis with Twake.ai' },
 	texte: {
-		fr: 'Connectez-vous à Twake.ai et retrouvez les premiers gestes et les guides utiles pour gérer la crise.',
-		en: 'Sign in to Twake.ai and find the first steps and useful guides for managing the crisis.',
+		fr: 'Gestes et guides pour gérer la crise avec une suite collaborative.',
+		en: 'First steps and guides to manage a crisis with a collaborative suite.',
 	} satisfies Texte,
 };
 
 /** Encadré « Informations utiles » du héros : à remplir avec le client. */
-export const INFOS: { label: Texte; valeur: Texte; href?: string; note?: Texte }[] = [
-	{ label: { fr: 'Canal de diffusion', en: 'Broadcast channel' }, valeur: { fr: 'Rejoindre le canal', en: 'Join the channel' }, href: CANAL_DIFFUSION, note: { fr: '(après connexion)', en: '(after signing in)' } },
-  { label: { fr: 'Documents de crise', en: 'Crisis documents' }, valeur: { fr: 'Accéder aux documents', en: 'Access the documents' }, href: DOCUMENTS_CRISE },
+export const INFOS: { label: Texte; valeur: Texte; href?: string; note?: Texte; noteHref?: string }[] = [
+	{ label: { fr: 'Canal de diffusion (à rejoindre après connexion)', en: 'Broadcast channel (join after signing in)' }, valeur: { fr: 'Rejoindre le canal de crise', en: 'Join the crisis channel' }, href: CANAL_DIFFUSION, note: { fr: 'Se connecter', en: 'Sign in' }, noteHref: CONNEXION },
+	{ label: { fr: 'Documents de crise', en: 'Crisis documents' }, valeur: { fr: 'Accéder aux documents de crise', en: 'Access crisis documents' }, href: DOCUMENTS_CRISE },
 ];
 
 /** Les premiers gestes, dans l'ordre. */
@@ -41,19 +41,19 @@ export const GESTES: { titre: Texte; texte: Texte; path?: string; href?: string;
 		guide: 'connexion',
 	},
 	{
-		titre: { fr: 'Rejoindre le canal de diffusion', en: 'Join the broadcast channel' },
+		titre: { fr: 'Utiliser un canal de diffusion', en: 'Use a broadcast channel' },
 		texte: {
-			fr: 'Connectez-vous d’abord à Twake Rescue, puis rejoignez le canal pour recevoir les informations importantes, les consignes et les points de situation.',
-			en: 'First sign in to Twake Rescue, then join the channel for important information, instructions and situation updates.',
+			fr: 'Rejoignez le canal de crise pour diffuser des points de situation, recevoir les informations importantes et les consignes.',
+			en: 'Join the crisis channel to share situation updates and receive important information and instructions.',
 		},
 		href: CANAL_DIFFUSION,
-		action: { fr: 'Rejoindre le canal de diffusion', en: 'Join the broadcast channel' },
+		action: { fr: 'Rejoindre le canal de crise', en: 'Join the crisis channel' },
 	},
 	{
-		titre: { fr: 'Retrouver les documents de crise', en: 'Find the crisis documents' },
+		titre: { fr: 'Retrouver les documents partagés pour la crise', en: 'Find shared crisis documents' },
 		texte: {
-			fr: 'Retrouvez les documents de crise dans Drive.',
-			en: 'Find the crisis documents in Drive.',
+			fr: 'Retrouvez dans Drive les documents sur la communication et la coordination en situation de crise, les outils collaboratifs Twake Rescue et les bons réflexes à adopter.',
+			en: 'Find documents in Drive on crisis communication and coordination, Twake Rescue collaboration tools, and good practices during a crisis.',
 		},
 		href: DOCUMENTS_CRISE,
 		action: { fr: 'Accéder aux documents de crise', en: 'Access crisis documents' },
@@ -145,16 +145,18 @@ export const BESOINS: { module: string; titre: Texte; texte: Texte; guides: stri
 /** Recherches proposées sous le champ de recherche. */
 export const RECHERCHES: Record<string, { label: string; path: string; module: string }[]> = {
 	fr: [
-		{ label: 'Envoyer un message', path: 'modules/chat/reagir-repondre-thread', module: 'chat' },
+		{ label: 'Envoyer un message instantané', path: 'modules/chat/reagir-repondre-thread', module: 'chat' },
 		{ label: 'Rejoindre une visio', path: 'modules/visio/inviter-participants', module: 'visio' },
 		{ label: 'Envoyer un e-mail', path: 'modules/mail/rediger-repondre-transferer', module: 'mail' },
 		{ label: 'Accéder aux documents partagés', path: 'modules/drive/retrouver-fichier', module: 'drive' },
+		{ label: 'Coéditer un tableau ou document', path: 'modules/bureautique/coediter', module: 'office' },
 	],
 	en: [
-		{ label: 'Send a message', path: 'modules/chat/reagir-repondre-thread', module: 'chat' },
+		{ label: 'Send an instant message', path: 'modules/chat/reagir-repondre-thread', module: 'chat' },
 		{ label: 'Join a video meeting', path: 'modules/visio/inviter-participants', module: 'visio' },
 		{ label: 'Send an email', path: 'modules/mail/rediger-repondre-transferer', module: 'mail' },
 		{ label: 'Access shared documents', path: 'modules/drive/retrouver-fichier', module: 'drive' },
+		{ label: 'Co-edit a spreadsheet or document', path: 'modules/bureautique/coediter', module: 'office' },
 	],
 };
 
