@@ -1,0 +1,170 @@
+---
+import { Code } from 'astro:components';
+import TemplateLayout from './TemplateLayout.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const tree = `clients/exemple/
+└── docs/
+    ├── fr/
+    │   ├── index.mdx
+    │   └── premiers-pas.mdx
+    └── en/
+        ├── index.mdx
+        └── premiers-pas.mdx`;
+const navigation = `navigation:
+  header:
+    - cle: mySpace
+    - cle: features
+    - cle: videos`;
+const clientBlock = `import Client from '../../../../../components/Client.astro';
+
+<Client id="exemple">
+  Informations réservées à cette organisation.
+</Client>`;
+const mdx = `---
+title: Mon espace
+description: Informations utiles pour votre organisation.
+---
+
+Bienvenue dans votre espace documentaire.
+
+## Premiers pas
+
+Consultez les [premiers pas](/fr/mon-espace/premiers-pas/)
+ou le [guide Mail](/fr/modules/mail/).`;
+const next = `---
+title: Premiers pas
+description: Les premières informations pour votre organisation.
+---
+
+Retrouvez ici les ressources documentaires de votre organisation.`;
+const english = `---
+title: My space
+description: Useful information for your organisation.
+---
+
+Welcome to your documentation space.
+
+## Getting started
+
+Read the [getting started guide](/en/mon-espace/premiers-pas/).`;
+const command = `KB_CLIENT=exemple npm run dev`;
+const sections = [
+	['usages', 'Cas d’utilisation'],
+	['fonctionnement', 'Fonctionnement'],
+	['fichiers', 'Fichiers'],
+	['pages', 'Pages MDX'],
+	['navigation', 'Navigation'],
+	['langues', 'Langues'],
+	['confidentialite', 'Audiences et accès'],
+	['ia', 'Aide à la rédaction'],
+	['verification', 'Vérification'],
+	['templates', 'Templates'],
+];
+---
+
+<TemplateLayout title="Mon espace" current="mon-espace/">
+	<p>Personnalisation / Mon espace</p>
+	<h1>Mon espace</h1>
+	<p class="intro">Mon espace permet de mettre à disposition des utilisateurs d’une organisation des contenus documentaires qui leur sont propres, en complément des guides généraux de Twake Academy. Ces pages MDX peuvent être organisées, traduites et reliées entre elles. Elles sont intégrées selon les mécanismes de génération et d’audience existants.</p>
+	<nav class="contents" aria-label="Sommaire de Mon espace">
+		<strong>Sur cette page</strong>
+		<ul>{sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+	</nav>
+
+	<h2 id="usages">Dans quels cas utiliser Mon espace ?</h2>
+	<div class="uses">
+		<div><strong>Accueil et prise en main</strong><p>Présenter les premiers gestes et les accès de l’organisation.</p></div>
+		<div><strong>Procédures internes</strong><p>Rassembler les consignes et les guides propres aux équipes.</p></div>
+		<div><strong>Formation et déploiement</strong><p>Relier les supports et les ressources documentaires utiles.</p></div>
+		<div><strong>Assistance et informations utiles</strong><p>Indiquer les contacts et les démarches propres à l’organisation.</p></div>
+	</div>
+
+	<h2 id="fonctionnement">Comprendre le fonctionnement</h2>
+	<ol class="flow" aria-label="De la configuration au site client">
+		<li><strong>Fichiers MDX</strong><span>Pages et ressources du client.</span></li>
+		<li><strong>Génération</strong><span>Sélection des contenus autorisés.</span></li>
+		<li><strong>Navigation et recherche</strong><span>Accès aux pages générées.</span></li>
+		<li><strong>Mon espace</strong><span>Documentation de l’organisation.</span></li>
+	</ol>
+	<p>Les composants de l’interface lisent la configuration. Les pages MDX restent la source du contenu documentaire. La génération construit un site distinct pour chaque client.</p>
+
+	<h2 id="fichiers">Organiser les fichiers documentaires</h2>
+	<p>Un espace client doit déjà être configuré. Consultez <a href={`${base}templates/`}>Démarrage</a> et <a href={`${base}templates/configuration-yaml/`}>Configuration YAML</a> pour le créer.</p>
+	<p>Placez les pages dans le dossier <code>docs/</code> du client. L’exemple utilise l’identifiant <code>exemple</code>.</p>
+	<Code code={tree} lang="text" />
+	<p>Le fichier <code>index.mdx</code> est la page d’entrée. Chaque autre fichier crée une page complémentaire. Les deux langues utilisent des chemins correspondants.</p>
+
+	<h2 id="pages">Créer ses pages documentaires</h2>
+	<p>MDX associe la syntaxe Markdown aux composants documentaires du projet. Les métadonnées décrivent la page et son contenu est écrit sous l’en-tête.</p>
+	<ol>
+		<li>Créez <code>docs/fr/index.mdx</code> pour la page d’entrée.</li>
+		<li>Ajoutez des fichiers MDX dans le même dossier pour les pages complémentaires.</li>
+		<li>Renseignez le titre et la description dans l’en-tête, entre les lignes <code>---</code>.</li>
+		<li>Rédigez le contenu avec les titres, paragraphes, listes et liens Markdown.</li>
+	</ol>
+	<p>Exemple de page d’entrée. Le guide Mail doit être disponible pour le client.</p>
+	<div class="example-pair">
+		<div><strong>Fichier docs/fr/index.mdx</strong><Code code={mdx} lang="mdx" /></div>
+		<div class="render"><strong>Aperçu du contenu</strong><p>Bienvenue dans votre espace documentaire.</p><h3>Premiers pas</h3><p>Consultez les <span class="sample-link">premiers pas</span> ou le <span class="sample-link">guide Mail</span>.</p></div>
+	</div>
+	<p>Créez ensuite <code>docs/fr/premiers-pas.mdx</code>.</p>
+	<Code code={next} lang="mdx" />
+	<p>Ne renseignez pas <code>audience</code> dans ces fichiers. Leur audience est attribuée automatiquement au client. Les liens Markdown internes de la forme <code>/fr/…/</code> reçoivent le préfixe du client à la génération. Si une page liée est exclue du build, le lien devient du texte simple.</p>
+	<p>Pour les images d’une page documentaire, placez les fichiers à côté de la page et utilisez un texte alternatif descriptif. Les images des composants configurés dans le YAML suivent leur propre convention <code>media/</code>.</p>
+
+	<h2 id="navigation">Configurer la navigation</h2>
+	<p>Par défaut, « Mon espace » apparaît dans la navigation lorsqu’une page d’entrée existe. Les pages complémentaires ne sont pas ajoutées automatiquement au menu documentaire. Reliez-les depuis la page d’entrée ou depuis une autre page.</p>
+	<p>Si vous définissez <code>navigation.header</code>, cette liste fixe les entrées et leur ordre. Ajoutez <code>cle: mySpace</code> pour y afficher « Mon espace ». Consultez la page <a href={`${base}templates/navbar/`}>Navbar</a> pour les autres réglages de l’en-tête et <a href={`${base}templates/menu-lateral/`}>Menu latéral</a> pour les rubriques documentaires.</p>
+	<p>Extrait pour une navigation personnalisée :</p>
+	<Code code={navigation} lang="yaml" />
+	<p>Dans cet exemple, les adresses sont <code>/exemple/fr/mon-espace/</code> et <code>/exemple/fr/mon-espace/premiers-pas/</code>.</p>
+
+	<h2 id="langues">Gérer les langues</h2>
+	<p>Créez les versions anglaises sous <code>docs/en/</code> en conservant les mêmes chemins. Lorsque la traduction manque, le mécanisme de repli peut afficher la page française avec un bandeau. Traduisez aussi les libellés configurés en YAML lorsque nécessaire.</p>
+	<p>Exemple pour <code>docs/en/index.mdx</code>. Créez également <code>docs/en/premiers-pas.mdx</code> pour traduire la page liée.</p>
+	<Code code={english} lang="mdx" />
+
+	<h2 id="confidentialite">Audiences et accès</h2>
+	<ul>
+		<li>Le build public contient les pages et passages publics. Une page commune sans audience déclarée est interne par défaut.</li>
+		<li>Le build interne contient les contenus publics et internes. Les pages propres à un client n’y sont pas ajoutées.</li>
+		<li>Un build client contient les contenus publics autorisés et les pages propres à ce client. Les contenus internes et ceux des autres clients en sont exclus.</li>
+	</ul>
+	<p>Dans une page MDX commune, le composant <code>Client</code> permet aussi de réserver un passage à un client. Ce passage est retiré des autres builds. Les pages des modules non souscrits sont exclues du build client. Des règles de rubriques peuvent aussi en exclure certaines.</p>
+	<p>Exemple dans une page commune située sous <code>src/content/docs/fr/modules/mail/index.mdx</code>. L’identifiant doit correspondre à un dossier client existant. Adaptez le chemin de l’import à l’emplacement de la page.</p>
+	<Code code={clientBlock} lang="mdx" />
+	<aside class="notice"><strong>Accès à l’espace</strong><p>Masquer un lien ne protège pas une page. L’exclusion d’un build empêche sa publication dans ce build. L’accès à l’espace publié dépend ensuite de la configuration d’authentification et des contrôles du serveur. Vérifiez-les avec l’équipe responsable du déploiement.</p></aside>
+
+	<h2 id="ia">Utiliser une aide à la rédaction</h2>
+	<p>Le guide historique des contributeurs décrit l’utilisation d’un agent travaillant dans le dépôt pour rédiger et vérifier des pages. Il s’agit d’une aide au travail éditorial, pas d’une fonction de génération intégrée à « Mon espace ». Les contenus produits doivent être relus et vérifiés à partir de sources autorisées. Le guide interne figure dans <code>src/content/docs/fr/contribuer/agent.mdx</code> et reste réservé aux collaborateurs.</p>
+
+	<h2 id="verification">Prévisualiser et vérifier</h2>
+	<p>Après avoir créé le dossier <code>clients/exemple/</code>, lancez depuis la racine du projet :</p>
+	<Code code={command} lang="bash" />
+	<p>Ouvrez l’adresse locale indiquée par le serveur, puis <code>/exemple/fr/mon-espace/</code>. Vérifiez :</p>
+	<ul><li>La page d’entrée et les pages complémentaires.</li><li>Les liens et les images.</li><li>Les traductions et les résultats de recherche.</li><li>Les audiences et l’isolation des contenus entre clients.</li></ul>
+	<p>Pour la compilation et les contrôles généraux, consultez <a href={`${base}templates/`}>Démarrage</a>.</p>
+
+	<h2 id="templates">Articulation avec les templates</h2>
+	<p>Les templates complètent le système existant. Ils permettent de préparer la configuration des composants, de la page d’accueil et de la navigation dans <code>client.yml</code>. Les fichiers MDX restent utilisés pour les pages documentaires propres au client.</p>
+	<p>Consultez les pages <a href={`${base}templates/hero/`}>Hero</a>, <a href={`${base}templates/cartes/`}>Cartes et grilles</a> et <a href={`${base}templates/navbar/`}>Navbar</a> pour préparer ces éléments.</p>
+</TemplateLayout>
+<style>
+	.intro { max-width: 75ch; font-size: 1.1rem; }
+	.contents, .notice { padding: 1.25rem 1.5rem; border: 1px solid #dfe5ef; border-radius: .75rem; background: #f7f9fc; }
+	.contents ul { display: flex; flex-wrap: wrap; gap: .35rem 1rem; padding-left: 1.2rem; margin-bottom: 0; font-size: .9rem; }
+	.uses, .flow, .example-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1rem; }
+	.uses > div, .flow li, .render { padding: 1rem; border: 1px solid #dfe5ef; border-radius: .75rem; background: #f7f9fc; }
+	.uses p, .flow span, .notice p { margin: .4rem 0 0; }
+	.flow { list-style: none; padding: 0; counter-reset: flow; }
+	.flow li { counter-increment: flow; position: relative; }
+	.flow li::before { content: counter(flow) '. '; font-weight: 700; }
+	.flow li:not(:last-child)::after { content: '→'; position: absolute; right: -.8rem; top: 50%; z-index: 1; background: white; color: #102249; }
+	.flow span { display: block; color: #52627a; }
+	.example-pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); align-items: start; }
+	.example-pair > div { min-width: 0; }
+	.render h3 { margin-top: 1.5rem; }
+	.sample-link { color: #b40e36; text-decoration: underline; }
+	@media (max-width: 700px) { .flow li:not(:last-child)::after { content: '↓'; right: 1rem; top: auto; bottom: -.8rem; } }
+</style>

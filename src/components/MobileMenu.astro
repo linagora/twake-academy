@@ -49,17 +49,18 @@ const locales = LOCALE_ENTRIES;
 		}
 
 		{
-			links.length > 0 && (
+			(links.length > 0 || (import.meta.env.DEV && BUILD_KIND === 'client')) && (
 				<nav aria-label={t('kb.nav.label')}>
 					<ul class="kb-menu__nav">
 						{links.map((link) => (
 							<li>
 								<a href={link.href} aria-current={link.current ? 'page' : undefined}>
-									{t(`kb.nav.${link.key}`)}
+									{link.label ?? (link.key ? t(`kb.nav.${link.key}`) : '')}
 									<Icon name="chevron-right" size={20} />
 								</a>
 							</li>
 						))}
+						{import.meta.env.DEV && BUILD_KIND === 'client' && <li><a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}templates/`}>Templates <Icon name="chevron-right" size={20} /></a></li>}
 					</ul>
 				</nav>
 			)

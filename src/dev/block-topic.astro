@@ -1,0 +1,1280 @@
+---
+import { parse } from 'yaml';
+import TemplateLayout from './TemplateLayout.astro';
+import TemplateExample from './TemplateExample.astro';
+import HomeBlock from '../components/client/HomeBlock.astro';
+import ClientMediaBlock from '../components/client/ClientMediaBlock.astro';
+import illustration from '../assets/template-guide.svg';
+import { topics } from './block-examples.mjs';
+import { allVideos } from '../lib/videos';
+import french from '../content/i18n/fr.json';
+import type { ClientHomeBlock } from '../config/site';
+import { MODULES } from '../data/modules';
+import ModuleIcon from '../components/ModuleIcon.astro';
+import Icon from '../components/Icon.astro';
+const key = Astro.url.pathname.replace(/\/$/, '').split('/').pop() as keyof typeof topics;
+const topic = topics[key];
+const videos =
+	key === 'multimedia'
+		? (await allVideos('fr'))
+				.filter((video) => video.youtube)
+				.slice(0, 2)
+				.map((video) => video.key)
+		: [];
+const translate = (key: keyof typeof french) => french[key];
+const descriptions: Record<string, string> = {
+	'cartes-editoriales': 'Présenter des parcours ou des ressources avec leurs descriptions.',
+	'cartes-icones': 'Identifier rapidement des modules ou des services.',
+	'cartes-images': 'Mettre en avant des guides avec une image.',
+	'deux-colonnes': 'Associer un texte à un panneau d’informations.',
+	'texte-image': 'Présenter un service avec une illustration.',
+	etapes: 'Décrire un parcours dans un ordre défini.',
+	multimedia: 'Présenter des vidéos déjà disponibles dans l’espace.',
+	bandeau: 'Mettre en avant une action ou une information.',
+};
+const blockColors = [
+	{ name: 'couleur_fond', label: 'Fond de la section', value: '#ffffff' },
+	{ name: 'couleur_titre', label: 'Titre', value: '#102249' },
+	{ name: 'couleur_texte', label: 'Texte', value: '#52627a' },
+	{ name: 'couleur_liens', label: 'Liens', value: '#ad1735' },
+	{ name: 'couleur_bouton_fond', label: 'Fond des boutons', value: '#102249' },
+	{ name: 'couleur_bouton_texte', label: 'Texte des boutons', value: '#ffffff' },
+];
+const cardColors = [
+	{ name: 'card_background', label: 'Fond des cartes', value: '#ffffff' },
+	{ name: 'card_title', label: 'Titre des cartes', value: '#102249' },
+	{ name: 'card_text', label: 'Texte des cartes', value: '#52627a' },
+];
+const samples = topic.variants.map((variant) => {
+	const config = parse(variant.complet);
+	const block = config.page_accueil.blocs[0];
+	if (block.type === 'multimedia') block.videos = videos;
+	block.elements ??= [];
+	block.colonnes ??= 3;
+	block.actif ??= true;
+	block.description ??= { fr: 'Consultez les ressources disponibles dans votre espace.' };
+	return { ...variant, config, block: block as ClientHomeBlock };
+});
+---
+
+<TemplateLayout title={topic.title} current={`${key}/`}>
+	<p>Composants / {topic.title}</p>
+	<h1>{topic.title}</h1>
+	<p>Choisissez une disposition et adaptez ses contenus. La démonstration ne modifie aucun fichier client.</p>
+	{key === 'multimedia' && <p>Pour sélectionner automatiquement les vidéos disponibles dans le périmètre du client, utilisez <code>videos_automatiques: true</code> dans le bloc. Cette option remplace la liste manuelle <code>videos</code>.</p>}
+	{key === 'cartes' && <><p>Pour compléter un bloc de cartes éditoriales avec les modules disponibles du client, ajoutez <code>modules_automatiques: true</code> dans ce bloc YAML. Ajoutez <code>cartes_cliquables: true</code> pour rendre chaque carte liée entièrement cliquable. Les modules complémentaires sont déterminés lors de la génération du site client.</p><p>Pour personnaliser un module, ajoutez-le à <code>elements</code> avec sa clé <code>module</code>, puis renseignez les champs souhaités, par exemple <code>titre</code>, <code>surtitre</code> ou <code>description</code>. Les autres cartes utilisent les textes documentaires existants.</p></>}
+	<div class="choices" role="group" aria-label="Variantes">
+		{samples.map((sample, index) => (
+			<button type="button" data-block-choice={sample.type} aria-pressed={index === 0 ? 'true' : 'false'}>
+				<span class:list={['miniature', `miniature--${sample.type}`]} aria-hidden="true">
+					<i></i>
+					<i></i>
+					<i></i>
+				</span>
+				<strong>{sample.label}</strong>
+				<span class="choice-description">{descriptions[sample.type]}</span>
+			</button>
+		))}
+	</div>
+	<h2>Prévisualisation en direct</h2>
+	{samples.map((sample, index) => (
+		<div class="preview" data-block-preview={sample.type} hidden={index !== 0}>
+			{sample.type === 'multimedia' ? (
+				<ClientMediaBlock block={sample.block} locale="fr" resolveLink={() => '#exemples'} translate={translate} />
+			) : (
+				<HomeBlock block={sample.block} locale="fr" resolveLink={() => '#exemples'} previewImage={illustration} />
+			)}
+		</div>
+	))}
+	<h2>Configuration du composant</h2>
+	<form id="block-config">
+		<div class="language-columns">
+			<section>
+				<h3>Français</h3>
+				<label>Surtitre de section (facultatif) <input name="section_surtitre" /></label>
+				<label>
+					Titre <input name="titre" required />
+				</label>
+				<label>
+					Description <textarea name="description" required></textarea>
+				</label>
+			</section>
+			<section>
+				<h3>English</h3>
+				<label>Surtitre de section en anglais <input name="section_surtitre_en" /></label>
+				<label>
+					Titre en anglais <input name="titre_en" />
+				</label>
+				<label>
+					Description en anglais <textarea name="description_en"></textarea>
+				</label>
+			</section>
+		</div>
+		<label class="check">
+			<input type="checkbox" name="custom_colors" aria-controls="block-colors" /> Personnaliser les couleurs de la
+			section
+		</label>
+		<div id="block-colors" class="color-settings" hidden>
+			<p>Choisissez une couleur ou saisissez son code hexadécimal.</p>
+			{blockColors.map(({ name, label, value }) => (
+				<div class="color-field">
+					<label for={`${name}-picker`}>{label}</label>
+					<div class="color-inputs">
+						<input
+							id={`${name}-picker`}
+							type="color"
+							name={name}
+							value={value}
+							aria-label={`Choisir la couleur : ${label}`}
+						/>
+						<input
+							type="text"
+							name={`${name}_hex`}
+							value={value}
+							aria-label={`${label} : code hexadécimal`}
+							pattern="#[0-9a-fA-F]{6}"
+							spellcheck="false"
+						/>
+					</div>
+				</div>
+			))}
+		</div>
+		<div id="card-colors-controls">
+			<label class="check">
+				<input type="checkbox" name="custom_cards" aria-controls="card-colors" /> Personnaliser les couleurs des cartes
+			</label>
+			<div id="card-colors" class="color-settings" hidden>
+				<p>Ces couleurs s’appliquent à toutes les cartes de la prévisualisation.</p>
+				{cardColors.map(({ name, label, value }) => (
+					<div class="color-field">
+						<label for={`${name}-picker`}>{label}</label>
+						<div class="color-inputs">
+							<input
+								id={`${name}-picker`}
+								type="color"
+								name={name}
+								value={value}
+								aria-label={`Choisir la couleur : ${label}`}
+							/>
+							<input
+								type="text"
+								name={`${name}_hex`}
+								value={value}
+								aria-label={`${label} : code hexadécimal`}
+								pattern="#[0-9a-fA-F]{6}"
+								spellcheck="false"
+							/>
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+		<div id="cards-editor-section" hidden>
+			<div id="module-card-options" hidden>
+				<label>Position de l’icône et du surtitre
+					<select name="card_icon_position"><option value="dessus">Icône au-dessus</option><option value="cote">Icône à côté du surtitre</option></select>
+				</label>
+				<label><input type="checkbox" name="card_clickable" /> Rendre les cartes liées entièrement cliquables</label>
+				<label><input type="checkbox" name="card_auto_modules" /> Ajouter automatiquement les modules disponibles du client</label>
+				<p>Les modules ajoutés automatiquement apparaissent sur le site client après génération. L’aperçu ci-dessous présente les cartes configurées ici.</p>
+			</div>
+			<label>
+				Nombre de colonnes{' '}
+				<select name="card_columns">
+					<option value="1">1 colonne</option>
+					<option value="2">2 colonnes</option>
+					<option value="3">3 colonnes</option>
+					<option value="4">4 colonnes</option>
+					<option value="5">5 colonnes</option>
+				</select>
+			</label>
+			<fieldset class="actions-settings">
+				<legend>Cartes</legend>
+				<p>Modifiez chaque carte, ses textes et sa destination.</p>
+				<div id="cards-editor"></div>
+				<button type="button" id="add-card">
+					Ajouter une carte
+				</button>
+			</fieldset>
+			<p id="image-preview-note" hidden>
+				La prévisualisation utilise une illustration d’exemple. Placez les images indiquées dans le dossier{' '}
+				<code>media</code> du client pour afficher vos fichiers.
+			</p>
+		</div>
+		<fieldset class="actions-settings">
+			<legend>Boutons du bloc</legend>
+			<p>Ajoutez les actions à afficher après le contenu du bloc.</p>
+			<div id="block-actions"></div>
+			<button type="button" id="add-block-action">
+				Ajouter un bouton
+			</button>
+		</fieldset>
+		<p id="block-error" role="alert"></p>
+		<button type="reset">Réinitialiser la configuration</button>
+	</form>
+	<h2>YAML généré automatiquement</h2>
+	<p>
+		Fusionnez les sections <code>liens</code> et <code>page_accueil</code> avec celles qui existent déjà dans{' '}
+		<code>client.yml</code>. Ajoutez les images indiquées dans le dossier du client.
+	</p>
+	<button class="copy" type="button" id="copy-block">
+		Copier le YAML
+	</button>
+	<span id="block-status" role="status"></span>
+	<p>
+		Vous pouvez modifier le YAML. La prévisualisation se met à jour pour les paramètres proposés par ce formulaire. Une
+		modification dans le formulaire régénère le YAML.
+	</p>
+	<pre><code id="block-yaml" contenteditable="true" role="textbox" aria-label="Configuration YAML modifiable" aria-multiline="true" spellcheck="false"></code></pre>
+	<p id="block-yaml-error" role="alert"></p>
+	<h2>Paramètres disponibles</h2>
+	<p>
+		Les paramètres présentés ici concernent les blocs de la page d’accueil. Les options propres à une variante sont
+		indiquées dans leur description.
+	</p>
+	<div class="table">
+		<table>
+			<thead>
+				<tr>
+					<th>Paramètre</th>
+					<th>Type</th>
+					<th>Obligatoire</th>
+					<th>Valeur par défaut</th>
+					<th>Description et valeurs</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>blocs[].id</td>
+					<td>texte</td>
+					<td>Oui</td>
+					<td>Aucune</td>
+					<td>Identifiant unique du bloc.</td>
+				</tr>
+				<tr>
+					<td>blocs[].type</td>
+					<td>texte</td>
+					<td>Oui</td>
+					<td>Aucune</td>
+					<td>Type de composant choisi.</td>
+				</tr>
+				<tr>
+					<td>blocs[].titre</td>
+					<td>texte traduit</td>
+					<td>Oui</td>
+					<td>Aucune</td>
+					<td>Titre avec une valeur française.</td>
+				</tr>
+				<tr>
+					<td>blocs[].description</td>
+					<td>texte traduit</td>
+					<td>Non</td>
+					<td>Absente</td>
+					<td>Présentation affichée sous le titre.</td>
+				</tr>
+				<tr>
+					<td>blocs[].actif</td>
+					<td>booléen</td>
+					<td>Non</td>
+					<td>true</td>
+					<td>false masque le bloc.</td>
+				</tr>
+				<tr>
+					<td>blocs[].colonnes</td>
+					<td>entier</td>
+					<td>Non</td>
+					<td>3</td>
+					<td>Nombre de colonnes de 1 à 5.</td>
+				</tr>
+				<tr>
+					<td>blocs[].elements</td>
+					<td>liste</td>
+					<td>Non</td>
+					<td>Vide</td>
+					<td>Éléments affichés dans l’ordre déclaré.</td>
+				</tr>
+				<tr><td>blocs[].modules_automatiques</td><td>booléen</td><td>Non</td><td>false</td><td>Complète les cartes éditoriales ou avec icônes avec les modules disponibles.</td></tr>
+				<tr><td>blocs[].cartes_cliquables</td><td>booléen</td><td>Non</td><td>false</td><td>Rend les cartes liées entièrement cliquables.</td></tr>
+				<tr><td>blocs[].position_icone</td><td>texte</td><td>Non</td><td>Selon la variante</td><td>Position de l’icône : dessus ou cote.</td></tr>
+				<tr><td>blocs[].surtitre</td><td>texte traduit</td><td>Non</td><td>Absent</td><td>Surtitre affiché avant le titre de la section.</td></tr>
+				<tr><td>blocs[].elements[].titre</td><td>texte traduit</td><td>Oui, sauf module automatique</td><td>Nom du module si automatique</td><td>Titre de la carte.</td></tr>
+				<tr><td>blocs[].elements[].surtitre</td><td>texte traduit</td><td>Non</td><td>Absent</td><td>Libellé complémentaire de la carte.</td></tr>
+				<tr><td>blocs[].elements[].description</td><td>texte traduit</td><td>Non</td><td>Absente</td><td>Texte sous le titre.</td></tr>
+				<tr><td>blocs[].elements[].module</td><td>texte</td><td>Non</td><td>Absent</td><td>Clé de module et icône associée.</td></tr>
+				<tr><td>blocs[].elements[].icone</td><td>texte</td><td>Non</td><td>Absente</td><td>Icône générique, à choisir à la place du module.</td></tr>
+				<tr><td>blocs[].elements[].lien</td><td>texte</td><td>Non</td><td>Absent</td><td>Identifiant déclaré dans liens.</td></tr>
+				<tr><td>blocs[].elements[].libelle_lien</td><td>texte traduit</td><td>Non</td><td>Titre</td><td>Libellé du lien visible.</td></tr>
+				<tr><td>blocs[].elements[].fleche</td><td>booléen</td><td>Non</td><td>true</td><td>Affiche une flèche à côté du lien visible.</td></tr>
+				<tr>
+					<td>blocs[].boutons</td>
+					<td>liste</td>
+					<td>Non</td>
+					<td>Vide</td>
+					<td>Actions et liens déclarés dans la section liens.</td>
+				</tr>
+				<tr>
+					<td>blocs[].couleur_fond</td>
+					<td>couleur</td>
+					<td>Non</td>
+					<td>Style commun</td>
+					<td>Code hexadécimal à six chiffres.</td>
+				</tr>
+				<tr>
+					<td>blocs[].image</td>
+					<td>objet</td>
+					<td>Pour texte-image</td>
+					<td>Absente</td>
+					<td>Fichier dans media et texte alternatif.</td>
+				</tr>
+				<tr>
+					<td>blocs[].videos</td>
+					<td>liste</td>
+					<td>Pour multimedia</td>
+					<td>Aucune</td>
+					<td>Références de vidéos disponibles dans l’espace.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<h2 id="exemples">Exemples YAML</h2>
+	{samples.map((sample) => (
+		<TemplateExample title={`${sample.label} : exemple complet`} yaml={sample.complet} />
+	))}
+	<div hidden id="card-templates">
+		{MODULES.map((module) => (
+			<template data-module-icon={module.key}>
+				<ModuleIcon module={module.key} size={48} />
+			</template>
+		))}
+		{['info', 'external', 'globe', 'shield', 'arrow-right'].map((name) => (
+			<template data-generic-icon={name}>
+				<span class="client-home-block__icon">
+					<Icon name={name as 'info' | 'external' | 'globe' | 'shield' | 'arrow-right'} size={24} />
+				</span>
+			</template>
+		))}
+	</div>
+	<script
+		type="application/json"
+		id="block-data"
+		set:html={JSON.stringify(samples.map(({ type, config }) => ({ type, config }))).replace(/</g, '\\u003c')}
+	/>
+</TemplateLayout>
+<script>
+	import { parse, stringify } from 'yaml';
+	type DemoBlock = {
+		titre: { fr: string };
+		description: { fr: string };
+		boutons?: { titre: { fr: string }; lien: string; fleche?: boolean }[];
+	} & Record<string, unknown>;
+	type DemoConfig = {
+		liens?: Record<string, { url: string } | { page: string }>;
+		page_accueil: { blocs: DemoBlock[] };
+	};
+	const data = JSON.parse(document.querySelector('#block-data')!.textContent || '[]') as {
+		type: string;
+		config: DemoConfig;
+	}[];
+	const form = document.querySelector<HTMLFormElement>('#block-config')!;
+	const title = form.elements.namedItem('titre') as HTMLInputElement;
+	const description = form.elements.namedItem('description') as HTMLTextAreaElement;
+	const output = document.querySelector<HTMLElement>('#block-yaml')!;
+	const copy = document.querySelector<HTMLButtonElement>('#copy-block')!;
+	let selected = 0;
+	let applyingYaml = false;
+	let actions: { titre: string; titre_en: string; destination: string; fleche: boolean }[] = [];
+	type Card = {
+		titre: string;
+		titre_en: string;
+		description: string;
+		description_en: string;
+		surtitre: string;
+		surtitre_en: string;
+		destination: string;
+		libelle: string;
+		libelle_en: string;
+		icon: string;
+		image: string;
+		alt: string;
+		alt_en: string;
+		fleche: boolean;
+		highlight: boolean;
+	};
+	let cards: Card[] = [];
+	const isCards = () => data[selected].type.startsWith('cartes-') || data[selected].type === 'deux-colonnes';
+	const cardEditor = document.querySelector<HTMLElement>('#cards-editor')!;
+	const cardPrototypes = new Map<string, HTMLElement>();
+	document.querySelectorAll<HTMLElement>('[data-block-preview]').forEach((el) => {
+		const item = el.querySelector<HTMLElement>('.client-home-block__item');
+		if (item) cardPrototypes.set(el.dataset.blockPreview!, item.cloneNode(true) as HTMLElement);
+	});
+	const imagePrototype = cardPrototypes.get('cartes-images')?.querySelector('img')?.cloneNode(true) as
+		HTMLImageElement | undefined;
+	function resetCards() {
+		const block = data[selected].config.page_accueil.blocs[0];
+		const items = (block.elements ?? []) as Array<Record<string, any>>;
+		cards = items.map((item) => {
+			const target = item.lien ? data[selected].config.liens?.[item.lien] : undefined;
+			return {
+				titre: item.titre?.fr ?? '',
+				titre_en: item.titre?.en ?? '',
+				description: item.description?.fr ?? '',
+				description_en: item.description?.en ?? '',
+				surtitre: item.surtitre?.fr ?? '',
+				surtitre_en: item.surtitre?.en ?? '',
+				destination: target ? ('url' in target ? target.url : target.page) : '',
+				libelle: item.libelle_lien?.fr ?? '',
+				libelle_en: item.libelle_lien?.en ?? '',
+				icon: item.module ? `module:${item.module}` : item.icone ? `icone:${item.icone}` : '',
+				image: item.image?.fichier ?? '',
+				alt: item.image?.texte_alternatif?.fr ?? '',
+				alt_en: item.image?.texte_alternatif?.en ?? '',
+				fleche: item.fleche !== false,
+				highlight: item.mise_en_avant === true,
+			};
+		});
+		field('card_columns').value = String(block.colonnes ?? 3);
+		field('card_icon_position').value = String(block.position_icone ?? 'dessus');
+		field('card_clickable').checked = block.cartes_cliquables === true;
+		field('card_auto_modules').checked = block.modules_automatiques === true;
+		drawCards();
+	}
+	function drawCards() {
+		cardEditor.replaceChildren();
+		cards.forEach((card, index) => {
+			const row = document.createElement('fieldset');
+			const legend = document.createElement('legend');
+			legend.textContent = `Carte ${index + 1}`;
+			row.append(legend);
+			const languages = document.createElement('div');
+			languages.className = 'language-columns';
+			const frenchFields = document.createElement('section');
+			const englishFields = document.createElement('section');
+			const frHeading = document.createElement('h3');
+			frHeading.textContent = 'Français';
+			frenchFields.append(frHeading);
+			const enHeading = document.createElement('h3');
+			enHeading.textContent = 'English';
+			englishFields.append(enHeading);
+			languages.append(frenchFields, englishFields);
+			row.append(languages);
+			const fields: [keyof Card, string][] = [
+				['titre', 'Titre en français'],
+				['titre_en', 'Titre en anglais'],
+				['surtitre', 'Surtitre en français'],
+				['surtitre_en', 'Surtitre en anglais'],
+				['description', 'Description en français'],
+				['description_en', 'Description en anglais'],
+				['destination', 'Destination HTTPS, mailto, téléphone ou page'],
+				['libelle', 'Libellé du lien en français'],
+				['libelle_en', 'Libellé du lien en anglais'],
+			];
+			if (data[selected].type === 'cartes-images')
+				fields.push(
+					['image', 'Image du client, par exemple media/guide.svg'],
+					['alt', 'Texte alternatif en français'],
+					['alt_en', 'Texte alternatif en anglais'],
+				);
+			for (const [key, label] of fields) {
+				const wrap = document.createElement('label');
+				wrap.textContent = label;
+				const input = document.createElement('input');
+				input.value = String(card[key]);
+				input.addEventListener('input', () => {
+					(card[key] as string) = input.value;
+					render();
+				});
+				wrap.append(input);
+				if (['titre', 'description', 'surtitre', 'libelle', 'alt'].includes(key)) frenchFields.append(wrap);
+				else if (['titre_en', 'description_en', 'surtitre_en', 'libelle_en', 'alt_en'].includes(key))
+					englishFields.append(wrap);
+				else row.append(wrap);
+			}
+			if (['cartes-icones', 'cartes-editoriales'].includes(data[selected].type)) {
+				const wrap = document.createElement('label');
+				wrap.textContent = 'Icône';
+				const select = document.createElement('select');
+				const options = [
+					['', 'Aucune'],
+					...Array.from(document.querySelectorAll<HTMLTemplateElement>('[data-module-icon]')).map((el) => [
+						`module:${el.dataset.moduleIcon}`,
+						`Module ${el.dataset.moduleIcon}`,
+					]),
+					...['info', 'external', 'globe', 'shield', 'arrow-right'].map((key) => [`icone:${key}`, key]),
+				];
+				options.forEach(([value, name]) => {
+					const option = document.createElement('option');
+					option.value = value;
+					option.textContent = name;
+					select.append(option);
+				});
+				select.value = card.icon;
+				select.addEventListener('change', () => {
+					card.icon = select.value;
+					render();
+				});
+				wrap.append(select);
+				row.append(wrap);
+			}
+			const highlightLabel = document.createElement('label');
+			highlightLabel.className = 'check';
+			const highlight = document.createElement('input');
+			highlight.type = 'checkbox';
+			highlight.checked = card.highlight;
+			highlight.addEventListener('change', () => {
+				card.highlight = highlight.checked;
+				render();
+			});
+			highlightLabel.append(highlight, ' Mettre cette carte en avant');
+			row.append(highlightLabel);
+			const checkLabel = document.createElement('label');
+			checkLabel.className = 'check';
+			const check = document.createElement('input');
+			check.type = 'checkbox';
+			check.checked = card.fleche;
+			check.addEventListener('change', () => {
+				card.fleche = check.checked;
+				render();
+			});
+			checkLabel.append(check, ' Afficher une flèche');
+			row.append(checkLabel);
+			for (const [label, offset] of [
+				['Monter', -1],
+				['Descendre', 1],
+				['Supprimer', 0],
+			] as const) {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = label;
+				button.disabled = offset === -1 ? index === 0 : offset === 1 ? index === cards.length - 1 : false;
+				button.addEventListener('click', () => {
+					if (!offset) cards.splice(index, 1);
+					else [cards[index], cards[index + offset]] = [cards[index + offset], cards[index]];
+					drawCards();
+					render();
+				});
+				row.append(button);
+			}
+			cardEditor.append(row);
+		});
+	}
+	document.querySelector('#add-card')!.addEventListener('click', () => {
+		cards.push({
+			titre: '',
+			titre_en: '',
+			surtitre: '',
+			surtitre_en: '',
+			description: '',
+			description_en: '',
+			destination: '',
+			libelle: '',
+			libelle_en: '',
+			icon: '',
+			image: '',
+			alt: '',
+			alt_en: '',
+			fleche: true,
+			highlight: false,
+		});
+		drawCards();
+		render();
+	});
+	const colorFields = [
+		'couleur_fond',
+		'couleur_titre',
+		'couleur_texte',
+		'couleur_liens',
+		'couleur_bouton_fond',
+		'couleur_bouton_texte',
+	] as const;
+	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+	const cardFields = ['card_background', 'card_title', 'card_text'] as const;
+	const allColorFields = [...colorFields, ...cardFields];
+	const validColor = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
+	const actionsEditor = document.querySelector<HTMLElement>('#block-actions')!;
+	function drawActions() {
+		actionsEditor.replaceChildren();
+		actions.forEach((action, index) => {
+			const row = document.createElement('fieldset');
+			const legend = document.createElement('legend');
+			legend.textContent = `Bouton ${index + 1}`;
+			row.append(legend);
+			const languages = document.createElement('div');
+			languages.className = 'language-columns';
+			const frenchFields = document.createElement('section');
+			const englishFields = document.createElement('section');
+			const frHeading = document.createElement('h3');
+			frHeading.textContent = 'Français';
+			frenchFields.append(frHeading);
+			const enHeading = document.createElement('h3');
+			enHeading.textContent = 'English';
+			englishFields.append(enHeading);
+			languages.append(frenchFields, englishFields);
+			row.append(languages);
+			for (const [key, label] of [
+				['titre', 'Libellé en français'],
+				['titre_en', 'Libellé en anglais'],
+				['destination', 'Adresse HTTPS, mailto, téléphone ou chemin documentaire'],
+			] as const) {
+				const wrapper = document.createElement('label');
+				wrapper.textContent = label;
+				const input = document.createElement('input');
+				input.value = action[key];
+				input.addEventListener('input', () => {
+					action[key] = input.value;
+					render();
+				});
+				wrapper.append(input);
+				if (key === 'titre') frenchFields.append(wrapper);
+				else if (key === 'titre_en') englishFields.append(wrapper);
+				else row.append(wrapper);
+			}
+			const arrow = document.createElement('label');
+			arrow.className = 'check';
+			const check = document.createElement('input');
+			check.type = 'checkbox';
+			check.checked = action.fleche;
+			check.addEventListener('change', () => {
+				action.fleche = check.checked;
+				render();
+			});
+			arrow.append(check, ' Afficher une flèche');
+			row.append(arrow);
+			for (const [label, offset] of [
+				['Monter', -1],
+				['Descendre', 1],
+				['Supprimer', 0],
+			] as const) {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = label;
+				button.disabled = offset === -1 ? index === 0 : offset === 1 ? index === actions.length - 1 : false;
+				button.addEventListener('click', () => {
+					if (!offset) actions.splice(index, 1);
+					else [actions[index], actions[index + offset]] = [actions[index + offset], actions[index]];
+					drawActions();
+					render();
+				});
+				row.append(button);
+			}
+			actionsEditor.append(row);
+		});
+	}
+	document.querySelector('#add-block-action')!.addEventListener('click', () => {
+		actions.push({ titre: '', titre_en: '', destination: '', fleche: false });
+		drawActions();
+		render();
+	});
+	function render() {
+		if (!applyingYaml) document.querySelector<HTMLElement>('#block-yaml-error')!.textContent = '';
+		const sample = data[selected];
+		const config = structuredClone(sample.config);
+		config.page_accueil.blocs[0].titre.fr = title.value;
+		if (field('titre_en').value.trim())
+			(config.page_accueil.blocs[0].titre as Record<string, string>).en = field('titre_en').value;
+		else delete (config.page_accueil.blocs[0].titre as Record<string, string>).en;
+		config.page_accueil.blocs[0].description.fr = description.value;
+		if (field('description_en').value.trim())
+			(config.page_accueil.blocs[0].description as Record<string, string>).en = field('description_en').value;
+		else delete (config.page_accueil.blocs[0].description as Record<string, string>).en;
+		const block = config.page_accueil.blocs[0];
+		if (field('section_surtitre').value.trim()) block.surtitre = { fr: field('section_surtitre').value, ...(field('section_surtitre_en').value.trim() ? { en: field('section_surtitre_en').value } : {}) };
+		else delete block.surtitre;
+		const colorsEnabled = field('custom_colors').checked;
+		document.querySelector<HTMLElement>('#block-colors')!.hidden = !colorsEnabled;
+		if (colorsEnabled)
+			colorFields.forEach((key) => {
+				block[key] = field(key).value;
+			});
+		const cardEnabled = field('custom_cards').checked && Array.isArray(block.elements) && block.elements.length > 0;
+		document.querySelector<HTMLElement>('#card-colors-controls')!.hidden =
+			!Array.isArray(block.elements) || block.elements.length === 0;
+		document.querySelector<HTMLElement>('#card-colors')!.hidden = !cardEnabled;
+		if (cardEnabled)
+			block.elements = (block.elements as Record<string, unknown>[]).map((item) => ({
+				...item,
+				couleur_fond: field('card_background').value,
+				couleur_titre: field('card_title').value,
+				couleur_texte: field('card_text').value,
+			}));
+		document.querySelector<HTMLElement>('#cards-editor-section')!.hidden = !isCards();
+		const moduleCards = ['cartes-editoriales', 'cartes-icones'].includes(data[selected].type);
+		document.querySelector<HTMLElement>('#module-card-options')!.hidden = !moduleCards;
+		document.querySelector<HTMLElement>('#image-preview-note')!.hidden = data[selected].type !== 'cartes-images';
+		if (isCards()) {
+			block.colonnes = Number(field('card_columns').value);
+			if (moduleCards) {
+				block.position_icone = field('card_icon_position').value;
+				block.cartes_cliquables = field('card_clickable').checked;
+				block.modules_automatiques = field('card_auto_modules').checked;
+			}
+			config.liens ??= {};
+			block.elements = cards.map((card, index) => {
+				const key = `carte-apercu-${index + 1}`;
+				if (card.destination)
+					config.liens![key] = /^(https:\/\/|mailto:|tel:)/.test(card.destination)
+						? { url: card.destination }
+						: { page: card.destination };
+				return {
+					titre: { fr: card.titre, ...(card.titre_en.trim() ? { en: card.titre_en } : {}) },
+					...(card.highlight ? { mise_en_avant: true } : {}),
+					...(card.surtitre.trim()
+						? { surtitre: { fr: card.surtitre, ...(card.surtitre_en.trim() ? { en: card.surtitre_en } : {}) } }
+						: {}),
+					...(card.description.trim()
+						? {
+								description: {
+									fr: card.description,
+									...(card.description_en.trim() ? { en: card.description_en } : {}),
+								},
+							}
+						: {}),
+					...(card.destination
+						? {
+								lien: key,
+								fleche: card.fleche,
+								...(card.libelle.trim()
+									? { libelle_lien: { fr: card.libelle, ...(card.libelle_en.trim() ? { en: card.libelle_en } : {}) } }
+									: {}),
+							}
+						: {}),
+					...(card.icon.startsWith('module:')
+						? { module: card.icon.slice(7) }
+						: card.icon.startsWith('icone:')
+							? { icone: card.icon.slice(6) }
+							: {}),
+					...(card.image
+						? {
+								image: {
+									fichier: card.image,
+									texte_alternatif: { fr: card.alt, ...(card.alt_en.trim() ? { en: card.alt_en } : {}) },
+								},
+							}
+						: {}),
+					...(cardEnabled
+						? {
+								couleur_fond: field('card_background').value,
+								couleur_titre: field('card_title').value,
+								couleur_texte: field('card_text').value,
+							}
+						: {}),
+				};
+			});
+		}
+		if (actions.length) {
+			block.boutons = actions.map((action, index) => ({
+				titre: { fr: action.titre, ...(action.titre_en.trim() ? { en: action.titre_en } : {}) },
+				lien: `action-apercu-${index + 1}`,
+				fleche: action.fleche,
+			}));
+			config.liens ??= {};
+			actions.forEach((action, index) => {
+				config.liens![`action-apercu-${index + 1}`] = /^(https:\/\/|mailto:|tel:)/.test(action.destination)
+					? { url: action.destination }
+					: { page: action.destination };
+			});
+		} else delete block.boutons;
+		if (!applyingYaml) output.textContent = stringify(config);
+		const invalidColors =
+			(colorsEnabled && colorFields.some((key) => !validColor(field(`${key}_hex`).value))) ||
+			(cardEnabled && cardFields.some((key) => !validColor(field(`${key}_hex`).value)));
+		const invalidCards =
+			isCards() &&
+			cards.some(
+				(card) =>
+					!card.titre.trim() ||
+					(card.destination &&
+						!/^(?:https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[0-9]+|[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?)$/.test(
+							card.destination,
+						)) ||
+					(card.libelle.trim() && !card.destination) ||
+					(card.image &&
+						(!/^media\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:svg|png|jpg|jpeg|webp)$/.test(card.image) || !card.alt.trim())),
+			);
+		copy.disabled =
+			Boolean(invalidColors || invalidCards) ||
+			!title.value.trim() ||
+			!description.value.trim() ||
+			actions.some(
+				(action) =>
+					!action.titre.trim() ||
+					!/^(?:https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[0-9]+|[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?)$/.test(
+						action.destination,
+					),
+			);
+		document.querySelector('#block-error')!.textContent = invalidCards
+			? 'Vérifiez les titres, destinations et images des cartes. Une image nécessite un fichier dans media et un texte alternatif.'
+			: invalidColors
+				? 'Saisissez les couleurs au format hexadécimal à six chiffres, par exemple #102249.'
+				: copy.disabled
+					? 'Renseignez le titre, la description et une destination valide pour chaque bouton.'
+					: '';
+		document
+			.querySelectorAll<HTMLElement>('[data-block-choice]')
+			.forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.blockChoice === sample.type)));
+		document.querySelectorAll<HTMLElement>('[data-block-preview]').forEach((el) => {
+			el.hidden = el.dataset.blockPreview !== sample.type;
+			el.querySelector('h2')!.textContent = title.value;
+			const eyebrow = el.querySelector<HTMLElement>('.client-home-block__section-eyebrow, .kb-eyebrow-red');
+			if (eyebrow) { eyebrow.textContent = field('section_surtitre').value || (sample.type === 'multimedia' ? 'Démos vidéo' : ''); eyebrow.hidden = !eyebrow.textContent; }
+			const paragraph = el.querySelector<HTMLElement>('.client-home-block__heading > p, .client-media__description');
+			if (paragraph) paragraph.textContent = description.value;
+			const section = el.querySelector<HTMLElement>('.client-home-block, .client-media')!;
+			for (const key of colorFields.slice(0, 4)) {
+				const cssName = `--bloc-${key.replace('couleur_', '')}`;
+				if (colorsEnabled) section.style.setProperty(cssName, field(key).value);
+				else section.style.removeProperty(cssName);
+			}
+			if (isCards() && el.dataset.blockPreview === sample.type) {
+				const list = section.querySelector<HTMLElement>('.client-home-block__items');
+				const prototype = cardPrototypes.get(sample.type);
+				if (list && prototype) {
+					list.replaceChildren();
+					section.style.setProperty('--client-columns', field('card_columns').value);
+					cards.forEach((card) => {
+						const item = prototype.cloneNode(true) as HTMLElement;
+						item.classList.toggle('client-home-block__item--highlight', card.highlight);
+						item.replaceChildren();
+						const scope = prototype.getAttributeNames().filter((name) => name.startsWith('data-astro-cid-'));
+						const append = (tag: string, value: string, className = '') => {
+							const node = document.createElement(tag);
+							scope.forEach((attr) => node.setAttribute(attr, ''));
+							if (className) node.className = className;
+							node.textContent = value;
+							item.append(node);
+							return node;
+						};
+						if (card.image && imagePrototype) {
+							const image = imagePrototype.cloneNode(true) as HTMLImageElement;
+							image.alt = card.alt;
+							item.append(image);
+						}
+						if (card.icon) {
+							const [kind, name] = card.icon.split(':');
+							const template = document.querySelector<HTMLTemplateElement>(
+								kind === 'module' ? `[data-module-icon="${name}"]` : `[data-generic-icon="${name}"]`,
+							);
+							if (template) {
+								const icon = template.content.cloneNode(true) as DocumentFragment;
+								icon.querySelectorAll('*').forEach((node) => scope.forEach((attr) => node.setAttribute(attr, '')));
+								item.append(icon);
+							}
+						}
+						if (card.surtitre) {
+							const label = append('span', card.surtitre, 'client-home-block__eyebrow');
+							if (moduleCards && field('card_icon_position').value === 'cote' && card.icon && item.firstElementChild) {
+								const group = document.createElement('div');
+								group.className = 'client-home-block__module-label';
+								scope.forEach((attr) => group.setAttribute(attr, ''));
+								group.append(item.firstElementChild, label);
+								item.prepend(group);
+							}
+						}
+						const heading = append('h3', card.titre);
+						if (card.destination && moduleCards && field('card_clickable').checked) {
+							const link = document.createElement('a');
+							link.className = 'client-home-block__card-link';
+							link.href = '#exemples';
+							link.textContent = card.titre;
+							scope.forEach((attr) => link.setAttribute(attr, ''));
+							link.addEventListener('click', (event) => event.preventDefault());
+							heading.replaceChildren(link);
+						}
+						if (card.description) append('p', card.description);
+						if (card.destination && !(moduleCards && field('card_clickable').checked)) {
+							const a = append('a', card.libelle || card.titre) as HTMLAnchorElement;
+							a.href = '#exemples';
+							if (card.fleche) a.append(' →');
+							a.addEventListener('click', (event) => event.preventDefault());
+						}
+						list.append(item);
+					});
+				}
+			}
+			section.querySelectorAll<HTMLElement>('.client-home-block__item').forEach((item) => {
+				for (const [key, name] of [
+					['fond', 'card_background'],
+					['titre', 'card_title'],
+					['texte', 'card_text'],
+				] as const) {
+					if (cardEnabled) item.style.setProperty(`--element-${key}`, field(name).value);
+					else item.style.removeProperty(`--element-${key}`);
+				}
+			});
+			const panel = section.querySelector<HTMLElement>('.client-home-block--deux-colonnes .client-home-block__items');
+			if (panel) {
+				if (cardEnabled) panel.style.setProperty('--panneau-fond', field('card_background').value);
+				else panel.style.removeProperty('--panneau-fond');
+			}
+			const buttons = section.querySelector<HTMLElement>('.client-block-actions')!;
+			buttons.style.setProperty('--client-action-fond', colorsEnabled ? field('couleur_bouton_fond').value : '#102249');
+			buttons.style.setProperty(
+				'--client-action-texte',
+				colorsEnabled ? field('couleur_bouton_texte').value : '#ffffff',
+			);
+			buttons.replaceChildren();
+			actions.forEach((action) => {
+				const link = document.createElement('a');
+				for (const attr of buttons.getAttributeNames().filter((name) => name.startsWith('data-astro-cid-')))
+					link.setAttribute(attr, '');
+				link.href = '#exemples';
+				link.textContent = action.titre;
+				if (action.fleche) link.append(' →');
+				link.addEventListener('click', (event) => event.preventDefault());
+				buttons.append(link);
+			});
+		});
+	}
+	function resetColors() {
+		const block = data[selected].config.page_accueil.blocs[0];
+		field('custom_colors').checked = colorFields.some((key) => typeof block[key] === 'string');
+		field('custom_cards').checked = false;
+		allColorFields.forEach((key) => {
+			const value = typeof block[key] === 'string' ? (block[key] as string) : field(key).defaultValue;
+			field(key).value = value;
+			field(`${key}_hex`).value = value;
+		});
+	}
+	function reset() {
+		actions = [];
+		drawActions();
+		resetColors();
+		resetCards();
+		title.value = data[selected].config.page_accueil.blocs[0].titre.fr;
+		field('titre_en').value = (data[selected].config.page_accueil.blocs[0].titre as Record<string, string>).en ?? '';
+		field('section_surtitre').value = (data[selected].config.page_accueil.blocs[0].surtitre as Record<string, string> | undefined)?.fr ?? '';
+		field('section_surtitre_en').value = (data[selected].config.page_accueil.blocs[0].surtitre as Record<string, string> | undefined)?.en ?? '';
+		description.value = data[selected].config.page_accueil.blocs[0].description.fr;
+		field('description_en').value =
+			(data[selected].config.page_accueil.blocs[0].description as Record<string, string>).en ?? '';
+		render();
+	}
+	output.addEventListener('input', () => {
+		const feedback = document.querySelector<HTMLElement>('#block-yaml-error')!;
+		try {
+			const config = parse(output.textContent ?? '') as DemoConfig;
+			const block = config?.page_accueil?.blocs?.[0];
+			if (!block || !block.titre?.fr || !block.description?.fr)
+				throw new Error('Renseignez le titre et la description en français du bloc.');
+			const index = data.findIndex((sample) => sample.type === block.type);
+			if (index < 0) throw new Error('Ce type de bloc ne correspond pas à cette page.');
+			if (
+				block.colonnes !== undefined &&
+				(!Number.isInteger(block.colonnes) || Number(block.colonnes) < 1 || Number(block.colonnes) > 5)
+			)
+				throw new Error('Le nombre de colonnes doit être compris entre 1 et 5.');
+			if (block.elements !== undefined && !Array.isArray(block.elements))
+				throw new Error('Les cartes doivent former une liste.');
+			const keys = [
+				'couleur_fond',
+				'couleur_titre',
+				'couleur_texte',
+				'couleur_liens',
+				'couleur_bouton_fond',
+				'couleur_bouton_texte',
+			] as const;
+			for (const key of keys)
+				if (block[key] !== undefined && (typeof block[key] !== 'string' || !validColor(block[key] as string)))
+					throw new Error(`Couleur invalide : ${key}.`);
+			const yamlCards = (block.elements ?? []) as Array<Record<string, any>>;
+			const cardColorKeys = ['couleur_fond', 'couleur_titre', 'couleur_texte'] as const;
+			const hasCardColors = yamlCards.some((item) => cardColorKeys.some((key) => item[key] !== undefined));
+			if (hasCardColors && yamlCards.some((item) => cardColorKeys.some((key) => !validColor(item[key]) || item[key] !== yamlCards[0][key])))
+				throw new Error('L’aperçu attend les mêmes trois couleurs valides pour chaque carte.');
+			for (const [i, item] of yamlCards.entries()) {
+				if (!item.titre?.fr) throw new Error(`La carte ${i + 1} nécessite un titre en français.`);
+				if (item.couleur_liens !== undefined)
+					throw new Error(
+						'Les couleurs individuelles des cartes ne sont pas encore prises en charge dans cet aperçu YAML.',
+					);
+				if (item.lien && !config.liens?.[item.lien]) throw new Error(`Lien non déclaré : ${item.lien}.`);
+				if (item.module && !document.querySelector(`[data-module-icon="${CSS.escape(item.module)}"]`))
+					throw new Error(`Module inconnu : ${item.module}.`);
+				if (item.icone && !document.querySelector(`[data-generic-icon="${CSS.escape(item.icone)}"]`))
+					throw new Error(`Icône inconnue : ${item.icone}.`);
+				if (
+					item.image &&
+					(typeof item.image.fichier !== 'string' ||
+						!/^media\/[a-zA-Z0-9][a-zA-Z0-9._-]*\.(?:svg|png|jpg|jpeg|webp)$/.test(item.image.fichier) ||
+						!item.image.texte_alternatif?.fr)
+				)
+					throw new Error(`Image invalide pour la carte ${i + 1}.`);
+			}
+			if (block.boutons !== undefined && !Array.isArray(block.boutons))
+				throw new Error('Les boutons doivent former une liste.');
+			const nextActions = (block.boutons ?? []).map((action) => {
+				const link = config.liens?.[action.lien];
+				if (!action.titre?.fr || !link) throw new Error('Chaque bouton nécessite un titre et un lien déclaré.');
+				return {
+					titre: action.titre.fr,
+					titre_en: (action.titre as Record<string, string>).en ?? '',
+					destination: 'url' in link ? link.url : link.page,
+					fleche: action.fleche === true,
+				};
+			});
+			selected = index;
+			data[selected].config = structuredClone(config);
+			title.value = block.titre.fr;
+			field('titre_en').value = (block.titre as Record<string, string>).en ?? '';
+			field('section_surtitre').value = (block.surtitre as Record<string, string> | undefined)?.fr ?? '';
+			field('section_surtitre_en').value = (block.surtitre as Record<string, string> | undefined)?.en ?? '';
+			description.value = block.description.fr;
+			field('description_en').value = (block.description as Record<string, string>).en ?? '';
+			field('custom_colors').checked = keys.some((key) => block[key] !== undefined);
+			for (const key of keys)
+				if (typeof block[key] === 'string') {
+					field(key).value = block[key] as string;
+					field(`${key}_hex`).value = block[key] as string;
+				}
+			field('custom_cards').checked = hasCardColors;
+			if (hasCardColors) {
+				for (const [key, name] of [['couleur_fond', 'card_background'], ['couleur_titre', 'card_title'], ['couleur_texte', 'card_text']] as const) {
+					field(name).value = yamlCards[0][key];
+					field(`${name}_hex`).value = yamlCards[0][key];
+				}
+			}
+			resetCards();
+			actions = nextActions;
+			drawActions();
+			applyingYaml = true;
+			render();
+			applyingYaml = false;
+			feedback.textContent = copy.disabled ? 'Vérifiez les champs de la configuration.' : '';
+		} catch (error) {
+			applyingYaml = false;
+			copy.disabled = true;
+			feedback.textContent = `YAML non appliqué : ${error instanceof Error ? error.message : 'configuration invalide'}`;
+		}
+	});
+	document.querySelectorAll<HTMLButtonElement>('[data-block-choice]').forEach((el, index) =>
+		el.addEventListener('click', () => {
+			selected = index;
+			reset();
+		}),
+	);
+	form.addEventListener('input', (event) => {
+		const target = event.target as HTMLInputElement;
+		for (const key of allColorFields) {
+			if (target === field(key)) field(`${key}_hex`).value = target.value;
+			if (target === field(`${key}_hex`) && validColor(target.value)) field(key).value = target.value;
+		}
+		render();
+	});
+	form.addEventListener('reset', (event) => {
+		event.preventDefault();
+		actions = [];
+		drawActions();
+		resetCards();
+		title.value = data[selected].config.page_accueil.blocs[0].titre.fr;
+		field('titre_en').value = (data[selected].config.page_accueil.blocs[0].titre as Record<string, string>).en ?? '';
+		field('section_surtitre').value = (data[selected].config.page_accueil.blocs[0].surtitre as Record<string, string> | undefined)?.fr ?? '';
+		field('section_surtitre_en').value = (data[selected].config.page_accueil.blocs[0].surtitre as Record<string, string> | undefined)?.en ?? '';
+		description.value = data[selected].config.page_accueil.blocs[0].description.fr;
+		field('description_en').value =
+			(data[selected].config.page_accueil.blocs[0].description as Record<string, string>).en ?? '';
+		resetColors();
+		render();
+	});
+	copy.addEventListener('click', async () => {
+		const status = document.querySelector('#block-status')!;
+		try {
+			await navigator.clipboard.writeText(output.textContent ?? '');
+			status.textContent = 'YAML copié.';
+		} catch {
+			status.textContent = 'Copie impossible. Sélectionnez le texte pour le copier.';
+		}
+	});
+	reset();
+</script>
+<style>
+	.choice-description { display:block; margin-top:.4rem; color:#52627a; font-size:.85rem; line-height:1.4; }
+	.miniature {
+		display: flex;
+		gap: 0.3rem;
+		padding: 0.5rem;
+		height: 64px;
+		background: #edf1f7;
+		border-radius: 0.4rem;
+		margin-bottom: 0.5rem;
+	}
+	.miniature i {
+		flex: 1;
+		background: white;
+		border: 1px solid #cbd4e2;
+		border-radius: 0.25rem;
+	}
+	.miniature--cartes-editoriales i:last-child,
+	.miniature--bandeau {
+		background: #102249;
+	}
+	.miniature--cartes-icones i {
+		background: linear-gradient(90deg, #73b3df 35%, white 35%);
+	}
+	.miniature--cartes-images i {
+		background: linear-gradient(#c9dcf1 55%, white 55%);
+	}
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+	.choices button {
+		min-height: 65px;
+		padding: 1rem;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.6rem;
+		color: #102249;
+		background: white;
+		font: inherit;
+		cursor: pointer;
+	}
+	.choices button[aria-pressed='true'] {
+		border: 2px solid #2459a6;
+		background: #eef4ff;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	label {
+		display: grid;
+		gap: 0.4rem;
+		margin: 1rem 0;
+		font-weight: 600;
+	}
+	label.check {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		min-height: 44px;
+		cursor: pointer;
+	}
+	input[type='checkbox'] {
+		width: 20px;
+		height: 20px;
+		margin: 0;
+		accent-color: #2459a6;
+		flex: none;
+	}
+	input:not([type='checkbox']):not([type='color']),
+	textarea,
+	select {
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		color: #102249;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	textarea {
+		min-height: 80px;
+	}
+	.color-settings {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+		gap: 0.5rem 1.5rem;
+		max-width: 760px;
+		padding: 1rem 1.25rem 1.25rem;
+		border: 1px solid #dfe5ef;
+		border-radius: 0.75rem;
+		background: #f7f9fc;
+	}
+	.color-settings > p {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: 0.9rem;
+		color: #52627a;
+	}
+	.color-field label {
+		margin: 0.5rem 0;
+		font-size: 0.95rem;
+	}
+	.color-inputs {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.color-inputs input[type='color'] {
+		flex: 0 0 48px;
+		width: 48px;
+		height: 48px;
+		padding: 3px;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.5rem;
+		background: white;
+		cursor: pointer;
+	}
+	.color-inputs input[type='text'] {
+		width: 120px;
+		min-height: 44px;
+		font-family: ui-monospace, monospace;
+	}
+	input:focus-visible,
+	button:focus-visible {
+		outline: 3px solid #2459a6;
+		outline-offset: 3px;
+	}
+	:global(#cards-editor fieldset),
+	:global(#block-actions fieldset) {
+		padding: 1rem;
+		margin: 1rem 0;
+		border: 1px solid #dfe5ef;
+		border-radius: 0.65rem;
+		background: #f7f9fc;
+	}
+	:global(#cards-editor label),
+	:global(#block-actions label) {
+		display: grid;
+		gap: 0.4rem;
+		margin: 0.75rem 0;
+		font-weight: 600;
+	}
+	:global(#cards-editor label.check),
+	:global(#block-actions label.check) {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 44px;
+	}
+	:global(#cards-editor input:not([type='checkbox'])),
+	:global(#cards-editor select),
+	:global(#block-actions input:not([type='checkbox'])) {
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		color: #102249;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	:global(#cards-editor button),
+	:global(#block-actions button) {
+		margin: 0.25rem 0.4rem 0.25rem 0;
+	}
+	.actions-settings {
+		margin: 1.5rem 0;
+		padding: 1rem;
+		border: 1px solid #dfe5ef;
+		border-radius: 0.75rem;
+	}
+	.actions-settings legend {
+		padding: 0 0.4rem;
+		font-weight: 700;
+	}
+	.actions-settings button,
+	button[type='reset'] {
+		min-height: 44px;
+		padding: 0.55rem 0.85rem;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.5rem;
+		background: white;
+		color: #102249;
+		font: inherit;
+		cursor: pointer;
+	}
+	.actions-settings button:hover,
+	button[type='reset']:hover {
+		background: #eef4ff;
+	}
+	[role='alert'] {
+		color: #a41030;
+	}
+</style>

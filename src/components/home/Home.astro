@@ -7,13 +7,18 @@
 import { Image } from 'astro:assets';
 import spaceScreenshot from '../../assets/space.jpg';
 import Icon from '../Icon.astro';
-import ModuleIcon from '../ModuleIcon.astro';
 import ModuleGrid from '../ModuleGrid.astro';
 import VideoThumb from '../VideoThumb.astro';
+import HomeBlock from '../client/HomeBlock.astro';
+import Hero from './Hero.astro';
+import ClientMediaBlock from '../client/ClientMediaBlock.astro';
+import ClientImageBlock from '../client/ClientImageBlock.astro';
+import ClientModuleBlock from '../client/ClientModuleBlock.astro';
 import { HOME_VIDEOS, PATHS, POPULAR_SEARCHES } from '../../config/home';
-import { BUILD_KIND, CLIENT } from '../../config/site';
+import { BUILD_KIND, CLIENT, type ClientHomeBlock, type ClientImageBlock as ImageBlockConfig } from '../../config/site';
 import { localized } from '../../data/modules';
 import { findPage, pageUrl, pagesById } from '../../lib/pages';
+import { clientLink as resolveClientLink } from '../../lib/client-links';
 import { moduleEntries } from '../../lib/navigation';
 import { allVideos, embedUrl, OVERVIEW_PATH } from '../../lib/videos';
 
@@ -25,11 +30,26 @@ const pages = await pagesById();
 
 const modules = moduleEntries(pages, locale);
 const moduleKeys = new Set(modules.map((entry) => entry.module.key));
-const searches = (POPULAR_SEARCHES[locale] ?? POPULAR_SEARCHES.fr ?? []).filter(
+const hero = CLIENT?.hero;
+const defaultSearches = (POPULAR_SEARCHES[locale] ?? POPULAR_SEARCHES.fr ?? []).filter(
 	(search) => !search.module || moduleKeys.has(search.module)
 );
+const popular = hero?.recherches_frequentes;
+const searches = Array.isArray(popular) ? popular.map((text) => ({ label: text[locale] ?? text.fr, query: text[locale] ?? text.fr })) : popular ? (popular.actif === false ? [] : popular.elements.map((item) => ({ label: item.titre[locale] ?? item.titre.fr, lien: item.lien }))) : defaultSearches;
+const heroModules = hero?.modules ? hero.modules.flatMap((key) => modules.find((item) => item.module.key === key) ?? []) : modules;
 // Message d'accueil de l'espace client (clients/<id>/client.yml).
 const welcome = CLIENT?.accueil ? (CLIENT.accueil[locale] ?? CLIENT.accueil.fr) : undefined;
+const heroTitle = hero?.titre;
+const clientMedia = import.meta.glob<{ default: ImageMetadata }>('@client/media/*.{svg,png,jpg,jpeg,webp}', { eager: true });
+const heroImageConfig = hero?.image;
+const heroImage = heroImageConfig ? Object.entries(clientMedia).find(([path]) => path.endsWith(`/${heroImageConfig.fichier}`))?.[1].default : undefined;
+if (hero?.image && !heroImage) throw new Error(`Image client introuvable : ${hero.image.fichier}`);
+const clientLink = (id: string) => resolveClientLink(id, pages, locale);
+const configuredBlocks = CLIENT?.page_accueil?.blocs;
+const heroIndex = configuredBlocks?.findIndex((block) => block.type === 'hero') ?? -1;
+const beforeHero = heroIndex < 0 ? [] : configuredBlocks!.slice(0, heroIndex).filter((block): block is ClientHomeBlock | ImageBlockConfig => block.type !== 'hero' && block.actif);
+const afterHero = (heroIndex < 0 ? configuredBlocks ?? [] : configuredBlocks!.slice(heroIndex + 1)).filter((block): block is ClientHomeBlock | ImageBlockConfig => block.type !== 'hero' && block.actif);
+const showHero = heroIndex < 0 || configuredBlocks![heroIndex].actif;
 
 // Vidéos mises en avant : la présentation générale, la première vidéo de chaque module choisi, puis les autres.
 const videos = await allVideos(locale);
@@ -50,63 +70,13 @@ const paths = PATHS.map((item) => ({
 }));
 ---
 
-<div class="kb-home not-content">
-	<section class="kb-hero" aria-labelledby="_top" data-pagefind-ignore>
-		<span class="kb-hero__circle kb-hero__circle--lg" aria-hidden="true"></span>
-		<span class="kb-hero__circle kb-hero__circle--sm" aria-hidden="true"></span>
-		<div class="kb-container kb-hero__inner">
-			<div class="kb-hero__main">
-			<h1 id="_top">{t('kb.home.heading')}</h1>
-			<p class="kb-hero__lead">{t('kb.home.lead')}</p>
-			{welcome && <p class="kb-hero__welcome">{welcome}</p>}
-			<button type="button" class="kb-hero__search" data-kb-search>
-				<Icon name="search" size={22} class="kb-hero__search-icon" />
-				<span class="kb-hero__placeholder">
-					<span class="kb-hero__placeholder-long">{t('kb.home.searchPlaceholder')}</span>
-					<span class="kb-hero__placeholder-short">{t('kb.home.searchPlaceholderShort')}</span>
-				</span>
-				<kbd class="kb-search-field__kbd kb-hero__kbd" aria-hidden="true">Ctrl K</kbd>
-				<span class="kb-hero__submit">
-					<span class="kb-hero__submit-text">{t('kb.home.searchButton')}</span>
-					<Icon name="search" size={20} class="kb-hero__submit-icon" />
-				</span>
-			</button>
-			{
-				searches.length > 0 && (
-					<div class="kb-hero__popular">
-						<span id="kb-popular">{t('kb.home.popular')}</span>
-						<ul aria-labelledby="kb-popular">
-							{searches.map((search) => (
-								<li>
-									<button type="button" data-kb-search data-query={search.query}>
-										{search.label}
-									</button>
-								</li>
-							))}
-						</ul>
-					</div>
-				)
-			}
-			</div>
-			{
-				modules.length > 0 && (
-					<nav class="kb-hero__modules" aria-label={t('kb.home.modulesNav')}>
-						<ul>
-							{modules.map((entry) => (
-								<li>
-									<a class:list={['kb-hero__tile', { 'kb-hero__tile--bientot': entry.module.bientot }]} href={entry.href}>
-										<ModuleIcon module={entry.module.key} size={48} class="kb-hero__tile-icon" />
-										<span class="kb-hero__tile-name">{localized(entry.module.name, locale)}</span>
-										{entry.module.bientot && <span class="kb-hero__tile-bientot">{t('kb.module.bientotCourt')}</span>}
-									</a>
-								</li>
-							))}
-						</ul>
-					</nav>
-				)
-			}
-		</div>
-	</section>
+<div class="kb-home not-content" id="_top">
+	{!showHero && <h1 class="kb-home__sr-only">{heroTitle ? (heroTitle[locale] ?? heroTitle.fr) : t('kb.home.heading')}</h1>}
+	{beforeHero.map((block) => block.type === 'grille-modules' ? <ClientModuleBlock block={block} locale={locale} /> : block.type === 'image' ? <ClientImageBlock block={block} locale={locale} resolveLink={clientLink} /> : block.type === 'multimedia' ? <ClientMediaBlock block={block} locale={locale} resolveLink={clientLink} /> : <HomeBlock block={block} locale={locale} resolveLink={clientLink} modules={modules} />)}
+	{showHero && <Hero hero={hero} heroImage={heroImage} heroModules={heroModules} searches={searches} welcome={welcome} locale={locale} t={t} clientLink={clientLink} />}
+
+	{CLIENT?.page_accueil && afterHero.map((block) => block.type === 'grille-modules' ? <ClientModuleBlock block={block} locale={locale} /> : block.type === 'image' ? <ClientImageBlock block={block} locale={locale} resolveLink={clientLink} /> : block.type === 'multimedia' ? <ClientMediaBlock block={block} locale={locale} resolveLink={clientLink} /> : <HomeBlock block={block} locale={locale} resolveLink={clientLink} modules={modules} />)}
+	{!CLIENT?.page_accueil && <>
 
 	{
 		modules.length > 0 && (
@@ -237,6 +207,7 @@ const paths = PATHS.map((item) => ({
 			</ul>
 		</div>
 	</section>
+	</>}
 </div>
 
 <script>
@@ -246,6 +217,7 @@ const paths = PATHS.map((item) => ({
 </script>
 
 <style>
+	.kb-home__sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 	.kb-home {
 		--home-gap: 112px;
 	}
@@ -269,221 +241,6 @@ const paths = PATHS.map((item) => ({
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--kb-red);
-	}
-
-	/* Héros */
-	.kb-hero {
-		position: relative;
-		overflow: hidden;
-		background: var(--kb-navy);
-		color: #fff;
-	}
-	.kb-hero__circle {
-		position: absolute;
-		border-radius: 50%;
-		border: 1px solid rgba(255, 255, 255, 0.08);
-	}
-	.kb-hero__circle--lg {
-		right: -160px;
-		top: -220px;
-		width: 640px;
-		height: 640px;
-	}
-	.kb-hero__circle--sm {
-		right: -60px;
-		top: -120px;
-		width: 440px;
-		height: 440px;
-	}
-	.kb-hero__inner {
-		position: relative;
-		padding-block: 88px 96px;
-		display: grid;
-		grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
-		align-items: center;
-		gap: 56px;
-	}
-	.kb-hero__main {
-		display: flex;
-		flex-direction: column;
-		gap: 28px;
-		min-width: 0;
-	}
-	.kb-hero__modules ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 14px;
-	}
-	.kb-hero__modules li {
-		flex: 0 0 calc((100% - 3 * 14px) / 4);
-		display: flex;
-	}
-	.kb-hero__tile {
-		min-height: 44px;
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: flex-start;
-		gap: 10px;
-		padding: 16px 6px 14px;
-		border-radius: 16px;
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.16);
-		color: #fff;
-		text-decoration: none;
-		text-align: center;
-	}
-	.kb-hero__tile:hover {
-		background: rgba(255, 255, 255, 0.16);
-		border-color: rgba(255, 255, 255, 0.4);
-	}
-	.kb-hero__tile:focus-visible {
-		outline: 3px solid #fff;
-		outline-offset: 2px;
-	}
-	.kb-hero__tile--bientot {
-		border-style: dashed;
-		background: transparent;
-	}
-	.kb-hero__tile--bientot :global(.kb-module-icon) {
-		opacity: 0.6;
-	}
-	/* Pastille « Bientôt » : mêmes couleurs que sur les cartes de module (contraste AA). */
-	.kb-hero__tile-bientot {
-		padding: 2px 8px;
-		border-radius: 999px;
-		background: var(--kb-pink-50);
-		color: var(--kb-red-dark);
-		font-size: 11px;
-		font-weight: 600;
-		line-height: 1.4;
-		white-space: nowrap;
-	}
-	.kb-hero__tile-name {
-		font-size: 14px;
-		font-weight: 600;
-		line-height: 1.25;
-		overflow-wrap: anywhere;
-	}
-	.kb-hero h1 {
-		font-size: 52px;
-		line-height: 1.08;
-		letter-spacing: -0.025em;
-		max-width: 860px;
-		color: #fff;
-	}
-	.kb-hero__lead {
-		margin: 0;
-		font-size: 19px;
-		line-height: 1.6;
-		color: var(--kb-on-navy-2);
-		max-width: 640px;
-	}
-	.kb-hero__welcome {
-		margin: 0;
-		font-size: 17px;
-		font-weight: 600;
-		color: #fff;
-		max-width: 640px;
-	}
-	.kb-hero__search {
-		margin-top: 12px;
-		max-width: 760px;
-		width: 100%;
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		background: #fff;
-		border: 0;
-		border-radius: 16px;
-		padding: 8px 8px 8px 22px;
-		font: inherit;
-		color: var(--kb-slate);
-		text-align: start;
-		cursor: pointer;
-	}
-	.kb-hero__search :global(.kb-hero__search-icon) {
-		flex-shrink: 0;
-	}
-	.kb-hero__placeholder {
-		flex: 1;
-		min-width: 0;
-		font-size: 17px;
-		color: var(--kb-slate);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		line-height: 48px;
-	}
-	.kb-hero__placeholder-short {
-		display: none;
-	}
-	.kb-hero__kbd {
-		font: inherit;
-		font-size: 12px;
-		font-weight: 600;
-		color: var(--kb-slate);
-		border: 1px solid var(--kb-border);
-		border-radius: 6px;
-		padding: 4px 8px;
-	}
-	.kb-hero__submit {
-		height: 52px;
-		padding: 0 26px;
-		border-radius: 12px;
-		background: var(--kb-red);
-		color: #fff;
-		font-weight: 600;
-		font-size: 15px;
-		display: flex;
-		align-items: center;
-	}
-	.kb-hero__search:hover .kb-hero__submit {
-		background: var(--kb-red-dark);
-	}
-	.kb-hero__submit :global(.kb-hero__submit-icon) {
-		display: none;
-	}
-	.kb-hero__popular {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px;
-		align-items: center;
-		font-size: 14px;
-	}
-	.kb-hero__popular > span {
-		color: var(--kb-on-navy-3);
-	}
-	.kb-hero__popular ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: contents;
-	}
-	.kb-hero__popular button {
-		min-height: 36px;
-		color: #fff;
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.14);
-		border-radius: 999px;
-		padding: 0 14px;
-		font: inherit;
-		font-size: 14px;
-		cursor: pointer;
-		position: relative;
-	}
-	.kb-hero__popular button::after {
-		content: '';
-		position: absolute;
-		inset: -4px 0;
-	}
-	.kb-hero__popular button:hover {
-		background: rgba(255, 255, 255, 0.16);
 	}
 
 	/* Capture */
@@ -753,116 +510,10 @@ const paths = PATHS.map((item) => ({
 		color: #fff;
 	}
 
-	/* Tablette et mobile : une colonne, modules en rangée défilante */
-	@media (max-width: 63.99rem) {
-		.kb-hero__inner {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 24px;
-			padding-block: 56px 40px;
-		}
-		.kb-hero h1 {
-			font-size: 44px;
-		}
-		.kb-hero__modules {
-			margin-inline: calc(-1 * var(--kb-gutter));
-			overflow-x: auto;
-			scrollbar-width: none;
-		}
-		.kb-hero__modules ul {
-			flex-wrap: nowrap;
-			justify-content: flex-start;
-			gap: 10px;
-			padding: 4px var(--kb-gutter);
-			width: max-content;
-		}
-		.kb-hero__modules li {
-			flex: 0 0 92px;
-		}
-		.kb-hero__tile {
-			width: 92px;
-			padding: 12px 4px 10px;
-			gap: 8px;
-		}
-		.kb-hero__tile :global(.kb-module-icon) {
-			--size: 36px !important;
-		}
-		.kb-hero__tile-name {
-			font-size: 12.5px;
-		}
-	}
-
 	/* Mobile (maquette Mobile-Accueil) */
 	@media (max-width: 50rem) {
 		.kb-home {
 			--home-gap: 44px;
-		}
-		.kb-hero__circle--lg {
-			display: none;
-		}
-		.kb-hero__circle--sm {
-			right: -140px;
-			top: -120px;
-			width: 320px;
-			height: 320px;
-		}
-		.kb-hero__inner {
-			padding-block: 36px 32px;
-			gap: 20px;
-		}
-		.kb-hero__main {
-			gap: 18px;
-		}
-		.kb-hero h1 {
-			font-size: 34px;
-			line-height: 1.08;
-			letter-spacing: -0.02em;
-		}
-		.kb-hero__lead {
-			font-size: 16px;
-			line-height: 1.55;
-		}
-		.kb-hero__search {
-			margin-top: 0;
-			height: 56px;
-			padding: 0 6px 0 16px;
-			gap: 10px;
-			border-radius: 14px;
-		}
-		.kb-hero__placeholder {
-			font-size: 16px;
-		}
-		.kb-hero__placeholder-long,
-		.kb-hero__kbd,
-		.kb-hero__submit-text {
-			display: none;
-		}
-		.kb-hero__placeholder-short {
-			display: inline;
-		}
-		.kb-hero__submit {
-			width: 44px;
-			height: 44px;
-			padding: 0;
-			justify-content: center;
-			border-radius: 10px;
-		}
-		.kb-hero__submit :global(.kb-hero__submit-icon) {
-			display: block;
-		}
-		/* Pas de mosaïque des modules : la grille « Explorer par module » suit juste en dessous.
-		   La place va aux recherches fréquentes, toutes visibles. */
-		.kb-hero__modules {
-			display: none;
-		}
-		.kb-hero__popular {
-			gap: 8px;
-		}
-		.kb-hero__popular > span {
-			flex-basis: 100%;
-		}
-		.kb-hero__popular button {
-			min-height: 44px;
-			text-align: left;
 		}
 		.kb-shot {
 			margin-top: var(--home-gap);

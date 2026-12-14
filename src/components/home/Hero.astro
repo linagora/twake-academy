@@ -1,0 +1,621 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '../Icon.astro';
+import ModuleIcon from '../ModuleIcon.astro';
+import { localized } from '../../data/modules';
+import type { ClientConfig } from '../../config/site';
+import type { moduleEntries } from '../../lib/navigation';
+interface Props {
+	hero: ClientConfig['hero'] | undefined;
+	heroImage?: ImageMetadata;
+	heroModules: ReturnType<typeof moduleEntries>;
+	searches: { label: string; query?: string; lien?: string }[];
+	welcome?: string;
+	locale: string;
+	t: (key: keyof typeof import('../../content/i18n/fr.json')) => string;
+	clientLink: (id: string) => string;
+	idPrefix?: string;
+}
+const { hero, heroImage, heroModules, searches, welcome, locale, t, clientLink, idPrefix = 'kb-home' } = Astro.props;
+const popular =
+	hero?.recherches_frequentes && !Array.isArray(hero.recherches_frequentes) ? hero.recherches_frequentes : undefined;
+const popularStyles = popular
+	? [
+			'couleur_texte',
+			'couleur_fond',
+			'couleur_bordure',
+			'couleur_texte_survol',
+			'couleur_fond_survol',
+			'couleur_bordure_survol',
+		]
+			.flatMap((key) => {
+				const value = popular[key as keyof typeof popular];
+				return typeof value === 'string' ? [`--popular-${key.replaceAll('_', '-')}:${value}`] : [];
+			})
+			.join(';')
+	: undefined;
+const heroTitle = hero?.titre;
+const heroDescription = hero?.description;
+const heroStyles = [
+	hero?.couleur_fond && `--client-hero-fond:${hero.couleur_fond}`,
+	hero?.couleur_titre && `--client-hero-titre:${hero.couleur_titre}`,
+	hero?.couleur_texte && `--client-hero-texte:${hero.couleur_texte}`,
+	hero?.couleur_bouton_fond && `--client-hero-button-fond:${hero.couleur_bouton_fond}`,
+	hero?.couleur_bouton_texte && `--client-hero-button-texte:${hero.couleur_bouton_texte}`,
+	hero?.colonnes_modules && `--client-hero-columns:${hero.colonnes_modules}`,
+]
+	.filter(Boolean)
+	.join(';');
+---
+
+<section class="kb-hero" aria-labelledby={`${idPrefix}-title`} style={heroStyles} data-pagefind-ignore>
+	<span class="kb-hero__circle kb-hero__circle--lg" aria-hidden="true"></span>
+	<span class="kb-hero__circle kb-hero__circle--sm" aria-hidden="true"></span>
+	<div
+		class:list={[
+			'kb-container',
+			'kb-hero__inner',
+			{
+				'kb-hero__inner--centre': hero?.disposition === 'centre',
+				'kb-hero__inner--image-left': hero?.disposition === 'illustration' && hero.image?.position === 'gauche',
+			},
+		]}
+	>
+		<div class="kb-hero__main">
+			{hero?.badge && <p class="kb-hero__badge">{hero.badge[locale] ?? hero.badge.fr}</p>}
+			<h1 id={`${idPrefix}-title`}>{heroTitle ? (heroTitle[locale] ?? heroTitle.fr) : t('kb.home.heading')}</h1>
+			{hero?.sous_titre && <p class="kb-hero__subtitle">{hero.sous_titre[locale] ?? hero.sous_titre.fr}</p>}
+			<p class="kb-hero__lead">
+				{heroDescription ? (heroDescription[locale] ?? heroDescription.fr) : t('kb.home.lead')}
+			</p>
+			{welcome && <p class="kb-hero__welcome">{welcome}</p>}
+			{hero?.boutons && (
+				<div class="kb-hero__actions">
+					{hero.boutons.map((button) => (
+						<a href={clientLink(button.lien)}>
+							{button.titre[locale] ?? button.titre.fr}
+							{button.fleche && <Icon name="arrow-right" size={16} />}
+						</a>
+					))}
+				</div>
+			)}
+			{hero?.recherche !== false && (
+				<button type="button" class="kb-hero__search" data-kb-search>
+					<Icon name="search" size={22} class="kb-hero__search-icon" />
+					<span class="kb-hero__placeholder">
+						<span class="kb-hero__placeholder-long">{t('kb.home.searchPlaceholder')}</span>
+						<span class="kb-hero__placeholder-short">{t('kb.home.searchPlaceholderShort')}</span>
+					</span>
+					<kbd class="kb-search-field__kbd kb-hero__kbd" aria-hidden="true">
+						Ctrl K
+					</kbd>
+					<span class="kb-hero__submit">
+						<span class="kb-hero__submit-text">{t('kb.home.searchButton')}</span>
+						<Icon name="search" size={20} class="kb-hero__submit-icon" />
+					</span>
+				</button>
+			)}
+			{(hero?.recherche !== false || popular !== undefined) && searches.length > 0 && (
+				<div class="kb-hero__popular" style={popularStyles}>
+					<span id={`${idPrefix}-popular`}>
+						{popular?.titre ? (popular.titre[locale] ?? popular.titre.fr) : t('kb.home.popular')}
+					</span>
+					<ul aria-labelledby={`${idPrefix}-popular`}>
+						{searches.map((search) => (
+							<li>
+								{search.lien ? (
+									<a href={clientLink(search.lien)}>{search.label}</a>
+								) : (
+									<button type="button" data-kb-search data-query={search.query}>
+										{search.label}
+									</button>
+								)}
+							</li>
+						))}
+					</ul>
+				</div>
+			)}
+		</div>
+		{hero?.disposition === 'panneau' && hero.panneau && (
+			<aside
+				class:list={['kb-hero__panel', { 'kb-hero__panel--left': hero.panneau.position === 'gauche' }]}
+				aria-labelledby={`${idPrefix}-panel-title`}
+			>
+				<h2 id={`${idPrefix}-panel-title`}>{hero.panneau.titre[locale] ?? hero.panneau.titre.fr}</h2>
+				<ul>
+					{hero.panneau.elements.map((item) => (
+						<li>
+							{item.liens ? (
+								<>
+									<strong class="kb-hero__panel-label">{item.titre[locale] ?? item.titre.fr}</strong>
+									<div class="kb-hero__panel-links">
+										{item.liens.map((link, index) => (
+											<>
+												{index > 0 && <span aria-hidden="true"> · </span>}
+												<a href={clientLink(link.lien)}>{link.titre[locale] ?? link.titre.fr}</a>
+											</>
+										))}
+									</div>
+								</>
+							) : item.lien ? (
+								<a href={clientLink(item.lien)}>{item.titre[locale] ?? item.titre.fr} →</a>
+							) : (
+								<strong>{item.titre[locale] ?? item.titre.fr}</strong>
+							)}
+							{item.texte && <p>{item.texte[locale] ?? item.texte.fr}</p>}
+						</li>
+					))}
+				</ul>
+			</aside>
+		)}
+		{(hero?.disposition === 'illustration' || hero?.disposition === 'centre') && hero.image && heroImage && (
+			<Image
+				class="kb-hero__illustration"
+				src={heroImage}
+				alt={hero.image.texte_alternatif[locale] ?? hero.image.texte_alternatif.fr}
+			/>
+		)}
+		{(!hero?.disposition || hero.disposition === 'modules') && heroModules.length > 0 && (
+			<nav class="kb-hero__modules" aria-label={t('kb.home.modulesNav')}>
+				<ul>
+					{heroModules.map((entry) => (
+						<li>
+							<a class:list={['kb-hero__tile', { 'kb-hero__tile--bientot': entry.module.bientot }]} href={entry.href}>
+								<ModuleIcon module={entry.module.key} size={48} class="kb-hero__tile-icon" />
+								<span class="kb-hero__tile-name">{localized(entry.module.name, locale)}</span>
+								{entry.module.bientot && <span class="kb-hero__tile-bientot">{t('kb.module.bientotCourt')}</span>}
+							</a>
+						</li>
+					))}
+				</ul>
+			</nav>
+		)}
+	</div>
+</section>
+<style>
+	.kb-container {
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: var(--kb-gutter);
+	}
+	.kb-hero h1,
+	.kb-hero h2 {
+		margin: 0;
+	}
+
+	.kb-hero__illustration {
+		display: block;
+		width: min(100%, 520px);
+		height: auto;
+		border-radius: 16px;
+	}
+	.kb-hero__inner--image-left .kb-hero__illustration {
+		order: -1;
+	}
+	.kb-hero__panel {
+		padding: 28px;
+		color: white;
+		background: #20365e;
+		border: 1px solid #536788;
+		border-radius: 16px;
+	}
+	.kb-hero__panel--left {
+		order: -1;
+	}
+	.kb-hero__badge {
+		align-self: flex-start;
+		margin: 0;
+		padding: 5px 12px;
+		border-radius: 999px;
+		background: #c41239;
+		color: white;
+		font-size: 0.85rem;
+		font-weight: 700;
+	}
+	.kb-hero__subtitle {
+		margin: 0;
+		color: var(--client-hero-texte, #fff);
+		font-size: 1.15rem;
+		font-weight: 600;
+	}
+	.kb-hero .kb-hero__panel h2 {
+		margin: 0 0 16px;
+		color: white;
+		font-size: 1.25rem;
+	}
+	.kb-hero__panel ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.kb-hero__panel li {
+		padding: 0.5rem 0;
+	}
+	.kb-hero__panel-label {
+		display: block;
+		color: #b7c8e0;
+		font-size: 0.95rem;
+	}
+	.kb-hero__panel-links a {
+		min-height: 44px;
+	}
+	.kb-hero__panel p {
+		margin: 0.35rem 0;
+		line-height: 1.55;
+		color: #eef2fa;
+	}
+	.kb-hero__panel a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: white;
+		font-weight: 600;
+	}
+	.kb-hero__panel a:focus-visible {
+		outline: 3px solid white;
+		outline-offset: 3px;
+	}
+	.kb-hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+	.kb-hero__actions a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		padding: 0.6rem 1rem;
+		border-radius: 0.6rem;
+		color: var(--client-hero-button-texte, var(--kb-navy));
+		background: var(--client-hero-button-fond, white);
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.kb-hero__actions a:focus-visible {
+		outline: 3px solid white;
+		outline-offset: 3px;
+	}
+	.kb-hero__inner.kb-hero__inner--centre {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+	}
+	.kb-hero__inner--centre .kb-hero__main {
+		align-items: center;
+	}
+	/* Héros */
+	.kb-hero {
+		position: relative;
+		container-type: inline-size;
+		overflow: hidden;
+		background: var(--client-hero-fond, var(--kb-navy));
+		color: #fff;
+	}
+	.kb-hero__circle {
+		position: absolute;
+		border-radius: 50%;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+	}
+	.kb-hero__circle--lg {
+		right: -160px;
+		top: -220px;
+		width: 640px;
+		height: 640px;
+	}
+	.kb-hero__circle--sm {
+		right: -60px;
+		top: -120px;
+		width: 440px;
+		height: 440px;
+	}
+	.kb-hero__inner {
+		position: relative;
+		padding-block: 88px 96px;
+		display: grid;
+		grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+		align-items: center;
+		gap: 56px;
+	}
+	.kb-hero__main {
+		display: flex;
+		flex-direction: column;
+		gap: 28px;
+		min-width: 0;
+	}
+	.kb-hero__modules ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 14px;
+	}
+	.kb-hero__modules li {
+		flex: 0 0 calc((100% - (var(--client-hero-columns, 4) - 1) * 14px) / var(--client-hero-columns, 4));
+		display: flex;
+	}
+	.kb-hero__tile {
+		min-height: 44px;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 10px;
+		padding: 16px 6px 14px;
+		border-radius: 16px;
+		background: rgba(255, 255, 255, 0.08);
+		border: 1px solid rgba(255, 255, 255, 0.16);
+		color: #fff;
+		text-decoration: none;
+		text-align: center;
+	}
+	.kb-hero__tile:hover {
+		background: rgba(255, 255, 255, 0.16);
+		border-color: rgba(255, 255, 255, 0.4);
+	}
+	.kb-hero__tile:focus-visible {
+		outline: 3px solid #fff;
+		outline-offset: 2px;
+	}
+	.kb-hero__tile--bientot {
+		border-style: dashed;
+		background: transparent;
+	}
+	.kb-hero__tile--bientot :global(.kb-module-icon) {
+		opacity: 0.6;
+	}
+	/* Pastille « Bientôt » : mêmes couleurs que sur les cartes de module (contraste AA). */
+	.kb-hero__tile-bientot {
+		padding: 2px 8px;
+		border-radius: 999px;
+		background: var(--kb-pink-50);
+		color: var(--kb-red-dark);
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1.4;
+		white-space: nowrap;
+	}
+	.kb-hero__tile-name {
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.25;
+		overflow-wrap: anywhere;
+	}
+	.kb-hero h1 {
+		font-size: 52px;
+		line-height: 1.08;
+		letter-spacing: -0.025em;
+		max-width: 860px;
+		color: var(--client-hero-titre, #fff);
+	}
+	.kb-hero__lead {
+		margin: 0;
+		font-size: 19px;
+		line-height: 1.6;
+		color: var(--client-hero-texte, var(--kb-on-navy-2));
+		max-width: 640px;
+	}
+	.kb-hero__welcome {
+		margin: 0;
+		font-size: 17px;
+		font-weight: 600;
+		color: #fff;
+		max-width: 640px;
+	}
+	.kb-hero__search {
+		margin-top: 12px;
+		max-width: 760px;
+		width: 100%;
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		background: #fff;
+		border: 0;
+		border-radius: 16px;
+		padding: 8px 8px 8px 22px;
+		font: inherit;
+		color: var(--kb-slate);
+		text-align: start;
+		cursor: pointer;
+	}
+	.kb-hero__search :global(.kb-hero__search-icon) {
+		flex-shrink: 0;
+	}
+	.kb-hero__placeholder {
+		flex: 1;
+		min-width: 0;
+		font-size: 17px;
+		color: var(--kb-slate);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		line-height: 48px;
+	}
+	.kb-hero__placeholder-short {
+		display: none;
+	}
+	.kb-hero__kbd {
+		font: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		color: var(--kb-slate);
+		border: 1px solid var(--kb-border);
+		border-radius: 6px;
+		padding: 4px 8px;
+	}
+	.kb-hero__submit {
+		height: 52px;
+		padding: 0 26px;
+		border-radius: 12px;
+		background: var(--kb-red);
+		color: #fff;
+		font-weight: 600;
+		font-size: 15px;
+		display: flex;
+		align-items: center;
+	}
+	.kb-hero__search:hover .kb-hero__submit {
+		background: var(--kb-red-dark);
+	}
+	.kb-hero__submit :global(.kb-hero__submit-icon) {
+		display: none;
+	}
+	.kb-hero__popular {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		align-items: center;
+		font-size: 14px;
+	}
+	.kb-hero__popular > span {
+		color: var(--kb-on-navy-3);
+	}
+	.kb-hero__popular ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: contents;
+	}
+	.kb-hero__popular button,
+	.kb-hero__popular a {
+		min-height: 36px;
+		color: var(--popular-couleur-texte, #fff);
+		background: var(--popular-couleur-fond, rgba(255, 255, 255, 0.08));
+		border: 1px solid var(--popular-couleur-bordure, rgba(255, 255, 255, 0.14));
+		border-radius: 999px;
+		padding: 0 14px;
+		font: inherit;
+		font-size: 14px;
+		cursor: pointer;
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		text-decoration: none;
+	}
+	.kb-hero__popular button::after {
+		content: '';
+		position: absolute;
+		inset: -4px 0;
+	}
+	.kb-hero__popular button:hover,
+	.kb-hero__popular a:hover {
+		color: var(--popular-couleur-texte-survol, #fff);
+		border-color: var(--popular-couleur-bordure-survol, rgba(255, 255, 255, 0.14));
+		background: var(--popular-couleur-fond-survol, rgba(255, 255, 255, 0.16));
+	}
+
+	/* Tablette et mobile : une colonne, modules en rangée défilante */
+	@container (max-width: 63.99rem) {
+		.kb-hero__inner {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+			padding-block: 56px 40px;
+		}
+		.kb-hero h1 {
+			font-size: 44px;
+		}
+		.kb-hero__modules {
+			margin-inline: calc(-1 * var(--kb-gutter));
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.kb-hero__modules ul {
+			flex-wrap: nowrap;
+			justify-content: flex-start;
+			gap: 10px;
+			padding: 4px var(--kb-gutter);
+			width: max-content;
+		}
+		.kb-hero__modules li {
+			flex: 0 0 92px;
+		}
+		.kb-hero__tile {
+			width: 92px;
+			padding: 12px 4px 10px;
+			gap: 8px;
+		}
+		.kb-hero__tile :global(.kb-module-icon) {
+			--size: 36px !important;
+		}
+		.kb-hero__tile-name {
+			font-size: 12.5px;
+		}
+	}
+
+	@container (max-width: 50rem) {
+		.kb-hero__circle--lg {
+			display: none;
+		}
+		.kb-hero__circle--sm {
+			right: -140px;
+			top: -120px;
+			width: 320px;
+			height: 320px;
+		}
+		.kb-hero__inner {
+			padding-block: 36px 32px;
+			gap: 20px;
+		}
+		.kb-hero__main {
+			gap: 18px;
+		}
+		.kb-hero h1 {
+			font-size: 34px;
+			line-height: 1.08;
+			letter-spacing: -0.02em;
+		}
+		.kb-hero__lead {
+			font-size: 16px;
+			line-height: 1.55;
+		}
+		.kb-hero__search {
+			margin-top: 0;
+			height: 56px;
+			padding: 0 6px 0 16px;
+			gap: 10px;
+			border-radius: 14px;
+		}
+		.kb-hero__placeholder {
+			font-size: 16px;
+		}
+		.kb-hero__placeholder-long,
+		.kb-hero__kbd,
+		.kb-hero__submit-text {
+			display: none;
+		}
+		.kb-hero__placeholder-short {
+			display: inline;
+		}
+		.kb-hero__submit {
+			width: 44px;
+			height: 44px;
+			padding: 0;
+			justify-content: center;
+			border-radius: 10px;
+		}
+		.kb-hero__submit :global(.kb-hero__submit-icon) {
+			display: block;
+		}
+		/* Pas de mosaïque des modules : la grille « Explorer par module » suit juste en dessous.
+			   La place va aux recherches fréquentes, toutes visibles. */
+		.kb-hero__modules {
+			display: none;
+		}
+		.kb-hero__popular {
+			gap: 8px;
+		}
+		.kb-hero__popular > span {
+			flex-basis: 100%;
+		}
+		.kb-hero__popular button,
+		.kb-hero__popular a {
+			min-height: 44px;
+			text-align: left;
+		}
+	}
+</style>

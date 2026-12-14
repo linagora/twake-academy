@@ -1,0 +1,16 @@
+---
+import TemplateLayout from './TemplateLayout.astro';
+import { examples } from './home-examples.mjs';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<TemplateLayout title="Modèles de pages d’accueil" current="modeles-accueil/">
+ <p>Exemples / Modèles de pages d’accueil</p><h1>Modèles de pages d’accueil</h1>
+ <p>Choisissez une composition, prévisualisez son rendu et récupérez sa configuration YAML.</p>
+ <div class="gallery">{examples.map((model) => <article class="card">
+  <div class="thumbnail" aria-hidden="true"><iframe title={`Miniature ${model.title}`} loading="lazy" tabindex="-1" src={`${base}templates/modeles-accueil/${model.id}/apercu/`}></iframe></div>
+  <div class="card-body"><h2>{model.title}</h2><p>{model.description}</p><p class="components">{model.config.page_accueil.blocs.map((block) => ({hero:'Hero', 'grille-modules':'Modules', image:'Image', multimedia:'Vidéos', 'cartes-editoriales':'Cartes'}[block.type] ?? block.type)).join(' · ')}</p><a href={`${base}templates/modeles-accueil/${model.id}/`}>Voir le modèle <span aria-hidden="true">→</span></a></div>
+ </article>)}</div>
+</TemplateLayout>
+<style>
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:1.5rem;margin:2rem 0}.card{border:1px solid #dce5f0;border-radius:1rem;overflow:hidden;background:white}.thumbnail{height:240px;overflow:hidden;background:#f3f6fb;pointer-events:none}.thumbnail iframe{width:1280px;height:960px;border:0;transform:scale(.32);transform-origin:top left}.card-body{padding:1.25rem}.card h2{font-size:1.25rem;margin:0 0 .5rem}.card p{color:#52627a;margin:.5rem 0}.components{font-size:.875rem}.card a{display:inline-flex;align-items:center;gap:1rem;margin-top:.7rem;min-height:44px;color:#2459a3;font-weight:700}
+</style>

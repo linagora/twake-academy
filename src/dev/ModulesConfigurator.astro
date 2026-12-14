@@ -1,0 +1,150 @@
+---
+import { MODULES } from '../data/modules';
+import ModuleIcon from '../components/ModuleIcon.astro';
+import ModuleGrid from '../components/ModuleGrid.astro';
+import { listPages } from '../../scripts/lib/content.mjs';
+
+// Les descriptions proviennent des pages publiques sources, sans dépendre des modules du client courant.
+const pages = listPages().filter((page: { id: string; audience: string; data: { module?: string } }) =>
+	page.id.startsWith('fr/modules/') && page.audience === 'public' && page.data.module,
+);
+const modules = MODULES.map((module) => ({
+	...module,
+	description: pages.find((page: { data: { module?: string } }) => page.data.module === module.key)?.data.description ?? '',
+}));
+---
+<section class="configurator" aria-labelledby="modules-config-title">
+	<h2 id="modules-config-title">Configurer les modules</h2>
+	<p>Sélectionnez les applications documentées pour ce client. Cette démonstration ne modifie aucun fichier.</p>
+	<form id="modules-config" novalidate>
+		<label class="all"><input type="checkbox" name="all_modules" checked /> Sélectionner tous les modules</label>
+		<p>La valeur <code>tous</code> inclut également les modules ajoutés plus tard à Twake Academy.</p>
+		<p id="modules-count" aria-live="polite"></p>
+		<div class="table-scroll">
+			<table>
+				<thead><tr><th scope="col">Module</th><th scope="col">Identifiant YAML</th><th scope="col">Description</th><th scope="col">Sélection</th><th scope="col">Adresse de l’instance</th></tr></thead>
+				<tbody>{modules.map((module) => (
+					<tr data-module-row={module.key}>
+						<th scope="row"><span class="module-name"><ModuleIcon module={module.key} size={36} /><span>{module.name.fr}</span></span></th>
+						<td><code>{module.key}</code></td>
+						<td>{module.description || 'Documentation du module.'}</td>
+						<td><input type="checkbox" name="module" value={module.key} checked aria-label={`Sélectionner ${module.name.fr}`} /></td>
+						<td><label class="instance-label"><span class="sr-only">Adresse HTTPS de {module.name.fr}</span><input name={`instance-${module.key}`} type="url" inputmode="url" placeholder="https://…" autocomplete="off" /></label></td>
+					</tr>
+				))}</tbody>
+			</table>
+		</div>
+		<p id="modules-error" class="error" role="alert"></p>
+		<button type="reset" class="secondary">Réinitialiser</button>
+	</form>
+	<h2>Prévisualisation de la sélection</h2>
+	<p>Les cartes et le menu illustrent les modules sélectionnés. Leur affichage réel dépend aussi de la navigation et des composants configurés pour le client.</p>
+	<div class="preview-layout">
+		<aside aria-label="Aperçu du menu latéral"><strong>Modules</strong><ul>{modules.map((module) => <li data-preview-menu={module.key}>{module.name.fr}</li>)}</ul></aside>
+		<div class="preview-cards" aria-label="Aperçu des cartes de modules">
+			<ModuleGrid columns={3} previewModules={modules.map((module) => ({ module, href: '#', description: module.description }))} />
+		</div>
+	</div>
+	<h2>YAML généré</h2>
+	<p>Fusionnez ces sections à la racine de <code>clients/&lt;identifiant&gt;/client.yml</code>. Ne dupliquez pas les clés existantes.</p>
+	<div class="yaml-heading"><button type="button" class="secondary" id="copy-modules-yaml">Copier le YAML</button><span id="modules-copy-status" role="status"></span></div>
+	<pre class="yaml"><code id="modules-yaml" aria-label="YAML généré"></code></pre>
+	<h2>Référence technique</h2>
+	<div class="table-scroll"><table><thead><tr><th scope="col">Paramètre</th><th scope="col">Type et valeurs</th><th scope="col">Comportement</th></tr></thead><tbody>
+		<tr><td><code>modules</code></td><td><code>tous</code> ou liste non vide d’identifiants reconnus</td><td>Obligatoire. Les pages des modules absents sont exclues du build client et de son index de recherche.</td></tr>
+		<tr><td><code>instance</code></td><td>Objet facultatif. Une adresse HTTPS par module souscrit.</td><td>Ajoute un accès à l’application sur sa page. Sans adresse, le bouton correspondant est absent.</td></tr>
+	</tbody></table></div>
+	<p>Masquer un lien dans un menu ne retire pas nécessairement la page du site. La sélection des modules, leur éventuelle exclusion par rubrique et l’authentification sont des mécanismes distincts. La configuration de Twake Academy ne modifie pas les droits d’accès aux applications.</p>
+	<h3>Vérifier les liens après une modification</h3>
+	<p>Quand vous retirez un module de <code>modules</code>, ses pages ne sont plus disponibles dans l’espace client. Vérifiez aussi les liens utilisés dans le hero, les blocs de la page d’accueil, la navigation et le pied de page. Un lien utilisé vers une page exclue peut provoquer une erreur indiquant que la page est absente.</p>
+	<p>Par exemple, si un composant utilise le lien <code>visio</code> vers <code>modules/visio/inviter-participants</code>, ajoutez <code>visio</code> à la liste des modules pour conserver ce lien. Pour exclure Visio, retirez les éléments qui utilisent ce lien et adaptez les éventuelles références aux vidéos du module. Vérifiez également les adresses du module dans <code>instance</code>.</p>
+	<p>Dans la FAQ commune, une question qui contient un lien vers une page exclue est retirée. Une mention sans lien peut toutefois rester visible. Dans les autres pages, le lien vers une page exclue est supprimé, mais son texte reste affiché. Après avoir retiré un module, vérifiez manuellement la FAQ et les pages conservées pour repérer les mentions à adapter.</p>
+	<pre class="yaml"><code>modules: [mail, chat, visio]
+liens:
+  visio:
+    page: modules/visio/inviter-participants</code></pre>
+	<p>Le schéma client ne prévoit pas de statut générique « bientôt disponible ». Certaines données communes du catalogue peuvent toutefois porter cette mention.</p>
+</section>
+<script>
+	import { stringify } from 'yaml';
+	const form = document.querySelector<HTMLFormElement>('#modules-config')!;
+	const all = form.elements.namedItem('all_modules') as HTMLInputElement;
+	const choices = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="module"]'));
+	const output = document.querySelector<HTMLElement>('#modules-yaml')!;
+	const error = document.querySelector<HTMLElement>('#modules-error')!;
+	const count = document.querySelector<HTMLElement>('#modules-count')!;
+	const copy = document.querySelector<HTMLButtonElement>('#copy-modules-yaml')!;
+	const status = document.querySelector<HTMLElement>('#modules-copy-status')!;
+	document.querySelectorAll<HTMLAnchorElement>('.preview-cards a').forEach((link) => link.addEventListener('click', (event) => event.preventDefault()));
+	let yaml = '';
+	function update() {
+		const selected = choices.filter((input) => all.checked || input.checked);
+		const instances: Record<string, string> = {};
+		let invalid = '';
+		for (const input of choices) {
+			const active = all.checked || input.checked;
+			input.disabled = all.checked;
+			const address = form.elements.namedItem(`instance-${input.value}`) as HTMLInputElement;
+			address.disabled = !active;
+			address.removeAttribute('aria-invalid');
+			const value = address.value.trim();
+			if (active && value) {
+				if (!/^https:\/\/\S+$/.test(value)) {
+					address.setAttribute('aria-invalid', 'true');
+					invalid ||= `L’adresse de ${input.value} doit commencer par https:// et ne contenir aucun espace.`;
+				} else instances[input.value] = value;
+			}
+			document.querySelector<HTMLElement>(`[data-preview-menu="${input.value}"]`)!.hidden = !active;
+			document.querySelector<HTMLElement>(`[data-preview-card="${input.value}"]`)!.hidden = !active;
+			document.querySelector<HTMLElement>(`[data-preview-instance="${input.value}"]`)!.hidden = !active || !value || address.hasAttribute('aria-invalid');
+		}
+		count.textContent = `${selected.length} module${selected.length === 1 ? '' : 's'} sélectionné${selected.length === 1 ? '' : 's'}.`;
+		error.textContent = !selected.length ? 'Sélectionnez au moins un module.' : invalid;
+		copy.disabled = Boolean(error.textContent);
+		yaml = copy.disabled ? '' : stringify({ modules: all.checked ? 'tous' : selected.map((input) => input.value), ...(Object.keys(instances).length ? { instance: instances } : {}) });
+		// Crée les nœuds de texte séparément pour colorer les clés sans interpréter les entrées comme du HTML.
+		output.replaceChildren();
+		if (!yaml) output.textContent = 'Corrigez la sélection pour générer le YAML.';
+		else for (const line of yaml.split('\n')) {
+			const match = line.match(/^(\s*)([a-z_]+)(:)(.*)$/);
+			if (match) {
+				output.append(document.createTextNode(match[1]));
+				const key = document.createElement('span'); key.className = 'yaml-key'; key.textContent = match[2];
+				output.append(key, document.createTextNode(match[3] + match[4] + '\n'));
+			} else output.append(document.createTextNode(line + '\n'));
+		}
+		status.textContent = '';
+	}
+	form.addEventListener('input', update);
+	form.addEventListener('change', update);
+	form.addEventListener('reset', () => queueMicrotask(update));
+	copy.addEventListener('click', async () => {
+		try { await navigator.clipboard.writeText(yaml); status.textContent = 'YAML copié.'; }
+		catch { status.textContent = 'La copie a échoué. Sélectionnez le code pour le copier.'; }
+	});
+	update();
+</script>
+<style>
+	.configurator { margin-block: 2rem; }
+	.all { display: flex; align-items: center; gap: .6rem; font-weight: 700; }
+	.table-scroll { overflow-x: auto; margin-block: 1rem; }
+	table { width: 100%; border-collapse: collapse; min-width: 760px; }
+	th, td { text-align: left; vertical-align: middle; padding: .8rem; border-bottom: 1px solid #dfe5ef; }
+	th { color: #102249; } td { color: #34445f; }
+	.module-name { display: flex; align-items: center; gap: .6rem; }
+	.instance-label input { min-width: 190px; width: 100%; border: 1px solid #b7c5d8; border-radius: .4rem; padding: .6rem; font: inherit; }
+	input[aria-invalid='true'] { border-color: #b40e36; outline: 2px solid #b40e36; }
+	.error { color: #a31838; min-height: 1.5em; }
+	.secondary { min-height: 44px; padding: .5rem .85rem; border: 1px solid #b7c5d8; border-radius: .5rem; background: white; color: #102249; font: inherit; cursor: pointer; }
+	.secondary:disabled { opacity: .5; cursor: not-allowed; }
+	.preview-layout { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: 1rem; }
+	.preview-layout aside { padding: 1rem; background: #f5f6f8; border-radius: .6rem; }
+	.preview-layout ul { padding-left: 1.3rem; }
+	.preview-cards { min-width: 0; }
+	[hidden] { display: none !important; }
+	.yaml-heading { display: flex; align-items: center; gap: 1rem; }
+	.yaml { background: #102249; color: #fff; border-radius: .75rem; padding: 1rem; overflow-x: auto; }
+	.yaml :global(.yaml-key) { color: #ffc0d0; }
+	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	@media (max-width: 700px) { .preview-layout { grid-template-columns: 1fr; } }
+</style>

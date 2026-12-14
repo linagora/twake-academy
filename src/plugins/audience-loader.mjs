@@ -1,8 +1,7 @@
 import { glob } from 'astro/loaders';
 import { docsLoader } from '@astrojs/starlight/loaders';
 import { DEFAULT_PAGE_AUDIENCE, clientIdOf, currentBuild, isVisible } from '../config/audiences.mjs';
-import { CLIENTS_DIR, clientPageId, inClientModules, loadClient } from '../config/clients.mjs';
-import { pageModuleKey } from '../lib/module-pages.mjs';
+import { CLIENTS_DIR, clientPageId, excludedFromClient, loadClient } from '../config/clients.mjs';
 import { scopedStore } from './scoped-store.mjs';
 
 /**
@@ -26,7 +25,7 @@ export function audienceDocsLoader() {
 			const client = clientId ? loadClient(clientId) : undefined;
 			const visible = (entry) =>
 				isVisible(entry.data?.audience ?? DEFAULT_PAGE_AUDIENCE, build) &&
-				(!client || inClientModules(pageModuleKey(entry), client));
+				(!client || !excludedFromClient(entry, client));
 
 			// Le cache de contenu peut provenir d'un autre build (dev puis dev:public) :
 			// on purge d'abord les entrées qui ne doivent pas exister ici.

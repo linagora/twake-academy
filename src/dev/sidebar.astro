@@ -1,0 +1,335 @@
+---
+import TemplateLayout from './TemplateLayout.astro';
+import TemplateExample from './TemplateExample.astro';
+import ClientSidebar from '../components/client/ClientSidebar.astro';
+import { minimal, complet } from './sidebar-examples.mjs';
+import type { ClientSidebarItem } from '../config/site';
+import { SIDEBAR_SECTIONS } from '../config/sidebar-sections.mjs';
+const items: ClientSidebarItem[] = [
+	{
+		titre: { fr: 'Modules' },
+		actif: true,
+		elements: [{ titre: { fr: 'Mail' }, lien: 'mail', icone: 'info', actif: true }],
+	},
+];
+const params = [
+	[
+		'lateral_masquer',
+		'liste',
+		'Non',
+		'Aucune rubrique masquée',
+		'Identifiants des rubriques du menu commun à masquer. Incompatible avec lateral.',
+	],
+	['couleur_lateral_fond', 'couleur hexadécimale', 'Non', 'Transparent', 'Couleur de fond du menu personnalisé.'],
+	['couleur_lateral_texte', 'couleur hexadécimale', 'Non', 'Couleur du thème', 'Couleur du texte des entrées.'],
+	['lateral', 'liste', 'Non', 'Menu commun', 'Rubriques dans leur ordre d’affichage. Une liste vide masque le menu.'],
+	['titre', 'texte traduit', 'Oui', 'Aucune', 'Libellé de la rubrique.'],
+	['lien', 'identifiant', 'Selon le cas', 'Aucune', 'Destination déclarée dans liens. À utiliser sans elements.'],
+	['elements', 'liste', 'Selon le cas', 'Aucune', 'Sous-rubriques. À utiliser sans lien. Trois niveaux au maximum.'],
+	['actif', 'booléen', 'Non', 'true', 'Masque l’entrée et ses enfants lorsque la valeur est false.'],
+	['icone', 'identifiant', 'Non', 'Aucune', 'info, external, globe, shield ou arrow-right.'],
+];
+---
+
+<TemplateLayout title="Menu latéral" current="menu-lateral/">
+	<p>Navigation / Menu latéral</p>
+	<h1>Menu latéral</h1>
+	<p>
+		Organisez les rubriques du menu documentaire depuis <code>client.yml</code>. Le même menu apparaît dans la
+		navigation mobile.
+	</p>
+	<h2>Choisir les rubriques du menu commun</h2>
+	<p>
+		Décochez les rubriques à masquer. Leurs pages sont exclues de l’espace et de la recherche. Leur adresse redirige
+		vers l’accueil. Les rubriques absentes de l’espace ne seront pas ajoutées.
+	</p>
+	<fieldset id="sidebar-section-choices">
+		<legend>Rubriques affichées</legend>
+		{SIDEBAR_SECTIONS.map((section) => (
+			<label class="section-choice">
+				<input type="checkbox" data-sidebar-section={section.key} checked /> {section.fr}
+			</label>
+		))}
+	</fieldset>
+	<h3>Prévisualisation des rubriques</h3>
+	<div class="preview section-preview">
+		<ul>
+			{SIDEBAR_SECTIONS.map((section) => (
+				<li data-sidebar-preview={section.key}>{section.fr}</li>
+			))}
+		</ul>
+	</div>
+	<h3>Configuration YAML du menu commun</h3>
+	<p>
+		Ajoutez <code>lateral_masquer</code> dans la section <code>navigation</code> existante de <code>client.yml</code>.
+	</p>
+	<button class="copy" type="button" id="copy-sidebar-sections">
+		Copier le YAML
+	</button>
+	<span id="sidebar-sections-status" role="status"></span>
+	<pre><code id="sidebar-sections-yaml"></code></pre>
+	<h2>Créer un menu entièrement personnalisé</h2>
+	<p>
+		Cette configuration remplace le menu commun. Pour masquer une entrée de ce menu, utilisez <code>actif: false</code>.
+	</p>
+	<h2>Prévisualisation</h2>
+	<p>Ce rendu utilise le composant de navigation de l’espace client.</p>
+	<div class="preview menu-preview">
+		<ClientSidebar items={items} locale="fr" resolveLink={() => '#exemples'} currentPath="" />
+	</div>
+	<h2>Couleurs du menu</h2>
+	<form id="sidebar-config">
+		<div class="language-columns">
+			<section>
+				<h3>Français</h3>
+				<label>
+					Rubrique <input name="section_fr" value="Modules" />
+				</label>
+				<label>
+					Entrée <input name="entry_fr" value="Mail" />
+				</label>
+			</section>
+			<section>
+				<h3>English</h3>
+				<label>
+					Rubrique en anglais <input name="section_en" value="Modules" />
+				</label>
+				<label>
+					Entrée en anglais <input name="entry_en" value="Mail" />
+				</label>
+			</section>
+		</div>
+		<label>
+			Fond <input type="color" name="fond" value="#ffffff" />
+		</label>
+		<label>
+			Texte des entrées <input type="color" name="texte" value="#102249" />
+		</label>
+		<button type="reset">Réinitialiser</button>
+	</form>
+	<h2>YAML généré automatiquement</h2>
+	<p>
+		Fusionnez ces sections avec celles déjà présentes dans <code>client.yml</code>.
+	</p>
+	<button class="copy" type="button" id="copy-sidebar">
+		Copier le YAML
+	</button>
+	<span id="sidebar-status" role="status"></span>
+	<p>
+		Modifiez le YAML pour actualiser les paramètres proposés par ce formulaire. Modifier le formulaire régénère le YAML.
+	</p>
+	<pre><code id="sidebar-yaml" contenteditable="true" role="textbox" aria-label="Configuration YAML modifiable" aria-multiline="true" spellcheck="false"></code></pre>
+	<p id="sidebar-yaml-error" role="alert"></p>
+	<h2>Paramètres disponibles</h2>
+	<div class="table">
+		<table>
+			<thead>
+				<tr>
+					<th>Paramètre</th>
+					<th>Type</th>
+					<th>Obligatoire</th>
+					<th>Valeur par défaut</th>
+					<th>Description</th>
+				</tr>
+			</thead>
+			<tbody>
+				{params.map((row) => (
+					<tr>
+						{row.map((cell) => (
+							<td>{cell}</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<section id="exemples">
+		<h2>Exemples YAML</h2>
+		<p>
+			Ajoutez ces sections à la racine de <code>clients/&lt;identifiant&gt;/client.yml</code>. Fusionnez-les avec les
+			clés déjà présentes.
+		</p>
+		<TemplateExample title="Masquer les rubriques" yaml={minimal} />
+		<TemplateExample title="Configurer les rubriques" yaml={complet} />
+		<p>
+			Si <code>navigation.lateral</code> est absent, le menu commun reste affiché. Masquer un lien ne supprime pas sa
+			page. Une destination interne doit exister dans l’espace construit.
+		</p>
+	</section>
+</TemplateLayout>
+<script>
+	import { stringify } from 'yaml';
+	{
+		const checks = Array.from(document.querySelectorAll<HTMLInputElement>('[data-sidebar-section]'));
+		const yaml = document.querySelector<HTMLElement>('#sidebar-sections-yaml')!;
+		const updateSections = () => {
+			const hidden = checks.filter((check) => !check.checked).map((check) => check.dataset.sidebarSection!);
+			checks.forEach((check) => {
+				const item = document.querySelector<HTMLElement>(`[data-sidebar-preview="${check.dataset.sidebarSection}"]`);
+				if (item) item.hidden = !check.checked;
+			});
+			yaml.textContent = stringify({ navigation: { lateral_masquer: hidden } });
+		};
+		checks.forEach((check) => check.addEventListener('change', updateSections));
+		document.querySelector('#copy-sidebar-sections')!.addEventListener('click', async () => {
+			const status = document.querySelector('#sidebar-sections-status')!;
+			try {
+				await navigator.clipboard.writeText(yaml.textContent ?? '');
+				status.textContent = 'YAML copié.';
+			} catch {
+				status.textContent = 'Copie impossible. Sélectionnez le texte pour le copier.';
+			}
+		});
+		updateSections();
+	}
+</script>
+<script>
+	import { parse, stringify } from 'yaml';
+	const form = document.querySelector<HTMLFormElement>('#sidebar-config')!;
+	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+	const preview = document.querySelector<HTMLElement>('.menu-preview > .client-sidebar')!;
+	const yaml = document.querySelector<HTMLElement>('#sidebar-yaml')!;
+	let applyingYaml = false;
+	function update() {
+		preview.querySelector<HTMLElement>('summary span')!.textContent = field('section_fr').value;
+		preview.querySelector<HTMLElement>('a span')!.textContent = field('entry_fr').value;
+		preview.style.setProperty('--client-sidebar-fond', field('fond').value);
+		preview.style.setProperty('--client-sidebar-texte', field('texte').value);
+		if (!applyingYaml)
+			yaml.textContent = stringify({
+				liens: { mail: { page: 'modules/mail' } },
+				navigation: {
+					couleur_lateral_fond: field('fond').value,
+					couleur_lateral_texte: field('texte').value,
+					lateral: [
+						{
+							titre: {
+								fr: field('section_fr').value,
+								...(field('section_en').value.trim() ? { en: field('section_en').value } : {}),
+							},
+							elements: [
+								{
+									titre: {
+										fr: field('entry_fr').value,
+										...(field('entry_en').value.trim() ? { en: field('entry_en').value } : {}),
+									},
+									lien: 'mail',
+									icone: 'info',
+								},
+							],
+						},
+					],
+				},
+			});
+	}
+	yaml.addEventListener('input', () => {
+		const feedback = document.querySelector<HTMLElement>('#sidebar-yaml-error')!;
+		try {
+			const config = parse(yaml.textContent ?? '') as Record<string, any>;
+			const nav = config.navigation;
+			if (!nav || !Array.isArray(nav.lateral)) throw new Error('Une liste navigation.lateral est requise.');
+			const entry = nav.lateral[0]?.elements?.[0];
+			const title = nav.lateral[0]?.titre?.fr;
+			if (entry?.icone && entry.icone !== 'info')
+				throw new Error('Le choix d’icône ne peut pas encore être prévisualisé ici.');
+			if (
+				nav.lateral.length !== 1 ||
+				!title ||
+				nav.lateral[0].elements?.length !== 1 ||
+				!entry?.titre?.fr ||
+				!config.liens?.[entry.lien]
+			)
+				throw new Error('La prévisualisation accepte ici une rubrique et une entrée.');
+			for (const [key, name] of [
+				['couleur_lateral_fond', 'fond'],
+				['couleur_lateral_texte', 'texte'],
+			])
+				if (nav[key]) {
+					if (!/^#[0-9a-f]{6}$/i.test(nav[key])) throw new Error(`Couleur invalide : ${key}.`);
+					field(name).value = nav[key];
+				}
+			field('section_fr').value = title;
+			field('section_en').value = nav.lateral[0].titre.en ?? '';
+			field('entry_fr').value = entry.titre.fr;
+			field('entry_en').value = entry.titre.en ?? '';
+			applyingYaml = true;
+			update();
+			applyingYaml = false;
+			(document.querySelector('#copy-sidebar') as HTMLButtonElement).disabled = false;
+			feedback.textContent = '';
+		} catch (error) {
+			applyingYaml = false;
+			(document.querySelector('#copy-sidebar') as HTMLButtonElement).disabled = true;
+			feedback.textContent = `YAML non appliqué : ${error instanceof Error ? error.message : 'configuration invalide'}`;
+		}
+	});
+	form.addEventListener('input', update);
+	form.addEventListener('reset', () => setTimeout(update, 0));
+	document.querySelector('#copy-sidebar')!.addEventListener('click', async () => {
+		const status = document.querySelector('#sidebar-status')!;
+		try {
+			await navigator.clipboard.writeText(yaml.textContent ?? '');
+			status.textContent = 'YAML copié.';
+		} catch {
+			status.textContent = 'Copie impossible. Sélectionnez le texte pour le copier.';
+		}
+	});
+	update();
+</script>
+<style>
+	.menu-preview {
+		max-width: 360px;
+		padding: 20px;
+		background: white;
+	}
+	label {
+		display: grid;
+		gap: 0.35rem;
+		margin: 1rem 0;
+		font-weight: 600;
+	}
+	input:not([type='color']):not([type='checkbox']) {
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	input[type='color'] {
+		width: 100px;
+		height: 48px;
+		padding: 0.2rem;
+	}
+	.section-choice {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0.4rem 0;
+		min-height: 36px;
+	}
+	.section-choice input {
+		width: 20px;
+		height: 20px;
+		accent-color: #2459a6;
+	}
+	.section-preview {
+		max-width: 360px;
+		padding: 1rem;
+	}
+	.section-preview ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 6px;
+	}
+	.section-preview li {
+		background: #f0f2f5;
+		border-radius: 10px;
+		padding: 10px 12px;
+		font-weight: 600;
+	}
+	.section-preview li[hidden] {
+		display: none;
+	}
+</style>

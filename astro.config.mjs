@@ -3,15 +3,16 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { fileURLToPath } from 'node:url';
-import { clientIdOf, currentBuild } from './src/config/audiences.mjs';
-import { listClientIds, loadClient } from './src/config/clients.mjs';
+import { clientIdOf, currentBuild, isVisible } from './src/config/audiences.mjs';
+import { excludedFromClient, listClientIds, loadClient } from './src/config/clients.mjs';
+import { splitId } from './src/lib/module-pages.mjs';
 import { DEFAULT_LOCALE, LOCALES } from './src/config/locales.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { audienceBlocksPlugin } from './src/plugins/audience-blocks.mjs';
 import { faqIntegration, faqPlugin } from './src/plugins/faq.mjs';
 import { figureCaptionsPlugin } from './src/plugins/figure-captions.mjs';
 import { internalLinksPlugin } from './src/plugins/internal-links.mjs';
-import { publishedIds } from './scripts/lib/content.mjs';
+import { listPages, publishedIds } from './scripts/lib/content.mjs';
 import { videoPlaceholderWarnings } from './src/plugins/video-placeholders.mjs';
 
 const build = currentBuild();
@@ -22,6 +23,15 @@ const client = clientId ? loadClient(clientId) : undefined;
 const CLIENTS_SITE_URL = process.env.CLIENTS_SITE_URL || 'https://academy-clients.twake.example';
 // Espace client : préfixe des liens et pages publiées (liens Markdown, liens ajoutés par le gabarit FAQ).
 const clientLinks = client ? { base: `/${client.id}`, published: publishedIds(build, client) } : {};
+const excludedRedirects = client ? Object.fromEntries(listPages().filter((/** @type {any} */ page) => isVisible(page.audience, build) && excludedFromClient(page, client)).map((/** @type {any} */ page) => {
+	const { locale, path } = splitId(page.id);
+	return [`/${locale}/${path}/`, `/${client.id}/${locale}/`];
+})) : {};
+/** Une ancienne adresse ne doit pas rediriger vers une rubrique masquée pour ce client. */
+const legacyTarget = (/** @type {string} */ langue, /** @type {string} */ path) =>
+	client && excludedFromClient({ id: `${langue}/${path}`, data: {} }, client)
+		? `/${client.id}/${langue}/`
+		: `${client ? `/${client.id}` : ''}/${langue}/${path}/`;
 
 // URLs des deux sites, à fournir au build (voir docs/DECISIONS.md).
 const PUBLIC_SITE_URL = process.env.PUBLIC_SITE_URL || 'https://academy.twake.example';
@@ -47,7 +57,7 @@ export default defineConfig({
 			['fr', 'en'].flatMap((langue) =>
 				['couverture-m365', 'feuille-de-route'].map((page) => [
 					`/${langue}/deployer/${page}/`,
-					`${client ? `/${client.id}` : ''}/${langue}/pourquoi-twake/${page}/`,
+					legacyTarget(langue, `pourquoi-twake/${page}`),
 				])
 			)
 		),
@@ -60,10 +70,11 @@ export default defineConfig({
 					['migration', 'outillage-migration'],
 				].map(([ancienne, nouvelle]) => [
 					`/${langue}/deployer/${ancienne}/`,
-					`${client ? `/${client.id}` : ''}/${langue}/deployer/${nouvelle}/`,
+					legacyTarget(langue, `deployer/${nouvelle}`),
 				])
 			)
 		),
+		...excludedRedirects,
 	},
 	markdown: {
 		// Retire les blocs <Interne> du build public avant toute compilation.
@@ -72,11 +83,11 @@ export default defineConfig({
 				audienceBlocksPlugin(build, listClientIds()),
 				// Espace client : liens Markdown préfixés, ou rendus en texte s'ils visent une page absente.
 				// La liste des pages est lue au démarrage : en dev, relancer après l'ajout d'une page.
+				// Page `gabarit: faq` : questions en accordéons, filtre, pastilles des thèmes (src/plugins/faq.mjs).
+				faqPlugin({ ...clientLinks, hiddenSections: client?.navigation?.lateral_masquer ?? [], modules: client?.modules }),
 				internalLinksPlugin(clientLinks),
 				// Image seule avec un titre : figure légendée.
 				figureCaptionsPlugin(),
-				// Page `gabarit: faq` : questions en accordéons, filtre, pastilles des thèmes (src/plugins/faq.mjs).
-				faqPlugin(clientLinks),
 			],
 		}),
 	},
@@ -90,7 +101,7 @@ export default defineConfig({
 			// Client de l'espace courant (sans son groupe), `null` hors espace client.
 			__KB_CLIENT__: JSON.stringify(
 				client
-					? { id: client.id, nom: client.nom, modules: client.modules, instance: client.instance, accueil: client.accueil ?? null }
+					? { id: client.id, nom: client.nom, modules: client.modules, instance: client.instance, accueil: client.accueil ?? null, hero: client.hero ?? null, liens: client.liens ?? {}, navigation: client.navigation ?? null, page_accueil: client.page_accueil ?? null, footer: client.footer ?? null, bouton_flottant: client.bouton_flottant ?? null }
 					: null
 			),
 		},
@@ -102,6 +113,32 @@ export default defineConfig({
 		},
 	},
 	integrations: [
+		{
+			name: 'catalogue-templates-local',
+			hooks: {
+				'astro:config:setup': ({ command, injectRoute, addWatchFile }) => {
+					if (command === 'dev') {
+						if (clientId) addWatchFile(new URL(`./clients/${clientId}/client.yml`, import.meta.url));
+						injectRoute({ pattern: '/templates', entrypoint: './src/dev/templates.astro' });
+						injectRoute({ pattern: '/templates/footer', entrypoint: './src/dev/footer.astro' });
+						injectRoute({ pattern: '/templates/menu-lateral', entrypoint: './src/dev/sidebar.astro' });
+						injectRoute({ pattern: '/templates/bouton-flottant', entrypoint: './src/dev/floating.astro' });
+						injectRoute({ pattern: '/templates/navbar', entrypoint: './src/dev/navbar.astro' });
+						injectRoute({ pattern: '/templates/mon-espace', entrypoint: './src/dev/my-space.astro' });
+						for (const topic of ['configuration-yaml', 'identite', 'couleurs', 'boutons', 'liens', 'images', 'modules']) injectRoute({ pattern: `/templates/${topic}`, entrypoint: './src/dev/guides.astro' });
+						injectRoute({ pattern: '/templates/modeles-accueil', entrypoint: './src/dev/home-examples.astro' });
+						for (const model of ['cible', 'complet']) {
+							injectRoute({ pattern: `/templates/modeles-accueil/${model}`, entrypoint: './src/dev/home-example-detail.astro' });
+							injectRoute({ pattern: `/templates/modeles-accueil/${model}/apercu`, entrypoint: './src/dev/home-example-preview.astro' });
+							injectRoute({ pattern: `/templates/modeles-accueil/${model}/apercu-en`, entrypoint: './src/dev/home-example-preview.astro' });
+						}
+						injectRoute({ pattern: '/templates/image', entrypoint: './src/dev/image.astro' });
+						injectRoute({ pattern: '/templates/hero', entrypoint: './src/dev/hero.astro' });
+						for (const topic of ['cartes', 'deux-colonnes', 'texte-image', 'etapes', 'multimedia', 'bandeaux']) injectRoute({ pattern: `/templates/${topic}`, entrypoint: './src/dev/block-topic.astro' });
+					}
+				},
+			},
+		},
 		starlight({
 			title: 'Twake Academy',
 			// 404 personnalisée dans src/pages/404.astro (une entrée de contenu « 404 » entre en conflit de route).

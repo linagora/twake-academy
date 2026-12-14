@@ -1,0 +1,176 @@
+---
+import TemplateLayout from './TemplateLayout.astro';
+import ClientImageBlock from '../components/client/ClientImageBlock.astro';
+import illustration from '../assets/template-guide.svg';
+import type { ClientImageBlock as ImageConfig } from '../config/site';
+const block: ImageConfig = { id: 'illustration', type: 'image', actif: true, image: { fichier: 'media/illustration.svg', texte_alternatif: { fr: 'Illustration', en: 'Illustration' } } };
+---
+<TemplateLayout title="Image" current="image/">
+	<p>Composants / Image</p>
+	<h1>Image</h1>
+	<p>Ajoutez une image indépendante à la page d’accueil. Utilisez ce bloc pour une bannière, une photographie ou un schéma.</p>
+	<div class="image-variants" role="group" aria-label="Variantes d’image">
+		<button type="button" data-mode="conteneur"><span class="mini mini--conteneur"></span><strong>Conteneur standard</strong></button>
+		<button type="button" data-mode="pleine-largeur"><span class="mini mini--large"></span><strong>Pleine largeur</strong></button>
+		<button type="button" data-mode="plein-ecran"><span class="mini mini--screen"></span><strong>Plein écran</strong></button>
+		<button type="button" data-mode="personnalise"><span class="mini mini--custom"></span><strong>Largeur personnalisée</strong></button>
+	</div>
+	<h2>Prévisualisation</h2>
+	<div class="image-preview"><ClientImageBlock block={block} locale="fr" resolveLink={() => '#'} previewImage={illustration} /></div>
+	<p>La prévisualisation utilise une illustration de démonstration. La largeur et la hauteur plein écran correspondent à la zone de cette page.</p>
+	<h2>Configuration</h2>
+	<form id="image-form">
+		<fieldset><legend>Image et textes</legend><p class="form-hint">Choisissez un fichier client et décrivez son contenu dans chaque langue.</p><div class="fields">
+		<label>Fichier dans le dossier media <input name="fichier" value="media/illustration.svg" required pattern="media/[a-zA-Z0-9](?:[a-zA-Z0-9._]|-)*\.(png|jpg|jpeg|webp|svg)" /></label>
+		<label>Texte alternatif en français <input name="alt_fr" value="Illustration" required /></label>
+		<label>Texte alternatif en anglais <input name="alt_en" value="Illustration" /></label>
+		</div></fieldset>
+		<fieldset><legend>Disposition et dimensions</legend><p class="form-hint">Les valeurs indiquées en gris correspondent au comportement par défaut.</p><div class="fields">
+		<label>Affichage <select name="affichage"><option value="conteneur">Conteneur standard</option><option value="pleine-largeur">Pleine largeur</option><option value="plein-ecran">Plein écran</option></select></label>
+		<label>Largeur <input name="largeur" placeholder="100%" /></label>
+		<label>Largeur maximale <input name="largeur_max" placeholder="1200px" /></label>
+		<label>Hauteur <input name="hauteur" placeholder="auto" /></label>
+		<label>Hauteur maximale <input name="hauteur_max" placeholder="800px" /></label>
+		<label>Ajustement <select name="ajustement"><option value="contain">Image entière</option><option value="cover">Remplir le cadre</option></select></label>
+		<label>Position de l’image <select name="position_image"><option value="centre">Centre</option><option value="gauche">Gauche</option><option value="droite">Droite</option><option value="haut">Haut</option><option value="bas">Bas</option></select></label>
+		<label>Alignement <select name="alignement"><option value="centre">Centre</option><option value="gauche">Gauche</option><option value="droite">Droite</option></select></label>
+		<label>Ratio <input name="ratio" placeholder="original ou 16:9" /></label>
+		</div></fieldset>
+		<fieldset><legend>Apparence et espacements</legend><div class="fields">
+		<label>Couleur de fond <span class="color-control"><input name="couleur_fond" type="color" value="#ffffff" /><input name="couleur_hex" aria-label="Code hexadécimal de la couleur de fond" value="#ffffff" maxlength="7" pattern="#[0-9a-fA-F]{6}" /></span></label>
+		<label>Espace au-dessus <input name="espacement_haut" placeholder="0" /></label>
+		<label>Espace en dessous <input name="espacement_bas" placeholder="0" /></label>
+		<label>Arrondi <input name="arrondi" placeholder="0" /></label>
+		<label>Bordure <select name="bordure"><option value="aucune">Aucune</option><option value="fine">Fine</option></select></label>
+		<label>Ombre <select name="ombre"><option value="aucune">Aucune</option><option value="discrete">Discrète</option><option value="marquee">Marquée</option></select></label>
+		</div></fieldset>
+		<fieldset><legend>Lien et légende</legend><p class="form-hint">Ces champs sont facultatifs. Le lien doit être déclaré dans la section liens.</p><div class="fields">
+		<label>Identifiant du lien déclaré <input name="lien" placeholder="guide" pattern="[a-z0-9](?:[a-z0-9]|-)*" /></label>
+		<label>Légende en français <input name="legende_fr" /></label>
+		<label>Légende en anglais <input name="legende_en" /></label>
+		</div></fieldset>
+		<div class="form-actions"><label class="check"><input name="actif" type="checkbox" checked /> Afficher le bloc</label>
+		<button type="reset">Réinitialiser la configuration</button></div>
+	</form>
+	<p id="image-error" role="alert"></p>
+	<h2>YAML généré</h2>
+	<p>Ajoutez ce bloc à <code>page_accueil.blocs</code> dans <code>client.yml</code>. Déclarez une destination sous <code>liens</code> avant de la référencer.</p>
+	<button type="button" id="image-copy">Copier le YAML</button><span id="image-copy-status" role="status"></span>
+	<pre data-no-auto-copy><code id="image-yaml"></code></pre>
+	<h2>Référence des paramètres</h2>
+	<table><thead><tr><th>Paramètre</th><th>Valeurs et comportement</th></tr></thead><tbody>
+		<tr><td><code>image.fichier</code></td><td>Fichier existant dans media, obligatoire.</td></tr>
+		<tr><td><code>image.texte_alternatif</code></td><td>Texte traduit, français obligatoire.</td></tr>
+		<tr><td><code>affichage</code></td><td>conteneur par défaut, pleine-largeur ou plein-ecran.</td></tr>
+		<tr><td><code>largeur</code>, <code>largeur_max</code>, <code>hauteur</code>, <code>hauteur_max</code></td><td>Dimensions facultatives, hauteur automatique par défaut.</td></tr>
+		<tr><td><code>ajustement</code></td><td>contain par défaut ou cover.</td></tr>
+		<tr><td><code>position_image</code>, <code>alignement</code></td><td>Centre par défaut, gauche ou droite. La position accepte aussi haut et bas.</td></tr>
+		<tr><td><code>ratio</code></td><td>original par défaut ou ratio positif, par exemple 16:9.</td></tr>
+		<tr><td><code>couleur_fond</code>, <code>espacement_haut</code>, <code>espacement_bas</code>, <code>arrondi</code></td><td>Couleur hexadécimale et dimensions facultatives.</td></tr>
+		<tr><td><code>bordure</code>, <code>ombre</code></td><td>aucune par défaut. Bordure fine, ombre discrete ou marquee.</td></tr>
+		<tr><td><code>lien</code>, <code>legende</code>, <code>actif</code></td><td>Lien déclaré, texte traduit ou booléen facultatif. Le bloc est actif par défaut.</td></tr>
+	</tbody></table>
+	<h2>Accessibilité et fichiers</h2>
+	<p>Le fichier doit exister dans le dossier <code>media</code> du client. Les dimensions acceptent les unités px, rem, %, vh et vw. La hauteur accepte aussi auto. Le ratio prend la forme 16:9 ou original. Les couleurs utilisent six chiffres hexadécimaux.</p>
+	<p>Le mode conteneur conserve la largeur du contenu. Pleine largeur utilise toute la largeur de la page. Plein écran occupe au moins la hauteur de la fenêtre sans recouvrir la navigation.</p>
+	<p>Décrivez le contenu utile dans le texte alternatif, dans les deux langues. Choisissez une image adaptée à sa taille d’affichage et privilégiez un fichier compressé.</p>
+</TemplateLayout>
+<style>
+	.image-variants { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; }
+	.image-variants button { display:grid; gap:.7rem; text-align:left; border:1px solid #c6d1de; border-radius:.75rem; background:white; padding:.75rem; color:#102249; cursor:pointer; }
+	.image-variants button[aria-pressed="true"] { outline:2px solid #527ed0; }
+	.mini { display:block; height:110px; background:#e6edf5; border:1px solid #b9c9de; border-top:12px solid #102249; border-radius:.4rem; position:relative; }
+	.mini::after { content:''; position:absolute; inset:20px 14%; background:#abc6d9; }
+	.mini--large::after { inset-inline:0; } .mini--screen::after { inset:0; } .mini--custom::after { inset-inline:30%; }
+	#image-form { display:grid; gap:1.25rem; }
+	#image-form fieldset { border:1px solid #dce5f0; border-radius:1rem; background:#f6f8fb; padding:1.25rem; min-width:0; }
+	#image-form legend { font-weight:700; font-size:1.1rem; color:#102249; padding:0 .4rem; }
+	#image-form .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 240px),1fr)); gap:1.15rem; }
+	#image-form label { display:grid; gap:.45rem; color:#102249; font-weight:600; min-width:0; }
+	#image-form input:not([type=checkbox]), #image-form select { width:100%; min-height:2.9rem; border:1px solid #b9c9de; background:white; border-radius:.55rem; padding:.6rem .75rem; font:inherit; font-weight:400; color:#102249; }
+	#image-form .form-hint { margin:0 0 1rem; color:#52627a; }
+	#image-form .color-control { display:flex; gap:.65rem; }
+	#image-form input[type=color] { flex:none; width:3.1rem; padding:.25rem; cursor:pointer; }
+	#image-form .form-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
+	#image-form .check { display:flex; align-items:center; gap:.6rem; }
+	#image-form button { min-height:44px; padding:.6rem 1rem; border:1px solid #b9c9de; border-radius:.55rem; color:#102249; background:white; cursor:pointer; }
+	#image-form :is(input, select, button):focus-visible { outline:3px solid #527ed0; outline-offset:2px; }
+
+	.image-preview { border:1px solid #dfe6ef; overflow:hidden; }
+	pre { background:#102249; color:white; padding:1.2rem; overflow:auto; border-radius:.75rem; }
+	#image-error { color:#a50c2c; }
+</style>
+<script>
+	import { stringify } from 'yaml';
+	const form = document.querySelector<HTMLFormElement>('#image-form')!;
+	const preview = document.querySelector<HTMLElement>('.image-preview section')!;
+	const img = preview.querySelector('img')!;
+	const output = document.querySelector<HTMLElement>('#image-yaml')!;
+	const error = document.querySelector<HTMLElement>('#image-error')!;
+	const copy = document.querySelector<HTMLButtonElement>('#image-copy')!;
+	const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
+	const dimension = /^(?:0|\d+(?:\.\d+)?(?:px|rem|%|vh|vw))$/;
+	function update() {
+		const invalid = ['largeur', 'largeur_max', 'hauteur', 'hauteur_max', 'espacement_haut', 'espacement_bas', 'arrondi'].find((name) => value(name) && !dimension.test(value(name)) && !(name === 'hauteur' && value(name) === 'auto'));
+		const ratio = value('ratio');
+		const valid = form.checkValidity() && !invalid && (!ratio || /^(?:original|[1-9]\d{0,3}:[1-9]\d{0,3})$/.test(ratio)) && (!value('legende_en') || !!value('legende_fr'));
+		error.textContent = valid ? '' : 'Vérifiez le fichier, le texte alternatif, les dimensions, le ratio, la couleur, le lien et la légende française.';
+		copy.disabled = !valid;
+		const selected = value('affichage') === 'conteneur' && value('largeur') ? 'personnalise' : value('affichage');
+		for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) button.setAttribute('aria-pressed', String(button.dataset.mode === selected));
+		if (!valid) { output.textContent = ''; return; }
+		const image: Record<string, unknown> = { fichier: value('fichier'), texte_alternatif: { fr: value('alt_fr'), ...(value('alt_en') ? { en: value('alt_en') } : {}) } };
+		const bloc: Record<string, unknown> = { id: 'illustration', type: 'image', image };
+		for (const name of ['affichage', 'largeur', 'largeur_max', 'hauteur', 'hauteur_max', 'ajustement', 'position_image', 'alignement', 'ratio', 'couleur_fond', 'espacement_haut', 'espacement_bas', 'arrondi', 'bordure', 'ombre', 'lien']) if (value(name)) bloc[name] = value(name);
+		if (value('legende_fr')) bloc.legende = { fr: value('legende_fr'), ...(value('legende_en') ? { en: value('legende_en') } : {}) };
+		if (!(form.elements.namedItem('actif') as HTMLInputElement).checked) bloc.actif = false;
+		output.textContent = stringify({ page_accueil: { blocs: [bloc] } });
+		preview.className = `client-image-block client-image-block--${value('affichage')}`;
+		for (const [name, variable] of Object.entries({ largeur:'width', largeur_max:'max-width', hauteur:'height', hauteur_max:'max-height', couleur_fond:'background', espacement_haut:'padding-top', espacement_bas:'padding-bottom', arrondi:'radius', ajustement:'fit' })) value(name) ? preview.style.setProperty(`--image-${variable}`, value(name)) : preview.style.removeProperty(`--image-${variable}`);
+		preview.style.setProperty('--image-position', ({ centre:'center', gauche:'left', droite:'right', haut:'top', bas:'bottom' } as Record<string,string>)[value('position_image')]);
+		preview.style.setProperty('--image-alignment', ({ centre:'center', gauche:'flex-start', droite:'flex-end' } as Record<string,string>)[value('alignement')]);
+		preview.style.setProperty('--image-ratio', ratio && ratio !== 'original' ? ratio.replace(':', ' / ') : 'auto');
+		preview.style.setProperty('--image-border', value('bordure') === 'fine' ? '1px solid #dfe3e8' : 'none');
+		preview.style.setProperty('--image-shadow', value('ombre') === 'marquee' ? '0 12px 32px rgb(16 34 73 / .2)' : value('ombre') === 'discrete' ? '0 4px 16px rgb(16 34 73 / .12)' : 'none');
+		img.alt = value('alt_fr');
+		const imageLink = img.closest('a');
+		if (value('lien') && !imageLink) {
+			const anchor = document.createElement('a');
+			anchor.href = '#';
+			anchor.addEventListener('click', (event) => event.preventDefault());
+			img.before(anchor);
+			anchor.append(img);
+		} else if (!value('lien') && imageLink) {
+			imageLink.before(img);
+			imageLink.remove();
+		}
+		preview.hidden = !(form.elements.namedItem('actif') as HTMLInputElement).checked;
+		let caption = preview.querySelector('figcaption');
+		if (value('legende_fr')) {
+			if (!caption) { caption = document.createElement('figcaption'); preview.querySelector('figure')!.append(caption); }
+			caption.textContent = value('legende_fr');
+		} else caption?.remove();
+	}
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) button.addEventListener('click', () => {
+		const mode = button.dataset.mode!;
+		(form.elements.namedItem('affichage') as HTMLSelectElement).value = mode === 'personnalise' ? 'conteneur' : mode;
+		if (mode === 'personnalise') (form.elements.namedItem('largeur') as HTMLInputElement).value = '60%';
+		else (form.elements.namedItem('largeur') as HTMLInputElement).value = '';
+		update();
+	});
+	form.addEventListener('input', (event) => {
+		const target = event.target as HTMLInputElement;
+		const picker = form.elements.namedItem('couleur_fond') as HTMLInputElement;
+		const hex = form.elements.namedItem('couleur_hex') as HTMLInputElement;
+		if (target === picker) hex.value = picker.value;
+		if (target === hex && /^#[0-9a-f]{6}$/i.test(hex.value)) picker.value = hex.value;
+		update();
+	});
+	form.addEventListener('reset', () => setTimeout(update));
+	copy.addEventListener('click', async () => {
+		const status = document.querySelector('#image-copy-status')!;
+		try { await navigator.clipboard.writeText(output.textContent ?? ''); status.textContent = ' YAML copié.'; }
+		catch { status.textContent = ' Copie impossible. Sélectionnez le texte pour le copier.'; }
+	});
+	update();
+</script>

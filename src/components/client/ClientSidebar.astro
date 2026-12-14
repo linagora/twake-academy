@@ -1,0 +1,114 @@
+---
+import Icon from '../Icon.astro';
+import ClientSidebar from './ClientSidebar.astro';
+import type { ClientSidebarItem } from '../../config/site';
+
+interface Props {
+	items: ClientSidebarItem[];
+	locale: string;
+	resolveLink: (id: string) => string;
+	currentPath: string;
+	depth?: number;
+	colors?: { fond?: string; texte?: string };
+}
+const { items, locale, resolveLink, currentPath, depth = 0, colors } = Astro.props;
+const text = (value: ClientSidebarItem['titre']) => value[locale] ?? value.fr;
+const samePage = (href: string) => href.split('#')[0].replace(/\/$/, '') === currentPath.replace(/\/$/, '');
+const current = (item: ClientSidebarItem): boolean =>
+	item.actif && (item.lien ? samePage(resolveLink(item.lien)) : (item.elements ?? []).some(current));
+---
+
+<ul
+	style={
+		colors
+			? [
+					colors.fond && `--client-sidebar-fond:${colors.fond}`,
+					colors.texte && `--client-sidebar-texte:${colors.texte}`,
+				]
+					.filter(Boolean)
+					.join(';')
+			: undefined
+	}
+	class:list={['client-sidebar', { 'client-sidebar--nested': depth > 0 }]}
+>
+	{items
+		.filter((item) => item.actif)
+		.map((item) => (
+			<li>
+				{item.lien ? (
+					<a href={resolveLink(item.lien)} aria-current={current(item) ? 'page' : undefined}>
+						{item.icone && <Icon name={item.icone} size={16} />}
+						<span>{text(item.titre)}</span>
+					</a>
+				) : (
+					<details open={current(item)}>
+						<summary>
+							{item.icone && <Icon name={item.icone} size={16} />}
+							<span>{text(item.titre)}</span>
+							<Icon name="chevron-down" size={16} />
+						</summary>
+						<ClientSidebar
+							items={item.elements ?? []}
+							locale={locale}
+							resolveLink={resolveLink}
+							currentPath={currentPath}
+							depth={depth + 1}
+						/>
+					</details>
+				)}
+			</li>
+		))}
+</ul>
+<style>
+	.client-sidebar {
+		background: var(--client-sidebar-fond, transparent);
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 6px;
+		font-size: 14px;
+	}
+	.client-sidebar--nested {
+		margin: 6px 0 8px 12px;
+		padding-left: 10px;
+		border-left: 1px solid var(--kb-border);
+	}
+	a,
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 10px 12px;
+		border-radius: 10px;
+		color: var(--client-sidebar-texte, var(--kb-navy));
+		text-decoration: none;
+		cursor: pointer;
+	}
+	summary {
+		background: var(--client-sidebar-fond, var(--kb-bg-chip));
+		font-weight: 600;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary span {
+		flex: 1;
+	}
+	a[aria-current='page'] {
+		background: var(--kb-pink-50);
+		color: var(--kb-red);
+		font-weight: 600;
+	}
+	a:hover,
+	summary:hover {
+		color: var(--kb-red);
+	}
+	a:focus-visible,
+	summary:focus-visible {
+		outline: 3px solid #2459a6;
+		outline-offset: 2px;
+	}
+</style>

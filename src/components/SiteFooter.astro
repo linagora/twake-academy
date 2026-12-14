@@ -2,12 +2,30 @@
 /** Pied de page LINAGORA (accueil et pages sans menu). */
 import { Image } from 'astro:assets';
 import linagora from '../assets/linagora-logo.png';
-import { FOOTER } from '../config/site';
+import { CLIENT, FOOTER, type ClientConfig } from '../config/site';
 import { findPage, pageUrl, pagesById } from '../lib/pages';
+import { clientLink } from '../lib/client-links';
+import french from '../content/i18n/fr.json';
+import english from '../content/i18n/en.json';
 
-const locale = Astro.locals.starlightRoute.locale ?? 'fr';
-const t = Astro.locals.t;
+interface Props {
+	preview?: { config: NonNullable<ClientConfig['footer']>; resolveLink?: (id: string) => string; locale?: 'fr' | 'en' };
+}
+const { preview } = Astro.props;
+const locale = preview ? preview.locale ?? 'fr' : Astro.locals.starlightRoute.locale ?? 'fr';
+const labels: Record<string, string> = locale === 'en' ? english : french;
+const t = preview ? ((key: string) => labels[key] ?? key.replace(/^kb\.footer\./, '')) : Astro.locals.t;
 const pages = await pagesById();
+const config = preview ? preview.config : CLIENT?.footer;
+const link = (id: string) => preview?.resolveLink ? preview.resolveLink(id) : clientLink(id, pages, locale);
+const logoClient = Object.values(import.meta.glob<{ default: ImageMetadata }>('@client/logo.{svg,png}', { eager: true }))[0]?.default;
+const text = (value: { fr: string; [key: string]: string } | undefined) => value ? value[locale] ?? value.fr : undefined;
+const footerStyles = [
+	config?.couleur_fond && `--client-footer-fond:${config.couleur_fond}`,
+	config?.couleur_titres && `--client-footer-titres:${config.couleur_titres}`,
+	config?.couleur_texte && `--client-footer-texte:${config.couleur_texte}`,
+	config?.couleur_liens && `--client-footer-liens:${config.couleur_liens}`,
+].filter(Boolean).join(';');
 
 const columns = FOOTER.map((column) => ({
 	key: column.key,
@@ -16,17 +34,27 @@ const columns = FOOTER.map((column) => ({
 		return link.href ? [{ key: link.key, href: link.href }] : [];
 	}),
 })).filter((column) => column.links.length > 0);
+const clientColumns = config?.colonnes?.map((column) => ({
+	title: column.titre[locale] ?? column.titre.fr,
+	links: column.liens.map((item) => ({ title: item.titre[locale] ?? item.titre.fr, href: link(item.lien) })),
+}));
 ---
 
-<footer class="kb-site-footer" aria-label={t('kb.footer.label')}>
+<footer class="kb-site-footer" aria-label={t('kb.footer.label')} style={footerStyles}>
 	<div class="kb-site-footer__inner">
 		<div class="kb-site-footer__brand">
-			<Image src={linagora} alt="LINAGORA" height={28} densities={[1, 2]} />
-			<p>{t('kb.footer.tagline')}</p>
+			{config?.logo === 'client' && logoClient ? <Image src={logoClient} alt={text(config.nom) ?? text(CLIENT?.nom) ?? ''} height={28} /> : config?.logo !== 'aucun' && <Image src={linagora} alt="LINAGORA" height={28} densities={[1, 2]} />}
+			{config?.nom && <strong>{text(config.nom)}</strong>}
+			<p>{text(config?.description) ?? t('kb.footer.tagline')}</p>
 		</div>
 		<div class="kb-site-footer__columns">
 			{
-				columns.map((column) => (
+				clientColumns ? clientColumns.map((column) => (
+					<div class="kb-site-footer__column">
+						<h2>{column.title}</h2>
+						<ul>{column.links.map((link) => <li><a href={link.href}>{link.title}</a></li>)}</ul>
+					</div>
+				)) : columns.map((column) => (
 					<div class="kb-site-footer__column">
 						<h2>{t(`kb.footer.${column.key}`)}</h2>
 						<ul>
@@ -41,12 +69,17 @@ const columns = FOOTER.map((column) => ({
 			}
 		</div>
 	</div>
+	{(config?.copyright || config?.mentions_legales) && <div class="kb-site-footer__legal">
+		{config.copyright && <span>{text(config.copyright)}</span>}
+		{config.mentions_legales && <a href={link(config.mentions_legales)}>{locale === 'en' ? 'Legal information' : 'Mentions légales'}</a>}
+	</div>}
 </footer>
 
 <style>
 	.kb-site-footer {
+		container-type: inline-size;
 		border-top: 1px solid var(--kb-border);
-		background: #fff;
+		background: var(--client-footer-fond, #fff);
 	}
 	.kb-site-footer__inner {
 		max-width: 1280px;
@@ -73,7 +106,7 @@ const columns = FOOTER.map((column) => ({
 		margin: 0;
 		font-size: 14px;
 		line-height: 1.6;
-		color: var(--kb-slate);
+		color: var(--client-footer-texte, var(--kb-slate));
 	}
 	.kb-site-footer__columns {
 		display: flex;
@@ -87,7 +120,7 @@ const columns = FOOTER.map((column) => ({
 		font-size: 14px;
 		font-weight: 600;
 		letter-spacing: 0;
-		color: var(--kb-navy);
+		color: var(--client-footer-titres, var(--kb-navy));
 	}
 	.kb-site-footer__column ul {
 		list-style: none;
@@ -100,13 +133,16 @@ const columns = FOOTER.map((column) => ({
 		display: inline-flex;
 		align-items: center;
 		min-height: 32px;
-		color: var(--kb-slate);
+		color: var(--client-footer-liens, var(--kb-slate));
 		text-decoration: none;
 	}
 	.kb-site-footer__column a:hover {
 		color: var(--kb-red);
 	}
-	@media (max-width: 50rem) {
+	.kb-site-footer__brand strong { color: var(--client-footer-titres, var(--kb-navy)); }
+	.kb-site-footer__legal { max-width: 1280px; margin: 0 auto; padding: 0 var(--kb-gutter) 32px; display: flex; flex-wrap: wrap; gap: 24px; color: var(--client-footer-texte, var(--kb-slate)); }
+	.kb-site-footer__legal a { color: var(--client-footer-liens, var(--kb-slate)); min-height: 44px; }
+	@container (max-width: 50rem) {
 		.kb-site-footer__inner {
 			padding: 40px 20px 48px;
 		}

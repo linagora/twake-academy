@@ -1,0 +1,574 @@
+---
+import TemplateLayout from './TemplateLayout.astro';
+import TemplateExample from './TemplateExample.astro';
+import FloatingLink from '../components/client/FloatingLink.astro';
+import Icon from '../components/Icon.astro';
+import { minimal, complet, ordinateur } from './floating-examples.mjs';
+import type { ClientConfig } from '../config/site';
+const config: NonNullable<ClientConfig['bouton_flottant']> = {
+	actif: true,
+	titre: { fr: 'Assistance' },
+	lien: 'assistance',
+	icone: 'info',
+	position: 'bas-droite',
+	mobile: true,
+};
+const windowConfig: NonNullable<ClientConfig['bouton_flottant']> = {
+	...config,
+	mode: 'fenetre',
+	fenetre: {
+		titre: { fr: 'Contacter l’assistance' },
+		description: { fr: 'Retrouvez les coordonnées et ressources utiles.' },
+		liens: [{ label: { fr: 'E-mail' }, titre: { fr: 'support@twake.app' }, lien: 'assistance' }],
+	},
+};
+const params = [
+	['mode', 'lien ou fenetre', 'Non', 'lien', 'Choisit un lien direct ou une fenêtre.'],
+	['fenetre', 'objet', 'Si mode fenetre', 'Aucune', 'Titre, description et liste de liens déclarés.'],
+	[
+		'fenetre.couleur_fond, couleur_texte, couleur_liens',
+		'couleurs hexadécimales',
+		'Non',
+		'Couleurs du thème',
+		'Couleurs de la fenêtre.',
+	],
+	['fenetre.liens.label', 'texte traduit', 'Non', 'Aucun', 'Libellé affiché au-dessus du lien.'],
+	['actif', 'booléen', 'Non', 'true si le bloc est présent', 'Active ou masque le bouton.'],
+	['titre', 'texte traduit', 'Si actif', 'Aucune', 'Libellé du bouton.'],
+	['lien', 'identifiant', 'Si mode lien', 'Aucune', 'Destination déclarée dans liens.'],
+	['icone', 'identifiant', 'Non', 'Aucune', 'info, external, globe, shield ou arrow-right.'],
+	['position', 'texte', 'Non', 'bas-droite', 'bas-droite ou bas-gauche.'],
+	['couleur_fond', 'couleur hexadécimale', 'Non', '#0a204a', 'Couleur du fond.'],
+	['couleur_texte', 'couleur hexadécimale', 'Non', '#ffffff', 'Couleur du texte.'],
+	['taille', 'texte', 'Non', 'normal', 'petit, normal ou grand.'],
+	['forme', 'texte', 'Non', 'pilule', 'arrondi ou pilule.'],
+	['mobile', 'booléen', 'Non', 'true', 'Affiche le bouton sur petit écran.'],
+	['ordinateur', 'booléen', 'Non', 'true', 'Affiche le bouton sur grand écran.'],
+	['nouvel_onglet', 'booléen', 'Non', 'false', 'Ouvre le lien dans un nouvel onglet.'],
+];
+---
+
+<TemplateLayout title="Bouton flottant" current="bouton-flottant/">
+	<p>Navigation / Bouton flottant</p>
+	<h1>Bouton flottant</h1>
+	<p>
+		Ajoutez un accès vers une documentation, une adresse de contact ou un service. Le bouton n’apparaît que s’il est
+		configuré et activé.
+	</p>
+	<h2>Prévisualisation</h2>
+	<p>Ce rendu utilise le bouton de l’espace client.</p>
+	<div class="preview button-preview">
+		<div id="preview-link">
+			<FloatingLink preview={{ config, href: '#exemples' }} />
+		</div>
+		<div id="preview-window" hidden>
+			<FloatingLink preview={{ config: windowConfig, href: '#exemples' }} />
+		</div>
+	</div>
+	<h2>Configuration du bouton</h2>
+	<form id="floating-config">
+		<label><input type="checkbox" name="actif" checked /> Afficher le bouton</label>
+		<label>
+			Comportement{' '}
+			<select name="mode">
+				<option value="lien">Lien direct</option>
+				<option value="fenetre">Fenêtre d’assistance</option>
+			</select>
+		</label>
+		<div class="language-columns">
+			<section>
+				<h3>Français</h3>
+				<label>
+					Libellé du bouton <input name="titre" value="Assistance" required />
+				</label>
+			</section>
+			<section>
+				<h3>English</h3>
+				<label>
+					Libellé du bouton en anglais <input name="titre_en" value="Support" />
+				</label>
+			</section>
+		</div>
+		<div id="direct-fields">
+			<label>
+				Destination du bouton <input name="url" type="text" value="https://example.com" />
+			</label>
+		</div>
+		<label>
+			Position{' '}
+			<select name="position">
+				<option value="bas-droite">En bas à droite</option>
+				<option value="bas-gauche">En bas à gauche</option>
+			</select>
+		</label>
+		<label>Icône <select name="icone"><option value="">Aucune</option><option value="info" selected>Information</option><option value="external">Lien externe</option><option value="globe">Globe</option><option value="shield">Bouclier</option><option value="arrow-right">Flèche</option></select></label>
+		<label>Taille <select name="taille"><option value="petit">Petite</option><option value="normal" selected>Normale</option><option value="grand">Grande</option></select></label>
+		<label>Forme <select name="forme"><option value="pilule">Pilule</option><option value="arrondi">Arrondie</option></select></label>
+		<label><input type="checkbox" name="mobile" checked /> Afficher sur mobile</label>
+		<label><input type="checkbox" name="ordinateur" checked /> Afficher sur ordinateur</label>
+		<label id="new-tab-option"><input type="checkbox" name="nouvel_onglet" /> Ouvrir le lien dans un nouvel onglet</label>
+		<p>La visibilité dépend de la largeur de prévisualisation choisie. L’ouverture dans un nouvel onglet s’applique au lien direct.</p>
+		<div class="colors">
+			<label>
+				Fond du bouton <input name="fond" type="color" value="#0a204a" />
+			</label>
+			<label>
+				Texte du bouton <input name="texte" type="color" value="#ffffff" />
+			</label>
+		</div>
+		<div id="window-fields" hidden>
+			<h3>Fenêtre d’assistance</h3>
+			<div class="language-columns">
+				<section>
+					<h3>Français</h3>
+					<label>
+						Titre de la fenêtre <input name="panel_title" value="Contacter l’assistance" />
+					</label>
+					<label>
+						Description facultative{' '}
+						<input name="panel_description" value="Retrouvez les coordonnées et ressources utiles." />
+					</label>
+				</section>
+				<section>
+					<h3>English</h3>
+					<label>
+						Titre de la fenêtre en anglais <input name="panel_title_en" value="Contact support" />
+					</label>
+					<label>
+						Description en anglais{' '}
+						<input name="panel_description_en" value="Find contact details and useful resources." />
+					</label>
+				</section>
+			</div>
+			<div class="colors">
+				<label>
+					Fond de la fenêtre <input name="panel_background" type="color" value="#ffffff" />
+				</label>
+				<label>
+					Texte de la fenêtre <input name="panel_text" type="color" value="#102249" />
+				</label>
+				<label>
+					Liens de la fenêtre <input name="panel_links" type="color" value="#a41030" />
+				</label>
+			</div>
+			<fieldset>
+				<legend>Coordonnées et liens</legend>
+				<p>Ajoutez les liens à afficher dans la fenêtre.</p>
+				<div id="contact-editor"></div>
+				<button type="button" id="add-contact">
+					Ajouter une coordonnée
+				</button>
+			</fieldset>
+		</div>
+		<button type="reset">Réinitialiser</button>
+	</form>
+	<p id="floating-error" role="alert"></p>
+	<h2>YAML généré automatiquement</h2>
+	<p>
+		Fusionnez les sections avec celles qui existent dans <code>client.yml</code>.
+	</p>
+	<button class="copy" type="button" id="copy-floating">
+		Copier le YAML
+	</button>
+	<span id="floating-status" role="status"></span>
+	<p>
+		Modifiez le YAML pour actualiser les paramètres proposés par ce formulaire. Modifier le formulaire régénère le YAML.
+	</p>
+	<pre><code id="floating-yaml" contenteditable="true" role="textbox" aria-label="Configuration YAML modifiable" aria-multiline="true" spellcheck="false"></code></pre>
+	<p id="floating-yaml-error" role="alert"></p>
+	<h2>Paramètres disponibles</h2>
+	<div class="table">
+		<table>
+			<thead>
+				<tr>
+					<th>Paramètre</th>
+					<th>Type</th>
+					<th>Obligatoire</th>
+					<th>Valeur par défaut</th>
+					<th>Description</th>
+				</tr>
+			</thead>
+			<tbody>
+				{params.map((row) => (
+					<tr>
+						{row.map((cell) => (
+							<td>{cell}</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<section id="exemples">
+		<h2>Exemples YAML</h2>
+		<p>
+			Ajoutez ces sections à la racine de <code>clients/&lt;identifiant&gt;/client.yml</code>. Remplacez l’adresse
+			d’exemple par la destination prévue pour votre espace.
+		</p>
+		<TemplateExample title="Désactiver le bouton" yaml={minimal} />
+		<TemplateExample title="Configurer le bouton" yaml={complet} />
+		<TemplateExample title="Bouton sur ordinateur" yaml={ordinateur} />
+		<p>
+			Sans <code>bouton_flottant</code>, aucun bouton n’est ajouté. Le choix des pages sur lesquelles il apparaît n’est
+			pas encore configurable.
+		</p>
+	</section>
+	<template id="floating-icons">{(['info', 'external', 'globe', 'shield', 'arrow-right'] as const).map((name) => <span data-icon={name}><Icon name={name} size={20} /></span>)}</template>
+</TemplateLayout>
+<script>
+	import { parse, stringify } from 'yaml';
+	const form = document.querySelector<HTMLFormElement>('#floating-config')!;
+	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+	const link = document.querySelector<HTMLElement>('#preview-link .client-floating-link')!;
+	const panelButton = document.querySelector<HTMLElement>('#preview-window .client-floating-link')!;
+	const panel = document.querySelector<HTMLElement>('#preview-window .client-floating-panel')!;
+	const list = panel.querySelector('ul')!;
+	const contactTemplate = list.querySelector('li')!.cloneNode(true) as HTMLLIElement;
+	const yaml = document.querySelector<HTMLElement>('#floating-yaml')!;
+	const copy = document.querySelector<HTMLButtonElement>('#copy-floating')!;
+	const editor = document.querySelector<HTMLElement>('#contact-editor')!;
+	const previewArea = document.querySelector<HTMLElement>('.button-preview')!;
+	const icons = document.querySelector<HTMLTemplateElement>('#floating-icons')!;
+	type Contact = { label: string; label_en: string; titre: string; titre_en: string; url: string };
+	const defaults = (): Contact[] => [
+		{
+			label: 'E-mail',
+			label_en: 'Email',
+			titre: 'support@twake.app',
+			titre_en: 'support@twake.app',
+			url: 'mailto:support@twake.app',
+		},
+		{
+			label: 'Téléphone',
+			label_en: 'Phone',
+			titre: '+33 972 213 475',
+			titre_en: '+33 972 213 475',
+			url: 'tel:+33972213475',
+		},
+	];
+	let contacts = defaults();
+	function drawContacts() {
+		editor.replaceChildren();
+		contacts.forEach((contact, index) => {
+			const row = document.createElement('fieldset');
+			const legend = document.createElement('legend');
+			legend.textContent = `Coordonnée ${index + 1}`;
+			row.append(legend);
+			const languageGroup = document.createElement('div');
+			languageGroup.className = 'language-columns';
+			const frenchGroup = document.createElement('section');
+			const englishGroup = document.createElement('section');
+			const frHeader = document.createElement('h3');
+			frHeader.textContent = 'Français';
+			frenchGroup.append(frHeader);
+			const enHeader = document.createElement('h3');
+			enHeader.textContent = 'English';
+			englishGroup.append(enHeader);
+			languageGroup.append(frenchGroup, englishGroup);
+			row.append(languageGroup);
+			for (const [key, label] of [
+				['label', 'Libellé en français, facultatif'],
+				['label_en', 'Libellé en anglais, facultatif'],
+				['titre', 'Texte du lien en français'],
+				['titre_en', 'Texte du lien en anglais'],
+				['url', 'Destination HTTPS, mailto, téléphone ou page'],
+			] as const) {
+				const wrapper = document.createElement('label');
+				wrapper.textContent = label;
+				const input = document.createElement('input');
+				input.value = contact[key];
+				input.addEventListener('input', () => {
+					contact[key] = input.value;
+					update();
+				});
+				wrapper.append(input);
+				if (key === 'label' || key === 'titre') frenchGroup.append(wrapper);
+				else if (key === 'label_en' || key === 'titre_en') englishGroup.append(wrapper);
+				else row.append(wrapper);
+			}
+			const remove = document.createElement('button');
+			remove.type = 'button';
+			remove.textContent = 'Supprimer';
+			remove.addEventListener('click', () => {
+				contacts.splice(index, 1);
+				drawContacts();
+				update();
+			});
+			row.append(remove);
+			editor.append(row);
+		});
+	}
+	const validDestination = (value: string) =>
+		/^(?:https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[0-9]+|[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?)$/.test(
+			value,
+		);
+	const target = (value: string) => (/^(?:https:\/\/|mailto:|tel:)/.test(value) ? { url: value } : { page: value });
+	let applyingYaml = false;
+	function updateVisibility() {
+		const windowMode = field('mode').value === 'fenetre';
+		const visible = field('actif').checked && (previewArea.clientWidth <= 700 ? field('mobile').checked : field('ordinateur').checked);
+		document.querySelector<HTMLElement>('#preview-link')!.hidden = windowMode || !visible;
+		document.querySelector<HTMLElement>('#preview-window')!.hidden = !windowMode || !visible;
+	}
+	function update() {
+		const titre = field('titre').value;
+		const url = field('url').value;
+		const windowMode = field('mode').value === 'fenetre';
+		document.querySelector<HTMLElement>('.button-preview')!.style.paddingTop = windowMode
+			? `${Math.max(240, 150 + contacts.length * 70)}px`
+			: '32px';
+		updateVisibility();
+		document.querySelector<HTMLElement>('#window-fields')!.hidden = !windowMode;
+		document.querySelector<HTMLElement>('#direct-fields')!.hidden = windowMode;
+		document.querySelector<HTMLElement>('#new-tab-option')!.hidden = windowMode;
+		document.querySelector<HTMLElement>('#preview-window')!.style.textAlign =
+			field('position').value === 'bas-gauche' ? 'left' : 'right';
+		link.querySelector('.client-floating-label')!.textContent = titre;
+		if (field('nouvel_onglet').checked) {
+			link.setAttribute('target', '_blank');
+			link.setAttribute('rel', 'noopener noreferrer');
+		} else {
+			link.removeAttribute('target');
+			link.removeAttribute('rel');
+		}
+		panelButton.querySelector('.client-floating-label')!.textContent = titre;
+		for (const button of [link, panelButton]) {
+			button.querySelector('svg')?.remove();
+			const icon = icons.content.querySelector(`[data-icon="${field('icone').value}"] svg`);
+			if (icon) button.prepend(icon.cloneNode(true));
+		}
+		panel.querySelector('.client-floating-panel__title')!.textContent = field('panel_title').value;
+		panel.querySelectorAll('p')[1].textContent = field('panel_description').value;
+		list.replaceChildren();
+		contacts.forEach((contact) => {
+			const item = contactTemplate.cloneNode(true) as HTMLLIElement;
+			item.querySelector('span')!.textContent = contact.label;
+			item.querySelector('span')!.hidden = !contact.label;
+			const anchor = item.querySelector('a')!;
+			anchor.textContent = contact.titre;
+			anchor.addEventListener('click', (event) => event.preventDefault());
+			list.append(item);
+		});
+		for (const root of [link.parentElement!, panelButton.parentElement!]) {
+			root.style.setProperty('--client-button-background', field('fond').value);
+			root.style.setProperty('--client-button-color', field('texte').value);
+			root.style.setProperty('--client-panel-background', field('panel_background').value);
+			root.style.setProperty('--client-panel-color', field('panel_text').value);
+			root.style.setProperty('--client-panel-links', field('panel_links').value);
+			root.classList.toggle('client-floating--left', field('position').value === 'bas-gauche');
+			root.classList.toggle('client-floating--small', field('taille').value === 'petit');
+			root.classList.toggle('client-floating--large', field('taille').value === 'grand');
+			root.classList.toggle('client-floating--rounded', field('forme').value === 'arrondi');
+		}
+		const invalid =
+			!titre.trim() ||
+			(windowMode
+				? !field('panel_title').value.trim() ||
+					contacts.some((contact) => !contact.titre.trim() || !validDestination(contact.url))
+				: !validDestination(url));
+		copy.disabled = Boolean(invalid);
+		document.querySelector('#floating-error')!.textContent = invalid
+			? 'Renseignez les titres et les destinations valides. Une page interne doit exister dans l’espace client.'
+			: '';
+		const links = windowMode
+			? Object.fromEntries(contacts.map((contact, index) => [`contact-${index + 1}`, target(contact.url)]))
+			: { assistance: target(url) };
+		const windowConfig = {
+			mode: 'fenetre',
+			fenetre: {
+				titre: {
+					fr: field('panel_title').value,
+					...(field('panel_title_en').value.trim() ? { en: field('panel_title_en').value } : {}),
+				},
+				...(field('panel_description').value.trim()
+					? {
+							description: {
+								fr: field('panel_description').value,
+								...(field('panel_description_en').value.trim() ? { en: field('panel_description_en').value } : {}),
+							},
+						}
+					: {}),
+				couleur_fond: field('panel_background').value,
+				couleur_texte: field('panel_text').value,
+				couleur_liens: field('panel_links').value,
+				liens: contacts.map((contact, index) => ({
+					...(contact.label.trim()
+						? { label: { fr: contact.label, ...(contact.label_en.trim() ? { en: contact.label_en } : {}) } }
+						: {}),
+					titre: { fr: contact.titre, ...(contact.titre_en.trim() ? { en: contact.titre_en } : {}) },
+					lien: `contact-${index + 1}`,
+				})),
+			},
+		};
+		if (!applyingYaml)
+			yaml.textContent = stringify({
+				...(Object.keys(links).length ? { liens: links } : {}),
+				bouton_flottant: {
+					actif: field('actif').checked,
+					titre: { fr: titre, ...(field('titre_en').value.trim() ? { en: field('titre_en').value } : {}) },
+					...(windowMode ? windowConfig : { lien: 'assistance' }),
+					...(field('icone').value ? { icone: field('icone').value } : {}),
+					position: field('position').value,
+					mobile: field('mobile').checked,
+					ordinateur: field('ordinateur').checked,
+					nouvel_onglet: field('nouvel_onglet').checked,
+					taille: field('taille').value,
+					forme: field('forme').value,
+					couleur_fond: field('fond').value,
+					couleur_texte: field('texte').value,
+				},
+			});
+	}
+	document.querySelector('#add-contact')!.addEventListener('click', () => {
+		contacts.push({ label: '', label_en: '', titre: '', titre_en: '', url: '' });
+		drawContacts();
+		update();
+	});
+	yaml.addEventListener('input', () => {
+		const feedback = document.querySelector<HTMLElement>('#floating-yaml-error')!;
+		try {
+			const config = parse(yaml.textContent ?? '') as Record<string, any>;
+			const button = config.bouton_flottant;
+			if (!['', 'info', 'external', 'globe', 'shield', 'arrow-right'].includes(button?.icone ?? '')) throw new Error('Icône inconnue.');
+			if (!['petit', 'normal', 'grand'].includes(button?.taille ?? 'normal')) throw new Error('Taille inconnue.');
+			if (!['arrondi', 'pilule'].includes(button?.forme ?? 'pilule')) throw new Error('Forme inconnue.');
+			for (const key of ['actif', 'mobile', 'ordinateur', 'nouvel_onglet']) if (button?.[key] !== undefined && typeof button[key] !== 'boolean') throw new Error(`Le paramètre ${key} doit être un booléen.`);
+			if (!button || (button.actif !== false && !button.titre?.fr)) throw new Error('Le titre du bouton est requis lorsqu’il est actif.');
+			if (button.mode && !['lien', 'fenetre'].includes(button.mode)) throw new Error('Mode de bouton inconnu.');
+			const resolve = (id: string) => {
+				const link = config.liens?.[id];
+				const dest = link?.url ?? link?.page;
+				if (typeof dest !== 'string' || !validDestination(dest))
+					throw new Error(`Lien invalide ou non déclaré : ${id}.`);
+				return dest;
+			};
+			const windowMode = button.mode === 'fenetre';
+			if (windowMode && (!button.fenetre?.titre?.fr || !Array.isArray(button.fenetre?.liens)))
+				throw new Error('Le titre et les liens de la fenêtre sont requis.');
+			const nextContacts = windowMode
+				? button.fenetre.liens.map((item: any) => {
+						if (!item.titre?.fr) throw new Error('Chaque lien nécessite un titre.');
+						return {
+							label: item.label?.fr ?? '',
+							label_en: item.label?.en ?? '',
+							titre: item.titre.fr,
+							titre_en: item.titre.en ?? '',
+							url: resolve(item.lien),
+						};
+					})
+				: [];
+			const direct = windowMode ? '' : button.lien ? resolve(button.lien) : button.actif === false ? field('url').value : resolve(button.lien);
+			for (const [value, name] of [
+				[button.couleur_fond, 'fond'],
+				[button.couleur_texte, 'texte'],
+				[button.fenetre?.couleur_fond, 'panel_background'],
+				[button.fenetre?.couleur_texte, 'panel_text'],
+				[button.fenetre?.couleur_liens, 'panel_links'],
+			])
+				if (value) {
+					if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error('Couleur invalide.');
+					field(name).value = value;
+				}
+			field('titre').value = button.titre?.fr ?? field('titre').value;
+			field('titre_en').value = button.titre?.en ?? '';
+			field('mode').value = windowMode ? 'fenetre' : 'lien';
+			field('position').value = button.position ?? 'bas-droite';
+			field('actif').checked = button.actif !== false;
+			field('mobile').checked = button.mobile !== false;
+			field('ordinateur').checked = button.ordinateur !== false;
+			field('nouvel_onglet').checked = button.nouvel_onglet === true;
+			field('icone').value = button.icone ?? '';
+			field('taille').value = button.taille ?? 'normal';
+			field('forme').value = button.forme ?? 'pilule';
+			if (!windowMode) field('url').value = direct;
+			if (windowMode) {
+				field('panel_title').value = button.fenetre.titre.fr;
+				field('panel_title_en').value = button.fenetre.titre.en ?? '';
+				field('panel_description').value = button.fenetre.description?.fr ?? '';
+				field('panel_description_en').value = button.fenetre.description?.en ?? '';
+				contacts = nextContacts;
+				drawContacts();
+			}
+			applyingYaml = true;
+			update();
+			applyingYaml = false;
+			feedback.textContent = '';
+		} catch (error) {
+			applyingYaml = false;
+			copy.disabled = true;
+			feedback.textContent = `YAML non appliqué : ${error instanceof Error ? error.message : 'configuration invalide'}`;
+		}
+	});
+	form.addEventListener('input', update);
+	form.addEventListener('change', update);
+	form.addEventListener('reset', () => {
+		contacts = defaults();
+		drawContacts();
+		setTimeout(update, 0);
+	});
+	copy.addEventListener('click', async () => {
+		const status = document.querySelector('#floating-status')!;
+		try {
+			await navigator.clipboard.writeText(yaml.textContent ?? '');
+			status.textContent = 'YAML copié.';
+		} catch {
+			status.textContent = 'Copie impossible. Sélectionnez le texte pour le copier.';
+		}
+	});
+	link.addEventListener('click', (event) => event.preventDefault());
+	drawContacts();
+	update();
+	new ResizeObserver(updateVisibility).observe(previewArea);
+</script>
+<style>
+	.button-preview {
+		padding: 32px;
+	}
+	label {
+		display: grid;
+		gap: 0.35rem;
+		margin: 1rem 0;
+		font-weight: 600;
+	}
+	input,
+	select {
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	input[type='color'] {
+		width: 100px;
+		height: 48px;
+		padding: 0.2rem;
+	}
+	.colors {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+	}
+	fieldset {
+		padding: 1rem;
+		margin: 1rem 0;
+		border: 1px solid #dfe5ef;
+		border-radius: 0.6rem;
+	}
+	legend {
+		font-weight: 700;
+		padding: 0 0.4rem;
+	}
+	button:not(.copy) {
+		min-height: 44px;
+		padding: 0.5rem 0.8rem;
+		background: white;
+		color: #102249;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.5rem;
+		font: inherit;
+		cursor: pointer;
+	}
+	[hidden] {
+		display: none !important;
+	}
+</style>

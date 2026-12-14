@@ -3,8 +3,10 @@
  * Gabarit FAQ (`gabarit: faq`) : styles et script des pages dont src/plugins/faq.mjs a mis
  * les questions en accordéons. Rendu par PageFrame sur ces pages seulement.
  */
+import { CLIENT } from '../config/site';
 ---
 
+{CLIENT?.id === 'rescue-ministere-test' && <span class="kb-rescue-faq" hidden />}
 <script>
 	import { initFaq } from '../scripts/faq';
 	initFaq();
@@ -416,4 +418,12 @@
 			display: block;
 		}
 	}
+</style>
+
+<style is="global">
+ body:has(.kb-rescue-faq) .sl-markdown-content details.kb-faq-question { border-color: #d7dfeb; box-shadow: 0 2px 8px rgb(16 34 73 / 5%); }
+ body:has(.kb-rescue-faq) .sl-markdown-content details.kb-faq-question[open] { border-color: #8ba5ce; box-shadow: 0 4px 16px rgb(16 34 73 / 9%); }
+ body:has(.kb-rescue-faq) .sl-markdown-content .kb-faq-question > summary { min-height: 64px; padding: 18px 22px; }
+ body:has(.kb-rescue-faq) .sl-markdown-content .kb-faq-question > summary:hover { background: #f3f6fb; }
+ body:has(.kb-rescue-faq) .sl-markdown-content .kb-faq-reponse { padding: 4px 22px 22px; color: #34445f; }
 </style>

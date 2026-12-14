@@ -1,0 +1,1242 @@
+---
+import TemplateLayout from './TemplateLayout.astro';
+import TemplateExample from './TemplateExample.astro';
+import * as examples from './hero-examples.mjs';
+import Hero from '../components/home/Hero.astro';
+import { moduleEntries } from '../lib/navigation';
+import { pagesById } from '../lib/pages';
+import guideIllustration from '../assets/template-guide.svg';
+import french from '../content/i18n/fr.json';
+import type { ClientConfig } from '../config/site';
+const modulesAvailable = moduleEntries(await pagesById(), 'fr');
+const translate = (key: keyof typeof french) => french[key];
+const sampleHero = (
+	disposition: 'panneau' | 'modules' | 'illustration' | 'centre',
+): NonNullable<ClientConfig['hero']> => ({
+	disposition,
+	badge: { fr: 'Exemple' },
+	sous_titre: { fr: 'Exemple' },
+	titre: { fr: 'Bienvenue dans votre espace' },
+	couleur_fond: '#102249',
+	boutons: [{ titre: { fr: 'Se connecter' }, lien: 'connexion' }],
+	description: { fr: 'Retrouvez vos outils et guides pratiques.' },
+	...(disposition === 'panneau'
+		? { panneau: { titre: { fr: 'Informations utiles' }, elements: [{ titre: { fr: 'Consulter les guides' } }] } }
+		: {}),
+	...(disposition === 'illustration'
+		? { image: { fichier: 'media/apercu', texte_alternatif: { fr: 'Illustration du guide' } } }
+		: {}),
+});
+const variants = [
+	{
+		id: 'panneau',
+		label: 'Panneau d’informations',
+		description: 'Mettre en avant des consignes et des accès utiles.',
+		yaml: examples.panneau,
+	},
+	{
+		id: 'modules',
+		label: 'Grille de modules',
+		description: 'Donner un accès direct aux applications disponibles.',
+		yaml: examples.modules,
+	},
+	{
+		id: 'illustration',
+		label: 'Illustration',
+		description: 'Présenter un service avec une image.',
+		yaml: examples.illustration,
+	},
+	{
+		id: 'centre',
+		label: 'Centré',
+		description: 'Introduire un espace documentaire avec une recherche.',
+		yaml: examples.centre,
+	},
+];
+const params = [
+	['disposition', 'texte', 'Non', 'modules', 'modules, panneau, illustration ou centre.'],
+	['titre', 'texte traduit', 'Non', 'Titre commun', 'Titre principal.'],
+	['sous_titre', 'texte traduit', 'Non', 'Absent', 'Sous-titre affiché après le titre.'],
+	['badge', 'texte traduit', 'Non', 'Absent', 'Texte court avant le titre.'],
+	['description', 'texte traduit', 'Non', 'Description commune', 'Présentation sous le titre.'],
+	['couleur_fond', 'couleur hexadécimale', 'Non', 'Couleur du thème', 'Couleur du bandeau.'],
+	['couleur_titre', 'couleur hexadécimale', 'Non', '#ffffff', 'Couleur du titre principal.'],
+	['couleur_texte', 'couleur hexadécimale', 'Non', 'Couleur du thème', 'Couleur du sous-titre et de la description.'],
+	['recherche', 'booléen', 'Non', 'true', 'Affiche la barre de recherche. Les liens configurés restent indépendants.'],
+	[
+		'recherches_frequentes',
+		'liste ou objet',
+		'Non',
+		'Suggestions communes',
+		'Une liste vide ou actif: false masque les suggestions.',
+	],
+	['recherches_frequentes.titre', 'texte traduit', 'Non', 'Recherches fréquentes', 'Intitulé au-dessus des liens.'],
+	[
+		'recherches_frequentes.elements',
+		'liste',
+		'Non',
+		'Vide',
+		'Chaque élément contient un titre traduit et un identifiant de lien déclaré.',
+	],
+	[
+		'recherches_frequentes.couleur_texte, couleur_fond, couleur_bordure',
+		'couleur hexadécimale',
+		'Non',
+		'Style commun',
+		'Couleurs des liens. Les mêmes clés suffixées par _survol règlent le survol.',
+	],
+	[
+		'couleur_bouton_fond, couleur_bouton_texte',
+		'couleur hexadécimale',
+		'Non',
+		'Blanc et bleu',
+		'Couleurs des boutons du bandeau.',
+	],
+	['boutons', 'liste', 'Non', 'Aucun', 'Boutons dans leur ordre d’affichage.'],
+	['boutons[].titre', 'texte traduit', 'Oui', 'Aucune', 'Libellé du bouton.'],
+	['boutons[].lien', 'identifiant', 'Oui', 'Aucune', 'Destination déclarée dans liens.'],
+	[
+		'modules',
+		'liste',
+		'Non',
+		'Modules souscrits',
+		'Clés de modules souscrits et ordre. Une liste vide masque la grille.',
+	],
+	['colonnes_modules', 'entier', 'Non', '4', 'Nombre de colonnes entre 2 et 6.'],
+	['panneau.titre', 'texte traduit', 'Pour panneau', 'Aucune', 'Titre du panneau.'],
+	['panneau.position', 'texte', 'Non', 'droite', 'gauche ou droite.'],
+	['panneau.elements', 'liste', 'Pour panneau', 'Aucune', 'Éléments avec titre, texte facultatif et lien facultatif.'],
+	['image.fichier', 'chemin', 'Pour illustration', 'Aucune', 'Image présente dans le dossier media du client.'],
+	['image.texte_alternatif', 'texte traduit', 'Pour une image', 'Aucune', 'Description de l’image.'],
+	['image.position', 'texte', 'Non', 'droite', 'gauche ou droite pour l’illustration.'],
+];
+---
+
+<TemplateLayout title="Hero" current="hero/">
+	<p>Composants / Hero</p>
+	<h1>Hero</h1>
+	<p>
+		Le bandeau présente l’espace, sa recherche et ses accès principaux. Choisissez une disposition selon les
+		informations à mettre en avant.
+	</p>
+	<h2>Choisir une disposition</h2>
+	<p>Sélectionnez une variante, puis modifiez ses paramètres pour préparer votre configuration.</p>
+	<div class="variant-grid" role="group" aria-label="Disposition du Hero">
+		{variants.map((variant, index) => (
+			<button type="button" class="variant-card" data-choice={variant.id} aria-pressed={index === 0 ? 'true' : 'false'}>
+				<span class:list={['thumbnail', `thumbnail--${variant.id}`]} aria-hidden="true">
+					<span class="thumb-main">
+						<i></i>
+						<i></i>
+						<i></i>
+					</span>
+					<span class="thumb-side"></span>
+				</span>
+				<strong>{variant.label}</strong>
+				<span class="variant-description">{variant.description}</span>
+			</button>
+		))}
+	</div>
+	<h2>Prévisualisation en direct</h2>
+	<p>Cette démonstration utilise le composant de la page d’accueil. Elle ne modifie aucun fichier.</p>
+	<div class="preview">
+		{variants.map((variant, index) => (
+			<div data-hero-variant={variant.id} hidden={index !== 0}>
+				<Hero
+					hero={sampleHero(variant.id as 'panneau' | 'modules' | 'illustration' | 'centre')}
+					heroImage={guideIllustration}
+					heroModules={modulesAvailable}
+					searches={[{ label: 'Consulter les guides', lien: 'demo' }]}
+					locale="fr"
+					t={translate}
+					clientLink={() => '#exemples'}
+					idPrefix={`apercu-${variant.id}`}
+				/>
+			</div>
+		))}
+	</div>
+	<h2>Configuration du composant</h2>
+	<form id="hero-config">
+		<div class="language-columns">
+			<section>
+				<h3>Français</h3>
+				<label>
+					Titre <input name="titre" required value="Bienvenue dans votre espace" />
+				</label>
+				<label>
+					Badge <input name="badge" />
+				</label>
+				<label>
+					Sous-titre <input name="sous_titre" />
+				</label>
+				<label>
+					Description <textarea name="description" required>Retrouvez vos outils et guides pratiques.</textarea>
+				</label>
+			</section>
+			<section>
+				<h3>English</h3>
+				<label>
+					Titre en anglais <input name="titre_en" value="Welcome to your space" />
+				</label>
+				<label>
+					Badge en anglais <input name="badge_en" />
+				</label>
+				<label>
+					Sous-titre en anglais <input name="sous_titre_en" />
+				</label>
+				<label>
+					Description en anglais <textarea name="description_en">Find your tools and practical guides.</textarea>
+				</label>
+			</section>
+		</div>
+		<div class="hero-colors">
+			<p>Choisissez une couleur ou saisissez son code hexadécimal.</p>
+			<label>
+				Couleur de fond <input name="couleur" type="color" value="#102249" />
+				<input
+					name="couleur_hex"
+					value="#102249"
+					aria-label="Couleur de fond en hexadécimal"
+					pattern="#[0-9a-fA-F]{6}"
+				/>
+			</label>
+			<label>
+				Couleur du titre <input name="hero_title_color" type="color" value="#ffffff" />
+			</label>
+			<label>
+				Couleur du texte <input name="hero_text_color" type="color" value="#dce6f6" />
+			</label>
+		</div>
+		<div data-panel-fields>
+			<div class="language-columns">
+				<section>
+					<h3>Français</h3>
+					<label>
+						Titre du panneau <input name="panneau" required value="Informations utiles" />
+					</label>
+				</section>
+				<section>
+					<h3>English</h3>
+					<label>
+						Titre du panneau en anglais <input name="panneau_en" value="Useful information" />
+					</label>
+				</section>
+			</div>
+			<label>
+				Position du panneau{' '}
+				<select name="position">
+					<option value="droite">Droite</option>
+					<option value="gauche">Gauche</option>
+				</select>
+			</label>
+			<label>
+				Rubriques et liens du panneau en YAML
+				<textarea
+					name="panel_yaml"
+					rows="16"
+					spellcheck="false"
+				>{`liens:\n  guide: { page: modules/mail }\nelements:\n  - titre: { fr: Guides utiles, en: Useful guides }\n    liens:\n      - titre: { fr: Consulter les guides, en: Browse the guides }\n        lien: guide`}</textarea>
+			</label>
+			<p>Modifiez les titres et les liens en français et en anglais. Déclarez chaque destination sous « liens ».</p>
+		</div>
+		<label class="check">
+			<input type="checkbox" name="recherche" checked /> Afficher la recherche
+		</label>
+		<label class="check">
+			<input type="checkbox" name="popular_active" checked /> Afficher les recherches fréquentes
+		</label>
+		<div data-popular-fields>
+			<div class="language-columns">
+				<section>
+					<h3>Français</h3>
+					<label>
+						Intitulé <input name="popular_title" value="Recherches fréquentes" />
+					</label>
+				</section>
+				<section>
+					<h3>English</h3>
+					<label>
+						Intitulé en anglais <input name="popular_title_en" value="Frequently searched" />
+					</label>
+				</section>
+			</div>
+			<div class="hero-colors">
+				<p>Couleurs des liens et de leur survol.</p>
+				<label>
+					Couleur du texte <input name="popular_text" type="color" value="#ffffff" />
+				</label>
+				<label>
+					Couleur de fond <input name="popular_background" type="color" value="#203354" />
+				</label>
+				<label>
+					Couleur des bordures <input name="popular_border" type="color" value="#465675" />
+				</label>
+				<label>
+					Couleur du texte au survol <input name="popular_hover_text" type="color" value="#ffffff" />
+				</label>
+				<label>
+					Couleur de fond au survol <input name="popular_hover_background" type="color" value="#2459a6" />
+				</label>
+				<label>
+					Couleur de bordure au survol <input name="popular_hover_border" type="color" value="#ffffff" />
+				</label>
+			</div>
+			<div id="popular-items"></div>
+			<button type="button" id="add-popular">
+				Ajouter un accès
+			</button>
+		</div>
+		<label class="check">
+			<input type="checkbox" name="action" checked /> Afficher un bouton d’action
+		</label>
+		<div data-action-fields>
+			<div class="hero-colors">
+				<p>Couleurs des boutons.</p>
+				<label>
+					Couleur du fond des boutons <input name="button_background" type="color" value="#ffffff" />
+				</label>
+				<label>
+					Couleur du texte des boutons <input name="button_text" type="color" value="#102249" />
+				</label>
+			</div>
+			<div class="language-columns">
+				<section>
+					<h3>Français</h3>
+					<label>
+						Libellé du bouton <input name="bouton" value="Se connecter" />
+					</label>
+				</section>
+				<section>
+					<h3>English</h3>
+					<label>
+						Libellé du bouton en anglais <input name="bouton_en" value="Sign in" />
+					</label>
+				</section>
+			</div>
+			<label>
+				Destination du bouton <input name="url" type="text" value="https://example.com" />
+			</label>
+			<label class="check">
+				<input type="checkbox" name="button_arrow" /> Afficher une flèche sur ce bouton
+			</label>
+			<div id="hero-extra-actions"></div>
+			<button type="button" id="hero-add-action">
+				Ajouter un bouton
+			</button>
+		</div>
+		<p data-image-note hidden>
+			Pour cette variante, ajoutez l’image <code>media/guide.svg</code> dans le dossier du client et adaptez son texte
+			alternatif.
+		</p>
+		<p id="hero-error" role="alert"></p>
+		<button type="reset" class="reset">
+			Réinitialiser la configuration
+		</button>
+	</form>
+	<h2>YAML généré automatiquement</h2>
+	<p>
+		Fusionnez ces sections à la racine de <code>client.yml</code> sans dupliquer les clés existantes. La destination est
+		donnée à titre d’exemple et doit être remplacée.
+	</p>
+	<button type="button" class="copy" id="copy-hero">
+		Copier le YAML
+	</button>
+	<span id="copy-status" role="status"></span>
+	<p>
+		Vous pouvez modifier le YAML. La prévisualisation se met à jour pour les paramètres proposés par ce formulaire. Une
+		modification dans le formulaire régénère le YAML.
+	</p>
+	<pre><code id="hero-yaml" contenteditable="true" role="textbox" aria-label="Configuration YAML modifiable" aria-multiline="true" spellcheck="false"></code></pre>
+	<p id="hero-yaml-error" role="alert"></p>
+	<h2>Paramètres disponibles</h2>
+	<div class="table">
+		<table>
+			<thead>
+				<tr>
+					<th>Paramètre</th>
+					<th>Type</th>
+					<th>Obligatoire</th>
+					<th>Valeur par défaut</th>
+					<th>Description</th>
+				</tr>
+			</thead>
+			<tbody>
+				{params.map((row) => (
+					<tr>
+						{row.map((cell) => (
+							<td>{cell}</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<h2 id="exemples">Exemples YAML</h2>
+	<p>
+		Ajoutez la section <code>hero</code> à la racine de <code>clients/&lt;identifiant&gt;/client.yml</code>. L’exemple
+		avec illustration nécessite le fichier indiqué dans le dossier <code>media</code> du client.
+	</p>
+	{variants.map((variant) => (
+		<TemplateExample title={variant.label} yaml={variant.yaml} />
+	))}
+	<TemplateExample title="Exemple détaillé avec panneau" yaml={examples.complet} />
+	<p>
+		Les valeurs absentes conservent les réglages communs. Le titre et la description en français sont utilisés si la
+		traduction anglaise manque.
+	</p>
+</TemplateLayout>
+<script>
+	import { parse, stringify } from 'yaml';
+	const form = document.querySelector<HTMLFormElement>('#hero-config')!;
+	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+	const output = document.querySelector<HTMLElement>('#hero-yaml')!;
+	const copy = document.querySelector<HTMLButtonElement>('#copy-hero')!;
+	const error = document.querySelector<HTMLElement>('#hero-error')!;
+	const colorPickers = Array.from(form.querySelectorAll<HTMLInputElement>('input[type=color]'));
+	colorPickers.forEach((picker) => {
+		const parent = picker.parentElement!;
+		let hex = picker.name === 'couleur' ? parent.querySelector<HTMLInputElement>('[name=couleur_hex]') : null;
+		if (!hex) {
+			hex = document.createElement('input');
+			hex.type = 'text';
+			hex.name = `${picker.name}_hex`;
+			hex.value = picker.value;
+			hex.setAttribute('aria-label', `${parent.textContent?.trim() || 'Couleur'} en hexadécimal`);
+			hex.pattern = '#[0-9a-fA-F]{6}';
+		}
+		const wrapper = document.createElement('span');
+		wrapper.className = 'hero-color-inputs';
+		picker.insertAdjacentElement('beforebegin', wrapper);
+		wrapper.append(picker, hex);
+	});
+	let variant = 'panneau';
+	let applyingYaml = false;
+	let extraActions: { title: string; title_en: string; url: string; fleche: boolean }[] = [];
+	const extraEditor = document.querySelector<HTMLElement>('#hero-extra-actions')!;
+	function drawExtraActions() {
+		extraEditor.replaceChildren();
+		extraActions.forEach((action, index) => {
+			const row = document.createElement('fieldset');
+			const legend = document.createElement('legend');
+			legend.textContent = `Bouton ${index + 2}`;
+			row.append(legend);
+			const languageGroup = document.createElement('div');
+			languageGroup.className = 'language-columns';
+			const frenchGroup = document.createElement('section');
+			const englishGroup = document.createElement('section');
+			const frHeader = document.createElement('h3');
+			frHeader.textContent = 'Français';
+			frenchGroup.append(frHeader);
+			const enHeader = document.createElement('h3');
+			enHeader.textContent = 'English';
+			englishGroup.append(enHeader);
+			languageGroup.append(frenchGroup, englishGroup);
+			row.append(languageGroup);
+			for (const [key, label] of [
+				['title', 'Libellé en français'],
+				['title_en', 'Libellé en anglais'],
+				['url', 'Adresse HTTPS, e-mail, téléphone ou chemin documentaire'],
+			] as const) {
+				const wrap = document.createElement('label');
+				wrap.textContent = label;
+				const input = document.createElement('input');
+				input.value = action[key];
+				input.addEventListener('input', () => {
+					action[key] = input.value;
+					update();
+				});
+				wrap.append(input);
+				if (key === 'title') frenchGroup.append(wrap);
+				else if (key === 'title_en') englishGroup.append(wrap);
+				else row.append(wrap);
+			}
+			const arrow = document.createElement('label');
+			const check = document.createElement('input');
+			check.type = 'checkbox';
+			check.checked = action.fleche;
+			check.addEventListener('change', () => {
+				action.fleche = check.checked;
+				update();
+			});
+			arrow.append(check, ' Afficher une flèche');
+			row.append(arrow);
+			const remove = document.createElement('button');
+			remove.type = 'button';
+			remove.textContent = 'Supprimer';
+			remove.addEventListener('click', () => {
+				extraActions.splice(index, 1);
+				drawExtraActions();
+				update();
+			});
+			row.append(remove);
+			extraEditor.append(row);
+		});
+	}
+	document.querySelector('#hero-add-action')!.addEventListener('click', () => {
+		extraActions.push({ title: '', title_en: '', url: '', fleche: false });
+		drawExtraActions();
+		update();
+	});
+	let items = [{ title: 'Consulter les guides', title_en: 'Browse the guides', url: 'https://example.com' }];
+	const list = document.querySelector<HTMLElement>('#popular-items')!;
+	function drawItems() {
+		list.replaceChildren();
+		items.forEach((item, index) => {
+			const row = document.createElement('fieldset');
+			const legend = document.createElement('legend');
+			legend.textContent = `Accès ${index + 1}`;
+			row.append(legend);
+			const languageGroup = document.createElement('div');
+			languageGroup.className = 'language-columns';
+			const frenchGroup = document.createElement('section');
+			const englishGroup = document.createElement('section');
+			const frHeader = document.createElement('h3');
+			frHeader.textContent = 'Français';
+			frenchGroup.append(frHeader);
+			const enHeader = document.createElement('h3');
+			enHeader.textContent = 'English';
+			englishGroup.append(enHeader);
+			languageGroup.append(frenchGroup, englishGroup);
+			row.append(languageGroup);
+			for (const [key, label] of [
+				['title', 'Libellé en français'],
+				['title_en', 'Libellé en anglais'],
+				['url', 'Destination HTTPS ou chemin documentaire'],
+			] as const) {
+				const wrapper = document.createElement('label');
+				wrapper.textContent = label;
+				const input = document.createElement('input');
+				input.value = item[key];
+				input.addEventListener('input', () => {
+					item[key] = input.value;
+					update();
+				});
+				wrapper.append(input);
+				if (key === 'title') frenchGroup.append(wrapper);
+				else if (key === 'title_en') englishGroup.append(wrapper);
+				else row.append(wrapper);
+			}
+			for (const [label, action] of [
+				['Monter', -1],
+				['Descendre', 1],
+				['Supprimer', 0],
+			] as const) {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = label;
+				button.disabled = action === -1 ? index === 0 : action === 1 ? index === items.length - 1 : false;
+				button.addEventListener('click', () => {
+					if (!action) items.splice(index, 1);
+					else [items[index], items[index + action]] = [items[index + action], items[index]];
+					drawItems();
+					update();
+				});
+				row.append(button);
+			}
+			list.append(row);
+		});
+	}
+	document.querySelector('#add-popular')!.addEventListener('click', () => {
+		items.push({ title: '', title_en: '', url: '' });
+		drawItems();
+		update();
+	});
+	function update() {
+		if (!applyingYaml) document.querySelector<HTMLElement>('#hero-yaml-error')!.textContent = '';
+		const title = field('titre').value;
+		const description = field('description').value;
+		const color = field('couleur').value;
+		const panel = field('panneau').value;
+		const position = field('position').value;
+		const showSearch = field('recherche').checked;
+		const showAction = field('action').checked;
+		const button = field('bouton').value;
+		const url = field('url').value;
+		const colorValid = colorPickers.every((picker) =>
+			/^#[0-9a-fA-F]{6}$/.test(field(picker.name === 'couleur' ? 'couleur_hex' : `${picker.name}_hex`).value),
+		);
+		const popularActive = field('popular_active').checked;
+		const validDestination = (value: string) =>
+			/^(?:https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[0-9]+|[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?)$/.test(
+				value,
+			);
+		const target = (value: string) => (/^(?:https:\/\/|mailto:|tel:)/.test(value) ? { url: value } : { page: value });
+		let panelConfig: {
+			liens?: Record<string, { url?: string; page?: string }>;
+			elements?: Array<{
+				titre: { fr: string; en?: string };
+				texte?: { fr: string; en?: string };
+				lien?: string;
+				liens?: Array<{ titre: { fr: string; en?: string }; lien: string }>;
+			}>;
+		} = {};
+		let panelValid = true;
+		if (variant === 'panneau')
+			try {
+				panelConfig = parse(field('panel_yaml').value);
+				if (!panelConfig || !Array.isArray(panelConfig.elements)) throw new Error();
+				for (const item of panelConfig.elements) {
+					if (!item.titre?.fr || (item.liens !== undefined && !Array.isArray(item.liens)) || (item.lien && item.liens))
+						throw new Error();
+					const references = [...(item.lien ? [{ titre: item.titre, lien: item.lien }] : []), ...(item.liens ?? [])];
+					for (const link of references) {
+						const destination = panelConfig.liens?.[link.lien];
+						if (!link.titre?.fr || !destination || !validDestination(destination.url ?? destination.page ?? ''))
+							throw new Error();
+					}
+				}
+			} catch {
+				panelValid = false;
+			}
+		const validItems =
+			!popularActive ||
+			(field('popular_title').value.trim() &&
+				items.every(
+					(item) =>
+						item.title.trim() &&
+						(/^(?:https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[0-9]+)$/.test(item.url) ||
+							/^[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?$/.test(item.url)),
+				));
+		const valid =
+			panelValid &&
+			validItems &&
+			colorValid &&
+			title.trim() &&
+			description.trim() &&
+			(variant !== 'panneau' || panel.trim()) &&
+			(!showAction ||
+				(button.trim() &&
+					validDestination(url) &&
+					extraActions.every((action) => action.title.trim() && validDestination(action.url))));
+		error.textContent = valid
+			? ''
+			: 'Renseignez les champs nécessaires et des destinations valides. Une page interne doit exister dans l’espace client.';
+		copy.disabled = !valid;
+		document
+			.querySelectorAll<HTMLElement>('[data-choice]')
+			.forEach((choice) => choice.setAttribute('aria-pressed', String(choice.dataset.choice === variant)));
+		document.querySelectorAll<HTMLElement>('[data-hero-variant]').forEach((preview) => {
+			preview.hidden = preview.dataset.heroVariant !== variant;
+			preview.querySelector<HTMLElement>('h1')!.textContent = title;
+			for (const [selector, name] of [
+				['.kb-hero__badge', 'badge'],
+				['.kb-hero__subtitle', 'sous_titre'],
+			]) {
+				const element = preview.querySelector<HTMLElement>(selector)!;
+				element.textContent = field(name).value;
+				element.hidden = !field(name).value.trim();
+			}
+			preview.querySelector<HTMLElement>('.kb-hero__lead')!.textContent = description;
+			preview.querySelector<HTMLElement>('.kb-hero')!.style.setProperty('--client-hero-fond', color);
+			preview
+				.querySelector<HTMLElement>('.kb-hero')!
+				.style.setProperty('--client-hero-titre', field('hero_title_color').value);
+			preview
+				.querySelector<HTMLElement>('.kb-hero')!
+				.style.setProperty('--client-hero-texte', field('hero_text_color').value);
+			preview.querySelector<HTMLElement>('.kb-hero__search')!.style.display = showSearch ? '' : 'none';
+			const actions = preview.querySelector<HTMLElement>('.kb-hero__actions')!;
+			actions.style.display = showAction ? '' : 'none';
+			const heroElement = preview.querySelector<HTMLElement>('.kb-hero')!;
+			heroElement.style.setProperty('--client-hero-button-fond', field('button_background').value);
+			heroElement.style.setProperty('--client-hero-button-texte', field('button_text').value);
+			actions.replaceChildren();
+			[
+				{ title: button, title_en: field('bouton_en').value, url, fleche: field('button_arrow').checked },
+				...extraActions,
+			].forEach((action) => {
+				const link = document.createElement('a');
+				for (const attr of actions.getAttributeNames().filter((name) => name.startsWith('data-astro-cid-')))
+					link.setAttribute(attr, '');
+				link.href = '#exemples';
+				link.textContent = action.title;
+				if (action.fleche) link.append(' →');
+				link.addEventListener('click', (event) => event.preventDefault());
+				actions.append(link);
+			});
+			const popular = preview.querySelector<HTMLElement>('.kb-hero__popular')!;
+			popular.style.display = popularActive && items.length ? '' : 'none';
+			popular.querySelector('span')!.textContent = field('popular_title').value;
+			popular.style.setProperty('--popular-couleur-texte', field('popular_text').value);
+			popular.style.setProperty('--popular-couleur-fond', field('popular_background').value);
+			popular.style.setProperty('--popular-couleur-bordure', field('popular_border').value);
+			popular.style.setProperty('--popular-couleur-texte-survol', field('popular_hover_text').value);
+			popular.style.setProperty('--popular-couleur-fond-survol', field('popular_hover_background').value);
+			popular.style.setProperty('--popular-couleur-bordure-survol', field('popular_hover_border').value);
+			const ul = popular.querySelector('ul')!;
+			ul.replaceChildren();
+			items.forEach((item) => {
+				const li = document.createElement('li');
+				const a = document.createElement('a');
+				for (const attr of popular.getAttributeNames().filter((name) => name.startsWith('data-astro-cid-'))) {
+					li.setAttribute(attr, '');
+					a.setAttribute(attr, '');
+				}
+				a.textContent = item.title;
+				a.href = '#exemples';
+				a.addEventListener('click', (event) => event.preventDefault());
+				li.append(a);
+				ul.append(li);
+			});
+			const aside = preview.querySelector<HTMLElement>('.kb-hero__panel');
+			if (aside) {
+				aside.querySelector('h2')!.textContent = panel;
+				aside.classList.toggle('kb-hero__panel--left', position === 'gauche');
+				if (panelValid) {
+					const list = aside.querySelector('ul')!;
+					list.replaceChildren();
+					const attrs = aside.getAttributeNames().filter((name) => name.startsWith('data-astro-cid-'));
+					const node = (tag: string, value: string, className = '') => {
+						const el = document.createElement(tag);
+						attrs.forEach((attr) => el.setAttribute(attr, ''));
+						el.textContent = value;
+						if (className) el.className = className;
+						return el;
+					};
+					for (const item of panelConfig.elements ?? []) {
+						const li = node('li', '');
+						if (item.liens) {
+							li.append(node('strong', item.titre.fr, 'kb-hero__panel-label'));
+							const links = node('div', '', 'kb-hero__panel-links');
+							item.liens.forEach((link, index) => {
+								if (index) links.append(' · ');
+								const a = node('a', link.titre.fr) as HTMLAnchorElement;
+								a.href = '#exemples';
+								a.addEventListener('click', (event) => event.preventDefault());
+								links.append(a);
+							});
+							li.append(links);
+						} else if (item.lien) {
+							const a = node('a', item.titre.fr) as HTMLAnchorElement;
+							a.href = '#exemples';
+							a.addEventListener('click', (event) => event.preventDefault());
+							li.append(a);
+						} else li.append(node('strong', item.titre.fr));
+						if (item.texte?.fr) li.append(node('p', item.texte.fr));
+						list.append(li);
+					}
+				}
+			}
+		});
+		form.querySelector<HTMLElement>('[data-popular-fields]')!.hidden = !popularActive;
+		form.querySelector<HTMLElement>('[data-panel-fields]')!.hidden = variant !== 'panneau';
+		form.querySelector<HTMLElement>('[data-action-fields]')!.hidden = !showAction;
+		form.querySelector<HTMLElement>('[data-image-note]')!.hidden = variant !== 'illustration';
+		const hero: Record<string, unknown> = {
+			disposition: variant,
+			titre: { fr: title, ...(field('titre_en').value.trim() ? { en: field('titre_en').value } : {}) },
+			description: {
+				fr: description,
+				...(field('description_en').value.trim() ? { en: field('description_en').value } : {}),
+			},
+			couleur_fond: color,
+			couleur_titre: field('hero_title_color').value,
+			couleur_texte: field('hero_text_color').value,
+			recherche: showSearch,
+			recherches_frequentes: popularActive
+				? {
+						actif: true,
+						titre: {
+							fr: field('popular_title').value,
+							...(field('popular_title_en').value.trim() ? { en: field('popular_title_en').value } : {}),
+						},
+						couleur_texte: field('popular_text').value,
+						couleur_fond: field('popular_background').value,
+						couleur_bordure: field('popular_border').value,
+						couleur_texte_survol: field('popular_hover_text').value,
+						couleur_fond_survol: field('popular_hover_background').value,
+						couleur_bordure_survol: field('popular_hover_border').value,
+						elements: items.map((item, index) => ({
+							titre: { fr: item.title, ...(item.title_en.trim() ? { en: item.title_en } : {}) },
+							lien: `acces-${index + 1}`,
+						})),
+					}
+				: { actif: false },
+		};
+		for (const name of ['badge', 'sous_titre'])
+			if (field(name).value.trim())
+				hero[name] = {
+					fr: field(name).value,
+					...(field(`${name}_en`).value.trim() ? { en: field(`${name}_en`).value } : {}),
+				};
+		if (showAction) {
+			hero.couleur_bouton_fond = field('button_background').value;
+			hero.couleur_bouton_texte = field('button_text').value;
+			hero.boutons = [
+				{
+					titre: { fr: button, ...(field('bouton_en').value.trim() ? { en: field('bouton_en').value } : {}) },
+					lien: 'connexion',
+					fleche: field('button_arrow').checked,
+				},
+				...extraActions.map((action, index) => ({
+					titre: { fr: action.title, ...(action.title_en.trim() ? { en: action.title_en } : {}) },
+					lien: `bouton-${index + 1}`,
+					fleche: action.fleche,
+				})),
+			];
+		}
+		if (variant === 'panneau' && panelValid)
+			hero.panneau = {
+				titre: { fr: panel, ...(field('panneau_en').value.trim() ? { en: field('panneau_en').value } : {}) },
+				position,
+				elements: panelConfig.elements,
+			};
+		if (variant === 'illustration')
+			hero.image = { fichier: 'media/guide.svg', texte_alternatif: { fr: 'Illustration du guide' } };
+		const liens = {
+			...(variant === 'panneau' && panelValid ? panelConfig.liens : {}),
+			...(showAction
+				? {
+						connexion: target(url),
+						...Object.fromEntries(extraActions.map((action, index) => [`bouton-${index + 1}`, target(action.url)])),
+					}
+				: {}),
+			...Object.fromEntries(
+				(popularActive ? items : []).map((item, index) => [
+					`acces-${index + 1}`,
+					/^(?:https:\/\/|mailto:|tel:)/.test(item.url) ? { url: item.url } : { page: item.url },
+				]),
+			),
+		};
+		if (!applyingYaml) output.textContent = stringify({ ...(Object.keys(liens).length ? { liens } : {}), hero });
+	}
+	output.addEventListener('input', () => {
+		const feedback = document.querySelector<HTMLElement>('#hero-yaml-error')!;
+		try {
+			const config = parse(output.textContent ?? '') as Record<string, any>;
+			const hero = config?.hero;
+			const links = config?.liens ?? {};
+			if (!hero || typeof hero !== 'object' || !hero.titre?.fr || !hero.description?.fr)
+				throw new Error('Renseignez hero.titre.fr et hero.description.fr.');
+			if (hero.disposition === 'illustration' && hero.image?.fichier !== 'media/guide.svg')
+				throw new Error('Cet aperçu utilise uniquement l’illustration d’exemple media/guide.svg.');
+			if (hero.modules !== undefined || hero.colonnes_modules !== undefined)
+				throw new Error('Cet aperçu ne prend pas encore en charge le choix des modules dans le YAML.');
+			for (const name of ['badge', 'sous_titre'])
+				if (
+					hero[name] !== undefined &&
+					(typeof hero[name]?.fr !== 'string' || (hero[name].en !== undefined && typeof hero[name].en !== 'string'))
+				)
+					throw new Error(`Texte invalide : ${name}.`);
+			if (hero.panneau?.elements && !Array.isArray(hero.panneau.elements))
+				throw new Error('Les rubriques du panneau doivent former une liste.');
+			if (!['panneau', 'modules', 'illustration', 'centre'].includes(hero.disposition))
+				throw new Error('Disposition du hero inconnue.');
+			const colorKeys: Record<string, string> = {
+				couleur_fond: 'couleur',
+				couleur_titre: 'hero_title_color',
+				couleur_texte: 'hero_text_color',
+				couleur_bouton_fond: 'button_background',
+				couleur_bouton_texte: 'button_text',
+			};
+			for (const [key] of Object.entries(colorKeys))
+				if (hero[key] !== undefined && !/^#[0-9a-f]{6}$/i.test(hero[key]))
+					throw new Error(`Couleur invalide : ${key}.`);
+			const resolve = (id: string) => {
+				const link = links[id];
+				const value = link?.url ?? link?.page;
+				if (
+					typeof value !== 'string' ||
+					!/^(?:https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[0-9]+|[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?)$/.test(
+						value,
+					)
+				)
+					throw new Error(`Lien invalide ou non déclaré : ${id}.`);
+				return value;
+			};
+			if (hero.boutons !== undefined && !Array.isArray(hero.boutons))
+				throw new Error('Les boutons doivent former une liste.');
+			const buttons = (hero.boutons ?? []).map((button: any) => {
+				if (!button.titre?.fr || typeof button.lien !== 'string')
+					throw new Error('Chaque bouton nécessite un titre et un lien.');
+				return {
+					title: button.titre.fr,
+					title_en: button.titre.en ?? '',
+					url: resolve(button.lien),
+					fleche: button.fleche === true,
+				};
+			});
+			const popular = hero.recherches_frequentes;
+			if (popular && (Array.isArray(popular) || typeof popular !== 'object'))
+				throw new Error('Utilisez la configuration des recherches sous forme d’objet.');
+			if (popular?.elements !== undefined && !Array.isArray(popular.elements))
+				throw new Error('Les recherches fréquentes doivent former une liste.');
+			const parsedItems = (popular?.elements ?? []).map((item: any) => {
+				if (!item.titre?.fr || typeof item.lien !== 'string')
+					throw new Error('Chaque recherche nécessite un titre et un lien.');
+				return { title: item.titre.fr, title_en: item.titre.en ?? '', url: resolve(item.lien) };
+			});
+			if (hero.disposition === 'panneau' && !hero.panneau?.titre?.fr) throw new Error('Le panneau nécessite un titre.');
+			const popularColors: Record<string, string> = {
+				couleur_texte: 'popular_text',
+				couleur_fond: 'popular_background',
+				couleur_bordure: 'popular_border',
+				couleur_texte_survol: 'popular_hover_text',
+				couleur_fond_survol: 'popular_hover_background',
+				couleur_bordure_survol: 'popular_hover_border',
+			};
+			for (const key of Object.keys(popularColors))
+				if (popular?.[key] !== undefined && !/^#[0-9a-f]{6}$/i.test(popular[key]))
+					throw new Error(`Couleur invalide : ${key}.`);
+			variant = hero.disposition;
+			field('titre').value = hero.titre.fr;
+			field('titre_en').value = hero.titre.en ?? '';
+			field('description').value = hero.description.fr;
+			field('description_en').value = hero.description.en ?? '';
+			for (const name of ['badge', 'sous_titre']) {
+				field(name).value = hero[name]?.fr ?? '';
+				field(`${name}_en`).value = hero[name]?.en ?? '';
+			}
+			for (const [key, name] of Object.entries(colorKeys)) if (hero[key]) field(name).value = hero[key];
+			field('couleur_hex').value = field('couleur').value;
+			field('recherche').checked = hero.recherche !== false;
+			field('action').checked = buttons.length > 0;
+			if (buttons.length) {
+				field('bouton').value = buttons[0].title;
+				field('bouton_en').value = buttons[0].title_en;
+				field('url').value = buttons[0].url;
+				field('button_arrow').checked = buttons[0].fleche;
+			}
+			extraActions = buttons.slice(1);
+			drawExtraActions();
+			field('panneau').value = hero.panneau?.titre?.fr ?? 'Informations utiles';
+			field('panneau_en').value = hero.panneau?.titre?.en ?? '';
+			field('position').value = hero.panneau?.position ?? 'droite';
+			if (hero.panneau?.elements) {
+				const ids = hero.panneau.elements.flatMap((item: any) => [
+					...(item.lien ? [item.lien] : []),
+					...(item.liens ?? []).map((link: any) => link.lien),
+				]);
+				field('panel_yaml').value = stringify({
+					liens: Object.fromEntries(ids.filter((id: string) => links[id]).map((id: string) => [id, links[id]])),
+					elements: hero.panneau.elements,
+				});
+			}
+			field('popular_active').checked = Boolean(popular && popular.actif !== false);
+			field('popular_title').value = popular?.titre?.fr ?? 'Recherches fréquentes';
+			field('popular_title_en').value = popular?.titre?.en ?? '';
+			for (const [key, name] of Object.entries(popularColors)) if (popular?.[key]) field(name).value = popular[key];
+			colorPickers.forEach((picker) => {
+				field(picker.name === 'couleur' ? 'couleur_hex' : `${picker.name}_hex`).value = picker.value;
+			});
+			items = parsedItems;
+			drawItems();
+			applyingYaml = true;
+			update();
+			applyingYaml = false;
+			feedback.textContent = copy.disabled ? 'Vérifiez les champs de la configuration.' : '';
+		} catch (error) {
+			applyingYaml = false;
+			copy.disabled = true;
+			feedback.textContent = `YAML non appliqué : ${error instanceof Error ? error.message : 'configuration invalide'}`;
+		}
+	});
+	document.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((choice) =>
+		choice.addEventListener('click', () => {
+			variant = choice.dataset.choice!;
+			update();
+		}),
+	);
+	form.addEventListener('input', (event) => {
+		for (const picker of colorPickers) {
+			const hex = field(picker.name === 'couleur' ? 'couleur_hex' : `${picker.name}_hex`);
+			if (event.target === picker) hex.value = picker.value;
+			if (event.target === hex && /^#[0-9a-fA-F]{6}$/.test(hex.value)) picker.value = hex.value;
+		}
+		if (event.target === field('couleur')) field('couleur_hex').value = field('couleur').value;
+		if (event.target === field('couleur_hex') && /^#[0-9a-fA-F]{6}$/.test(field('couleur_hex').value))
+			field('couleur').value = field('couleur_hex').value;
+		update();
+	});
+	form.addEventListener('change', update);
+	form.addEventListener('reset', () => {
+		variant = 'panneau';
+		extraActions = [];
+		drawExtraActions();
+		items = [{ title: 'Consulter les guides', title_en: 'Browse the guides', url: 'https://example.com' }];
+		drawItems();
+		setTimeout(() => {
+			colorPickers.forEach((picker) => {
+				field(picker.name === 'couleur' ? 'couleur_hex' : `${picker.name}_hex`).value = picker.value;
+			});
+			update();
+		}, 0);
+	});
+	copy.addEventListener('click', async () => {
+		try {
+			await navigator.clipboard.writeText(output.textContent ?? '');
+			document.querySelector('#copy-status')!.textContent = 'YAML copié.';
+		} catch {
+			document.querySelector('#copy-status')!.textContent = 'Copie impossible. Sélectionnez le texte pour le copier.';
+		}
+	});
+	document
+		.querySelectorAll('[data-hero-variant] a, [data-hero-variant] button')
+		.forEach((element) => element.addEventListener('click', (event) => event.preventDefault()));
+	drawItems();
+	update();
+</script>
+<style>
+	.variant-description {
+		display: block;
+		margin-top: 0.4rem;
+		color: #52627a;
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+	.hero-colors {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+		gap: 0.5rem 1.5rem;
+		max-width: 760px;
+		padding: 1rem 1.25rem 1.25rem;
+		border: 1px solid #dfe5ef;
+		border-radius: 0.75rem;
+		background: #f7f9fc;
+	}
+	.hero-colors > p {
+		grid-column: 1 / -1;
+		margin: 0;
+		font-size: 0.9rem;
+		color: #52627a;
+	}
+	.hero-colors label {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+	:global(.hero-color-inputs) {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	:global(.hero-color-inputs input[type='text']) {
+		width: 120px;
+		min-height: 48px;
+		padding: 0.7rem;
+		font: inherit;
+		font-family: ui-monospace, monospace;
+		color: #102249;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	:global(.hero-color-inputs input[type='text']:focus-visible) {
+		outline: 3px solid #2459a6;
+		outline-offset: 3px;
+	}
+	.hero-colors input[type='color'] {
+		width: 48px;
+		height: 48px;
+		padding: 3px;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.5rem;
+		background: white;
+	}
+	.hero-colors input[type='color'] + input {
+		width: 120px;
+		min-height: 44px;
+	}
+	.variant-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+	.variant-card {
+		text-align: left;
+		background: white;
+		color: #102249;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.6rem;
+		padding: 0.6rem;
+		cursor: pointer;
+		font: inherit;
+	}
+	.variant-card[aria-pressed='true'] {
+		border: 2px solid #2459a6;
+		background: #eef4ff;
+	}
+	.thumbnail {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 85px;
+		padding: 0.7rem;
+		margin-bottom: 0.5rem;
+		background: #102249;
+		border-radius: 0.35rem;
+	}
+	.thumb-main {
+		width: 60%;
+		display: grid;
+		gap: 5px;
+	}
+	.thumb-main i {
+		height: 5px;
+		border-radius: 2px;
+		background: #fff;
+	}
+	.thumb-main i:nth-child(2) {
+		width: 80%;
+		opacity: 0.65;
+	}
+	.thumb-main i:nth-child(3) {
+		width: 45%;
+	}
+	.thumb-side {
+		width: 40%;
+		height: 42px;
+		border-radius: 5px;
+		background: #33486f;
+	}
+	.thumbnail--modules .thumb-side {
+		background: repeating-linear-gradient(90deg, #39a9df 0 7px, #33486f 7px 12px);
+	}
+	.thumbnail--illustration .thumb-side {
+		background: #dce6f6;
+	}
+	.thumbnail--centre {
+		justify-content: center;
+	}
+	.thumbnail--centre .thumb-side {
+		display: none;
+	}
+	label:not(.check) {
+		display: grid;
+		gap: 0.35rem;
+		margin: 1rem 0;
+		font-weight: 600;
+	}
+	input:not([type='checkbox']),
+	textarea,
+	select {
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	textarea[name='panel_yaml'] {
+		width: 100%;
+		min-height: 16rem;
+		padding: 1rem;
+		color: #fff;
+		background: #102249;
+		border-color: #102249;
+		border-radius: 0.6rem;
+		font:
+			400 0.875rem/1.6 ui-monospace,
+			SFMono-Regular,
+			Menlo,
+			monospace;
+		caret-color: #fff;
+		resize: vertical;
+		tab-size: 2;
+	}
+	textarea[name='panel_yaml']:focus-visible {
+		outline: 3px solid #2459a6;
+		outline-offset: 3px;
+	}
+	input[type='color'] {
+		height: 48px;
+		max-width: 100px;
+		padding: 0.2rem;
+	}
+	textarea {
+		min-height: 80px;
+	}
+	.check {
+		display: block;
+		margin: 0.8rem 0;
+	}
+	input[type='color'] + input {
+		max-width: 150px;
+		font-family: ui-monospace, monospace;
+	}
+	:global(#popular-items fieldset),
+	:global(#hero-extra-actions fieldset) {
+		border: 1px solid #dfe5ef;
+		border-radius: 0.75rem;
+		padding: 1rem;
+		margin: 1rem 0;
+	}
+	:global(#popular-items label),
+	:global(#hero-extra-actions label) {
+		display: grid;
+		gap: 0.35rem;
+		margin: 0.75rem 0;
+		font-weight: 600;
+	}
+	:global(#popular-items input),
+	:global(#hero-extra-actions input:not([type='checkbox'])) {
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	.reset {
+		padding: 0.7rem;
+		font: inherit;
+		cursor: pointer;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	@media (max-width: 800px) {
+		.hero-colors {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+			gap: 0.5rem 1.5rem;
+			max-width: 760px;
+			padding: 1rem 1.25rem 1.25rem;
+			border: 1px solid #dfe5ef;
+			border-radius: 0.75rem;
+			background: #f7f9fc;
+		}
+		.hero-colors > p {
+			grid-column: 1 / -1;
+			margin: 0;
+			font-size: 0.9rem;
+			color: #52627a;
+		}
+		.hero-colors label {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 0.5rem;
+		}
+		:global(.hero-color-inputs) {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+		:global(.hero-color-inputs input[type='text']) {
+			width: 120px;
+			min-height: 48px;
+			padding: 0.7rem;
+			font: inherit;
+			font-family: ui-monospace, monospace;
+			color: #102249;
+			border: 1px solid #bdc9d8;
+			border-radius: 0.4rem;
+		}
+		:global(.hero-color-inputs input[type='text']:focus-visible) {
+			outline: 3px solid #2459a6;
+			outline-offset: 3px;
+		}
+		.hero-colors input[type='color'] {
+			width: 48px;
+			height: 48px;
+			padding: 3px;
+			border: 1px solid #bdc9d8;
+			border-radius: 0.5rem;
+			background: white;
+		}
+		.hero-colors input[type='color'] + input {
+			width: 120px;
+			min-height: 44px;
+		}
+		.variant-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+</style>

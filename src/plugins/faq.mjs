@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import GithubSlugger from 'github-slugger';
 import { DEFAULT_LOCALE, LOCALES } from '../config/locales.mjs';
 import { isPublished, localTarget } from './internal-links.mjs';
+import { isHiddenSidebarPath } from '../config/sidebar-sections.mjs';
 
 /**
  * Gabarit « questions fréquentes » (frontmatter `gabarit: faq`).
@@ -35,25 +36,65 @@ const STRINGS = Object.fromEntries(
 );
 
 /**
- * @param {{ base?: string, published?: Set<string> }} options Espace client : préfixe des liens
+ * @param {{ base?: string, published?: Set<string>, hiddenSections?: string[], modules?: string[] }} options Espace client : préfixe des liens
  *   ajoutés par le gabarit, et pages publiées (un lien vers une page absente n'est pas ajouté).
  */
-export function faqPlugin({ base = '', published } = {}) {
+export function faqPlugin({ base = '', published, hiddenSections = [], modules } = {}) {
 	return ({ data, fileURL }) => {
 		if (data?.astro?.frontmatter?.gabarit !== GABARIT_FAQ) return undefined;
 		const locale = localeOf(fileURL);
 		return {
 			name: 'twake-faq',
 			before(root, ctx) {
-				const enfants = structurerFaq(root.children, {
+				const nodes = base ? filtrerFaqClient(root.children, { published, hiddenSections, modules, rename: (node, value) => ctx.setField(node, 'value', value) }) : root.children;
+				const enfants = structurerFaq(nodes, {
 					t: translator(locale),
 					lien: (path) => internalLink(`/${locale}/${path}/`, { base, published }),
 					poserAncre: (titre, id) => ctx.setField(titre, 'data', avecId(titre, id)),
+					labelTheme: (label) => base && modules && !modules.includes('contacts') ? ({ 'Agenda et contacts': 'Agenda', 'Calendar and contacts': 'Calendar' }[label] ?? label) : label,
 				});
-				if (enfants) ctx.setField(root, 'children', enfants);
+				if (enfants || base) ctx.setField(root, 'children', enfants ?? nodes);
 			},
 		};
 	};
+}
+
+/** Retire les questions dont les guides pointent vers des contenus exclus du client. */
+export function filtrerFaqClient(nodes, { published, hiddenSections = [], modules, rename = (node, value) => { node.value = value; } } = {}) {
+	const containsExcludedLink = (node) => {
+		if (node.type === 'link') {
+			const target = localTarget(node.url);
+			if (target && (isHiddenSidebarPath(target.path, hiddenSections) || (published && !isPublished(target, published)))) return true;
+		}
+		return (node.children ?? []).some(containsExcludedLink);
+	};
+	const result = [];
+	let theme;
+	let themeBody = [];
+	let question = [];
+	const flushQuestion = () => { if (question.length && !question.some(containsExcludedLink)) themeBody.push(...question); question = []; };
+	const flushTheme = () => {
+		flushQuestion();
+		if (theme && themeBody.some((node) => node.type === 'heading' && node.depth === 3)) result.push(theme, ...themeBody);
+		theme = undefined; themeBody = [];
+	};
+	for (const node of nodes) {
+		if (node.type === 'heading' && node.depth === 2) {
+			flushTheme();
+			theme = node;
+			if (modules && !modules.includes('contacts') && node.children?.length === 1 && node.children[0].type === 'text') {
+				const replacements = { 'Agenda et contacts': 'Agenda', 'Calendar and contacts': 'Calendar' };
+				const replacement = replacements[node.children[0].value];
+				if (replacement) rename(node.children[0], replacement);
+			}
+		} else if (node.type === 'heading' && node.depth === 3) {
+			flushQuestion(); question = [node];
+		} else if (question.length) question.push(node);
+		else if (theme) themeBody.push(node);
+		else result.push(node);
+	}
+	flushTheme();
+	return result;
 }
 
 /**
@@ -107,7 +148,7 @@ export function faqIntegration() {
  * @param {any[]} nodes
  * @param {{ t: (key: string) => string, lien: (path: string) => string | undefined, poserAncre: (titre: any, id: string) => void }} options
  */
-export function structurerFaq(nodes, { t, lien, poserAncre }) {
+export function structurerFaq(nodes, { t, lien, poserAncre, labelTheme = (label) => label }) {
 	if (!contientQuestion(nodes)) return undefined;
 	const slugger = new GithubSlugger();
 	// Chaque titre reçoit son ancre au passage, dans l'ordre du document.
@@ -123,7 +164,7 @@ export function structurerFaq(nodes, { t, lien, poserAncre }) {
 	const reste = corps.filter((node) => node.type !== 'mdxjsEsm');
 	// La barre d'outils se place avant le premier thème ou la première question.
 	const debut = reste.findIndex((node) => contientFaq([node]));
-	return [...esm, ...reste.slice(0, debut), outils(t, themesDe(reste)), ...reste.slice(debut), aide(t, lien)];
+	return [...esm, ...reste.slice(0, debut), outils(t, themesDe(reste).map((theme) => ({ ...theme, titre: labelTheme(theme.titre) }))), ...reste.slice(debut), aide(t, lien)];
 }
 
 /** Regroupe des nœuds frères : thèmes (`##`), questions (`###`) et leurs réponses. */

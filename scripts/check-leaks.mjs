@@ -17,9 +17,10 @@ import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { audiencesOf, blockAudience, clientIdOf, isVisible } from '../src/config/audiences.mjs';
-import { CLIENTS_DIR, citeCommePartenaire, listClientIds, loadClient } from '../src/config/clients.mjs';
+import { CLIENTS_DIR, citeCommePartenaire, excludedFromClient, listClientIds, loadClient } from '../src/config/clients.mjs';
 import { DEFAULT_LOCALE } from '../src/config/locales.mjs';
 import { DOCS_DIR, isShown, listClientPages, listPages, readInvites, walk } from './lib/content.mjs';
+import { isClientExcludedRedirect } from './lib/client-redirect.mjs';
 
 /** Sentinelles : chaîne → audience de la page et du bloc réservés qui la portent. */
 const SENTINELS = {
@@ -142,9 +143,17 @@ function checkBuild(distDir, build) {
 	}
 
 	const files = walk(distDir);
+	// Les seules redirections autorisées concernent des pages publiques écartées par
+	// la configuration du client. Leur HTML doit correspondre exactement au modèle Astro.
+	const redirects = new Set();
+	if (client) for (const page of commonPages) {
+		if (!isVisible(page.audience, build) || !excludedFromClient(page, client) || !hiddenIds.has(page.id)) continue;
+		const file = join(distDir, page.id, 'index.html');
+		if (existsSync(file) && isClientExcludedRedirect(readFileSync(file, 'utf8'), client.id, page.id, process.env.CLIENTS_SITE_URL)) redirects.add(file);
+	}
 	for (const id of hiddenIds) {
 		const pageFile = join(distDir, id, 'index.html');
-		if (existsSync(pageFile)) problems.push(`Page cachée construite : ${relative('.', pageFile)}`);
+		if (existsSync(pageFile) && !redirects.has(pageFile)) problems.push(`Page cachée construite : ${relative('.', pageFile)}`);
 	}
 	// Fichiers PowerPoint (gabarit, diapos fixes, présentations) : seulement dans le build interne.
 	if (!isVisible('interne', build)) {
@@ -168,7 +177,9 @@ function checkBuild(distDir, build) {
 		for (const text of readTexts(buffer)) {
 			for (const sentinel of required) if (text.includes(sentinel)) found.add(sentinel);
 			for (const sentinel of forbidden) if (text.includes(sentinel)) problems.push(`Sentinelle ${sentinel} trouvée dans ${where}`);
-			for (const pattern of hiddenUrlPatterns) if (text.includes(pattern)) problems.push(`Lien vers une page cachée (${pattern}) dans ${where}`);
+			// Le modèle Astro affiche le chemin source dans le texte de la redirection.
+			// Aucun autre fichier ne bénéficie de cette exception stricte.
+			if (!redirects.has(file)) for (const pattern of hiddenUrlPatterns) if (text.includes(pattern)) problems.push(`Lien vers une page cachée (${pattern}) dans ${where}`);
 			const raw = text.toLowerCase();
 			for (const email of invites) if (raw.includes(email)) problems.push(`Adresse d'une personne invitée dans ${where}`);
 			for (const { name, needle, other } of names) {

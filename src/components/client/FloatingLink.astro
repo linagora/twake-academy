@@ -1,0 +1,192 @@
+---
+import { CLIENT, type ClientConfig } from '../../config/site';
+import { clientLink } from '../../lib/client-links';
+import { pagesById } from '../../lib/pages';
+import Icon from '../Icon.astro';
+interface Props {
+	preview?: { config: NonNullable<ClientConfig['bouton_flottant']>; href: string };
+}
+const { preview } = Astro.props;
+const config = preview ? preview.config : CLIENT?.bouton_flottant;
+const locale = preview ? 'fr' : (Astro.locals.starlightRoute.locale ?? 'fr');
+const pages = preview ? undefined : await pagesById();
+const resolve = (id: string) => (preview ? preview.href : clientLink(id, pages!, locale));
+const href = config?.lien ? resolve(config.lien) : undefined;
+const style = [
+	config?.couleur_fond && `--client-button-background:${config.couleur_fond}`,
+	config?.couleur_texte && `--client-button-color:${config.couleur_texte}`,
+	config?.fenetre?.couleur_fond && `--client-panel-background:${config.fenetre.couleur_fond}`,
+	config?.fenetre?.couleur_texte && `--client-panel-color:${config.fenetre.couleur_texte}`,
+	config?.fenetre?.couleur_liens && `--client-panel-links:${config.fenetre.couleur_liens}`,
+]
+	.filter(Boolean)
+	.join(';');
+const classes = [
+	'client-floating',
+	{
+		'client-floating--preview': preview,
+		'client-floating--left': config?.position === 'bas-gauche',
+		'client-floating--desktop': !config?.mobile,
+		'client-floating--mobile': config?.ordinateur === false,
+		'client-floating--small': config?.taille === 'petit',
+		'client-floating--large': config?.taille === 'grand',
+		'client-floating--rounded': config?.forme === 'arrondi',
+	},
+];
+---
+
+{config?.actif &&
+	config.titre &&
+	(config.mode === 'fenetre' && config.fenetre ? (
+		<details class:list={classes} style={style}>
+			<summary class="client-floating-link">
+				{config.icone && <Icon name={config.icone} size={20} />}
+				<span class="client-floating-label">{config.titre[locale] ?? config.titre.fr}</span>
+			</summary>
+			<div class="client-floating-panel">
+				<p class="client-floating-panel__title">{config.fenetre.titre[locale] ?? config.fenetre.titre.fr}</p>
+				{config.fenetre.description && <p>{config.fenetre.description[locale] ?? config.fenetre.description.fr}</p>}
+				<ul>
+					{config.fenetre.liens.map((item) => (
+						<li>
+							{item.label && <span class="client-floating-panel__label">{item.label[locale] ?? item.label.fr}</span>}
+							<a href={resolve(item.lien)}>{item.titre[locale] ?? item.titre.fr}</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</details>
+	) : (
+		href && (
+			<div class:list={classes} style={style}>
+				<a
+					class="client-floating-link"
+					href={href}
+					target={config.nouvel_onglet ? '_blank' : undefined}
+					rel={config.nouvel_onglet ? 'noopener noreferrer' : undefined}
+				>
+					{config.icone && <Icon name={config.icone} size={20} />}
+					<span class="client-floating-label">{config.titre[locale] ?? config.titre.fr}</span>
+					{config.nouvel_onglet && (
+						<span class="client-floating-link__sr">
+							{locale === 'en' ? ' (opens in a new tab)' : ' (ouvre un nouvel onglet)'}
+						</span>
+					)}
+				</a>
+			</div>
+		)
+	))}
+<style>
+	.client-floating {
+		position: fixed;
+		z-index: 20;
+		right: 24px;
+		bottom: 24px;
+	}
+	.client-floating--left {
+		left: 24px;
+		right: auto;
+	}
+	.client-floating--preview {
+		position: relative;
+		inset: auto;
+		display: inline-block;
+	}
+	.client-floating-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 48px;
+		padding: 12px 20px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--client-button-background, #0a204a);
+		color: var(--client-button-color, white);
+		font-weight: 700;
+		text-decoration: none;
+		box-shadow: 0 8px 24px rgb(10 32 74 / 25%);
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	.client-floating-link:focus-visible,
+	.client-floating-panel a:focus-visible {
+		outline: 3px solid #c41239;
+		outline-offset: 3px;
+	}
+	.client-floating--mobile {
+		display: none;
+	}
+	.client-floating--small .client-floating-link {
+		padding: 10px 14px;
+		font-size: 0.875rem;
+	}
+	.client-floating--large .client-floating-link {
+		padding: 16px 24px;
+		font-size: 1.125rem;
+	}
+	.client-floating--rounded .client-floating-link {
+		border-radius: 8px;
+	}
+	.client-floating-panel {
+		text-align: left;
+		position: absolute;
+		right: 0;
+		bottom: calc(100% + 12px);
+		width: min(320px, calc(100vw - 48px));
+		padding: 24px;
+		border: 1px solid #dfe5ef;
+		border-radius: 16px;
+		background: var(--client-panel-background, white);
+		color: var(--client-panel-color, #102249);
+		box-shadow: 0 8px 24px rgb(10 32 74 / 16%);
+	}
+	.client-floating--left .client-floating-panel {
+		left: 0;
+		right: auto;
+	}
+	.client-floating-panel__title {
+		margin: 0;
+		font-size: 1.2rem;
+		font-weight: 700;
+	}
+	.client-floating-panel ul {
+		list-style: none;
+		display: grid;
+		gap: 16px;
+		padding: 0;
+		margin: 20px 0 0;
+	}
+	.client-floating-panel li {
+		display: grid;
+		gap: 4px;
+		overflow-wrap: anywhere;
+	}
+	.client-floating-panel__label {
+		font-size: 1rem;
+		opacity: 0.8;
+	}
+	.client-floating-panel a {
+		color: var(--client-panel-links, #a41030);
+		font-size: 1.1rem;
+		font-weight: 600;
+	}
+	.client-floating-link__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	@media (max-width: 700px) {
+		.client-floating--mobile {
+			display: block;
+		}
+		.client-floating--desktop {
+			display: none;
+		}
+	}
+</style>

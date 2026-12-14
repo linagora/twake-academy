@@ -1,0 +1,30 @@
+---
+interface Props {
+	title: string;
+	yaml: string;
+}
+const { title, yaml } = Astro.props;
+---
+
+<article class="template-example">
+	<h3>{title}</h3>
+	<pre><code>{yaml}</code></pre>
+	<button class="copy" type="button" data-example-copy>
+		Copier le YAML
+	</button>
+	<span role="status"></span>
+</article>
+<script>
+	document.querySelectorAll<HTMLButtonElement>('[data-example-copy]').forEach((button) =>
+		button.addEventListener('click', async () => {
+			const article = button.closest('article');
+			const status = article?.querySelector('[role=status]');
+			try {
+				await navigator.clipboard.writeText(article?.querySelector('code')?.textContent ?? '');
+				if (status) status.textContent = 'Copié.';
+			} catch {
+				if (status) status.textContent = 'Copie impossible. Sélectionnez le texte pour le copier.';
+			}
+		}),
+	);
+</script>

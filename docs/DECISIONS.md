@@ -2,6 +2,10 @@
 
 Format : contexte — décision — raison.
 
+## Personnalisation des espaces clients
+
+Les options de présentation sont facultatives dans `client.yml`. Leur absence conserve le comportement existant. Une liste explicitement vide permet de retirer les éléments configurables correspondants. Les liens internes sont résolus à partir des pages de l’espace et de son préfixe de déploiement. Le catalogue est enregistré uniquement par le serveur de développement. Ces choix préservent les espaces existants et évitent de publier la documentation de développement dans les constructions de production.
+
 ## Phase 1 — Socle
 
 - **Versions** — Astro 7.4.12, Starlight 0.43.1, Node 24 (≥ 22.23.4 exigé). — Versions épinglées dans `package.json`. — Builds reproductibles ; les API ont été vérifiées dans le code source de ces versions.

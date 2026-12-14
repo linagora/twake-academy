@@ -70,7 +70,7 @@ const clientName = CLIENT ? (CLIENT.nom[locale] ?? CLIENT.nom.fr) : undefined;
 		font-family: var(--kb-font-heading);
 		font-weight: 700;
 		font-size: 20px;
-		color: var(--kb-navy);
+		color: var(--client-nav-liens, var(--kb-navy));
 		padding-left: 12px;
 		border-left: 1px solid var(--kb-border);
 		line-height: 1.6;

@@ -1,0 +1,215 @@
+---
+import { Code } from 'astro:components';
+import TemplateLayout from './TemplateLayout.astro';
+import ModulesConfigurator from './ModulesConfigurator.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const key = Astro.url.pathname.split('/').filter(Boolean).at(-1) ?? '';
+const minimal = `nom: { fr: Exemple, en: Example }
+groupe: exemple
+modules: [mail, drive]`;
+const links = `liens:
+  guide-mail: { page: modules/mail }
+  assistance: { url: 'mailto:support@example.org' }
+hero:
+  boutons:
+    - titre: { fr: Consulter Mail, en: Read about Mail }
+      lien: guide-mail`;
+const identity = `${minimal}
+logo: logo.svg
+accueil:
+  fr: Bienvenue dans votre espace.
+  en: Welcome to your space.`;
+const instances = `${minimal}
+instance:
+  mail: https://mail.example.org
+  drive: https://drive.example.org`;
+const navigationExample = `${minimal}
+navigation:
+  header:
+    - cle: mySpace
+    - cle: features
+    - cle: videos`;
+const withHero = `${minimal}
+hero:
+  titre: { fr: Bienvenue, en: Welcome }
+  couleur_fond: '#102249'
+  recherche: true`;
+const guides: Record<
+	string,
+	{ title: string; intro: string; sections: { title: string; text: string; code?: string }[] }
+> = {
+	'configuration-yaml': {
+		title: 'Configuration YAML',
+		intro: 'Le fichier client.yml rassemble les paramètres de l’espace. Les pages documentaires restent dans des fichiers MDX.',
+		sections: [
+			{ title: 'Dossier et configuration minimale', text: 'Placez client.yml dans clients/<identifiant>/. L’identifiant utilise des minuscules, des chiffres et des traits d’union et devient le préfixe de l’adresse. nom.fr, groupe et modules sont obligatoires. Le groupe doit être unique et correspondre au groupe attribué par le système d’identité. modules accepte une liste non vide de clés reconnues ou tous.', code: minimal },
+			{ title: 'Identité et texte d’accueil', text: 'nom.en et accueil.en sont facultatifs. Les textes localisés exigent une valeur fr. Le logo facultatif doit être nommé logo.svg ou logo.png et placé dans le dossier client. Sans logo, le nom est affiché.', code: identity },
+			{ title: 'Modules et instances', text: 'Les modules absents et leurs pages sont exclus du build client. Chaque adresse instance utilise HTTPS et correspond à un module souscrit. Sans adresse, le bouton d’accès à son instance est absent.', code: instances },
+			{ title: 'Navigation personnalisée', text: 'Sans navigation.header, le menu habituel s’applique. Lorsque cette liste est définie, elle fixe les entrées et leur ordre. mySpace désigne Mon espace. Une liste vide ne représente pas une configuration par défaut.', code: navigationExample },
+			{ title: 'Composants et traductions', text: 'Les options hero, page_accueil, navigation, footer et bouton_flottant complètent les paramètres historiques. Les textes possèdent une valeur fr et peuvent avoir une valeur en. Les couleurs non définies conservent les valeurs du composant.', code: withHero },
+			{ title: 'Déclarer les liens', text: 'Une destination est définie dans liens par une page interne sans langue ni préfixe, ou par une URL HTTPS, mailto ou tel. Les composants réutilisent son identifiant.', code: links },
+			{ title: 'Intégrer le YAML généré', text: 'Copiez un extrait depuis le catalogue. Ajoutez ses champs à la section correspondante du fichier existant. Par exemple, ajoutez couleur_fond et recherche sous hero si hero existe déjà, au lieu de créer un second hero. Respectez les espaces et les niveaux d’indentation.', code: withHero },
+			{ title: 'Listes, valeurs par défaut et désactivation', text: 'Une liste conserve l’ordre déclaré. Une section absente utilise le comportement prévu par le composant. Une liste vide ou actif: false peut désactiver certains éléments lorsque le schéma le permet. Vérifiez le paramètre concerné dans sa page avant de l’utiliser.' },
+			{ title: 'Validation et erreurs fréquentes', text: 'Le schéma est strict. Un champ inconnu, une indentation incorrecte, une clé dupliquée, un module inconnu, une instance non souscrite, un lien non déclaré ou un logo manquant entraîne une erreur. Lancez KB_CLIENT=exemple npm run dev après avoir créé le client et vérifiez le message indiqué.' },
+		],
+	},
+	identite: {
+		title: 'Identité visuelle',
+		intro: 'Adaptez le nom et le logo affichés dans l’espace de votre organisation.',
+		sections: [
+			{
+				title: 'Nom et logo',
+				text: 'Le nom est traduit dans nom. Le logo facultatif est placé dans le dossier du client et référencé par son nom de fichier.',
+				code: `${minimal}\nlogo: logo.svg`,
+			},
+			{
+				title: 'Ressources',
+				text: 'Placez les images de composants dans media/. Les couleurs des composants sont facultatives et remplacent les valeurs utilisées par défaut.',
+			},
+		],
+	},
+	couleurs: {
+		title: 'Couleurs',
+		intro: 'Les couleurs configurées s’appliquent aux composants qui les acceptent.',
+		sections: [
+			{
+				title: 'Couleurs d’un composant',
+				text: 'Utilisez des codes hexadécimaux à six chiffres. Une propriété absente conserve la valeur par défaut du composant.',
+				code: `hero:\n  couleur_fond: '#102249'\n  couleur_titre: '#ffffff'\n  couleur_texte: '#dce6f6'`,
+			},
+			{
+				title: 'Lisibilité',
+				text: 'Vérifiez le contraste entre texte et fond, y compris au survol. Les couleurs personnalisées ne garantissent pas automatiquement un contraste suffisant.',
+			},
+		],
+	},
+	boutons: {
+		title: 'Boutons',
+		intro: 'Un bouton dirige vers une destination déclarée dans liens.',
+		sections: [
+			{
+				title: 'Configurer une action',
+				text: 'Renseignez le libellé traduit et l’identifiant du lien. L’option fleche permet d’afficher une flèche lorsque le composant la prend en charge.',
+				code: links,
+			},
+			{
+				title: 'Choisir un libellé',
+				text: 'Indiquez clairement l’action attendue. Les boutons peuvent mener à une page, une ressource externe ou une adresse d’assistance.',
+			},
+		],
+	},
+	liens: {
+		title: 'Liens',
+		intro: 'La section liens centralise les destinations réutilisées par les composants.',
+		sections: [
+			{
+				title: 'Pages et adresses',
+				text: 'Une destination contient soit page, sans langue ni préfixe client, soit url avec HTTPS, mailto ou tel. Une ancre est possible dans page.',
+				code: `liens:\n  guide-mail: { page: modules/mail }\n  contact: { url: 'mailto:support@example.org' }`,
+			},
+			{
+				title: 'Résolution',
+				text: 'Le site ajoute la langue et le préfixe du client aux pages internes. Une destination interne absente de l’espace provoque une erreur de construction.',
+			},
+		],
+	},
+	images: {
+		title: 'Images et icônes',
+		intro: 'Les images des composants sont enregistrées dans le dossier du client.',
+		sections: [
+			{
+				title: 'Fichiers et texte alternatif',
+				text: 'Placez les images dans media/. Les formats acceptés sont SVG, PNG, JPEG et WebP. Renseignez une description alternative en français.',
+				code: `hero:\n  disposition: illustration\n  image:\n    fichier: media/guide.svg\n    texte_alternatif: { fr: Illustration du guide, en: Guide illustration }\n    position: droite`,
+			},
+			{
+				title: 'Icônes',
+				text: 'Les blocs acceptent les icônes info, external, globe, shield et arrow-right. Les cartes peuvent aussi reprendre une icône de module existant.',
+			},
+		],
+	},
+	modules: {
+		title: 'Modules',
+		intro: 'La configuration des modules adapte la documentation aux applications de chaque organisation. Vous pouvez inclure tous les modules ou sélectionner ceux auxquels le client a souscrit. Cette sélection détermine les pages documentaires générées et les contenus disponibles dans la navigation et la recherche.',
+		sections: [
+			{
+				title: 'Sélectionner les modules',
+				text: 'Indiquez les clés souscrites ou la valeur tous. Les modules absents et leurs pages sont exclus du build client et de son index de recherche.',
+				code: minimal,
+			},
+			{
+				title: 'Adresses des instances',
+				text: 'Le paramètre instance associe une adresse HTTPS à chaque module souscrit. Sans adresse, le bouton d’accès correspondant n’est pas affiché.',
+				code: instances,
+			},
+			{
+				title: 'Grille de modules sur la page d’accueil',
+				text: 'Le bloc grille-modules reprend les modules disponibles du client. Le nombre de colonnes peut être configuré sans recopier la liste des modules.',
+				code: `page_accueil:
+  blocs:
+    - id: modules
+      type: grille-modules
+      titre: { fr: Vos modules, en: Your modules }
+      colonnes: 5
+`,
+			},
+			{
+				title: 'Visibilité et accès',
+				text: 'Masquer un lien dans un menu ne protège pas sa page. L’isolation des builds et l’authentification sont deux mécanismes distincts. La configuration actuelle ne définit pas un état générique « bientôt disponible ».',
+			},
+		],
+	},
+};
+const guide = guides[key];
+if (!guide) throw new Error(`Rubrique inconnue : ${key}`);
+---
+
+<TemplateLayout title={guide.title} current={`${key}/`}>
+	<p>Documentation / {guide.title}</p>
+	<h1>{guide.title}</h1>
+	<p class="guide-intro">{guide.intro}</p>
+	{key === 'modules' && <ModulesConfigurator />}
+	{key === 'configuration-yaml' && <nav class="guide-contents" aria-label="Sommaire de la configuration YAML">
+		<strong>Sur cette page</strong>
+		<ul>{guide.sections.map((section, index) => <li><a href={`#section-${index + 1}`}>{section.title}</a></li>)}</ul>
+	</nav>}
+	{guide.sections.map((section, index) => (
+		<section class="guide-section" id={`section-${index + 1}`}>
+			<h2>{section.title}</h2>
+			<p>{section.text}</p>
+			{section.code && <><p><strong>client.yml</strong></p><Code code={section.code} lang="yaml" /></>}
+		</section>
+	))}
+	<p>
+		<a href={`${base}templates/`}>Retour au démarrage</a>{key === 'configuration-yaml' && <> · <a href={`${base}templates/mon-espace/`}>Étape suivante : Mon espace</a></>}
+	</p>
+</TemplateLayout>
+<style>
+	.guide-intro {
+		font-size: 1.1rem;
+		max-width: 70ch;
+		color: #52627a;
+	}
+	.guide-section {
+		max-width: 80ch;
+		padding-block: 0.5rem;
+	}
+	.guide-section p {
+		color: #34445f;
+	}
+	.guide-contents {
+		max-width: 80ch;
+		padding: 1rem 1.25rem;
+		border: 1px solid #dfe5ef;
+		border-radius: .75rem;
+		background: #f7f9fc;
+	}
+	.guide-contents ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .35rem 1rem;
+		padding-left: 1.2rem;
+		margin-bottom: 0;
+		font-size: .9rem;
+	}
+</style>

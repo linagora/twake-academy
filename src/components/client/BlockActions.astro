@@ -1,0 +1,56 @@
+---
+import Icon from '../Icon.astro';
+import type { ClientHomeBlock } from '../../config/site';
+interface Props {
+	block: ClientHomeBlock;
+	locale: string;
+	resolveLink: (id: string) => string;
+}
+const { block, locale, resolveLink } = Astro.props;
+const style = [
+	block.couleur_bouton_fond && `--client-action-fond:${block.couleur_bouton_fond}`,
+	block.couleur_bouton_texte && `--client-action-texte:${block.couleur_bouton_texte}`,
+]
+	.filter(Boolean)
+	.join(';');
+---
+
+<div class="client-block-actions" style={style}>
+	{block.boutons?.map((button) => (
+		<a href={resolveLink(button.lien)}>
+			{button.titre[locale] ?? button.titre.fr}
+			{button.fleche && <Icon name="arrow-right" size={16} />}
+		</a>
+	))}
+</div>
+<style>
+	.client-block-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+	}
+	.client-block-actions:empty {
+		display: none;
+	}
+	.client-block-actions a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		padding: 0.65rem 1rem;
+		border-radius: 0.6rem;
+		color: var(--client-action-texte, white);
+		background: var(--client-action-fond, #102249);
+		text-decoration: none;
+		font-weight: 700;
+	}
+	.client-block-actions a:hover {
+		filter: brightness(1.15);
+	}
+	.client-block-actions a:focus-visible {
+		outline: 3px solid #2459a6;
+		outline-offset: 3px;
+	}
+</style>

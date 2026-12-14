@@ -1,0 +1,13 @@
+---
+import { CLIENT } from '../../config/site';
+
+interface Props {
+	id: string;
+}
+
+const { id } = Astro.props;
+const href = CLIENT?.liens[id]?.url;
+if (!href) throw new Error(`Lien externe client « ${id} » absent ou invalide.`);
+---
+
+<a href={href}><slot /></a>

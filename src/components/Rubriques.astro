@@ -9,6 +9,10 @@ import Icon from './Icon.astro';
 import SidebarList from './SidebarList.astro';
 import { rubriques } from '../lib/sidebar';
 import { pagesById, splitPathname } from '../lib/pages';
+import { CLIENT } from '../config/site';
+import { clientLink } from '../lib/client-links';
+import ClientSidebar from './client/ClientSidebar.astro';
+import { SIDEBAR_SECTIONS } from '../config/sidebar-sections.mjs';
 
 interface Props {
 	variante?: 'barre' | 'menu';
@@ -19,6 +23,8 @@ const { variante = 'barre' } = Astro.props;
 const { sidebar } = Astro.locals.starlightRoute;
 const t = Astro.locals.t;
 const pages = await pagesById();
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
+const customSidebar = CLIENT?.navigation?.lateral;
 const internalPaths = new Set(
 	[...pages.values()].filter((page) => page.data.audience !== 'public').map((page) => splitPathname(`/${page.id}/`).path)
 );
@@ -26,8 +32,9 @@ const isInternal = (href: string) => internalPaths.has(splitPathname(href).path)
 ---
 
 <div class:list={['kb-sidebar', { 'kb-sidebar--menu': variante === 'menu' }]}>
+	{customSidebar ? <ClientSidebar items={customSidebar} locale={locale} resolveLink={(id) => clientLink(id, pages, locale)} currentPath={Astro.url.pathname} colors={{ fond: CLIENT?.navigation?.couleur_lateral_fond, texte: CLIENT?.navigation?.couleur_lateral_texte }} /> : <>
 	{
-		rubriques(sidebar).map((rubrique) =>
+		rubriques(sidebar).filter((rubrique) => !SIDEBAR_SECTIONS.some((section) => CLIENT?.navigation?.lateral_masquer?.includes(section.key) && (rubrique.label === section.fr || rubrique.label === section.en))).map((rubrique) =>
 			rubrique.type === 'lien' ? (
 				<a
 					href={rubrique.link.href}
@@ -48,6 +55,7 @@ const isInternal = (href: string) => internalPaths.has(splitPathname(href).path)
 			)
 		)
 	}
+	</>}
 </div>
 
 <style>

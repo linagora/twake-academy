@@ -1,0 +1,321 @@
+---
+import TemplateLayout from './TemplateLayout.astro';
+import TemplateExample from './TemplateExample.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import type { ClientConfig } from '../config/site';
+import { minimal, complet } from './footer-examples.mjs';
+
+const example: NonNullable<ClientConfig['footer']> = {
+	logo: 'linagora',
+	nom: { fr: '' },
+	description: { fr: 'Souveraineté numérique. Logiciels libres. Impacts durables.' },
+	couleur_fond: '#ffffff',
+	couleur_titres: '#102249',
+	couleur_texte: '#52627a',
+	couleur_liens: '#52627a',
+	colonnes: [{ titre: { fr: 'Ressources' }, liens: [{ titre: { fr: 'Guides' }, lien: 'guides' }] }],
+};
+const params = [
+	['logo', 'client | linagora | aucun', 'linagora', 'Logo déclaré pour le client, logo LINAGORA ou aucun logo.'],
+	['nom', 'texte traduit', 'absent', 'Nom affiché dans le pied de page.'],
+	['description', 'texte traduit', 'texte commun', 'Description de l’organisation.'],
+	['couleur_fond', 'couleur hexadécimale', '#ffffff', 'Couleur de fond.'],
+	['couleur_titres', 'couleur hexadécimale', 'couleur du thème', 'Couleur des titres et du nom.'],
+	['couleur_texte', 'couleur hexadécimale', 'couleur du thème', 'Couleur des descriptions et du copyright.'],
+	['couleur_liens', 'couleur hexadécimale', 'couleur du thème', 'Couleur des liens.'],
+	['colonnes', 'liste', 'colonnes communes', 'Colonnes dans leur ordre d’affichage. Une liste vide les masque.'],
+	['colonnes[].titre', 'texte traduit', 'requis', 'Titre de la colonne.'],
+	['colonnes[].liens', 'liste', 'requis', 'Liens dans leur ordre d’affichage.'],
+	['colonnes[].liens[].titre', 'texte traduit', 'requis', 'Libellé du lien.'],
+	['colonnes[].liens[].lien', 'identifiant', 'requis', 'Destination déclarée dans liens.'],
+	['copyright', 'texte traduit', 'absent', 'Texte affiché sous les colonnes.'],
+	['mentions_legales', 'identifiant', 'absent', 'Destination déclarée dans liens.'],
+];
+---
+
+<TemplateLayout title="Footer" current="footer/">
+	<p>Navigation / Footer</p>
+	<h1>Footer</h1>
+	<p>
+		Configurez le pied de page de votre espace client dans <code>client.yml</code>.
+	</p>
+	<h2>Prévisualisation standard</h2>
+	<p>Ce pied de page est utilisé lorsque le client ne configure pas de colonnes ou de couleurs.</p>
+	<div class="preview">
+		<SiteFooter preview={{ config: {} }} />
+	</div>
+	<h2>Prévisualisation personnalisée</h2>
+	<p>Ce rendu utilise le composant de pied de page du site.</p>
+	<div class="preview" id="footer-preview">
+		<SiteFooter preview={{ config: example, resolveLink: () => '#exemples' }} />
+	</div>
+	<h2>Configuration du pied de page</h2>
+	<form id="footer-config">
+		<div class="language-columns">
+			<section>
+				<h3>Français</h3>
+				<label>
+					Nom facultatif <input name="nom" value="" />
+				</label>
+				<label>
+					Description <input name="description" value="Souveraineté numérique. Logiciels libres. Impacts durables." />
+				</label>
+			</section>
+			<section>
+				<h3>English</h3>
+				<label>
+					Nom en anglais <input name="nom_en" value="" />
+				</label>
+				<label>
+					Description en anglais <input name="description_en" value="Digital sovereignty. Free software. Lasting impact." />
+				</label>
+			</section>
+		</div>
+		<label>Logo <select name="logo"><option value="linagora">LINAGORA</option><option value="client">Logo du client</option><option value="aucun">Aucun</option></select></label>
+		<p>Pour utiliser le logo du client, déclarez-le dans <code>client.yml</code>. Il apparaît dans l’espace client.</p>
+		<fieldset><legend>Colonnes et liens</legend>
+			<p>Personnalisez les titres et les liens affichés à droite du pied de page, en français et en anglais.</p>
+			<div id="footer-columns"></div>
+			<button type="button" id="footer-add-column">Ajouter une colonne</button>
+		</fieldset>
+		<label>
+			Fond <input type="color" name="fond" value="#ffffff" />
+		</label>
+		<label>
+			Titres <input type="color" name="titres" value="#102249" />
+		</label>
+		<label>
+			Texte <input type="color" name="texte" value="#52627a" />
+		</label>
+		<label>
+			Liens <input type="color" name="liens" value="#52627a" />
+		</label>
+		<button type="reset">Réinitialiser</button>
+	</form>
+	<p id="footer-error" role="alert"></p>
+	<h2>YAML généré automatiquement</h2>
+	<p>
+		Fusionnez les sections avec celles qui existent dans <code>client.yml</code>.
+	</p>
+	<button class="copy" type="button" id="copy-footer">
+		Copier le YAML
+	</button>
+	<span id="footer-status" role="status"></span>
+	<p>
+		Modifiez le YAML pour actualiser les paramètres proposés par ce formulaire. Modifier le formulaire régénère le YAML.
+	</p>
+	<pre><code id="footer-yaml" contenteditable="true" role="textbox" aria-label="Configuration YAML modifiable" aria-multiline="true" spellcheck="false"></code></pre>
+	<p id="footer-yaml-error" role="alert"></p>
+	<h2>Paramètres disponibles</h2>
+	<div class="table">
+		<table>
+			<thead>
+				<tr>
+					<th>Paramètre</th>
+					<th>Type</th>
+					<th>Obligatoire</th>
+					<th>Valeur par défaut</th>
+					<th>Description</th>
+				</tr>
+			</thead>
+			<tbody>
+				{params.map(([name, type, defaultValue, description]) => (
+					<tr>
+						<td>
+							<code>{name}</code>
+						</td>
+						<td>{type}</td>
+						<td>{defaultValue === 'requis' ? 'Oui' : 'Non'}</td>
+						<td>{defaultValue === 'requis' ? 'Aucune' : defaultValue}</td>
+						<td>{description}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<section id="exemples">
+		<h2>Exemples YAML</h2>
+		<p>
+			Ajoutez les sections à la racine de <code>clients/&lt;identifiant&gt;/client.yml</code>. Le français est
+			obligatoire dans les textes traduits. Ne dupliquez pas les clés déjà présentes.
+		</p>
+		{[
+			['Masquer les colonnes', minimal],
+			['Personnaliser le pied de page', complet],
+		].map(([title, yaml]) => (
+			<TemplateExample title={title} yaml={yaml} />
+		))}
+		<p>
+			Lorsque <code>footer</code> est absent, le pied de page commun est conservé. Un objet partiel conserve les
+			paramètres non renseignés. Les couleurs doivent offrir un contraste lisible.
+		</p>
+	</section>
+</TemplateLayout>
+
+<script>
+	import { parse, stringify } from 'yaml';
+	type Text = { fr: string; en?: string };
+	type FooterLink = { titre: Text; lien: string; destination: string };
+	type Column = { titre: Text; liens: FooterLink[] };
+	const form = document.querySelector<HTMLFormElement>('#footer-config')!;
+	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+	const preview = document.querySelector<HTMLElement>('#footer-preview .kb-site-footer')!;
+	const previewColumns = preview.querySelector<HTMLElement>('.kb-site-footer__columns')!;
+	const columnTemplate = previewColumns.querySelector<HTMLElement>('.kb-site-footer__column')!.cloneNode(true) as HTMLElement;
+	const linkTemplate = columnTemplate.querySelector<HTMLLIElement>('li')!.cloneNode(true) as HTMLLIElement;
+	const logo = preview.querySelector<HTMLImageElement>('.kb-site-footer__brand img');
+	const output = document.querySelector<HTMLElement>('#footer-yaml')!;
+	const copy = document.querySelector<HTMLButtonElement>('#copy-footer')!;
+	const columnsRoot = document.querySelector<HTMLElement>('#footer-columns')!;
+	const initialColumns = (): Column[] => [
+		{ titre: { fr: 'Base de connaissance', en: 'Knowledge base' }, liens: [
+			{ titre: { fr: 'Fonctionnalités', en: 'Features' }, lien: 'modules', destination: 'modules' },
+			{ titre: { fr: 'Vidéos', en: 'Videos' }, lien: 'videos', destination: 'videos' },
+			{ titre: { fr: 'Nouveautés', en: 'What’s new' }, lien: 'nouveautes', destination: 'nouveautes' },
+			{ titre: { fr: 'Questions fréquentes', en: 'Frequently asked questions' }, lien: 'faq', destination: 'faq' },
+		] },
+		{ titre: { fr: 'Twake', en: 'Twake' }, liens: [
+			{ titre: { fr: 'twake.ai', en: 'twake.ai' }, lien: 'twake', destination: 'https://twake.ai' },
+		] },
+	];
+	let columns = initialColumns();
+	let applyingYaml = false;
+	let extraFooter: Record<string, unknown> = {};
+	let extraLinks: Record<string, unknown> = {};
+	let nextId = 1;
+	const translated = (value: Text) => ({ fr: value.fr, ...(value.en?.trim() ? { en: value.en } : {}) });
+	function input(label: string, value: string, change: (value: string) => void) {
+		const wrapper = document.createElement('label');
+		wrapper.textContent = label;
+		const control = document.createElement('input');
+		control.value = value;
+		control.addEventListener('input', () => { change(control.value); update(); });
+		wrapper.append(control);
+		return wrapper;
+	}
+	function button(text: string, action: () => void) {
+		const el = document.createElement('button'); el.type = 'button'; el.textContent = text;
+		el.addEventListener('click', action); return el;
+	}
+	function renderColumns() {
+		columnsRoot.replaceChildren();
+		columns.forEach((column, i) => {
+			const box = document.createElement('fieldset');
+			const legend = document.createElement('legend'); legend.textContent = `Colonne ${i + 1}`; box.append(legend);
+			box.append(input('Titre en français', column.titre.fr, (value) => column.titre.fr = value));
+			box.append(input('Titre en anglais', column.titre.en ?? '', (value) => column.titre.en = value));
+			column.liens.forEach((link, j) => {
+				const item = document.createElement('fieldset');
+				const title = document.createElement('legend'); title.textContent = `Lien ${j + 1}`; item.append(title);
+				item.append(input('Libellé en français', link.titre.fr, (value) => link.titre.fr = value));
+				item.append(input('Libellé en anglais', link.titre.en ?? '', (value) => link.titre.en = value));
+				item.append(input('Identifiant du lien YAML', link.lien, (value) => link.lien = value));
+				item.append(input('Page documentaire ou adresse HTTPS, e-mail ou téléphone', link.destination, (value) => link.destination = value));
+				item.append(button('Supprimer ce lien', () => { column.liens.splice(j, 1); renderColumns(); update(); }));
+				box.append(item);
+			});
+			box.append(button('Ajouter un lien', () => {
+				let id = `footer-lien-${nextId++}`;
+				while (columns.some((entry) => entry.liens.some((link) => link.lien === id))) id = `footer-lien-${nextId++}`;
+				column.liens.push({ titre: { fr: '', en: '' }, lien: id, destination: '' }); renderColumns(); update();
+			}));
+			box.append(button('Supprimer cette colonne', () => { columns.splice(i, 1); renderColumns(); update(); }));
+			columnsRoot.append(box);
+		});
+	}
+	function update() {
+		const nom = field('nom').value;
+		const description = field('description').value;
+		preview.querySelector('.kb-site-footer__brand strong')!.textContent = nom;
+		preview.querySelector('.kb-site-footer__brand p')!.textContent = description || 'Souveraineté numérique. Logiciels libres. Impacts durables.';
+		if (logo) logo.hidden = field('logo').value !== 'linagora';
+		for (const name of ['fond', 'titres', 'texte', 'liens']) preview.style.setProperty(`--client-footer-${name}`, field(name).value);
+		previewColumns.replaceChildren();
+		for (const column of columns) {
+			const element = columnTemplate.cloneNode(true) as HTMLElement;
+			element.querySelector('h2')!.textContent = column.titre.fr;
+			const list = element.querySelector('ul')!; list.replaceChildren();
+			for (const link of column.liens) {
+				const item = linkTemplate.cloneNode(true) as HTMLLIElement;
+				item.querySelector('a')!.textContent = link.titre.fr;
+				list.append(item);
+			}
+			previewColumns.append(element);
+		}
+		const allLinks = columns.flatMap((column) => column.liens);
+		const idPattern = /^[a-z0-9][a-z0-9-]*$/;
+		const ids = allLinks.map((link) => link.lien);
+		const validDestination = (value: string) => /^(?:https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[0-9]+|[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?)$/.test(value);
+		const invalid = (!nom.trim() && Boolean(field('nom_en').value.trim())) || (!description.trim() && Boolean(field('description_en').value.trim())) || columns.some((column) => !column.titre.fr.trim()) || allLinks.some((link) => !link.titre.fr.trim() || !idPattern.test(link.lien) || !validDestination(link.destination)) || new Set(ids).size !== ids.length;
+		copy.disabled = invalid;
+		document.querySelector('#footer-error')!.textContent = invalid ? 'Renseignez les titres français et les destinations. Chaque identifiant de lien doit être unique. Les adresses externes utilisent HTTPS, mailto ou tel.' : '';
+		if (!applyingYaml) {
+			const links = { ...extraLinks };
+			for (const link of allLinks) if (link.lien) links[link.lien] = /^(https:|mailto:|tel:)/i.test(link.destination) ? { url: link.destination } : { page: link.destination };
+			output.textContent = stringify({ liens: links, footer: { ...extraFooter, logo: field('logo').value, ...(nom.trim() ? { nom: translated({ fr: nom, en: field('nom_en').value }) } : {}), ...(description.trim() ? { description: translated({ fr: description, en: field('description_en').value }) } : {}), couleur_fond: field('fond').value, couleur_titres: field('titres').value, couleur_texte: field('texte').value, couleur_liens: field('liens').value, colonnes: columns.map((column) => ({ titre: translated(column.titre), liens: column.liens.map((link) => ({ titre: translated(link.titre), lien: link.lien })) })) } });
+		}
+	}
+	output.addEventListener('input', () => {
+		const feedback = document.querySelector<HTMLElement>('#footer-yaml-error')!;
+		try {
+			const config = parse(output.textContent ?? '') as Record<string, any>;
+			const footer = config?.footer;
+			if (!footer || !Array.isArray(footer.colonnes)) throw new Error('Renseignez une liste de colonnes.');
+			if (!['linagora', 'client', 'aucun'].includes(footer.logo ?? 'linagora')) throw new Error('Logo inconnu.');
+			const parsed: Column[] = footer.colonnes.map((column: any) => {
+				if (!column?.titre?.fr || !Array.isArray(column.liens)) throw new Error('Chaque colonne doit posséder un titre français et une liste de liens.');
+				return { titre: { ...column.titre }, liens: column.liens.map((link: any) => {
+					const destination = config.liens?.[link.lien];
+					if (!link?.titre?.fr || !destination || !(destination.url || destination.page)) throw new Error(`Vérifiez la destination du lien « ${link.lien ?? ''} ».`);
+					return { titre: { ...link.titre }, lien: link.lien, destination: destination.url ?? destination.page };
+				}) };
+			});
+			for (const [key, name, fallback] of [['couleur_fond', 'fond', '#ffffff'], ['couleur_titres', 'titres', '#102249'], ['couleur_texte', 'texte', '#52627a'], ['couleur_liens', 'liens', '#52627a']]) {
+				if (footer[key] && !/^#[0-9a-f]{6}$/i.test(footer[key])) throw new Error(`Couleur invalide : ${key}.`);
+				field(name).value = footer[key] ?? fallback;
+			}
+			field('logo').value = footer.logo ?? 'linagora';
+			field('nom').value = footer.nom?.fr ?? ''; field('nom_en').value = footer.nom?.en ?? '';
+			field('description').value = footer.description?.fr ?? ''; field('description_en').value = footer.description?.en ?? '';
+			const { colonnes: _columns, logo: _logo, nom: _nom, description: _description, couleur_fond: _fond, couleur_titres: _titres, couleur_texte: _texte, couleur_liens: _liens, ...otherFooter } = footer;
+			extraFooter = otherFooter;
+			extraLinks = { ...(config.liens ?? {}) };
+			for (const column of parsed) for (const link of column.liens) delete extraLinks[link.lien];
+			columns = parsed; renderColumns(); applyingYaml = true; update(); applyingYaml = false;
+			feedback.textContent = '';
+		} catch (error) {
+			applyingYaml = false; copy.disabled = true;
+			feedback.textContent = `YAML non appliqué : ${error instanceof Error ? error.message : 'configuration invalide'}`;
+		}
+	});
+	document.querySelector('#footer-add-column')!.addEventListener('click', () => { columns.push({ titre: { fr: '', en: '' }, liens: [] }); renderColumns(); update(); });
+	form.addEventListener('input', update);
+	form.addEventListener('change', update);
+	form.addEventListener('reset', () => setTimeout(() => { columns = initialColumns(); extraFooter = {}; extraLinks = {}; renderColumns(); update(); }, 0));
+	copy.addEventListener('click', async () => {
+		const status = document.querySelector('#footer-status')!;
+		try { await navigator.clipboard.writeText(output.textContent ?? ''); status.textContent = 'YAML copié.'; }
+		catch { status.textContent = 'Copie impossible. Sélectionnez le texte pour le copier.'; }
+	});
+	renderColumns(); update();
+</script>
+<style>
+	label {
+		display: grid;
+		gap: 0.35rem;
+		margin: 1rem 0;
+		font-weight: 600;
+	}
+	input {
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	input[type='color'] {
+		width: 100px;
+		height: 48px;
+		padding: 0.2rem;
+	}
+</style>

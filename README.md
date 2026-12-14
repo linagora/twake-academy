@@ -144,6 +144,10 @@ Les choix d'architecture et leurs raisons sont consignés dans [docs/DECISIONS.m
 
 Un espace par dossier `clients/<id>/` (voir `docs/superpowers/specs/2026-11-21-espaces-clients-design.md`) :
 
+Le fichier `client.yml` définit notamment le nom, le groupe et les modules. Les réglages facultatifs permettent de personnaliser l’accueil, la navigation, le pied de page et l’assistance. Les pages propres à « Mon espace » restent des fichiers Markdown ou MDX sous `clients/<id>/docs/`. Les images et destinations propres au client doivent être fournies avec sa configuration.
+
+Le catalogue Templates est accessible uniquement en développement local à l’adresse `/<id>/templates/` lorsque le serveur est lancé avec `KB_CLIENT=<id>`. Il présente les composants et propose des extraits YAML à intégrer dans le fichier client. La documentation détaillée se trouve dans [docs/personnalisation-clients.md](docs/personnalisation-clients.md). Après le retrait d’un module, vérifiez les liens configurés ainsi que les mentions restantes dans les pages et la FAQ.
+
 - `npm run build:clients` construit chaque espace dans `dist/clients/<id>/` et la configuration nginx dans `dist/clients-config/` ;
 - `KB_CLIENT=<id> npm run dev` prévisualise un espace ;
 - après `npm run build:clients`, `docker compose -f deploy/docker-compose.clients-demo.yml up -d` lance la démonstration (simulateur de SSO sur `http://127.0.0.1:4330/`), `docker compose -f deploy/docker-compose.clients-demo.yml down` l'arrête ; sur le VPS, tunnel SSH `ssh -L 4330:localhost:4330 <user>@<vps>` ;

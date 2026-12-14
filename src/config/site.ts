@@ -22,6 +22,39 @@ export interface ClientConfig {
 	modules: string[];
 	instance: Record<string, string>;
 	accueil: ({ fr: string } & Record<string, string>) | null;
+	hero: { titre?: ClientText; sous_titre?: ClientText; badge?: ClientText; description?: ClientText; recherche?: boolean; recherches_frequentes?: ClientText[] | { actif?: boolean; titre?: ClientText; couleur_texte?: string; couleur_fond?: string; couleur_bordure?: string; couleur_texte_survol?: string; couleur_fond_survol?: string; couleur_bordure_survol?: string; elements: { titre: ClientText; lien: string }[] }; disposition?: 'modules' | 'centre' | 'panneau' | 'illustration'; image?: ClientImage; modules?: string[]; colonnes_modules?: number; couleur_fond?: string; couleur_titre?: string; couleur_texte?: string; couleur_bouton_fond?: string; couleur_bouton_texte?: string; boutons?: { titre: ClientText; lien: string; fleche?: boolean }[]; panneau?: { titre: ClientText; position?: 'gauche' | 'droite'; elements: { titre: ClientText; texte?: ClientText; lien?: string; liens?: { titre: ClientText; lien: string }[] }[] } } | null;
+	liens: Record<string, { url?: string; page?: string }>;
+	navigation: { masquer?: NavKey[]; lateral_masquer?: string[]; header?: { cle?: NavKey; titre?: ClientText; lien?: string; bouton?: boolean }[]; lateral?: ClientSidebarItem[]; couleur_fond?: string; couleur_liens?: string; couleur_lateral_fond?: string; couleur_lateral_texte?: string } | null;
+	page_accueil: { blocs: (ClientHomeBlock | ClientHeroBlock | ClientImageBlock)[] } | null;
+	footer: { colonnes?: { titre: ClientText; liens: { titre: ClientText; lien: string }[] }[]; logo?: 'client' | 'linagora' | 'aucun'; nom?: ClientText; description?: ClientText; copyright?: ClientText; couleur_fond?: string; couleur_titres?: string; couleur_texte?: string; couleur_liens?: string; mentions_legales?: string } | null;
+	bouton_flottant: { actif: boolean; titre?: ClientText; lien?: string; mode?: 'lien' | 'fenetre'; fenetre?: { titre: ClientText; description?: ClientText; couleur_fond?: string; couleur_texte?: string; couleur_liens?: string; liens: { titre: ClientText; lien: string; label?: ClientText }[] };  position: 'bas-droite' | 'bas-gauche'; mobile: boolean; ordinateur?: boolean; nouvel_onglet?: boolean; icone?: 'info' | 'external' | 'globe' | 'shield' | 'arrow-right'; couleur_fond?: string; couleur_texte?: string; taille?: 'petit' | 'normal' | 'grand'; forme?: 'arrondi' | 'pilule' } | null;
+}
+
+type ClientText = { fr: string } & Record<string, string>;
+export interface ClientImage { fichier: string; texte_alternatif: ClientText; position?: 'gauche' | 'droite' }
+export interface ClientSidebarItem { titre: ClientText; actif: boolean; lien?: string; elements?: ClientSidebarItem[]; icone?: 'info' | 'external' | 'globe' | 'shield' | 'arrow-right' }
+export interface ClientImageBlock { id: string; type: 'image'; actif: boolean; image: ClientImage; affichage?: 'conteneur' | 'pleine-largeur' | 'plein-ecran'; largeur?: string; largeur_max?: string; hauteur?: string; hauteur_max?: string; ajustement?: 'contain' | 'cover'; position_image?: 'centre' | 'gauche' | 'droite' | 'haut' | 'bas'; alignement?: 'gauche' | 'centre' | 'droite'; ratio?: string; couleur_fond?: string; espacement_haut?: string; espacement_bas?: string; arrondi?: string; bordure?: 'aucune' | 'fine'; ombre?: 'aucune' | 'discrete' | 'marquee'; lien?: string; legende?: ClientText }
+export interface ClientHeroBlock { id: string; type: 'hero'; actif: boolean }
+export interface ClientColors { couleur_fond?: string; couleur_titre?: string; couleur_texte?: string; couleur_liens?: string }
+export interface ClientHomeBlock extends ClientColors {
+	id: string;
+	type: 'cartes-editoriales' | 'cartes-icones' | 'cartes-images' | 'texte-image' | 'multimedia' | 'etapes' | 'deux-colonnes' | 'bandeau' | 'grille-modules';
+	titre: ClientText;
+	surtitre?: ClientText;
+	description?: ClientText;
+	image?: ClientImage;
+	videos?: string[];
+	videos_automatiques?: boolean;
+	lien_bibliotheque?: string;
+	actif: boolean;
+	colonnes: number;
+	modules_automatiques?: boolean;
+	cartes_cliquables?: boolean;
+	position_icone?: 'dessus' | 'cote';
+	boutons?: { titre: ClientText; lien: string; fleche?: boolean }[];
+	couleur_bouton_fond?: string;
+	couleur_bouton_texte?: string;
+	elements: (ClientColors & { titre: ClientText; description?: ClientText; surtitre?: ClientText; lien?: string; mise_en_avant?: boolean; module?: string; icone?: 'info' | 'external' | 'globe' | 'shield' | 'arrow-right'; libelle_lien?: ClientText; fleche?: boolean; image?: ClientImage })[];
 }
 
 /** Client de l'espace courant, `null` dans les builds public et interne. */

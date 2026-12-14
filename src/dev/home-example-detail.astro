@@ -1,0 +1,60 @@
+---
+import { stringify } from 'yaml';
+import { Code } from 'astro:components';
+import TemplateLayout from './TemplateLayout.astro';
+import { compositionFor, examples } from './home-examples.mjs';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const id = Astro.url.pathname.split('/').filter(Boolean).at(-1);
+const model = examples.find((item) => item.id === id);
+if (!model) return Astro.redirect(`${base}templates/modeles-accueil/`);
+const config = model.config;
+const full = stringify(config);
+const composition = stringify(compositionFor(config));
+const info: Record<string, {name:string; role:string; doc:string}> = {
+ hero: {name:'Hero', role:'Présente l’espace et donne accès à la recherche.', doc:'hero'},
+ 'grille-modules': {name:'Grille de modules', role:'Présente les modules sélectionnés.', doc:'modules'},
+ image: {name:'Image', role:'Illustre la page avec une image indépendante.', doc:'image'},
+ multimedia: {name:'Multimédia', role:'Présente les démonstrations vidéo disponibles.', doc:'multimedia'},
+ 'cartes-editoriales': {name:'Cartes éditoriales', role:'Propose des parcours vers les ressources.', doc:'cartes'},
+};
+---
+<TemplateLayout title={model.title} current="modeles-accueil/">
+ <nav aria-label="Fil d’Ariane"><a href={`${base}templates/modeles-accueil/`}>Modèles de pages d’accueil</a> / {model.title}</nav>
+ <h1>{model.title}</h1><p>{model.description}</p>
+ <div class="tabs" role="tablist" aria-label="Contenu du modèle"><button type="button" role="tab" aria-selected="true" aria-controls="preview-panel" id="preview-tab">Aperçu</button><button type="button" role="tab" aria-selected="false" aria-controls="composition-panel" id="composition-tab">Composition</button><button type="button" role="tab" aria-selected="false" aria-controls="yaml-panel" id="yaml-tab">YAML</button></div>
+ <section id="preview-panel" role="tabpanel" aria-labelledby="preview-tab">
+  <div class="controls"><div class="devices" aria-label="Taille de la prévisualisation"><button type="button" data-width="100%" aria-pressed="true">Ordinateur</button><button type="button" data-width="768px" aria-pressed="false">Tablette</button><button type="button" data-width="375px" aria-pressed="false">Mobile</button></div><label>Langue <select id="preview-language"><option value="fr">Français</option><option value="en">English</option></select></label><button type="button" id="fullscreen">Plein écran</button></div>
+  <div class="preview-shell" id="preview-shell"><iframe id="preview" title={`Aperçu ${model.title}`} src={`${base}templates/modeles-accueil/${model.id}/apercu/`}></iframe></div>
+  <p class="hint">L’aperçu utilise les composants de la page d’accueil et le pied de page du site. Les liens sont illustratifs et la navigation est simplifiée.</p>
+ </section>
+ <section id="composition-panel" role="tabpanel" aria-labelledby="composition-tab" hidden>
+ <h2>Composition de la page</h2><ol class="composition">{config.page_accueil.blocs.map((block) => <li><div><h3>{info[block.type]?.name ?? block.type}</h3><p>{info[block.type]?.role}</p><p><strong>Variante et paramètres</strong> {block.type === 'hero' ? `Disposition ${config.hero.disposition}, recherche et recherches fréquentes.` : Object.entries(block).filter(([key]) => !['id','type','elements'].includes(key)).map(([key, value]) => `${key} : ${typeof value === 'object' ? JSON.stringify(value) : value}`).join(' · ')}</p></div><a href={`${base}templates/${info[block.type]?.doc ?? 'configuration-yaml'}/`}>Documentation et configuration</a></li>)}</ol>
+ <p>La navigation et le pied de page sont définis dans les sections <code>navigation</code> et <code>footer</code>.</p>
+ <p>Dans un espace client, « Mon espace » apparaît si les pages MDX correspondantes existent. « MCP » apparaît si le module et sa page sont disponibles. La prévisualisation montre les entrées prévues par le modèle, même si ces contenus ne sont pas fournis avec le YAML.</p>
+ {id === 'complet' && <p>Pour utiliser l’image, copiez <code>src/assets/space.jpg</code> dans <code>clients/&lt;identifiant&gt;/media/twake-space.jpg</code>.</p>}
+ </section>
+ <section id="yaml-panel" role="tabpanel" aria-labelledby="yaml-tab" hidden>
+  <h2>Configuration YAML</h2><p>Adaptez les textes et les destinations à votre organisation. Pour une configuration existante, fusionnez les sections sans dupliquer les clés. La composition conserve les modules du client, qui peuvent modifier la grille et les vidéos affichées.</p>
+  {id === 'complet' && <p>Copiez aussi <code>src/assets/space.jpg</code> vers <code>clients/&lt;identifiant&gt;/media/twake-space.jpg</code>.</p>}
+  <div class="yaml-controls"><label>Contenu <select id="yaml-mode"><option value="full">Configuration client complète</option><option value="partial">Composition à intégrer</option></select></label><span id="line-count"></span><button type="button" id="copy-yaml">Copier le YAML</button><button type="button" id="expand-yaml" aria-pressed="false">Agrandir le code</button></div>
+  <div id="code-full" class="code-box"><Code code={full} lang="yaml" /></div><div id="code-partial" class="code-box" hidden><Code code={composition} lang="yaml" /></div><span id="copy-status" role="status"></span>
+ </section>
+</TemplateLayout>
+<style>
+.tabs,.controls,.devices,.yaml-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}.tabs{border-bottom:1px solid #dce5f0;margin:2rem 0 1.25rem}.tabs button,.controls button,.yaml-controls button,select{min-height:44px;padding:.55rem .9rem;border:1px solid #c8d3e2;border-radius:.6rem;background:white;color:#102249;font:inherit;cursor:pointer}.tabs button[aria-selected=true],.devices button[aria-pressed=true]{background:#102249;border-color:#102249;color:white}.controls{justify-content:space-between;margin-bottom:1rem}.preview-shell{padding:1rem;background:#f1f3f6;overflow:auto;border-radius:1rem}.preview-shell iframe{display:block;width:100%;height:720px;max-width:none;margin:auto;border:1px solid #dce5f0;border-radius:.6rem;background:white}.preview-shell:fullscreen{background:#f1f3f6}.preview-shell:fullscreen iframe{height:calc(100vh - 2rem)}.hint{color:#52627a;font-size:.9rem}.composition{padding-left:1.5rem}.composition li{padding:1rem;margin-bottom:1rem;border:1px solid #dce5f0;border-radius:.7rem}.composition h3{margin:0}.composition p{margin:.5rem 0}.yaml-controls{margin:1rem 0}.code-box{max-height:450px;overflow:auto;border-radius:.7rem;background:#102249}.code-box.expanded{max-height:80vh}.code-box :global(pre){margin:0;padding:1.2rem;font-size:.85rem;line-height:1.5;overflow:visible}.code-box[hidden],[hidden]{display:none!important}
+</style>
+<script>
+ const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+ function activate(tab: HTMLButtonElement) { for (const item of tabs) { const active = item === tab; item.setAttribute('aria-selected', String(active)); item.tabIndex = active ? 0 : -1; const panel = document.getElementById(item.getAttribute('aria-controls') ?? ''); if (panel) panel.hidden = !active; } }
+ for (const tab of tabs) { tab.addEventListener('click', () => activate(tab)); tab.addEventListener('keydown', (event) => { if (!['ArrowLeft','ArrowRight'].includes(event.key)) return; event.preventDefault(); const next = tabs[(tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; activate(next); next.focus(); }); }
+ const frame = document.querySelector<HTMLIFrameElement>('#preview');
+ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-width]')) button.addEventListener('click', () => { if (frame) frame.style.width = button.dataset.width ?? '100%'; for (const item of document.querySelectorAll('[data-width]')) item.setAttribute('aria-pressed', String(item === button)); });
+ document.querySelector<HTMLSelectElement>('#preview-language')?.addEventListener('change', (event) => { if (!frame) return; const url = new URL(frame.src); url.pathname = url.pathname.replace(/\/apercu(?:-en)?\/?$/, (event.target as HTMLSelectElement).value === 'en' ? '/apercu-en/' : '/apercu/'); frame.src = url.toString(); });
+ document.querySelector('#fullscreen')?.addEventListener('click', () => { const shell = document.getElementById('preview-shell'); if (document.fullscreenElement) void document.exitFullscreen(); else if (shell) void shell.requestFullscreen(); });
+ const mode = document.querySelector<HTMLSelectElement>('#yaml-mode'); const full = document.getElementById('code-full'); const partial = document.getElementById('code-partial'); const lines = document.getElementById('line-count');
+ function current() { return mode?.value === 'partial' ? partial : full; }
+ function update() { if (full) full.hidden = mode?.value === 'partial'; if (partial) partial.hidden = mode?.value !== 'partial'; const code = current()?.querySelector('code')?.textContent ?? ''; if (lines) lines.textContent = `${code.replace(/\n$/, '').split('\n').length} lignes`; }
+ mode?.addEventListener('change', update); update();
+ document.querySelector('#copy-yaml')?.addEventListener('click', async () => { const status = document.getElementById('copy-status'); try { await navigator.clipboard.writeText(current()?.querySelector('code')?.textContent ?? ''); if (status) status.textContent = 'YAML copié.'; } catch { if (status) status.textContent = 'La copie a échoué. Sélectionnez le code pour le copier.'; } });
+ document.querySelector<HTMLButtonElement>('#expand-yaml')?.addEventListener('click', (event) => { const button = event.currentTarget as HTMLButtonElement; const expanded = button.getAttribute('aria-pressed') !== 'true'; button.setAttribute('aria-pressed', String(expanded)); full?.classList.toggle('expanded', expanded); partial?.classList.toggle('expanded', expanded); button.textContent = expanded ? 'Réduire le code' : 'Agrandir le code'; });
+</script>

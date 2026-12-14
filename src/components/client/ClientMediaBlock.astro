@@ -1,0 +1,343 @@
+---
+import type { ClientHomeBlock } from '../../config/site';
+import BlockActions from './BlockActions.astro';
+import { allVideos, embedUrl } from '../../lib/videos';
+import { localized } from '../../data/modules';
+import VideoThumb from '../VideoThumb.astro';
+import Icon from '../Icon.astro';
+import { clientColors } from '../../lib/client-colors';
+import { HOME_VIDEOS } from '../../config/home';
+
+interface Props {
+	block: ClientHomeBlock;
+	locale: string;
+	resolveLink: (id: string) => string;
+	translate?: (key: keyof typeof import('../../content/i18n/fr.json')) => string;
+	previewModuleKeys?: string[];
+}
+const { block, locale, resolveLink, translate, previewModuleKeys } = Astro.props;
+const tx = (value: { fr: string } & Record<string, string>) => value[locale] ?? value.fr;
+const t = translate ?? Astro.locals.t;
+const lang = locale;
+const available = (await allVideos(locale)).filter((video) => !previewModuleKeys || !video.module || previewModuleKeys.includes(video.module.key));
+const automatic = [
+	...available.filter((video) => video.key.startsWith('modules#')),
+	...HOME_VIDEOS.modules.flatMap((key) => available.find((video) => video.module?.key === key) ?? []),
+	...available,
+].filter((video, index, entries) => entries.findIndex((entry) => entry.key === video.key) === index && video.youtube).slice(0, HOME_VIDEOS.count);
+const featured = (block.videos_automatiques ? automatic.map((video) => video.key) : block.videos ?? []).map((key) => {
+	const video = available.find((entry) => entry.key === key);
+	if (!video || !video.youtube) throw new Error(`Vidéo client introuvable ou indisponible : ${key}`);
+	return { ...video, embed: embedUrl({ youtube: video.youtube }, lang) };
+});
+const libraryHref = block.lien_bibliotheque ? resolveLink(block.lien_bibliotheque) : undefined;
+---
+
+<div class="kb-home">
+	<section
+		class="kb-container kb-section kb-section--videos client-media"
+		id={`bloc-${block.id}`}
+		aria-labelledby={`titre-${block.id}`}
+		style={clientColors(block, 'bloc')}
+	>
+		<div class="kb-section__head">
+			<div class="kb-section__titles">
+				<p class="kb-eyebrow-red">{block.surtitre ? tx(block.surtitre) : t('kb.home.videosEyebrow')}</p>
+				<h2 id={`titre-${block.id}`}>{tx(block.titre)}</h2>
+				{block.description && <p class="client-media__description">{tx(block.description)}</p>}
+			</div>
+			{libraryHref && (
+				<a class="kb-section__more" href={libraryHref}>
+					{t('kb.home.videosAll')}
+					<Icon name="arrow-right" size={18} />
+				</a>
+			)}
+		</div>
+		<kb-video-player class="kb-featured" data-lang={lang}>
+			<div class="kb-featured__main">
+				<div class="kb-featured__stage" data-stage>
+					{featured.map((video, index) => (
+						<div data-for-index={index} hidden={index !== 0}>
+							<VideoThumb
+								image={video.miniature}
+								variant="hero"
+								title={video.title}
+								module={video.module}
+								badge={video.product}
+								play="button"
+								available={Boolean(video.embed)}
+								index={index}
+								note={t('kb.home.videosNote')}
+								translate={translate}
+							/>
+						</div>
+					))}
+				</div>
+				{featured.map((video, index) => (
+					<div class="kb-featured__text" data-for-index={index} hidden={index !== 0}>
+						<span hidden data-video={index} data-embed={video.embed} data-title={video.title} />
+						<h3>{video.title}</h3>
+						{video.description && <p>{video.description}</p>}
+						<a href={video.pageHref}>
+							{video.product}
+							<Icon name="arrow-right" size={16} />
+						</a>
+					</div>
+				))}
+			</div>
+			{featured.length > 1 && (
+				<ul class="kb-featured__list">
+					{featured.map((video, index) => (
+						<li>
+							<button
+								type="button"
+								class="kb-featured__item"
+								data-select
+								data-index={index}
+								aria-current={index === 0 ? 'true' : undefined}
+							>
+								<span class="kb-featured__mini">
+									<VideoThumb
+										image={video.miniature}
+										variant="mini"
+										title={video.title}
+										module={video.module}
+										badge={video.module ? localized(video.module.name, locale) : undefined}
+										play="icon"
+										available={Boolean(video.embed)}
+										decorative
+										translate={translate}
+									/>
+								</span>
+								<span class="kb-featured__item-text">
+									<span class="kb-featured__item-title">{video.title}</span>
+									<span class="kb-featured__item-product">
+										{video.product}
+										{!video.embed && ` · ${t('kb.videos.soon')}`}
+									</span>
+								</span>
+							</button>
+						</li>
+					))}
+				</ul>
+			)}
+		</kb-video-player>
+		<BlockActions block={block} locale={locale} resolveLink={resolveLink} />
+	</section>
+</div>
+<script>
+	import '../../scripts/video-player';
+</script>
+<style>
+	.kb-container {
+		max-width: 1280px;
+		margin-inline: auto;
+		padding-inline: var(--kb-gutter);
+	}
+	.kb-home h1,
+	.kb-home h2,
+	.kb-home h3 {
+		margin: 0;
+	}
+	.kb-eyebrow-red {
+		margin: 0;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--kb-red);
+	}
+	.kb-section {
+		padding-block: var(--home-gap) 40px;
+	}
+	.kb-section--videos {
+		padding-block: 72px;
+	}
+	.kb-section__head {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 24px;
+		flex-wrap: wrap;
+		margin-bottom: 36px;
+	}
+	.kb-section__titles {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.kb-home h2 {
+		font-size: 40px;
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+		color: var(--kb-navy);
+	}
+	.kb-section__more {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		font-weight: 600;
+		font-size: 15px;
+		color: var(--kb-navy);
+		text-decoration: none;
+	}
+	.kb-section__more:hover {
+		color: var(--kb-red);
+	}
+	.kb-featured {
+		display: flex;
+		gap: 24px;
+		flex-wrap: wrap;
+	}
+	.kb-featured__main {
+		flex: 999 1 640px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.kb-featured__stage {
+		aspect-ratio: 16 / 9;
+		border-radius: 20px;
+		overflow: hidden;
+		background: var(--kb-navy);
+	}
+	.kb-featured__text {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.kb-featured__text[hidden] {
+		display: none;
+	}
+	.kb-featured__text h3 {
+		font-size: 22px;
+		color: var(--kb-navy);
+	}
+	.kb-featured__text p {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.6;
+		color: var(--kb-slate);
+	}
+	.kb-featured__text a {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 32px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--kb-navy);
+		text-decoration: none;
+	}
+	.kb-featured__text a:hover {
+		color: var(--kb-red);
+	}
+	.kb-featured__list {
+		flex: 1 1 360px;
+		min-width: 0;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.kb-featured__item {
+		width: 100%;
+		display: flex;
+		gap: 16px;
+		align-items: center;
+		padding: 12px;
+		border-radius: 14px;
+		border: 1px solid var(--kb-border);
+		background: #fff;
+		font: inherit;
+		color: var(--kb-ink);
+		text-align: start;
+		cursor: pointer;
+	}
+	.kb-featured__item:hover {
+		border-color: var(--kb-navy);
+	}
+	.kb-featured__item[aria-current='true'] {
+		border-color: var(--kb-red);
+		box-shadow: inset 0 0 0 1px var(--kb-red);
+	}
+	.kb-featured__mini {
+		flex: 0 0 148px;
+	}
+	.kb-featured__item-text {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+	.kb-featured__item-title {
+		font-weight: 600;
+		font-size: 15px;
+		line-height: 1.35;
+		color: var(--kb-navy);
+	}
+	.kb-featured__item-product {
+		font-size: 13px;
+		color: var(--kb-muted);
+	}
+
+	.kb-home {
+		--home-gap: 112px;
+	}
+	.client-media {
+		background: var(--bloc-fond, transparent);
+		color: var(--bloc-texte, inherit);
+	}
+	.client-media h2,
+	.client-media h3 {
+		color: var(--bloc-titre, var(--kb-navy));
+	}
+	.client-media a {
+		color: var(--bloc-liens, var(--kb-navy));
+	}
+	.client-media__description {
+		color: var(--bloc-texte, var(--kb-slate));
+	}
+	@media (max-width: 50rem) {
+		.kb-home {
+			--home-gap: 44px;
+		}
+		.kb-section__head {
+			margin-bottom: 18px;
+		}
+		.kb-home h2 {
+			font-size: 26px;
+			letter-spacing: -0.015em;
+		}
+		.kb-eyebrow-red {
+			font-size: 12px;
+		}
+		.kb-section--videos {
+			padding-block: 36px 12px;
+		}
+		.kb-featured {
+			gap: 12px;
+		}
+		.kb-featured__main,
+		.kb-featured__list {
+			flex-basis: 100%;
+		}
+		.kb-featured__stage {
+			border-radius: 16px;
+		}
+		.kb-featured__mini {
+			flex-basis: 112px;
+		}
+		.kb-featured__item {
+			gap: 14px;
+			padding: 10px;
+		}
+	}
+</style>

@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import type { ClientImageBlock } from '../../config/site';
+interface Props {
+	block: ClientImageBlock;
+	locale: string;
+	resolveLink: (id: string) => string;
+	previewImage?: ImageMetadata;
+}
+const { block, locale, resolveLink, previewImage } = Astro.props;
+const media = import.meta.glob<{ default: ImageMetadata }>('@client/media/*.{svg,png,jpg,jpeg,webp}', { eager: true });
+const image = previewImage ?? Object.entries(media).find(([path]) => path.endsWith(`/${block.image.fichier}`))?.[1].default;
+if (!image) throw new Error(`Image client introuvable : ${block.image.fichier}`);
+const text = (value: { fr: string } & Record<string, string>) => value[locale] ?? value.fr;
+const positions = { centre: 'center', gauche: 'left', droite: 'right', haut: 'top', bas: 'bottom' } as const;
+const alignment = { gauche: 'flex-start', centre: 'center', droite: 'flex-end' } as const;
+const dimensions = [
+	`--image-width:${block.largeur ?? '100%'}`,
+	`--image-max-width:${block.largeur_max ?? '100%'}`,
+	`--image-height:${block.hauteur ?? 'auto'}`,
+	`--image-max-height:${block.hauteur_max ?? 'none'}`,
+	`--image-fit:${block.ajustement ?? 'contain'}`,
+	`--image-position:${positions[block.position_image ?? 'centre']}`,
+	`--image-alignment:${alignment[block.alignement ?? 'centre']}`,
+	`--image-ratio:${block.ratio && block.ratio !== 'original' ? block.ratio.replace(':', ' / ') : 'auto'}`,
+	`--image-background:${block.couleur_fond ?? 'transparent'}`,
+	`--image-padding-top:${block.espacement_haut ?? '0'}`,
+	`--image-padding-bottom:${block.espacement_bas ?? '0'}`,
+	`--image-radius:${block.arrondi ?? '0'}`,
+	`--image-border:${block.bordure === 'fine' ? '1px solid #dfe3e8' : 'none'}`,
+	`--image-shadow:${block.ombre === 'marquee' ? '0 12px 32px rgb(16 34 73 / .2)' : block.ombre === 'discrete' ? '0 4px 16px rgb(16 34 73 / .12)' : 'none'}`,
+].join(';');
+const href = block.lien ? resolveLink(block.lien) : undefined;
+---
+<section class:list={['client-image-block', `client-image-block--${block.affichage ?? 'conteneur'}`]} id={`bloc-${block.id}`} style={dimensions}>
+	<figure>
+		{href ? <a href={href}><Image src={image} alt={text(block.image.texte_alternatif)} /></a> : <Image src={image} alt={text(block.image.texte_alternatif)} />}
+		{block.legende && <figcaption>{text(block.legende)}</figcaption>}
+	</figure>
+</section>
+<style>
+	.client-image-block { background: var(--image-background); padding: var(--image-padding-top) 0 var(--image-padding-bottom); }
+	.client-image-block figure { display: flex; flex-direction: column; align-items: var(--image-alignment); margin: 0 auto; max-width: 1280px; padding-inline: var(--kb-gutter, 24px); }
+	.client-image-block--pleine-largeur figure, .client-image-block--plein-ecran figure { max-width: none; padding-inline: 0; }
+	.client-image-block--plein-ecran img { min-height: 100vh; }
+	.client-image-block img { display: block; width: var(--image-width); max-width: min(100%, var(--image-max-width)); height: var(--image-height); max-height: var(--image-max-height); aspect-ratio: var(--image-ratio); object-fit: var(--image-fit); object-position: var(--image-position); border-radius: var(--image-radius); border: var(--image-border); box-shadow: var(--image-shadow); }
+	.client-image-block a { display: contents; }
+	.client-image-block figcaption { margin-top: .75rem; }
+</style>

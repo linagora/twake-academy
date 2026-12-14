@@ -1,0 +1,38 @@
+---
+import type { ClientHomeBlock } from '../../config/site';
+import ModuleGrid from '../ModuleGrid.astro';
+import { clientColors } from '../../lib/client-colors';
+import type { Module } from '../../data/modules';
+interface Props { block: ClientHomeBlock; locale: string; previewModules?: { module: Module; href: string; description?: string }[] }
+const { block, locale, previewModules } = Astro.props;
+const text = (value: { fr: string } & Record<string, string>) => value[locale] ?? value.fr;
+---
+<section class="client-module-block" id={`bloc-${block.id}`} aria-labelledby={`titre-${block.id}`} style={clientColors(block, 'bloc')}>
+	<div class="client-module-block__inner">
+		<header>
+			<div>
+				{block.surtitre && <span class="client-module-block__eyebrow">{text(block.surtitre)}</span>}
+				<h2 id={`titre-${block.id}`}>{text(block.titre)}</h2>
+			</div>
+			{block.description && <p>{text(block.description)}</p>}
+		</header>
+		<ModuleGrid columns={block.colonnes} previewModules={previewModules} previewLocale={locale} />
+	</div>
+</section>
+<style>
+	.client-module-block { background:var(--bloc-fond,transparent); color:var(--bloc-texte,#52627a); padding:72px var(--kb-gutter,24px); }
+	.client-module-block__inner { max-width:1280px; margin-inline:auto; }
+	.client-module-block header { display:flex; gap:2rem; align-items:end; justify-content:space-between; margin-bottom:2rem; }
+	.client-module-block__eyebrow {
+		display: block;
+		margin-bottom: 12px;
+		color: var(--kb-red, #cf0a36);
+		font-size: .8rem;
+		font-weight: 700;
+		letter-spacing: .08em;
+		text-transform: uppercase;
+	}
+	.client-module-block h2 { color:var(--bloc-titre,#102249); margin:0; font-size:clamp(1.7rem,3vw,2.5rem); }
+	.client-module-block p { max-width:45ch; margin:0; }
+	@media(max-width:50rem) { .client-module-block header { display:block; } .client-module-block p { margin-top:.75rem; } }
+</style>

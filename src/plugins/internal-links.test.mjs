@@ -36,6 +36,14 @@ test('page absente du build : le lien devient du texte', () => {
 	assert.deepEqual(run(client, link('/fr/modules/agenda/')), [['replace', { type: 'text', value: 'Drive' }]]);
 });
 
+test('la visibilité du même lien dépend des pages publiées pour chaque client', () => {
+	const destination = link('/fr/modules/agenda/?vue=semaine#creation');
+	const avecAgenda = { base: '/client-avec-agenda', published: new Set(['fr/modules/agenda']) };
+	const sansAgenda = { base: '/client-sans-agenda', published: new Set(['fr/modules/mail']) };
+	assert.deepEqual(run(avecAgenda, destination), [['set', 'url', '/client-avec-agenda/fr/modules/agenda/?vue=semaine#creation']]);
+	assert.deepEqual(run(sansAgenda, destination), [['replace', { type: 'text', value: 'Drive' }]]);
+});
+
 test('liens externes, relatifs et fichiers : ignorés', () => {
 	for (const url of ['https://twake.ai/', './apercu.png', '/favicon.png', '/_astro/x.js', '#ancre']) {
 		assert.deepEqual(run(client, link(url)), [], url);

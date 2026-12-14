@@ -1,0 +1,435 @@
+---
+import TemplateLayout from './TemplateLayout.astro';
+import TemplateExample from './TemplateExample.astro';
+import { minimal, complet } from './navbar-examples.mjs';
+import { CLIENT } from '../config/site';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const params = [
+	['nom', 'texte traduit', 'Oui', 'Aucune', 'Nom de l’espace, défini à la racine du fichier.'],
+	['logo', 'nom de fichier', 'Non', 'Aucun logo client', 'logo.svg ou logo.png à la racine du dossier client.'],
+	['navigation.masquer', 'liste', 'Non', 'Aucune entrée masquée', 'Clés des rubriques communes à masquer.'],
+	[
+		'navigation.header',
+		'liste',
+		'Non',
+		'Navigation commune',
+		'Entrées dans leur ordre d’affichage. Une liste vide masque les liens.',
+	],
+	['header[].cle', 'identifiant', 'Selon le cas', 'Aucune', 'Rubrique commune à reprendre.'],
+	[
+		'header[].titre',
+		'texte traduit',
+		'Selon le cas',
+		'Libellé commun',
+		'Libellé personnalisé. Obligatoire pour une nouvelle entrée.',
+	],
+	[
+		'header[].lien',
+		'identifiant',
+		'Selon le cas',
+		'Aucune',
+		'Destination déclarée dans liens pour une nouvelle entrée.',
+	],
+	['header[].bouton', 'booléen', 'Non', 'false', 'Présente l’entrée comme une action.'],
+	['navigation.couleur_fond', 'couleur hexadécimale', 'Non', '#ffffff', 'Couleur de fond de l’en-tête.'],
+	[
+		'navigation.couleur_liens',
+		'couleur hexadécimale',
+		'Non',
+		'Couleur du thème',
+		'Couleur des liens et du nom Academy.',
+	],
+];
+---
+
+<TemplateLayout title="Navbar" current="navbar/">
+	<p>Navigation / Navbar</p>
+	<h1>Navbar</h1>
+	<p>
+		Configurez le nom, le logo et les liens de l’en-tête dans <code>client.yml</code>. La recherche et le choix de la
+		langue restent disponibles.
+	</p>
+	<h2>Prévisualisation</h2>
+	<p>
+		Cet aperçu utilise l’en-tête réel de l’espace actuellement lancé. Les réglages de cette page modifient uniquement la
+		démonstration et le YAML généré.
+	</p>
+	<div class="preview">
+		<iframe title="En-tête de l’espace client" src={`${base}fr/`} loading="lazy"></iframe>
+	</div>
+	<h2>Configuration de la navigation</h2>
+	<form id="navbar-config">
+		<label>
+			Couleur du fond <input name="fond" type="color" value="#ffffff" />
+		</label>
+		<label>
+			Couleur des liens <input name="liens" type="color" value="#102249" />
+		</label>
+		<fieldset>
+			<legend>Liens et boutons</legend>
+			<p>Choisissez une rubrique existante ou créez un lien personnalisé. L’ordre des entrées définit leur ordre dans la navbar.</p>
+			<div id="navbar-items"></div>
+			<button type="button" id="navbar-add">
+				Ajouter une entrée
+			</button>
+		</fieldset>
+		<button type="reset">Réinitialiser</button>
+	</form>
+	<p id="navbar-error" role="alert"></p>
+	<h2>YAML généré automatiquement</h2>
+	<p>
+		Fusionnez les sections avec celles qui existent dans <code>client.yml</code>.
+	</p>
+	<button class="copy" type="button" id="copy-navbar">
+		Copier le YAML
+	</button>
+	<span id="navbar-status" role="status"></span>
+	<p>
+		Modifiez le YAML pour actualiser les paramètres proposés par ce formulaire. Modifier le formulaire régénère le YAML.
+	</p>
+	<pre><code id="navbar-yaml" contenteditable="true" role="textbox" aria-label="Configuration YAML modifiable" aria-multiline="true" spellcheck="false"></code></pre>
+	<p id="navbar-yaml-error" role="alert"></p>
+	<h2>Paramètres disponibles</h2>
+	<div class="table">
+		<table>
+			<thead>
+				<tr>
+					<th>Paramètre</th>
+					<th>Type</th>
+					<th>Obligatoire</th>
+					<th>Valeur par défaut</th>
+					<th>Description</th>
+				</tr>
+			</thead>
+			<tbody>
+				{params.map((row) => (
+					<tr>
+						{row.map((cell) => (
+							<td>{cell}</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<section id="exemples">
+		<h2>Exemples YAML</h2>
+		<p>
+			Ajoutez ces sections à la racine de <code>clients/&lt;identifiant&gt;/client.yml</code>. Fusionnez-les avec les
+			clés déjà présentes.
+		</p>
+		<TemplateExample title="Masquer une rubrique" yaml={minimal} />
+		<TemplateExample title="Configurer le menu" yaml={complet} />
+		<p>
+			Les clés communes sont <code>mySpace</code>, <code>why</code>, <code>features</code>, <code>mcp</code>,{' '}
+			<code>videos</code>, <code>guides</code> et <code>admin</code>. Le lien Templates est ajouté uniquement en développement local et ne figure pas dans le YAML client. Les entrées dont la page est absente ne sont pas
+			affichées. Les sous-menus de l’en-tête ne sont pas encore configurables.
+		</p>
+	</section>
+</TemplateLayout>
+<style>
+	iframe {
+		display: block;
+		width: 100%;
+		height: 150px;
+		border: 0;
+	}
+	@media (min-width: 1000px) {
+		iframe {
+			width: 140%;
+			height: 210px;
+			transform: scale(0.714285);
+			transform-origin: top left;
+			margin-bottom: -60px;
+		}
+	}
+</style>
+
+<script type="application/json" id="navbar-initial" set:html={JSON.stringify({ header: CLIENT?.navigation?.header ?? null, liens: CLIENT?.liens ?? {} }).replace(/</g, "\\u003c")} />
+<script>
+	import { parse, stringify } from 'yaml';
+	const form = document.querySelector<HTMLFormElement>('#navbar-config')!;
+	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+	const iframe = document.querySelector<HTMLIFrameElement>('iframe')!;
+	const editor = document.querySelector<HTMLElement>('#navbar-items')!;
+	const yaml = document.querySelector<HTMLElement>('#navbar-yaml')!;
+	const copy = document.querySelector<HTMLButtonElement>('#copy-navbar')!;
+	type Item = { title: string; title_en: string; destination: string; button: boolean; key?: string };
+	const common: Record<string, { fr: string; en: string; path: string }> = {
+		mySpace: { fr: 'Mon espace', en: 'My space', path: 'mon-espace' },
+		why: { fr: 'Pourquoi Twake.ai', en: 'Why Twake.ai', path: 'pourquoi-twake/pour-qui' },
+		features: { fr: 'Fonctionnalités', en: 'Features', path: 'modules' },
+		mcp: { fr: 'MCP', en: 'MCP', path: 'modules/mcp' },
+		videos: { fr: 'Vidéos', en: 'Videos', path: 'videos' },
+		guides: { fr: 'Guides', en: 'Guides', path: 'guides' },
+		admin: { fr: 'Administration', en: 'Administration', path: 'administration' },
+	};
+	let extraNav: Record<string, unknown> = {};
+	let extraLinks: Record<string, unknown> = {};
+	const defaultItems = (): Item[] => [
+		{ key: 'features', title: common.features.fr, title_en: common.features.en, destination: common.features.path, button: false },
+		{ key: 'videos', title: common.videos.fr, title_en: common.videos.en, destination: common.videos.path, button: false },
+	];
+	const initial = JSON.parse(document.querySelector('#navbar-initial')!.textContent || '{}') as {
+		header: { cle?: string; lien?: string; titre?: { fr: string; en?: string }; bouton?: boolean }[] | null;
+		liens: Record<string, { page?: string; url?: string }>;
+	};
+	function initialItems(): Item[] {
+		if (!initial.header) return defaultItems();
+		return initial.header.flatMap((item) => {
+			const entry = item.cle ? common[item.cle] : undefined;
+			const destination = entry?.path ?? (item.lien ? initial.liens[item.lien]?.url ?? initial.liens[item.lien]?.page : undefined);
+			if (!destination) return [];
+			return [{ ...(item.cle ? { key: item.cle } : {}), title: item.titre?.fr ?? entry?.fr ?? '', title_en: item.titre?.en ?? entry?.en ?? '', destination, button: item.bouton === true }];
+		});
+	}
+	let items: Item[] = initialItems();
+	function draw() {
+		editor.replaceChildren();
+		items.forEach((item, index) => {
+			const row = document.createElement('fieldset');
+			const legend = document.createElement('legend');
+			legend.textContent = `Entrée ${index + 1}`;
+			row.append(legend);
+			const kindLabel = document.createElement('label');
+			kindLabel.textContent = 'Rubrique ou lien personnalisé';
+			const kind = document.createElement('select');
+			const custom = document.createElement('option');
+			custom.value = '';
+			custom.textContent = 'Lien personnalisé';
+			kind.append(custom);
+			for (const [key, entry] of Object.entries(common)) {
+				const option = document.createElement('option');
+				option.value = key;
+				option.textContent = entry.fr;
+				kind.append(option);
+			}
+			kind.value = item.key ?? '';
+			kind.addEventListener('change', () => {
+				const entry = common[kind.value];
+				if (entry) Object.assign(item, { key: kind.value, title: entry.fr, title_en: entry.en, destination: entry.path });
+				else Object.assign(item, { key: undefined, title: '', title_en: '', destination: '' });
+				draw();
+				update();
+			});
+			kindLabel.append(kind);
+			row.append(kindLabel);
+			const languageGroup = document.createElement('div');
+			languageGroup.className = 'language-columns';
+			const frenchGroup = document.createElement('section');
+			const englishGroup = document.createElement('section');
+			const frHeader = document.createElement('h3');
+			frHeader.textContent = 'Français';
+			frenchGroup.append(frHeader);
+			const enHeader = document.createElement('h3');
+			enHeader.textContent = 'English';
+			englishGroup.append(enHeader);
+			languageGroup.append(frenchGroup, englishGroup);
+			row.append(languageGroup);
+			for (const [key, label] of [
+				['title', 'Libellé en français'],
+				['title_en', 'Libellé en anglais'],
+				['destination', 'Adresse HTTPS, e-mail, téléphone ou chemin documentaire'],
+			] as const) {
+				const wrap = document.createElement('label');
+				wrap.textContent = label;
+				const input = document.createElement('input');
+				input.value = item[key];
+				if (key === 'destination' && item.key) {
+					input.disabled = true;
+					wrap.textContent = 'Destination de la rubrique commune';
+				}
+				input.addEventListener('input', () => {
+					item[key] = input.value;
+					update();
+				});
+				wrap.append(input);
+				if (key === 'title') frenchGroup.append(wrap);
+				else if (key === 'title_en') englishGroup.append(wrap);
+				else row.append(wrap);
+			}
+			const wrap = document.createElement('label');
+			const toggle = document.createElement('input');
+			toggle.type = 'checkbox';
+			toggle.checked = item.button;
+			toggle.addEventListener('change', () => {
+				item.button = toggle.checked;
+				update();
+			});
+			wrap.append(toggle, ' Présenter comme bouton');
+			row.append(wrap);
+			for (const [label, offset] of [
+				['Monter', -1],
+				['Descendre', 1],
+				['Supprimer', 0],
+			] as const) {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = label;
+				button.disabled = offset === -1 ? index === 0 : offset === 1 ? index === items.length - 1 : false;
+				button.addEventListener('click', () => {
+					if (!offset) items.splice(index, 1);
+					else [items[index], items[index + offset]] = [items[index + offset], items[index]];
+					draw();
+					update();
+				});
+				row.append(button);
+			}
+			editor.append(row);
+		});
+	}
+	let applyingYaml = false;
+	let templatesLink: HTMLAnchorElement | null = null;
+	function update() {
+		const valid = items.every(
+			(item) =>
+				item.title.trim() &&
+				(item.key ||
+				/^(?:https:\/\/[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[0-9]+|[a-z0-9-]+(?:\/[a-z0-9-]+)*(?:#[a-z0-9-]+)?)$/.test(
+					item.destination,
+				)),
+		);
+		copy.disabled = !valid;
+		document.querySelector('#navbar-error')!.textContent = valid
+			? ''
+			: 'Renseignez le libellé et une destination valide pour chaque entrée.';
+		const links: Record<string, unknown> = { ...extraLinks };
+		const identifiers = items.map((item, index) => {
+			if (item.key) return undefined;
+			let id = `entree-${index + 1}`;
+			while (Object.hasOwn(links, id)) id += '-nouveau';
+			links[id] = /^(?:https:\/\/|mailto:|tel:)/.test(item.destination) ? { url: item.destination } : { page: item.destination };
+			return id;
+		});
+		if (!applyingYaml)
+			yaml.textContent = stringify({
+				...(Object.keys(links).length ? { liens: links } : {}),
+				navigation: {
+					...extraNav,
+					couleur_fond: field('fond').value,
+					couleur_liens: field('liens').value,
+					header: items.map((item, index) => ({
+						titre: { fr: item.title, ...(item.title_en.trim() ? { en: item.title_en } : {}) },
+						...(item.key ? { cle: item.key } : { lien: identifiers[index] }),
+						...(item.button ? { bouton: true } : {}),
+					})),
+				},
+			});
+		const header = iframe.contentDocument?.querySelector<HTMLElement>('.kb-header');
+		const nav = header?.querySelector<HTMLElement>('.kb-header__nav');
+		if (!header || !nav) return;
+		templatesLink ??= nav.querySelector<HTMLAnchorElement>('a[href$="/templates/"]');
+		header.style.setProperty('--client-nav-fond', field('fond').value);
+		header.style.setProperty('--client-nav-liens', field('liens').value);
+		header.classList.add('kb-header--custom');
+		const scopes = nav.getAttributeNames().filter((name) => name.startsWith('data-astro-cid-'));
+		nav.replaceChildren();
+		items.forEach((item) => {
+			const link = iframe.contentDocument!.createElement('a');
+			scopes.forEach((attr) => link.setAttribute(attr, ''));
+			link.className = `kb-hit${item.button ? ' kb-header__action' : ''}`;
+			link.href = '#';
+			link.textContent = item.title;
+			link.addEventListener('click', (event) => event.preventDefault());
+			nav.append(link);
+		});
+		if (templatesLink) nav.append(templatesLink.cloneNode(true));
+	}
+	document.querySelector('#navbar-add')!.addEventListener('click', () => {
+		items.push({ title: '', title_en: '', destination: '', button: false });
+		draw();
+		update();
+	});
+	yaml.addEventListener('input', () => {
+		const feedback = document.querySelector<HTMLElement>('#navbar-yaml-error')!;
+		try {
+			const config = parse(yaml.textContent ?? '') as Record<string, any>;
+			const nav = config.navigation;
+			if (!nav || !Array.isArray(nav.header)) throw new Error('Une liste navigation.header est requise.');
+			const resolve = (id: string) => {
+				const link = config.liens?.[id];
+				const dest = link?.url ?? link?.page;
+				if (typeof dest !== 'string') throw new Error(`Lien non déclaré : ${id}.`);
+				return dest;
+			};
+			const next = nav.header.map((item: any) => {
+				if (item.cle) {
+					const entry = common[item.cle];
+					if (!entry || item.lien) throw new Error('Rubrique commune inconnue ou associée à un lien.');
+					return { key: item.cle, title: item.titre?.fr ?? entry.fr, title_en: item.titre?.en ?? entry.en, destination: entry.path, button: item.bouton === true };
+				}
+				if (!item.titre?.fr || !item.lien) throw new Error('Chaque entrée personnalisée nécessite un titre et un lien déclaré.');
+				return {
+					title: item.titre.fr,
+					title_en: item.titre.en ?? '',
+					destination: resolve(item.lien),
+					button: item.bouton === true,
+				};
+			});
+			for (const [key, name] of [
+				['couleur_fond', 'fond'],
+				['couleur_liens', 'liens'],
+			])
+				if (nav[key]) {
+					if (!/^#[0-9a-f]{6}$/i.test(nav[key])) throw new Error(`Couleur invalide : ${key}.`);
+					field(name).value = nav[key];
+				}
+			const { header: _header, couleur_fond: _background, couleur_liens: _links, ...otherNav } = nav;
+			extraNav = otherNav;
+			extraLinks = { ...(config.liens ?? {}) };
+			items = next;
+			draw();
+			applyingYaml = true;
+			update();
+			applyingYaml = false;
+			feedback.textContent = '';
+		} catch (error) {
+			applyingYaml = false;
+			copy.disabled = true;
+			feedback.textContent = `YAML non appliqué : ${error instanceof Error ? error.message : 'configuration invalide'}`;
+		}
+	});
+	form.addEventListener('input', update);
+	form.addEventListener('reset', () => {
+		extraNav = {};
+		extraLinks = {};
+		items = initialItems();
+		draw();
+		setTimeout(update, 0);
+	});
+	iframe.addEventListener('load', () => {
+		templatesLink ??= iframe.contentDocument?.querySelector<HTMLAnchorElement>('.kb-header__nav a[href$="/templates/"]') ?? null;
+		update();
+	});
+	copy.addEventListener('click', async () => {
+		const status = document.querySelector('#navbar-status')!;
+		try {
+			await navigator.clipboard.writeText(yaml.textContent ?? '');
+			status.textContent = 'YAML copié.';
+		} catch {
+			status.textContent = 'Copie impossible. Sélectionnez le texte pour le copier.';
+		}
+	});
+	draw();
+	update();
+</script>
+<style>
+	label {
+		display: grid;
+		gap: 0.35rem;
+		margin: 1rem 0;
+		font-weight: 600;
+	}
+	input:not([type='checkbox']) {
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+	}
+	input[type='color'] {
+		width: 100px;
+		height: 48px;
+		padding: 0.2rem;
+	}
+</style>

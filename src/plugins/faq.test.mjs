@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { indexGuide, internalLink, liensGuide, structurerFaq, translator } from './faq.mjs';
+import { filtrerFaqClient, indexGuide, internalLink, liensGuide, structurerFaq, translator } from './faq.mjs';
 
 const text = (value) => ({ type: 'text', value });
 const link = (url, label) => ({ type: 'link', url, children: [text(label)] });
@@ -8,6 +8,17 @@ const p = (...children) => ({ type: 'paragraph', children: children.map((c) => (
 const h = (depth, label) => ({ type: 'heading', depth, children: [text(label)] });
 const interne = (...children) => ({ type: 'mdxJsxFlowElement', name: 'Interne', attributes: [], children });
 const esm = { type: 'mdxjsEsm', value: "import Interne from '../Interne.astro';" };
+
+test('FAQ client : retire les questions liées aux rubriques masquées et modules absents', () => {
+	const nodes = [h(2, 'Agenda et contacts'), h(3, 'Agenda ?'), p('Voir ', link('/fr/modules/agenda/', 'agenda')), h(3, 'Contacts ?'), p('Voir ', link('/fr/modules/contacts/', 'contacts')), h(2, 'Sécurité'), h(3, 'Données ?'), p('Voir ', link('/fr/securite/donnees/', 'données'))];
+	const filtered = filtrerFaqClient(nodes, { published: new Set(['fr/modules/agenda', 'fr/securite/donnees']), hiddenSections: ['securite'], modules: ['agenda'] });
+	assert.deepEqual(filtered.filter((node) => node.type === 'heading').map((node) => node.children[0].value), ['Agenda', 'Agenda ?']);
+});
+
+test('FAQ client : retire une question si un de ses guides est exclu', () => {
+	const nodes = [h(2, 'Réunions'), h(3, 'Comparer ?'), p('Voir ', link('/fr/modules/visio/', 'visio'), ' et ', link('/fr/modules/bigbluebutton/', 'bbb'))];
+	assert.deepEqual(filtrerFaqClient(nodes, { published: new Set(['fr/modules/visio']) }), []);
+});
 
 /** Transforme une page ; renvoie la sortie et les ancres posées, dans l'ordre. */
 function transformer(nodes, lien = (path) => `/fr/${path}`) {

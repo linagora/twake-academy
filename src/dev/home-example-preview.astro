@@ -1,0 +1,36 @@
+---
+import Hero from '../components/home/Hero.astro';
+import ClientModuleBlock from '../components/client/ClientModuleBlock.astro';
+import ClientMediaBlock from '../components/client/ClientMediaBlock.astro';
+import ClientImageBlock from '../components/client/ClientImageBlock.astro';
+import HomeBlock from '../components/client/HomeBlock.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import spaceImage from '../assets/space.jpg';
+import french from '../content/i18n/fr.json';
+import english from '../content/i18n/en.json';
+import { MODULES } from '../data/modules';
+import { listPages } from '../../scripts/lib/content.mjs';
+import { examples } from './home-examples.mjs';
+import type { ClientHomeBlock, ClientImageBlock as ImageBlockConfig, ClientConfig } from '../config/site';
+import type { moduleEntries } from '../lib/navigation';
+const id = Astro.url.pathname.split('/').filter(Boolean).at(-2);
+const model = examples.find((item) => item.id === id);
+if (!model) return Astro.redirect(`${import.meta.env.BASE_URL}templates/modeles-accueil/`);
+const locale = Astro.url.pathname.split('/').filter(Boolean).at(-1) === 'apercu-en' ? 'en' : 'fr';
+const dictionary = locale === 'en' ? english : french;
+const translate = (key: keyof typeof french) => dictionary[key] ?? french[key];
+const config = model.config;
+const pages = listPages().filter((page: { id: string; audience: string; data: { module?: string } }) => page.id.startsWith(`${locale}/modules/`) && page.audience === 'public' && page.data.module);
+const entries = MODULES.filter((module) => String(config.modules) === 'tous' || config.modules.includes(module.key)).map((module) => ({ module, title: module.name[locale], href: '#', description: pages.find((page: { data: { module?: string } }) => page.data.module === module.key)?.data.description ?? '' }));
+---
+<!doctype html><html lang={locale}><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" /><title>{model.title}</title></head><body>
+<header class="preview-header"><strong>Twake.ai Academy</strong><nav aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'}>{config.navigation.header.map((item) => <span>{translate(`kb.nav.${item.cle}` as keyof typeof french)}</span>)}<span>FR / EN</span></nav></header>
+<main><Hero hero={config.hero as ClientConfig['hero']} heroModules={entries as ReturnType<typeof moduleEntries>} searches={config.hero.recherches_frequentes.elements.map((item) => ({ label: item.titre[locale], lien: item.lien }))} welcome={config.accueil[locale]} locale={locale} t={translate} clientLink={() => '#'} idPrefix={`apercu-${id}`} />
+{config.page_accueil.blocs.filter((item) => item.type !== 'hero' && (!('actif' in item) || item.actif !== false)).map((item) => {
+ const block = { ...item, actif: 'actif' in item ? item.actif !== false : true, colonnes: 'colonnes' in item ? item.colonnes : 3, elements: 'elements' in item ? item.elements : [] };
+ return item.type === 'grille-modules' ? <ClientModuleBlock block={block as ClientHomeBlock} locale={locale} previewModules={entries} /> : item.type === 'image' ? <ClientImageBlock block={block as unknown as ImageBlockConfig} locale={locale} resolveLink={() => '#'} previewImage={spaceImage} /> : item.type === 'multimedia' ? <ClientMediaBlock block={block as ClientHomeBlock} locale={locale} resolveLink={() => '#'} translate={translate} previewModuleKeys={entries.map((entry) => entry.module.key)} /> : <HomeBlock block={block as ClientHomeBlock} locale={locale} resolveLink={() => '#'} modules={entries} />;
+})}</main><SiteFooter preview={{ config: config.footer as NonNullable<ClientConfig['footer']>, locale, resolveLink: () => '#' }} />
+</body></html>
+<style is:global>
+:root { --kb-gutter:24px; --kb-navy:#102249; --kb-ink:#102249; --kb-slate:#52627a; --kb-border:#e1e4e9; --kb-red:#cf0a36; --kb-red-dark:#a30d2e; --kb-bg-soft:#f5f6f8; --kb-pink-50:#fcebf0; } * { box-sizing:border-box } astro-dev-toolbar { display:none !important } body { margin:0; color:#102249; font-family:Inter,Arial,sans-serif } .preview-header { min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem max(24px,calc((100vw - 1200px)/2)); background:white; } .preview-header nav { display:flex; gap:1.5rem; flex-wrap:wrap; font-size:.9rem } .preview-footer { padding:3rem 24px; color:white; background:#102249; text-align:center } @media(max-width:700px){.preview-header nav { display:none }}
+</style>

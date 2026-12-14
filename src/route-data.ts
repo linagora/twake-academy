@@ -8,10 +8,14 @@ import { getModule, localized, moduleRank } from './data/modules';
 import { findPage, pagesById, splitPathname } from './lib/pages';
 import { flattenLinks, organizeModules, pagesSeules } from './lib/sidebar';
 import { hasVideoSection } from './lib/videos';
+import { CLIENT } from './config/site';
+import { isHiddenSidebarPath } from './config/sidebar-sections.mjs';
 
 export const onRequest = defineRouteMiddleware(async (context) => {
 	const route = context.locals.starlightRoute;
 	const locale = route.locale ?? 'fr';
+	const path = splitPathname(context.url.pathname).path;
+	if (isHiddenSidebarPath(path, CLIENT?.navigation?.lateral_masquer)) route.entry.data.pagefind = false;
 
 	// Le menu sert aussi au menu mobile, présent sur toutes les pages (accueil compris).
 	const pages = await pagesById();

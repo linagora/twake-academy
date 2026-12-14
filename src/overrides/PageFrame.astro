@@ -8,6 +8,7 @@
 import Agrandir from '../components/Agrandir.astro';
 import Faq from '../components/Faq.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import FloatingLink from '../components/client/FloatingLink.astro';
 
 const { hasSidebar, entry } = Astro.locals.starlightRoute;
 const fullWidth = entry.data.fullWidth;
@@ -28,6 +29,7 @@ const fullWidth = entry.data.fullWidth;
 		<div class="main-frame"><slot /></div>
 	</div>
 	{!hasSidebar && <SiteFooter />}
+	<FloatingLink />
 	<Agrandir />
 	{entry.data.gabarit === 'faq' && <Faq />}
 </div>

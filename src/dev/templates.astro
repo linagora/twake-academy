@@ -1,0 +1,63 @@
+---
+import { Code } from 'astro:components';
+import TemplateLayout from './TemplateLayout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const minimal = `nom:
+  fr: Votre organisation
+  en: Your organisation
+groupe: exemple
+modules: [mail, drive]`;
+const tree = `clients/exemple/
+├── client.yml
+├── logo.svg       # facultatif
+├── media/         # images des composants
+└── docs/          # pages documentaires facultatives
+    ├── fr/
+    └── en/`;
+const families = [
+	{ title: 'Identité visuelle', text: 'Définir le nom et le logo de l’organisation.', href: 'identite/' },
+	{ title: 'Page d’accueil', text: 'Choisir les composants et leurs couleurs.', href: 'hero/' },
+	{ title: 'Navigation', text: 'Organiser les accès et le menu documentaire.', href: 'navbar/' },
+	{ title: 'Contenus documentaires', text: 'Rédiger les pages propres au client.', href: 'mon-espace/' },
+];
+---
+<TemplateLayout title="Démarrage" current="">
+	<p>Introduction / Démarrage</p>
+	<h1>Personnaliser un espace client</h1>
+	<p class="lead">Twake Academy permet de créer des espaces documentaires adaptés aux besoins de chaque organisation. Chaque client peut disposer de sa propre identité visuelle, d’une sélection de modules, d’une navigation personnalisée, d’une page d’accueil adaptée et de contenus documentaires spécifiques.</p>
+	<p>La personnalisation repose sur les mécanismes existants de Twake Academy, complétés par un catalogue de composants réutilisables. Ce catalogue permet de prévisualiser les composants et de récupérer les extraits YAML nécessaires à leur intégration.</p>
+	<h2>Comprendre l’architecture</h2>
+	<ol class="flow" aria-label="Organisation d’un espace client">
+		<li><strong>client.yml</strong><span>Identité, modules, liens et interface.</span></li>
+		<li><strong>Ressources graphiques</strong><span>Logo et images du client.</span></li>
+		<li><strong>Fichiers MDX</strong><span>Pages documentaires du client.</span></li>
+		<li><strong>Composants communs</strong><span>Interface construite à partir de la configuration.</span></li>
+		<li><strong>Site généré</strong><span>Contenus autorisés et interface du client.</span></li>
+	</ol>
+	<h2>Créer son premier espace client</h2>
+	<ol class="steps">
+		<li><h3>Créer le dossier client</h3><p>Dans <code>clients/</code>, créez un dossier dont l’identifiant contient des minuscules, des chiffres et des traits d’union. Cet identifiant devient le préfixe de l’adresse.</p><Code code={tree} lang="text" /></li>
+		<li><h3>Configurer le client</h3><p>Créez <code>client.yml</code> avec le nom français, un groupe unique et au moins un module. Consultez la <a href={`${base}templates/configuration-yaml/`}>configuration YAML</a> pour les règles et les options.</p><Code code={minimal} lang="yaml" /><p><code>nom.fr</code> identifie l’organisation. <code>groupe</code> correspond au groupe attribué par le système d’identité. <code>modules</code> détermine les modules disponibles.</p></li>
+		<li><h3>Personnaliser l’identité et les modules</h3><p>Ajoutez si nécessaire un logo, les adresses des instances et les couleurs des composants. Consultez <a href={`${base}templates/identite/`}>Identité visuelle</a> et <a href={`${base}templates/modules/`}>Modules</a>.</p></li>
+		<li><h3>Composer l’accueil et la navigation</h3><p>Choisissez les variantes dans <a href={`${base}templates/hero/`}>Hero</a>, <a href={`${base}templates/cartes/`}>Cartes et grilles</a> et <a href={`${base}templates/navbar/`}>Navbar</a>. Copiez le YAML généré, puis fusionnez-le dans le fichier existant sans dupliquer de clé.</p></li>
+		<li><h3>Créer les contenus documentaires</h3><p>Les pages propres au client sont facultatives. Elles sont rédigées en MDX dans <code>docs/</code>. Consultez <a href={`${base}templates/mon-espace/`}>Mon espace</a> pour les créer et les traduire.</p></li>
+		<li><h3>Prévisualiser et vérifier</h3><p>Depuis la racine du dépôt, lancez le client localement. Remplacez <code>exemple</code> par son identifiant.</p><Code code={'KB_CLIENT=exemple npm run dev'} lang="bash" /><p>Une modification du fichier <code>client.yml</code> relance automatiquement le serveur local. Attendez la fin du redémarrage pour consulter le résultat. Si le YAML contient une erreur, corrigez-la en suivant le message du terminal.</p><p>Pour construire un client ou lancer les vérifications générales :</p><Code code={'npm run build:clients -- exemple\nnpm run check'} lang="bash" /><p>Contrôlez les pages, les liens, les langues, la recherche et les accès de l’environnement de publication.</p></li>
+	</ol>
+	<h2>Découvrir les possibilités de personnalisation</h2>
+	<div class="cards">{families.map((item) => <a href={`${base}templates/${item.href}`}><strong>{item.title}</strong><span>{item.text}</span></a>)}</div>
+	<p><a href={`${base}templates/configuration-yaml/`}>Étape suivante : configuration YAML</a></p>
+</TemplateLayout>
+<style>
+	.lead { font-size: 1.12rem; max-width: 75ch; }
+	.flow, .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 1rem; }
+	.flow { list-style: none; padding: 0; }
+	.flow li, .cards a { position: relative; border: 1px solid #dfe5ef; border-radius: .75rem; padding: 1rem; background: #f7f9fc; }
+	.flow li:not(:last-child)::after { content: '→'; position: absolute; right: -.8rem; top: 45%; background: white; z-index: 1; }
+	.flow span, .cards span { display: block; color: #52627a; margin-top: .5rem; }
+	.cards a { text-decoration: none; color: #102249; }
+	.cards a:hover { border-color: #2459a6; }
+	.steps { padding-left: 1.5rem; }
+	.steps > li { padding-left: .5rem; margin-block: 1.75rem; }
+	.steps h3 { margin-top: 0; }
+	@media (max-width: 700px) { .flow li:not(:last-child)::after { content: '↓'; right: 1rem; top: auto; bottom: -.8rem; } }
+</style>

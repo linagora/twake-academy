@@ -1,0 +1,732 @@
+---
+import { Image } from 'astro:assets';
+import logo from './twake-logo.svg';
+interface Props {
+	title: string;
+	current: string;
+}
+const { title, current } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const sections = [
+	{
+		title: 'Introduction',
+		links: [
+			{ label: 'Démarrage', path: '' },
+			{ label: 'Configuration YAML', path: 'configuration-yaml/' },
+		],
+	},
+	{
+		title: 'Composants',
+		links: [
+			{ label: 'Hero', path: 'hero/' },
+			{ label: 'Cartes et grilles', path: 'cartes/' },
+			{ label: 'Deux colonnes', path: 'deux-colonnes/' },
+			{ label: 'Texte et image', path: 'texte-image/' },
+			{ label: 'Image', path: 'image/' },
+			{ label: 'Étapes', path: 'etapes/' },
+			{ label: 'Multimédia', path: 'multimedia/' },
+			{ label: 'Bandeaux', path: 'bandeaux/' },
+		],
+	},
+	{
+		title: 'Navigation',
+		links: [
+			{ label: 'Navbar', path: 'navbar/' },
+			{ label: 'Menu latéral', path: 'menu-lateral/' },
+			{ label: 'Footer', path: 'footer/' },
+			{ label: 'Bouton flottant', path: 'bouton-flottant/' },
+		],
+	},
+	{
+		title: 'Personnalisation',
+		links: [
+			{ label: 'Identité visuelle', path: 'identite/' },
+			{ label: 'Couleurs', path: 'couleurs/' },
+			{ label: 'Boutons', path: 'boutons/' },
+			{ label: 'Liens', path: 'liens/' },
+			{ label: 'Images et icônes', path: 'images/' },
+			{ label: 'Modules', path: 'modules/' },
+			{ label: 'Mon espace', path: 'mon-espace/' },
+		],
+	},
+	{ title: 'Exemples', links: [{ label: 'Modèles de pages d’accueil', path: 'modeles-accueil/' }] },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>{title} | Templates | Twake Academy</title>
+	</head>
+	<body>
+		<header class="top">
+			<a href={`${base}fr/`}>
+				<span>
+					<Image src={logo} alt="Twake AI" height={25} />
+				</span>
+				<strong>Academy</strong>
+			</a>
+			<a href={`${base}templates/`}>Templates</a>
+			<a class="back" href={`${base}fr/`}>
+				Retour à l’espace client
+			</a>
+		</header>
+		<div class="layout">
+			<aside>
+				<nav aria-label="Documentation Templates">
+					<label class="nav-search">
+						Rechercher dans les rubriques <input type="search" id="template-search" placeholder="Rechercher…" />
+					</label>
+					{sections.map((section) => (
+						<details open data-nav-section={section.title}>
+							<summary>{section.title}</summary>
+							{section.links.map((link) => (
+								<a href={`${base}templates/${link.path}`} aria-current={current === link.path ? 'page' : undefined}>
+									{link.label}
+								</a>
+							))}
+						</details>
+					))}
+				</nav>
+			</aside>
+			<main>
+				<slot />
+			</main>
+		</div>
+	</body>
+</html>
+<script>
+	import { parse } from 'yaml';
+
+	const sidebar = document.querySelector<HTMLElement>('.layout > aside');
+	const search = document.querySelector<HTMLInputElement>('#template-search');
+	if (!document.querySelector('main form[id$="-config"], main #image-form')) {
+		document.querySelectorAll<HTMLElement>('main pre:not([data-no-auto-copy])').forEach((pre) => {
+			if (pre.closest('.code-box')) return;
+			const code = pre.querySelector('code');
+			if (!code) return;
+			const copy = document.createElement('button');
+			copy.type = 'button';
+			copy.className = 'copy-example';
+			copy.textContent = 'Copier le code';
+			copy.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(code.textContent ?? '');
+					copy.textContent = 'Copié';
+				} catch {
+					copy.textContent = 'Copie impossible';
+				}
+			});
+			pre.before(copy);
+		});
+	}
+	if (sidebar) {
+		const storageKey = 'twake-templates-sidebar';
+		try {
+			sidebar.scrollTop = Number(sessionStorage.getItem(storageKey) ?? 0);
+		} catch {
+			/* Stockage facultatif. */
+		}
+		sidebar.addEventListener('scroll', () => {
+			try {
+				sessionStorage.setItem(storageKey, String(sidebar.scrollTop));
+			} catch {
+				/* Stockage facultatif. */
+			}
+		});
+		search?.addEventListener('input', () => {
+			const query = search.value.trim().toLocaleLowerCase('fr');
+			sidebar.querySelectorAll<HTMLDetailsElement>('details').forEach((section) => {
+				let found = false;
+				section.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+					const match = !query || (link.textContent ?? '').toLocaleLowerCase('fr').includes(query);
+					link.hidden = !match;
+					found ||= match;
+				});
+				section.hidden = !found;
+				if (query && found) section.open = true;
+			});
+		});
+	}
+
+	// La démonstration conserve ses éléments et ses écouteurs pendant la navigation.
+	const initTemplateTabs = () => {
+		const main = document.querySelector<HTMLElement>('main');
+		const config = main?.querySelector<HTMLFormElement>('form[id$="-config"], #image-form');
+		if (!main || !config) return;
+		const children = Array.from(main.children) as HTMLElement[];
+		const firstHeading = children.find((node) => node.tagName === 'H2');
+		if (!firstHeading) return;
+		const tabs = document.createElement('div');
+		tabs.className = 'doc-tabs';
+		tabs.setAttribute('role', 'tablist');
+		tabs.setAttribute('aria-label', 'Sections de la documentation');
+		const names = ['Présentation', 'Configuration', 'YAML', 'Paramètres', 'Exemples'];
+		const available = new Set<string>(['Présentation']);
+		let view = '';
+		for (const node of children) {
+			const title = node.tagName === 'H2' ? (node.textContent?.trim().toLocaleLowerCase('fr') ?? '') : '';
+			if (node.id === 'exemples' && node.tagName === 'SECTION') view = 'Exemples';
+			else if (title.includes('yaml généré')) view = 'YAML';
+			else if (title.includes('paramètres disponibles') || title.includes('référence des paramètres') || title.includes('accessibilité et fichiers')) view = 'Paramètres';
+			else if (title.includes('exemples yaml')) view = 'Exemples';
+			else if (
+				title === 'configuration' ||
+				title.includes('configuration du') ||
+				title.includes('configuration de') ||
+				title.includes('couleurs du menu')
+			)
+				view = 'Configuration';
+			else if (node === firstHeading && !view) view = 'Présentation';
+			if (node === config && view !== 'Configuration') view = 'Configuration';
+			if (view && (!node.hasAttribute('hidden') || node.classList.contains('preview'))) {
+				node.dataset.docView = view;
+				available.add(view);
+			}
+		}
+		const buttons = names
+			.filter((name) => available.has(name))
+			.map((name, index) => {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = name;
+				button.setAttribute('role', 'tab');
+				button.id = `doc-tab-${index}`;
+				tabs.append(button);
+				return { button, name };
+			});
+		const show = (name: string) => {
+			buttons.forEach((item) => {
+				const active = item.name === name;
+				item.button.setAttribute('aria-selected', String(active));
+				item.button.tabIndex = active ? 0 : -1;
+			});
+			main.querySelectorAll<HTMLElement>(':scope > [data-doc-view]').forEach((node) => {
+				const shown =
+					node.dataset.docView === name || (name === 'Configuration' && node.dataset.docView === 'Présentation');
+				node.toggleAttribute('data-doc-off', !shown);
+			});
+		};
+		buttons.forEach(({ button, name }, index) => {
+			button.addEventListener('click', () => show(name));
+			button.addEventListener('keydown', (event) => {
+				if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+				event.preventDefault();
+				const next = buttons[(index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length];
+				show(next.name);
+				next.button.focus();
+			});
+		});
+		const variants = main.querySelector<HTMLElement>(':scope > .choices, :scope > .image-variants');
+		if (variants) variants.dataset.docView = 'Présentation';
+		(variants ?? firstHeading).before(tabs);
+		show('Présentation');
+		const table = main.querySelector<HTMLTableElement>('.table table');
+		if (table) {
+			const label = document.createElement('label');
+			label.className = 'parameter-search';
+			label.textContent = 'Rechercher un paramètre';
+			const input = document.createElement('input');
+			input.type = 'search';
+			input.placeholder = 'Nom ou description';
+			label.append(input);
+			const parent = table.closest<HTMLElement>('.table');
+			if (parent) {
+				label.dataset.docView = 'Paramètres';
+				label.setAttribute('data-doc-off', '');
+				parent.before(label);
+			}
+			input.addEventListener('input', () =>
+				table.querySelectorAll<HTMLTableRowElement>('tbody tr').forEach((row) => {
+					row.hidden = !(row.textContent ?? '')
+						.toLocaleLowerCase('fr')
+						.includes(input.value.toLocaleLowerCase('fr').trim());
+				}),
+			);
+		}
+		const previews = Array.from(main.querySelectorAll<HTMLElement>(':scope > .preview, :scope > .image-preview'));
+		if (previews.length) {
+			const modes = document.createElement('div');
+			modes.className = 'preview-modes';
+			modes.dataset.docView = 'Présentation';
+			modes.setAttribute('role', 'group');
+			modes.setAttribute('aria-label', 'Largeur de prévisualisation');
+			for (const [label, width] of [
+				['Ordinateur', '100%'],
+				['Tablette', '768px'],
+				['Mobile', '375px'],
+			]) {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.textContent = label;
+				button.setAttribute('aria-pressed', String(label === 'Ordinateur'));
+				button.addEventListener('click', () => {
+					previews.forEach((preview) => {
+						preview.style.maxWidth = width;
+						preview.style.marginInline = width === '100%' ? '' : 'auto';
+					});
+					modes
+						.querySelectorAll('button')
+						.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+				});
+				modes.append(button);
+			}
+			previews[0].before(modes);
+		}
+	};
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initTemplateTabs, { once: true });
+	} else {
+		initTemplateTabs();
+	}
+
+	const form = document.querySelector<HTMLFormElement>('main form[id]');
+	const table = document.querySelector<HTMLTableElement>('main .table table');
+	const id = form?.id.replace(/-config$/, '');
+	const editor = id && document.querySelector<HTMLElement>(`#${id}-yaml`);
+	const roots: Record<string, string> = {
+		hero: 'hero',
+		navbar: 'navigation',
+		sidebar: 'navigation',
+		footer: 'footer',
+		floating: 'bouton_flottant',
+		block: 'page_accueil',
+	};
+	if (form && table && editor && id && roots[id]) {
+		const explanation = document.createElement('p');
+		explanation.className = 'parameter-help';
+		explanation.textContent =
+			'L’état indique si le paramètre figure dans le YAML affiché. Une valeur false ou une liste vide est indiquée comme désactivée.';
+		table.parentElement?.insertAdjacentElement('beforebegin', explanation);
+		const heading = document.createElement('th');
+		heading.textContent = 'État dans le YAML';
+		table.querySelector('thead tr')?.append(heading);
+		const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody tr')).map((row) => {
+			const name = row.cells[0]?.textContent?.trim() ?? '';
+			const cell = document.createElement('td');
+			row.append(cell);
+			return { name, cell };
+		});
+		const readPath = (value: unknown, path: string[]): unknown[] => {
+			if (!path.length) return [value];
+			if (Array.isArray(value)) return value.flatMap((item) => readPath(item, path));
+			if (!value || typeof value !== 'object') return [];
+			const [key, ...rest] = path;
+			return readPath((value as Record<string, unknown>)[key.replace(/\[\]$/, '')], rest);
+		};
+		const update = () => {
+			try {
+				const yaml = parse(editor.textContent ?? '') as Record<string, unknown> | null;
+				if (!yaml || typeof yaml !== 'object' || Array.isArray(yaml)) throw new Error('YAML invalide');
+				rows.forEach(({ name, cell }) => {
+					const first = name.split(',')[0].trim();
+					let path = first.split('.');
+					if (id === 'navbar' && ['nom', 'logo'].includes(path[0])) {
+						/* Racine du fichier client. */
+					} else if (path[0] === roots[id]) {
+						/* Chemin déjà qualifié. */
+					} else if (id === 'navbar' && path[0] === 'header[]') path = ['navigation', ...path];
+					else if (id === 'sidebar' && ['titre', 'lien', 'elements', 'actif', 'icone'].includes(path[0]))
+						path = ['navigation', 'lateral', ...path];
+					else path = [roots[id], ...path];
+					const values = readPath(yaml, path).filter((value) => value !== undefined && value !== null);
+					const enabled = values.some((value) => value !== false && !(Array.isArray(value) && value.length === 0));
+					cell.textContent = !values.length ? 'Non renseigné' : enabled ? 'Actif' : 'Désactivé';
+				});
+			} catch {
+				rows.forEach(({ cell }) => {
+					cell.textContent = 'YAML invalide';
+				});
+			}
+		};
+		new MutationObserver(update).observe(editor, { childList: true, subtree: true, characterData: true });
+		editor.addEventListener('input', update);
+		update();
+	}
+</script>
+<style>
+	:global(astro-dev-toolbar) {
+		display: none !important;
+	}
+	aside :is(a, details)[hidden] {
+		display: none !important;
+	}
+	:global(.copy-example) {
+		min-height: 44px;
+		padding: 0.45rem 0.8rem;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.5rem;
+		background: white;
+		color: #102249;
+		font: inherit;
+		cursor: pointer;
+	}
+	:global([data-doc-off]) {
+		display: none !important;
+	}
+	:global(.doc-tabs) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 1.75rem 0;
+		padding-bottom: 0.8rem;
+		border-bottom: 1px solid #dfe5ef;
+	}
+	:global(.doc-tabs button),
+	:global(.preview-modes button) {
+		min-height: 44px;
+		padding: 0.55rem 0.9rem;
+		border: 1px solid #c5d0df;
+		border-radius: 0.55rem;
+		background: white;
+		color: #102249;
+		font: inherit;
+		cursor: pointer;
+	}
+	:global(.doc-tabs button[aria-selected='true']),
+	:global(.preview-modes button[aria-pressed='true']) {
+		background: #102249;
+		color: white;
+		border-color: #102249;
+	}
+	:global(.doc-tabs button:focus-visible),
+	:global(.preview-modes button:focus-visible),
+	.nav-search input:focus-visible {
+		outline: 3px solid #2459a6;
+		outline-offset: 2px;
+	}
+	:global(.preview-modes) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: flex-end;
+		margin: 0.75rem 0;
+	}
+	:global(.parameter-search) {
+		display: grid;
+		gap: 0.4rem;
+		max-width: 32rem;
+		margin: 1rem 0;
+		font-weight: 600;
+	}
+	:global(.parameter-search input) {
+		padding: 0.7rem;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+		font: inherit;
+	}
+	.nav-search {
+		display: grid;
+		gap: 0.4rem;
+		font-size: 0.8rem;
+		color: #52627a;
+	}
+	.nav-search input {
+		width: 100%;
+		min-height: 44px;
+		padding: 0.6rem;
+		border: 1px solid #c5d0df;
+		border-radius: 0.5rem;
+		font: inherit;
+	}
+	aside details > summary {
+		cursor: pointer;
+		color: #52627a;
+		font-size: 0.8rem;
+		font-weight: 700;
+		margin: 1.5rem 0 0.5rem;
+		text-transform: uppercase;
+	}
+	@media (min-width: 701px) {
+		aside {
+			position: sticky;
+			top: 0;
+			align-self: start;
+			max-height: 100vh;
+			overflow-y: auto;
+		}
+	}
+	:global(*) {
+		box-sizing: border-box;
+	}
+	:global(body) {
+		--kb-gutter: 24px;
+		--kb-border: #dfe5ef;
+		--kb-bg-chip: #f0f2f5;
+		--kb-navy: #102249;
+		--kb-slate: #52627a;
+		--kb-red: #c41239;
+		--kb-red-dark: #a41030;
+		--kb-pink-50: #fdf0f3;
+		--kb-on-navy-2: #dce6f6;
+		--kb-on-navy-3: #b7c8e0;
+		--sl-font: system-ui, sans-serif;
+		margin: 0;
+		color: #102249;
+		background: white;
+		font:
+			16px/1.6 system-ui,
+			sans-serif;
+	}
+	.top {
+		min-height: 70px;
+		display: flex;
+		align-items: center;
+		gap: 1.2rem;
+		background: #102249;
+		padding: 0.8rem 1.5rem;
+	}
+	.top a {
+		color: white;
+		text-decoration: none;
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.top .back {
+		margin-left: auto;
+		min-height: 44px;
+		padding: 0.4rem 0.8rem;
+		border: 1px solid #aebdd6;
+		border-radius: 0.5rem;
+		font-size: 0.875rem;
+	}
+	.top a:focus-visible {
+		outline: 3px solid white;
+		outline-offset: 3px;
+	}
+	.top span {
+		display: flex;
+		background: white;
+		padding: 0.25rem;
+		border-radius: 0.3rem;
+	}
+	.layout {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+	}
+	aside {
+		padding: 1.5rem 1rem;
+		background: #f5f6f8;
+	}
+	aside h2 {
+		color: #52627a;
+		font-size: 0.8rem;
+		font-weight: 700;
+		margin: 1.5rem 0 0.5rem;
+		text-transform: uppercase;
+	}
+	aside a {
+		display: block;
+		color: #102249;
+		padding: 0.5rem;
+		text-decoration: none;
+	}
+	aside a[aria-current] {
+		background: #102249;
+		color: white;
+		border-radius: 0.5rem;
+	}
+	main {
+		min-width: 0;
+		max-width: 1200px;
+		padding: 2rem clamp(1rem, 4vw, 4rem);
+	}
+	:global(main h1) {
+		font-size: clamp(2rem, 4vw, 3rem);
+	}
+	:global(main h2) {
+		margin-top: 2.5rem;
+	}
+	:global(main .preview) {
+		border: 1px solid #dfe5ef;
+		border-radius: 1rem;
+		overflow: hidden;
+	}
+	:global(main .table) {
+		overflow-x: auto;
+	}
+	:global(main table) {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	:global(main th),
+	:global(main td) {
+		padding: 0.8rem;
+		border-bottom: 1px solid #dfe5ef;
+		text-align: left;
+		vertical-align: top;
+	}
+	:global(main pre) {
+		overflow: auto;
+		padding: 1rem;
+		color: white;
+		background: #102249;
+		border-radius: 0.6rem;
+		font-size: 0.82rem;
+		line-height: 1.55;
+	}
+	:global(main pre code[contenteditable]) {
+		display: block;
+		min-height: 8rem;
+		white-space: pre;
+		outline: none;
+	}
+	:global(main pre:focus-within) {
+		outline: 3px solid #2459a6;
+		outline-offset: 3px;
+	}
+	:global(main .language-columns) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+		margin: 1rem 0;
+	}
+	:global(main .language-columns > section) {
+		min-width: 0;
+		padding: 1rem;
+		border: 1px solid #dfe5ef;
+		border-radius: 0.75rem;
+		background: #f7f9fc;
+	}
+	:global(main .language-columns h3) {
+		margin: 0 0 0.5rem;
+		font-size: 1rem;
+	}
+	:global(main .language-columns input),
+	:global(main .language-columns textarea) {
+		width: 100% !important;
+	}
+	:global(main form fieldset) {
+		border: 1px solid #dfe5ef;
+		border-radius: 0.75rem;
+		padding: 1rem;
+		margin: 1rem 0;
+	}
+	:global(main form fieldset fieldset) {
+		background: #f7f9fc;
+	}
+	:global(main form legend) {
+		padding: 0 0.4rem;
+		font-weight: 700;
+	}
+	:global(main form fieldset label) {
+		display: grid;
+		gap: 0.4rem;
+		margin: 0.75rem 0;
+		font-weight: 600;
+	}
+	:global(main form fieldset label:has(input[type='checkbox'])) {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-height: 44px;
+	}
+	:global(main form fieldset input:not([type='checkbox'])),
+	:global(main form fieldset select) {
+		display: block;
+		width: min(100%, 700px);
+		padding: 0.7rem;
+		font: inherit;
+		color: #102249;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.4rem;
+		background: white;
+	}
+	:global(main form input[type='checkbox']) {
+		width: 20px;
+		height: 20px;
+		margin: 0;
+		accent-color: #2459a6;
+	}
+	:global(main form button) {
+		min-height: 44px;
+		padding: 0.55rem 0.85rem;
+		margin: 0.25rem 0.4rem 0.25rem 0;
+		border: 1px solid #bdc9d8;
+		border-radius: 0.5rem;
+		background: white;
+		color: #102249;
+		font: inherit;
+		cursor: pointer;
+	}
+	:global(main form button:hover) {
+		background: #eef4ff;
+	}
+	:global(main form button:disabled) {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+	:global(main .parameter-help) {
+		max-width: 70ch;
+		color: #52627a;
+		font-size: 0.9rem;
+	}
+	:global(main .preview-parameter) {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 44px;
+		padding: 0.45rem 0.7rem;
+		border: 1px solid #aebfe0;
+		border-radius: 0.5rem;
+		background: #eef4ff;
+		color: #174e9b;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	:global(main .preview-parameter input) {
+		width: 20px;
+		height: 20px;
+		margin: 0;
+		accent-color: #2459a6;
+	}
+	:global(main .preview-parameter:has(input:disabled)) {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+	:global(main .preview-jump) {
+		display: inline-flex;
+		min-height: 44px;
+		align-items: center;
+		color: #174e9b;
+		font-weight: 600;
+	}
+	:global(main button.copy) {
+		min-height: 44px;
+		padding: 0.6rem 1rem;
+		font: inherit;
+		color: white;
+		background: #102249;
+		border: 0;
+		border-radius: 0.5rem;
+		cursor: pointer;
+	}
+	:global(main [role='status']) {
+		margin-left: 1rem;
+	}
+	@media (max-width: 700px) {
+		:global(main .language-columns) {
+			grid-template-columns: 1fr;
+		}
+		.top {
+			flex-wrap: wrap;
+			gap: 0.5rem;
+		}
+		.top .back {
+			margin-left: auto;
+		}
+		.layout {
+			display: block;
+		}
+		aside {
+			padding: 1rem;
+		}
+		main {
+			padding: 1.5rem;
+		}
+	}
+</style>

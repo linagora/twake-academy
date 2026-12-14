@@ -1,33 +1,37 @@
 ---
 /** Grille des modules : générée depuis les pages du build (frontmatter `module`, `title`, `description`). */
 import ModuleIcon from './ModuleIcon.astro';
-import { localized } from '../data/modules';
+import { localized, type Module } from '../data/modules';
 import { pagesById } from '../lib/pages';
 import { moduleEntries } from '../lib/navigation';
 
 interface Props {
 	/** Nombre de colonnes sur grand écran. */
 	columns?: number;
+	/** Données de démonstration facultatives pour le catalogue local. */
+	previewModules?: { module: Module; href: string; description?: string }[];
+	previewLocale?: string;
 }
 
-const { columns = 5 } = Astro.props;
-const locale = Astro.locals.starlightRoute.locale ?? 'fr';
-const modules = moduleEntries(await pagesById(), locale);
+const { columns = 5, previewModules, previewLocale = 'fr' } = Astro.props;
+const locale = previewModules ? previewLocale : (Astro.locals.starlightRoute.locale ?? 'fr');
+const modules = previewModules ?? moduleEntries(await pagesById(), locale);
 ---
 
 {
 	modules.length > 0 && (
 		<ul class="kb-modules not-content" style={`--columns:${columns}`}>
 			{modules.map((entry) => (
-				<li>
+				<li data-preview-card={previewModules ? entry.module.key : undefined}>
 					<a class:list={['kb-module-card', { 'kb-module-card--bientot': entry.module.bientot }]} href={entry.href}>
 						<ModuleIcon module={entry.module.key} size={48} class="kb-module-card__icon" />
 						<span class="kb-module-card__head">
 							<span class="kb-module-card__name">{localized(entry.module.name, locale)}</span>
-							{entry.module.bientot && <span class="kb-module-card__bientot">{Astro.locals.t('kb.module.bientot')}</span>}
+							{entry.module.bientot && <span class="kb-module-card__bientot">{previewModules ? (locale === 'en' ? 'Coming soon' : 'Bientôt disponible') : Astro.locals.t('kb.module.bientot')}</span>}
 						</span>
 						{entry.description && <span class="kb-module-card__desc">{entry.description}</span>}
 					</a>
+					{previewModules && <span class="kb-modules__instance-preview" data-preview-instance={entry.module.key} hidden>{locale === 'en' ? 'Open' : 'Ouvrir'} {localized(entry.module.name, locale)} ↗</span>}
 				</li>
 			))}
 		</ul>
@@ -35,6 +39,8 @@ const modules = moduleEntries(await pagesById(), locale);
 }
 
 <style>
+	.kb-modules li[hidden], .kb-modules__instance-preview[hidden] { display: none; }
+	.kb-modules__instance-preview { display: inline-block; margin-top: .5rem; padding: .4rem .6rem; border: 1px solid #b7c5d8; border-radius: .45rem; color: #102249; font-weight: 700; }
 	.kb-modules {
 		list-style: none;
 		margin: 0;

@@ -17,3 +17,8 @@ temp/
 # Personnes invitées des espaces clients (noms, adresses) : jamais versionnées.
 clients/*/invites.local.yml
 clients/*/mots-de-passe.local.txt
+
+# Recette locale et espace de démonstration non destinés au dépôt.
+docs/audit-local-twake-rescue.md
+docs/recette-personnalisation.md
+clients/rescue-ministere-test/
