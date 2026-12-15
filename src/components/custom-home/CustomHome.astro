@@ -1,0 +1,23 @@
+---
+import Node from './Node.astro';
+import { parseClientHtml } from '../../lib/custom-home/html.mjs';
+import { CLIENT } from '../../config/site';
+import { findPage, pageUrl, pagesById } from '../../lib/pages';
+import assets from 'virtual:client-home-assets';
+
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
+const source = __KB_CUSTOM_HOME__?.[locale] ?? __KB_CUSTOM_HOME__?.fr;
+const tree = parseClientHtml(source ?? '');
+const pages = await pagesById();
+const context = {
+	client: CLIENT,
+	locale,
+	assets,
+	page: (path: string) => findPage(pages, locale, path) ? pageUrl(locale, path) : undefined,
+};
+---
+
+<div class="custom-client-home not-content">
+	{__KB_CUSTOM_HOME__?.css && <style is:inline set:html={__KB_CUSTOM_HOME__.css} />}
+	{tree.childNodes.map((node: any) => <Node node={node} context={context} />)}
+</div>

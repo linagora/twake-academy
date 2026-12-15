@@ -1,0 +1,16 @@
+nom:
+  fr: Mintshelter
+  en: Mintshelter
+groupe: mintshelter
+modules: [mail, chat, drive, agenda, contacts, office, notes]
+instance:
+  chat: https://twake.app/
+  drive: https://twake.app/
+accueil:
+  fr: Communiquez et partagez les documents utiles pendant la crise.
+  en: Communicate and share useful documents during the crisis.
+brandLogo: brand-logo.svg
+homepage:
+  fr: homepage.fr.html
+  en: homepage.en.html
+  css: homepage.css

@@ -26,6 +26,11 @@ test('listClientIds : sous-dossiers triés, ceux en _ ou . ignorés', () => {
 	assert.deepEqual(listClientIds(join(dir, 'absent')), []);
 });
 
+test('listClientIds exclut les espaces de recette même si un marqueur est retiré', () => {
+	const dir = dossier({ alpha: VALIDE, recette: { 'client.yml': VALIDE, '.recette-locale': '' }, 'mintshelter': VALIDE });
+	assert.deepEqual(listClientIds(dir), ['alpha']);
+});
+
 test('loadClient lit une configuration complète', () => {
 	const dir = dossier({
 		exemple: {
@@ -48,6 +53,31 @@ test('loadClient lit une configuration complète', () => {
 test('loadClient : « modules: tous » donne tous les modules', () => {
 	const dir = dossier({ exemple: VALIDE.replace('[mail, drive]', 'tous') });
 	assert.deepEqual(loadClient('exemple', dir).modules, MODULES.map((module) => module.key));
+});
+
+test('loadClient valide les fichiers facultatifs de la page personnalisée', () => {
+	const dir = dossier({ exemple: {
+		'client.yml': VALIDE + 'homepage: { fr: accueil.html, css: accueil.css }\n',
+		'accueil.html': '<h1>Bonjour {{ client.nom }}</h1>',
+		'accueil.css': '.intro { color: red }',
+	} });
+	assert.deepEqual(loadClient('exemple', dir).homepage, { fr: 'accueil.html', css: 'accueil.css' });
+	refuse(VALIDE + 'homepage: { fr: absent.html }\n', 'homepage.fr');
+	refuse(VALIDE + 'homepage: { en: accueil.html }\n', 'homepage.fr', { 'accueil.html': '<p>Hi</p>' });
+	refuse(VALIDE + 'homepage: { fr: accueil.html }\n', 'homepage.fr', { 'accueil.html': '<script>alert(1)</script>' });
+	refuse(VALIDE + 'homepage: { fr: accueil.html }\n', 'homepage.fr', { 'accueil.html': '<img src="media/absente.png" alt="Test">' });
+	refuse(VALIDE + 'homepage: { fr: accueil.html, css: accueil.css }\n', 'homepage.css', { 'accueil.html': '<p>Bonjour</p>', 'accueil.css': 'body { color: red }' });
+});
+
+test('loadClient valide le logo principal facultatif', () => {
+	const valid = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+	const dir = dossier({ exemple: { 'client.yml': VALIDE + 'brandLogo: brand-logo.svg\n', 'brand-logo.svg': valid } });
+	assert.equal(loadClient('exemple', dir).brandLogo, 'brand-logo.svg');
+	const gradient = '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"><stop offset="0"/></linearGradient></defs><rect fill="url(#g)"/></svg>';
+	assert.equal(loadClient('exemple', dossier({ exemple: { 'client.yml': VALIDE + 'brandLogo: brand-logo.svg\n', 'brand-logo.svg': gradient } })).brandLogo, 'brand-logo.svg');
+	refuse(VALIDE + 'brandLogo: brand-logo.svg\n', 'brandLogo', { 'brand-logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"><rect fill="url(https://example.com/a)"/></svg>' });
+	refuse(VALIDE + 'brandLogo: brand-logo.svg\n', 'brandLogo', { 'brand-logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>' });
+	refuse(VALIDE + 'brandLogo: brand-logo.svg\n', 'brandLogo', { 'brand-logo.svg': '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>' });
 });
 
 function refuse(yml, message, files = {}) {

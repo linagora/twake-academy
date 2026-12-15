@@ -22,6 +22,7 @@ export interface ClientConfig {
 	modules: string[];
 	instance: Record<string, string>;
 	accueil: ({ fr: string } & Record<string, string>) | null;
+	brandLogo?: string;
 }
 
 /** Client de l'espace courant, `null` dans les builds public et interne. */

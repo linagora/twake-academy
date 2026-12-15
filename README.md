@@ -144,6 +144,8 @@ Les choix d'architecture et leurs raisons sont consignés dans [docs/DECISIONS.m
 
 Un espace par dossier `clients/<id>/` (voir `docs/superpowers/specs/2026-11-21-espaces-clients-design.md`) :
 
+La personnalisation facultative de l'accueil en HTML et CSS est décrite dans [docs/accueil-html-client.md](docs/accueil-html-client.md).
+
 - `npm run build:clients` construit chaque espace dans `dist/clients/<id>/` et la configuration nginx dans `dist/clients-config/` ;
 - `KB_CLIENT=<id> npm run dev` prévisualise un espace ;
 - après `npm run build:clients`, `docker compose -f deploy/docker-compose.clients-demo.yml up -d` lance la démonstration (simulateur de SSO sur `http://127.0.0.1:4330/`), `docker compose -f deploy/docker-compose.clients-demo.yml down` l'arrête ; sur le VPS, tunnel SSH `ssh -L 4330:localhost:4330 <user>@<vps>` ;

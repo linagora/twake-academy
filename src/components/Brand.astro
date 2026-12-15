@@ -15,11 +15,14 @@ const height = size === 'mobile' ? 20 : 26;
 // Logo du client : seul son dossier est atteignable (alias @client, astro.config.mjs).
 const logos = import.meta.glob<{ default: ImageMetadata }>('@client/logo.{svg,png}', { eager: true });
 const clientLogo = CLIENT ? Object.values(logos)[0]?.default : undefined;
+const brandLogos = import.meta.glob<{ default: ImageMetadata }>('@client/brand-logo.{svg,png,webp}', { eager: true });
+const brandLogoName = CLIENT?.brandLogo;
+const brandLogo = brandLogoName ? Object.entries(brandLogos).find(([path]) => path.endsWith(`/${brandLogoName}`))?.[1].default : undefined;
 const clientName = CLIENT ? (CLIENT.nom[locale] ?? CLIENT.nom.fr) : undefined;
 ---
 
 <a class:list={['kb-brand', `kb-brand--${size}`]} href={pageUrl(locale)}>
-	<Image src={logo} alt="Twake AI" height={height} densities={[1, 2]} loading="eager" />
+	<Image src={brandLogo ?? logo} alt="Twake AI" height={height} densities={[1, 2]} loading="eager" />
 	<span class="kb-brand__academy">{t('kb.academy')}</span>
 	{BUILD === 'interne' && <span class="kb-brand__pill">{t('kb.staffPill')}</span>}
 	{CLIENT && clientLogo && <Image src={clientLogo} alt={clientName ?? ''} height={height} class="kb-brand__client" loading="eager" />}
