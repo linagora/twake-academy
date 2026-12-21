@@ -1,0 +1,60 @@
+# Espace de démonstration : accueil Twake Rescue pour les 53 000 agents du Ministère de l'Intérieur en situation de crise.
+# Réservé à la recette locale (marqueur .recette-locale, exclu du contexte Docker). Ne pas déployer.
+# [À COMPLÉTER] Adresses d'instance de Mail, Agenda et Visio, adresses réelles de connexion et d'assistance.
+nom:
+  fr: Ministère de l’Intérieur
+  en: Ministry of the Interior
+groupe: exemple-crise
+modules: [mail, chat, drive, agenda, visio]
+instance:
+  chat: https://twake.app/
+  drive: https://twake.app/
+accueil:
+  fr: Communiquez et partagez les documents utiles pendant la crise.
+  en: Communicate and share useful documents during the crisis.
+brandLogo: brand-logo.svg
+homepage:
+  fr: homepage.fr.html
+  en: homepage.en.html
+  css: homepage.css
+cartes_modules:
+  mail:
+    description:
+      fr: Informer par écrit.
+      en: Inform in writing.
+    ressources:
+      - page: modules/mail/rediger-repondre-transferer
+      - page: modules/mail/boite-partagee
+      - page: modules/mail/message-absence
+  chat:
+    description:
+      fr: Alerter et échanger en temps réel.
+      en: Alert and talk in real time.
+    ressources:
+      - page: modules/chat/creer-un-salon
+      - page: modules/chat/epingler-rechercher
+      - page: modules/chat/reagir-repondre-thread
+  visio:
+    description:
+      fr: Tenir les points de situation.
+      en: Hold situation updates.
+    ressources:
+      - page: modules/visio/planifier-reunion
+      - page: modules/visio/inviter-participants
+      - page: modules/visio/partager-ecran
+  drive:
+    description:
+      fr: Partager les documents.
+      en: Share documents.
+    ressources:
+      - page: modules/drive/partager-dossier
+      - page: modules/drive/lien-securise
+      - page: modules/drive/versions
+  agenda:
+    description:
+      fr: Planifier les points de crise.
+      en: Plan crisis updates.
+    ressources:
+      - page: modules/agenda/rendez-vous-recurrent
+      - page: modules/agenda/reserver-salle
+      - page: modules/agenda/partager-agenda

@@ -20,9 +20,9 @@ export const CLIENT_PAGES_DIR = 'mon-espace';
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 /** Préfixes d'URL déjà pris à la racine du domaine des espaces clients. */
 const RESERVED_IDS = new Set([...Object.keys(LOCALES), 'oauth2', 'pagefind']);
-const FIELDS = new Set(['nom', 'groupe', 'modules', 'logo', 'instance', 'accueil', 'partenaire', 'homepage', 'brandLogo']);
+const FIELDS = new Set(['nom', 'groupe', 'modules', 'logo', 'instance', 'accueil', 'partenaire', 'homepage', 'brandLogo', 'cartes_modules']);
 const MODULE_KEYS = MODULES.map((module) => module.key);
-const LOCAL_EXAMPLES = new Set(['mintshelter']);
+const LOCAL_EXAMPLES = new Set(['exemple-crise']);
 
 /** Exemples réservés au serveur local, même si leur marqueur est retiré par erreur. */
 export function isLocalExample(id, dir = CLIENTS_DIR) {
@@ -85,6 +85,19 @@ export function loadClient(id, dir = CLIENTS_DIR) {
 	}
 
 	const accueil = data.accueil === undefined ? undefined : localized(data.accueil, 'accueil', fail);
+	let cartesModules;
+	if (data.cartes_modules !== undefined) {
+		if (!data.cartes_modules || typeof data.cartes_modules !== 'object' || Array.isArray(data.cartes_modules)) fail('champ « cartes_modules » : objet attendu.');
+		cartesModules = {};
+		for (const [key, card] of Object.entries(data.cartes_modules)) {
+			if (!modules.includes(key)) fail(`champ « cartes_modules.${key} » : module non souscrit.`);
+			if (!card || typeof card !== 'object' || Array.isArray(card)) fail(`champ « cartes_modules.${key} » : objet attendu.`);
+			for (const field of Object.keys(card)) if (!['description', 'ressources'].includes(field)) fail(`champ « cartes_modules.${key}.${field} » inconnu.`);
+			const description = card.description === undefined ? undefined : localized(card.description, `cartes_modules.${key}.description`, fail);
+			if (card.ressources !== undefined && (!Array.isArray(card.ressources) || card.ressources.some((item) => !item || typeof item !== 'object' || Array.isArray(item) || Object.keys(item).some((field) => field !== 'page') || typeof item.page !== 'string' || !/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(item.page)))) fail(`champ « cartes_modules.${key}.ressources » : liste de pages attendue.`);
+			cartesModules[key] = { ...(description ? { description } : {}), ...(card.ressources ? { ressources: card.ressources } : {}) };
+		}
+	}
 	if (data.brandLogo !== undefined) {
 		if (!['brand-logo.svg', 'brand-logo.png', 'brand-logo.webp'].includes(data.brandLogo)) fail('champ « brandLogo » : nom de fichier non autorisé.');
 		try { validateBrandLogo(clientFile(join(dir, id), data.brandLogo, ['.svg', '.png', '.webp'])); }
@@ -124,7 +137,7 @@ export function loadClient(id, dir = CLIENTS_DIR) {
 	if (!Array.isArray(partenaire) || !partenaire.every((path) => typeof path === 'string' && /^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(path))) {
 		fail('champ « partenaire » : liste de chemins de pages sans la langue attendue, par exemple [deployer/ecs].');
 	}
-	return { id, nom, groupe: data.groupe, modules: [...modules], logo: data.logo, instance: { ...instance }, accueil, partenaire: [...partenaire], ...(homepage ? { homepage } : {}), ...(data.brandLogo ? { brandLogo: data.brandLogo } : {}) };
+	return { id, nom, groupe: data.groupe, modules: [...modules], logo: data.logo, instance: { ...instance }, accueil, partenaire: [...partenaire], ...(homepage ? { homepage } : {}), ...(data.brandLogo ? { brandLogo: data.brandLogo } : {}), ...(cartesModules ? { cartes_modules: cartesModules } : {}) };
 }
 
 /**

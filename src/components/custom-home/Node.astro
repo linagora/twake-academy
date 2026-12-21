@@ -48,7 +48,7 @@ if (Tag === 'twake-search' && attributes.variant && !['field', 'hero'].includes(
 	node.nodeName === '#text' ? replace(node.value) :
 	node.nodeName === '#comment' ? null :
 	Tag === 'twake-home-videos' ? <HomeVideos title={attributes.title} /> :
-	Tag === 'twake-modules' ? <ModuleGrid columns={columns} /> :
+	Tag === 'twake-modules' ? <ModuleGrid columns={columns} personalization={client?.cartes_modules} /> :
 	Tag === 'twake-search' ? <SearchTrigger variant={attributes.variant === 'hero' ? 'hero' : 'field'} /> :
 	Tag === 'twake-module-icon' ? (client?.modules.includes(attributes.module) && <ModuleIcon module={attributes.module} size={iconSize} />) :
 	Tag === 'twake-module-actions' ? (client?.modules.includes(attributes.module) && <ModuleActions module={attributes.module} />) :

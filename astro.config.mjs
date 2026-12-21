@@ -121,7 +121,7 @@ export default defineConfig({
 			// Client de l'espace courant (sans son groupe), `null` hors espace client.
 			__KB_CLIENT__: JSON.stringify(
 				client
-					? { id: client.id, nom: client.nom, modules: client.modules, instance: client.instance, accueil: client.accueil ?? null, brandLogo: client.brandLogo }
+					? { id: client.id, nom: client.nom, modules: client.modules, instance: client.instance, accueil: client.accueil ?? null, brandLogo: client.brandLogo, cartes_modules: client.cartes_modules }
 					: null
 			),
 		},

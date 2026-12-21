@@ -27,7 +27,7 @@ test('listClientIds : sous-dossiers triés, ceux en _ ou . ignorés', () => {
 });
 
 test('listClientIds exclut les espaces de recette même si un marqueur est retiré', () => {
-	const dir = dossier({ alpha: VALIDE, recette: { 'client.yml': VALIDE, '.recette-locale': '' }, 'mintshelter': VALIDE });
+	const dir = dossier({ alpha: VALIDE, recette: { 'client.yml': VALIDE, '.recette-locale': '' }, 'exemple-crise': VALIDE });
 	assert.deepEqual(listClientIds(dir), ['alpha']);
 });
 
@@ -53,6 +53,17 @@ test('loadClient lit une configuration complète', () => {
 test('loadClient : « modules: tous » donne tous les modules', () => {
 	const dir = dossier({ exemple: VALIDE.replace('[mail, drive]', 'tous') });
 	assert.deepEqual(loadClient('exemple', dir).modules, MODULES.map((module) => module.key));
+});
+
+test('loadClient accepte les cartes personnalisées et refuse les données invalides', () => {
+	const yaml = VALIDE + 'cartes_modules:\n  mail:\n    description: { fr: Messagerie, en: Email }\n    ressources:\n      - page: modules/mail/pieces-jointes\n';
+	assert.deepEqual(loadClient('exemple', dossier({ exemple: yaml })).cartes_modules, {
+		mail: { description: { fr: 'Messagerie', en: 'Email' }, ressources: [{ page: 'modules/mail/pieces-jointes' }] },
+	});
+	refuse(VALIDE + 'cartes_modules: { chat: {} }\n', 'module non souscrit');
+	refuse(VALIDE + 'cartes_modules: { mail: { ressources: [{ page: "https://example.com" }] } }\n', 'ressources');
+	refuse(VALIDE + 'cartes_modules: { mail: { description: { en: Email } } }\n', 'description');
+	refuse(VALIDE + 'cartes_modules: { mail: { couleur: rouge } }\n', 'inconnu');
 });
 
 test('loadClient valide les fichiers facultatifs de la page personnalisée', () => {
