@@ -5,7 +5,7 @@ description: Créer ou adapter l’accueil HTML personnalisé d’un espace clie
 
 # Créer un accueil client personnalisé
 
-Lis `CLAUDE.md`, `docs/SPEC.md`, `docs/DESIGN.md` et `docs/superpowers/specs/2026-11-21-espaces-clients-design.md`. Cette documentation décrit les champs YAML, les balises et leurs limites. Si la branche le contient, `clients/exemple-crise/` fournit un exemple local. Ses données et ses liens ne constituent pas une référence pour un autre client.
+Lis `CLAUDE.md`, `docs/SPEC.md`, `docs/DESIGN.md` et `docs/superpowers/specs/2026-11-21-espaces-clients-design.md`. Cette documentation décrit les champs YAML, les balises et leurs limites. Le modèle `docs/modeles/accueil-client/` fournit un exemple d’accueil de crise et un README pour l’adapter. Utilise-le comme point de départ si le contexte convient, sans imposer sa présentation à tous les clients. Complète ses informations avec les données validées pour le client et respecte sa configuration existante.
 
 ## Règles non négociables
 

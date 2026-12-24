@@ -144,7 +144,7 @@ Les choix d'architecture et leurs raisons sont consignés dans [docs/DECISIONS.m
 
 Un espace par dossier `clients/<id>/` (voir `docs/superpowers/specs/2026-11-21-espaces-clients-design.md`) :
 
-La personnalisation facultative de l'accueil en HTML et CSS est décrite dans la [conception des espaces clients](docs/superpowers/specs/2026-11-21-espaces-clients-design.md).
+La personnalisation facultative de l'accueil en HTML et CSS est décrite dans la [conception des espaces clients](docs/superpowers/specs/2026-11-21-espaces-clients-design.md). Un [modèle d'accueil client](docs/modeles/accueil-client/README.md), inspiré d'une situation de crise, est disponible pour être adapté.
 
 - `npm run build:clients` construit chaque espace dans `dist/clients/<id>/` et la configuration nginx dans `dist/clients-config/` ;
 - `KB_CLIENT=<id> npm run dev` prévisualise un espace ;

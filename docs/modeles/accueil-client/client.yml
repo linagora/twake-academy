@@ -1,18 +1,17 @@
-# Espace de démonstration : accueil Twake Rescue pour les 53 000 agents du Ministère de l'Intérieur en situation de crise.
-# Réservé à la recette locale (marqueur .recette-locale, exclu du contexte Docker). Ne pas déployer.
-# [À COMPLÉTER] Adresses d'instance de Mail, Agenda et Visio, adresses réelles de connexion et d'assistance.
+# Modèle à adapter avant toute utilisation.
 nom:
-  fr: Ministère de l’Intérieur
-  en: Ministry of the Interior
-groupe: exemple-crise
+  fr: "[À COMPLÉTER]"
+  en: "[TO COMPLETE]"
+groupe: a-completer
 modules: [mail, chat, drive, agenda, visio]
-instance:
-  chat: https://twake.app/
-  drive: https://twake.app/
+# À compléter avec les adresses HTTPS validées pour les modules souscrits.
+# instance:
+#   chat: https://adresse-a-completer
+#   drive: https://adresse-a-completer
 accueil:
   fr: Communiquez et partagez les documents utiles pendant la crise.
   en: Communicate and share useful documents during the crisis.
-brandLogo: brand-logo.svg
+# Ajouter brandLogo uniquement après avoir fourni le fichier du logo.
 homepage:
   fr: homepage.fr.html
   en: homepage.en.html

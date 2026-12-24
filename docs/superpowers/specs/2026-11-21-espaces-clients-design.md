@@ -203,6 +203,8 @@ Client inconnu, configuration invalide, logo manquant, `<Client>` mal employé :
 
 Cette personnalisation est une proposition développée sur la branche de travail. Elle reste à valider et ne modifie pas les décisions historiques décrites ci-dessus.
 
+Un [modèle d’accueil client](../../modeles/accueil-client/README.md), inspiré d’une situation de crise, fournit des fichiers à adapter au contexte et aux ressources du client.
+
 Un espace client peut remplacer le contenu de son accueil tout en conservant l’en-tête, le pied de page et les règles d’accès historiques. Sans le champ `homepage`, l’accueil historique reste affiché. Les pages MDX de « Mon espace » ne changent pas.
 
 Dans `clients/<identifiant>/client.yml`, indiquez un fragment HTML français et, si nécessaire, sa traduction et sa feuille CSS.
