@@ -87,6 +87,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - 📄 Chat sur mobile : page écrite, en brouillon jusqu'aux captures de la séance Pixel.
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Épingler un message et rechercher dans une conversation ; vidéos publiées le 2026-11-30.
 - ✅ Pages publiées le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Modifier ou supprimer un message · Régler ses notifications et mettre une conversation en sourdine. Vidéos FR et EN publiées le 2026-12-01.
+- 📄 Pages écrites le 2026-12-26, captures FR et EN sur un banc local, hors studio (voir `DECISIONS.md`) : Discuter avec un utilisateur de Microsoft Teams · Créer un groupe avec des utilisateurs de Microsoft Teams. Aucune vidéo prévue.
 
 ### Visio
 - 🎬 **Premiers pas : lancer une réunion depuis le navigateur** (prévue) ⓡ

@@ -1,0 +1,96 @@
+---
+title: Chat with a Microsoft Teams user
+description: Link your Microsoft Teams account once, then write from Twake Chat to your colleagues and partners who stay on Teams.
+audience: public
+sidebar:
+  order: 9
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+:::note
+The bridge between Twake Chat and Microsoft Teams is a proof of concept that LINAGORA opens one organization at a time. If its bot has not written to you yet, contact your organization's administrator.
+:::
+
+**At a glance**: **Teamsbot** chat › sign-in URL › Microsoft sign-in › `chat` and the person's email address · about 3 minutes.
+
+Each Microsoft Teams chat shows in Twake Chat as a room. What you write there reaches Teams under your name, and the answers arrive in the room. The people you chat with keep their habits and install nothing.
+
+## Link your Microsoft Teams account
+
+The bridge acts through the Teams account you have in each organization: your usual account in your own, a guest account at a partner, where your name is followed by “(Guest)”. You link each account only once.
+
+<Steps>
+
+1. In Twake Chat, open the **Teamsbot** chat. The bridge bot writes to you first and gives you a sign-in URL for each organization where you have an account.
+
+   ![Twake Chat: in the list, the Teamsbot chat highlighted; on the right, the bot's first message, with a sign-in URL for Acme and one for Globex](./01-premier-message.png "The bot's first message")
+
+2. Click the first URL. The bot writes “tenant”: this is Microsoft's name for an organization's space.
+
+   ![An extract of the bot's message, which asks to open the sign-in URL of each tenant; Acme's URL is highlighted, Globex's is below](./02-adresses.png "One sign-in URL per organization")
+
+3. Sign in to Microsoft: with your organization's Microsoft account if you have one, otherwise with the code that Microsoft sends to your email address. If a partner organization then asks to read your name and email address, accept: this page only shows the first time.
+
+4. The **Account linked** page appears. Click **Return to Twake Chat**.
+
+   ![The Account linked page, which confirms that the Teams account in Globex is linked; the Return to Twake Chat button is highlighted](./03-compte-lie.png "The account is linked")
+
+5. The bot confirms the link. Do the same with each other URL.
+
+   ![The bot's two confirmations: with Acme through a licensed account, with Globex through a guest account](./04-confirmation.png "Both accounts are linked")
+
+</Steps>
+
+A URL stays valid until its account is linked: you can stop and come back later. Once an account is linked, its Teams chats of the last thirty days appear in the **Chats** list, with their latest messages.
+
+## Exchange your first messages
+
+<Steps>
+
+1. In the **Teamsbot** chat, send `chat` followed by the person's email address: for example `chat nina.keller@globex.example`.
+
+   ![The chat command and Nina Keller's address, sent to the bot, which answers that the Teams chat is ready](./05-commande-chat.png "Open a chat")
+
+2. In the **Chats** list, open the room with the person's name, followed by “(Teams)”.
+
+   ![The list of chats, with the new “Nina Keller (Teams)” room highlighted and its unread message](./06-nouveau-salon.png "The new room")
+
+3. Write your message in the **Message** box, as in any other room. The answer arrives in the same place.
+
+   ![The “Nina Keller (Teams)” room: at the top, the bot's notice about what does not cross; then Claire Martin's first message and Nina Keller's answer](./07-premier-echange.png "The first exchange")
+
+4. Reply to a message, add a reaction, send an image: all of this crosses both ways.
+
+   ![The same room: a reply that quotes a message, an image and a reaction, made by Nina Keller in Teams](./08-reponse-reaction-image.png "A reply, an image and a reaction from Teams")
+
+</Steps>
+
+The person can also write to you first: the room opens with their first message. In Teams, at a partner, they search for your **email address** and pick the entry marked **Guest**, not the “Search the address externally” entry shown below it. A search by your name may find nothing.
+
+## What crosses and what does not
+
+- **Both ways**: text, replies, reactions and images.
+- **A file sent from Twake Chat**, or an image over 3 MB, reaches Teams as a URL, valid for seven days unless set otherwise. It opens without signing in: do not pass it around.
+- **A file attached in Teams** reaches Twake Chat if the Microsoft 365 administrator of the organization concerned allowed it. Otherwise, you only see its name.
+- **An edit or a deletion** made in Teams reaches Twake Chat. The other way, it also needs a permission: without it, the message stays as it was in Teams, and the bot tells you.
+- **Do not cross**: text formatting, older messages, polls, stickers and locations.
+- **Not covered**: Teams channels, meetings and calls.
+
+A room bridged to Teams is not end-to-end encrypted: the bridge must read the messages it relays. People join it by invitation only.
+
+## If something goes wrong
+
+| You see | What to do |
+|---|---|
+| An access that “is being prepared” | Nothing: the bot writes to you as soon as your access is ready. |
+| **Account refused** | Open the URL again and sign in with the account that the page names. If the account was the right one, your administrator must correct your email address. |
+| **Sign-in expired**, **Sign-in interrupted** or **Sign-in failed** | Open the URL again, or send `link` to the bot for a new one. |
+| **Link not possible** | You are no longer on the list of authorized people: contact your administrator. |
+| A refusal from Microsoft | Open the URL again in a private window. If the refusal persists, tell your administrator. |
+| A request for multifactor authentication from Microsoft | Follow the page: you only register a method once. |
+| “Your link is broken” | Open the new URL that the bot gives and sign in. The Teams messages received in the meantime then arrive. |
+
+:::tip[Good to know]
+Send `help` to the bot to see its commands, `status` for the state of your links, `unlink` to end them. They only work in the **Teamsbot** chat: typed in a room bridged to Teams, they go there as an ordinary message. The bot writes to you in the [language of your Twake.ai account](/en/modules/mail/langue/).
+:::

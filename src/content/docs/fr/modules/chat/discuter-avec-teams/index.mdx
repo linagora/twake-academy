@@ -1,0 +1,96 @@
+---
+title: Discuter avec un utilisateur de Microsoft Teams
+description: Lier une fois votre compte Microsoft Teams, puis écrire depuis Twake Chat à vos collègues et partenaires restés sur Teams.
+audience: public
+sidebar:
+  order: 9
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+:::note
+La passerelle entre Twake Chat et Microsoft Teams est une preuve de concept, que LINAGORA ouvre organisation par organisation. Si son bot ne vous a pas encore écrit, adressez-vous à l’administrateur de votre organisation.
+:::
+
+**En bref** : discussion **Teamsbot** › adresse de connexion › connexion à Microsoft › `chat` et l’adresse e-mail de la personne · environ 3 minutes.
+
+Chaque discussion Microsoft Teams s’affiche dans Twake Chat comme un salon. Ce que vous y écrivez arrive dans Teams sous votre nom, et les réponses arrivent dans le salon. Vos interlocuteurs ne changent rien à leurs habitudes et n’installent rien.
+
+## Lier votre compte Microsoft Teams
+
+La passerelle agit par le compte Teams que vous avez dans chaque organisation : votre compte habituel dans la vôtre, un compte invité chez un partenaire, où votre nom est suivi de « (Invité) ». Vous liez chaque compte une seule fois.
+
+<Steps>
+
+1. Dans Twake Chat, ouvrez la discussion **Teamsbot**. Le bot de la passerelle vous y écrit le premier et vous donne une adresse de connexion pour chaque organisation où vous avez un compte.
+
+   ![Twake Chat : dans la liste, la discussion Teamsbot encadrée ; à droite, le premier message du bot, avec une adresse de connexion pour Acme et une pour Globex](./01-premier-message.png "Le premier message du bot")
+
+2. Cliquez sur la première adresse. Le bot écrit « tenant » : c’est le nom que Microsoft donne à l’espace d’une organisation.
+
+   ![Un extrait du message du bot, qui demande d’ouvrir l’adresse de chaque tenant ; l’adresse d’Acme est encadrée, celle de Globex est en dessous](./02-adresses.png "Une adresse de connexion par organisation")
+
+3. Connectez-vous à Microsoft : avec le compte Microsoft de votre organisation si vous en avez un, sinon avec le code que Microsoft envoie à votre adresse e-mail. Si une organisation partenaire demande ensuite à lire votre nom et votre adresse e-mail, acceptez : cette page ne s’affiche que la première fois.
+
+4. La page **Compte lié** s’affiche. Cliquez sur **Retourner dans Twake Chat**.
+
+   ![La page Compte lié, qui confirme que le compte Teams de Globex est lié ; le bouton Retourner dans Twake Chat est encadré](./03-compte-lie.png "Le compte est lié")
+
+5. Le bot confirme la liaison. Faites de même avec chaque autre adresse.
+
+   ![Les deux confirmations du bot : avec Acme par un compte sous licence, avec Globex par un compte invité](./04-confirmation.png "Les deux comptes sont liés")
+
+</Steps>
+
+Une adresse reste valable tant que son compte n’est pas lié : vous pouvez vous arrêter et reprendre plus tard. Une fois un compte lié, ses discussions Teams des trente derniers jours apparaissent dans la liste **Discussions**, avec leurs derniers messages.
+
+## Échanger vos premiers messages
+
+<Steps>
+
+1. Dans la discussion **Teamsbot**, envoyez `chat` suivi de l’adresse e-mail de la personne : par exemple `chat nina.keller@globex.example`.
+
+   ![La commande chat et l’adresse de Nina Keller, envoyées au bot, qui répond que la discussion Teams est prête](./05-commande-chat.png "Ouvrir une discussion")
+
+2. Dans la liste **Discussions**, ouvrez le salon qui porte le nom de la personne, suivi de « (Teams) ».
+
+   ![La liste des discussions, avec le nouveau salon « Nina Keller (Teams) » encadré et son message non lu](./06-nouveau-salon.png "Le nouveau salon")
+
+3. Écrivez votre message dans la zone **Message**, comme dans tout autre salon. La réponse arrive au même endroit.
+
+   ![Le salon « Nina Keller (Teams) » : en tête, l’avis du bot sur ce qui ne passe pas ; puis le premier message de Claire Martin et la réponse de Nina Keller](./07-premier-echange.png "Le premier échange")
+
+4. Répondez à un message, ajoutez une réaction, envoyez une image : tout cela passe dans les deux sens.
+
+   ![Le même salon : une réponse qui cite un message, une image et une réaction, faites par Nina Keller dans Teams](./08-reponse-reaction-image.png "Une réponse, une image et une réaction venues de Teams")
+
+</Steps>
+
+La personne peut aussi vous écrire la première : le salon s’ouvre à son premier message. Dans Teams, chez un partenaire, elle cherche votre **adresse e-mail** et choisit l’entrée marquée **Invité**, pas l’entrée « Search the address externally » affichée en dessous. Une recherche par votre nom peut ne rien trouver.
+
+## Ce qui passe, et ce qui ne passe pas
+
+- **Dans les deux sens** : le texte, les réponses, les réactions et les images.
+- **Un fichier envoyé depuis Twake Chat**, ou une image de plus de 3 Mo, arrive dans Teams sous la forme d’une adresse, valable sept jours sauf réglage différent. Elle s’ouvre sans connexion : ne la faites pas circuler.
+- **Un fichier joint dans Teams** arrive dans Twake Chat si l’administrateur Microsoft 365 de l’organisation concernée l’a permis. Sinon, vous n’en voyez que le nom.
+- **Une modification ou une suppression** faite dans Teams arrive dans Twake Chat. Dans l’autre sens, elle demande aussi une permission : sans elle, le message reste tel quel dans Teams, et le bot vous le dit.
+- **Ne passent pas** : la mise en forme du texte, les messages plus anciens, les sondages, les autocollants et les localisations.
+- **Ne sont pas couverts** : les canaux, les réunions et les appels de Teams.
+
+Un salon relié à Teams n’est pas chiffré de bout en bout : la passerelle doit lire les messages qu’elle relaie. On n’y entre que sur invitation.
+
+## En cas de difficulté
+
+| Vous voyez | Que faire |
+|---|---|
+| Un accès « en cours de préparation » | Rien : le bot vous écrit dès que votre accès est prêt. |
+| **Compte refusé** | Rouvrez l’adresse et connectez-vous avec le compte que la page indique. Si le compte était le bon, votre administrateur doit corriger votre adresse e-mail. |
+| **Connexion expirée**, **Connexion interrompue** ou **Connexion impossible pour l’instant** | Rouvrez l’adresse, ou envoyez `link` au bot pour en recevoir une nouvelle. |
+| **Liaison impossible** | Vous n’êtes plus sur la liste des personnes autorisées : adressez-vous à votre administrateur. |
+| Un refus de Microsoft | Rouvrez l’adresse dans une fenêtre de navigation privée. Si le refus persiste, prévenez votre administrateur. |
+| Une demande de double authentification de Microsoft | Suivez la page : vous n’enregistrez une méthode qu’une seule fois. |
+| « Votre liaison est rompue » | Ouvrez la nouvelle adresse que donne le bot et connectez-vous. Les messages Teams reçus entre-temps arrivent ensuite. |
+
+:::tip[Bon à savoir]
+Envoyez `help` au bot pour voir ses commandes, `status` pour connaître l’état de vos liaisons, `unlink` pour y mettre fin. Elles ne fonctionnent que dans la discussion **Teamsbot** : écrites dans un salon relié à Teams, elles y partent comme un message ordinaire. Le bot vous écrit dans la [langue de votre compte Twake.ai](/fr/modules/mail/langue/).
+:::
