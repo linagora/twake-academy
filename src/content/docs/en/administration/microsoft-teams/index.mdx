@@ -1,0 +1,138 @@
+---
+title: Microsoft Teams Bridge
+description: Connect Twake Chat to Microsoft Teams, choose the people allowed to use it and end an access.
+audience: public
+sidebar:
+  order: 5
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+:::note
+The bridge is a proof of concept that LINAGORA opens one organization at a time. Some steps still go through LINAGORA: this page points them out.
+:::
+
+The bridge connects Twake Chat to Microsoft Teams. Your people write from Twake Chat to their colleagues and partners who stay on Teams, and who install nothing. For what the user does, see [chat with a Microsoft Teams user](/en/modules/chat/discuter-avec-teams/).
+
+Microsoft calls an organization's Microsoft 365 space a **tenant**. You connect tenants, then you choose people:
+
+<Essentiel icones="batiment, mains, liste">
+
+- **The home tenant**: your organization's own. Your people keep their licensed Teams account there.
+- **The partner tenants**: those of the organizations you chat with. Your people have a guest account there, with no Microsoft 365 licence.
+- **The allowlist**: the people who can link their accounts, and in which tenants.
+
+</Essentiel>
+
+## Who does what
+
+| Who | What they do |
+|---|---|
+| LINAGORA | Turns on the section of the dashboard, creates the bridge, provides the update URLs |
+| You, the organization's administrator | Ask for one connection URL per tenant, keep the allowlist, tell the people |
+| The administrator of each Microsoft 365 tenant | Opens two URLs: the first connects the tenant, the second prepares the people's accounts |
+| Each person on the allowlist | Links their Teams account, once per tenant |
+
+## Set up the bridge
+
+<Steps>
+
+1. In the [administration dashboard](/en/administration/organisation-domaines/), under **Workplace configuration**, open **Microsoft Teams Bridge**. If the section is missing or not activated, ask for it with **Contact us**: LINAGORA creates the bridge, which then waits for its home tenant.
+
+   ![The dashboard, Microsoft Teams Bridge section, highlighted in the menu: the bridge waits for its home tenant; below, the two buttons that connect a tenant](./01-section.png "The Microsoft Teams Bridge section")
+
+2. Select **Get a URL for the home tenant**, then **Copy**. Send this **connection URL** to the administrator of your organization's Microsoft 365 tenant, and to no one else: whoever opens it can connect a tenant. It is shown only once and works only once, for seven days unless set otherwise.
+
+   ![The Connection URL window, with the Copy button highlighted and the date until which the URL is valid](./02-url-connexion.png "The connection URL")
+
+3. The tenant's administrator opens the URL and keeps the same browser to the end. The page explains what the platform will do in the tenant, and which role is needed. No Twake account is necessary.
+
+   ![The Connect your Microsoft 365 tenant page: what the platform does in the tenant and the Microsoft Entra roles needed](./03-page-connexion.png "The page that the connection URL opens")
+
+4. Further down, they tick the **Optional permissions** or leave them empty, then select **Continue to Microsoft**. They sign in and accept Microsoft's consent page, for their own account only.
+
+   ![The three optional permissions, left empty: attached files, profile photos, edits and deletions; the Continue to Microsoft button is highlighted](./04-permissions-facultatives.png "The optional permissions")
+
+5. The **Tenant connected** page shows the steps done, and the bridge starts within a few minutes. At this stage, “No one for now” is normal: you only add a person for a tenant that is already connected.
+
+   ![The Tenant connected page: four steps are done, and the assignment of the app says No one for now](./05-tenant-connecte.png "The tenant is connected")
+
+6. For each partner, ask for their agreement first: their tenant will host your people as guests. Then select **Get a URL for a partner tenant** and send the URL to the administrator of that tenant, who goes through the same pages.
+
+7. In **Allowlist**, select **Add a person** and search for them. Check their **Email address**: it must receive mail and be the address of their Teams accounts. Tick the tenants where they have, or will have, an account, then select **Add**.
+
+   ![The Add a person window: Claire Martin, their email address, the Acme and Globex tenants ticked, and the Add button highlighted](./06-ajouter-personne.png "Add a person")
+
+8. Ask LINAGORA for an **update URL** for each tenant where you have just added someone: the dashboard does not offer it yet. The tenant's administrator opens it and accepts Microsoft's page again. The session gives the people's accounts access to the app; at a partner, it first invites the missing ones, with no email from Microsoft.
+
+   ![The Update your Microsoft 365 tenant page, at a partner: the three people whose guest account will be prepared](./07-url-mise-a-jour.png "The page that the update URL opens")
+
+</Steps>
+
+The bridge bot then writes to each person in Twake Chat, with their sign-in URLs. Tell them beforehand, by sending them [the page made for them](/en/modules/chat/discuter-avec-teams/).
+
+Repeat the last step for each arrival and each departure. For a departure, the session takes the app away from the account. It only deletes a guest account if the tenant's administrator ticks the box for it.
+
+## Permissions and consents
+
+The platform uses two Microsoft Entra apps. The one that works every day never has the rights of the one that prepares the tenant.
+
+- **Twake Teams Connect** relays the messages. It acts on behalf of each linked person and only sees what their account sees. Only the accounts that the tenant's administrator assigns to it can sign in to it. Its six permissions are delegated: `User.Read`, `offline_access`, `Chat.Read`, `ChatMessage.Send`, `Chat.Create` and `ChatMember.ReadWrite`.
+- **Twake Teams Connect onboarding** prepares the tenant, on behalf of its administrator and during their session only. It reads no chat, no message and no file. It is deleted from the tenant at the end of each session, so the consent page comes back at the next one.
+
+Microsoft shows these apps as “unverified”: LINAGORA's verification with Microsoft is still to be done. A tenant's administrator may ask you to confirm that you sent the URL before opening it.
+
+Three permissions are optional. The tenant's administrator gives them at the first session, or later with an update URL:
+
+| Permission | What it brings | Without it |
+|---|---|---|
+| `Files.Read.All` | Files attached in Teams reach Twake Chat | Only the file's name shows |
+| `User.ReadBasic.All` | The profile photos of Teams users show in Twake Chat | A letter replaces the photo |
+| `Chat.ReadWrite` | A message edited or deleted in Twake Chat is edited or deleted in Teams too | The message stays as it was in Teams, and the bot tells its author |
+
+An administrator who refuses the onboarding app selects **Connect without the setup**, then prepares the tenant themselves: the [administrator's guide](https://github.com/linagora/twake-teams-connect/blob/main/docs/admin-guide/en/README.md) describes each screen.
+
+## Microsoft Entra roles
+
+| To | Role of the tenant's administrator |
+|---|---|
+| Open a connection URL or an update URL | **Cloud Application Administrator** or **Application Administrator**; no Teams licence is needed |
+| Invite accounts, if the tenant restricts invitations to certain roles | The same role, plus **Guest Inviter** or **User Administrator** |
+| Delete the guest accounts of people who left | The same role, plus **User Administrator** or **Privileged Authentication Administrator** |
+
+The **Global Administrator** role is enough for everything. Without the right role, Microsoft shows “Need admin approval”. If a role is missing along the way, the page is titled **Setup to finish**: it names the useful roles and gives a new URL, to open once one of them is added.
+
+## Follow the bridge
+
+The **Microsoft Teams Bridge** section shows the state of the bridge and of its tenants, then:
+
+- **Allowlist**: each person's link in each tenant, made, not made or broken since a date;
+- **Trace**: twelve months of changes, with their author, date and result;
+- **Statements**: month by month, the people who had a link.
+
+![The allowlist: two links made for Claire Martin, a broken link for Inès Roche, a link not made for Paul Girard](./08-liste-autorisation.png "The allowlist and the state of the links")
+
+## End an access
+
+| Who | How | What happens |
+|---|---|---|
+| The person | Sends `unlink` to the bridge bot | Their links end and they leave the rooms concerned |
+| You | **Remove** the person from the allowlist, or untick a tenant with **Change** | Their links end within seconds, and the bot tells them |
+| You | **Disconnect** a tenant | The links made in that tenant end; for the home tenant, every link ends and the bridge stops |
+| The tenant's administrator | Disables the account in Microsoft Entra | The link breaks at the next message, or within 45 minutes at most |
+| LINAGORA | Removes the bridge, at your request | Every link ends; the rooms keep their history |
+
+Disconnecting a tenant leaves the app, its consent and the guest accounts there: its administrator removes them in Microsoft Entra, after checking that no other organization uses the app.
+
+## Data and limits
+
+- **No message text kept**: the bridge relays messages without storing them. Its logs hold identifiers, never a message.
+- **Closed rooms, not end-to-end encrypted**: people join them by invitation only, and the bridge must read what it relays.
+- **Microsoft's rules unchanged**: each tenant's multifactor authentication, Conditional Access and invitation restrictions stay in force.
+- **Guest accounts**: they need no Microsoft 365 licence. Microsoft does bill guests per monthly active user, with a free tier: the partner checks its contract.
+- **Not covered**: Teams channels, meetings and calls.
+
+## Going further
+
+The [administrator's guide](https://github.com/linagora/twake-teams-connect/blob/main/docs/admin-guide/en/README.md) details each step. It contains a page to give to the administrator of the [home tenant](https://github.com/linagora/twake-teams-connect/blob/main/docs/admin-guide/en/home-tenant.md) and another for the administrator of a [partner tenant](https://github.com/linagora/twake-teams-connect/blob/main/docs/admin-guide/en/partner-tenant.md).

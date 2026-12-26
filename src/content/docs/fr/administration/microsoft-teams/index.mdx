@@ -1,0 +1,138 @@
+---
+title: Bridge Microsoft Teams
+description: Connecter Twake Chat à Microsoft Teams, choisir les personnes autorisées et mettre fin à un accès.
+audience: public
+sidebar:
+  order: 5
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+:::note
+La passerelle est une preuve de concept, que LINAGORA ouvre organisation par organisation. Certaines étapes passent encore par LINAGORA : cette page les signale.
+:::
+
+La passerelle relie Twake Chat à Microsoft Teams. Vos collaborateurs écrivent depuis Twake Chat à leurs collègues et partenaires restés sur Teams, qui n’installent rien. Pour les gestes de l’utilisateur, voir [discuter avec un utilisateur de Microsoft Teams](/fr/modules/chat/discuter-avec-teams/).
+
+Microsoft appelle **tenant** l’espace Microsoft 365 d’une organisation. Vous connectez des tenants, puis vous choisissez des personnes :
+
+<Essentiel icones="batiment, mains, liste">
+
+- **Le tenant d’accueil** : celui de votre organisation. Vos collaborateurs y gardent leur compte Teams, sous licence.
+- **Les tenants partenaires** : ceux des organisations avec qui vous discutez. Vos collaborateurs y ont un compte invité, sans licence Microsoft 365.
+- **La liste d’autorisation** : les personnes qui peuvent lier leurs comptes, et dans quels tenants.
+
+</Essentiel>
+
+## Qui fait quoi
+
+| Qui | Ce que chacun fait |
+|---|---|
+| LINAGORA | Active la section du tableau de bord, crée la passerelle, fournit les URL de mise à jour |
+| Vous, administrateur de l’organisation | Demandez une URL de connexion par tenant, tenez la liste d’autorisation, prévenez les personnes |
+| L’administrateur de chaque tenant Microsoft 365 | Ouvre deux URL : la première connecte le tenant, la seconde prépare les comptes des personnes |
+| Chaque personne autorisée | Lie son compte Teams, une seule fois par tenant |
+
+## Mettre en place la passerelle
+
+<Steps>
+
+1. Dans le [tableau de bord d’administration](/fr/administration/organisation-domaines/), sous **Configuration du Workplace**, ouvrez **Bridge Microsoft Teams**. Si la section est absente ou n’est pas activée, demandez-la avec **Contactez-nous** : LINAGORA crée la passerelle, qui attend alors son tenant d’accueil.
+
+   ![Le tableau de bord, section Bridge Microsoft Teams, encadrée dans le menu : la passerelle attend son tenant d’accueil ; en dessous, les deux boutons pour connecter un tenant](./01-section.png "La section Bridge Microsoft Teams")
+
+2. Sélectionnez **Obtenir une URL pour le tenant d’accueil**, puis **Copier**. Envoyez cette **URL de connexion** à l’administrateur du tenant Microsoft 365 de votre organisation, et à personne d’autre : quiconque l’ouvre peut connecter un tenant. Elle s’affiche une seule fois et sert une seule fois, pendant sept jours sauf réglage différent.
+
+   ![La fenêtre URL de connexion, avec le bouton Copier encadré et la date limite de l’URL](./02-url-connexion.png "L’URL de connexion")
+
+3. L’administrateur du tenant ouvre l’URL et garde le même navigateur jusqu’à la fin. La page explique ce que la plateforme fera dans le tenant, et quel rôle il faut. Aucun compte Twake n’est nécessaire.
+
+   ![La page Connecter votre tenant Microsoft 365 : ce que la plateforme fait dans le tenant et les rôles Microsoft Entra nécessaires](./03-page-connexion.png "La page qu’ouvre l’URL de connexion")
+
+4. Plus bas, cette personne coche ou non les **Permissions facultatives**, puis sélectionne **Continuer vers Microsoft**. Elle se connecte et accepte la page de consentement de Microsoft, pour son seul compte.
+
+   ![Les trois permissions facultatives, décochées : fichiers joints, photos de profil, modifications et suppressions ; le bouton Continuer vers Microsoft est encadré](./04-permissions-facultatives.png "Les permissions facultatives")
+
+5. La page **Tenant connecté** montre les étapes faites, et la passerelle démarre en quelques minutes. À ce stade, « Personne pour l’instant » est normal : vous n’ajoutez une personne que pour un tenant déjà connecté.
+
+   ![La page Tenant connecté : quatre étapes sont faites, et l’attribution de l’application indique Personne pour l’instant](./05-tenant-connecte.png "Le tenant est connecté")
+
+6. Pour chaque partenaire, demandez d’abord son accord : son tenant va accueillir vos collaborateurs comme invités. Sélectionnez ensuite **Obtenir une URL pour un tenant partenaire** et envoyez l’URL à l’administrateur de ce tenant, qui suit les mêmes pages.
+
+7. Dans **Liste d’autorisation**, sélectionnez **Ajouter une personne** et cherchez-la. Vérifiez son **Adresse e-mail** : elle doit recevoir du courrier et être celle de ses comptes Teams. Cochez les tenants où elle a, ou aura, un compte, puis sélectionnez **Ajouter**.
+
+   ![La fenêtre Ajouter une personne : Claire Martin, son adresse e-mail, les tenants Acme et Globex cochés, et le bouton Ajouter encadré](./06-ajouter-personne.png "Ajouter une personne")
+
+8. Demandez à LINAGORA une **URL de mise à jour** pour chaque tenant où vous venez d’ajouter quelqu’un : le tableau de bord ne la propose pas encore. L’administrateur du tenant l’ouvre et accepte de nouveau la page de Microsoft. La session ouvre l’application aux comptes des personnes ; chez un partenaire, elle invite d’abord ceux qui manquent, sans e-mail de Microsoft.
+
+   ![La page Mettre à jour votre tenant Microsoft 365, chez un partenaire : les trois personnes dont le compte invité sera préparé](./07-url-mise-a-jour.png "La page qu’ouvre l’URL de mise à jour")
+
+</Steps>
+
+Le bot de la passerelle écrit ensuite à chaque personne dans Twake Chat, avec ses adresses de connexion. Prévenez-les avant, en leur envoyant [la page qui leur est destinée](/fr/modules/chat/discuter-avec-teams/).
+
+Reprenez la dernière étape à chaque arrivée et à chaque départ. Pour un départ, la session retire l’application au compte. Elle ne supprime un compte invité que si l’administrateur du tenant coche la case prévue.
+
+## Permissions et consentements
+
+La plateforme utilise deux applications Microsoft Entra. Celle qui sert tous les jours n’a jamais les droits de celle qui prépare le tenant.
+
+- **Twake Teams Connect** relaie les messages. Elle agit au nom de chaque personne liée et ne voit que ce que son compte voit. Seuls les comptes que l’administrateur du tenant lui attribue peuvent s’y connecter. Ses six permissions sont déléguées : `User.Read`, `offline_access`, `Chat.Read`, `ChatMessage.Send`, `Chat.Create` et `ChatMember.ReadWrite`.
+- **Twake Teams Connect onboarding** prépare le tenant, au nom de son administrateur et pendant sa session seulement. Elle ne lit ni discussion, ni message, ni fichier. Elle est supprimée du tenant à la fin de chaque session : la page de consentement revient donc à la session suivante.
+
+Microsoft affiche ces applications comme « non vérifié » : la vérification de LINAGORA auprès de Microsoft reste à faire. L’administrateur d’un tenant peut vous demander de confirmer l’envoi de l’URL avant de l’ouvrir.
+
+Trois permissions sont facultatives. L’administrateur du tenant les donne à la première session, ou plus tard avec une URL de mise à jour :
+
+| Permission | Ce qu’elle apporte | Sans elle |
+|---|---|---|
+| `Files.Read.All` | Les fichiers joints dans Teams arrivent dans Twake Chat | Seul le nom du fichier s’affiche |
+| `User.ReadBasic.All` | Les photos de profil des utilisateurs de Teams s’affichent dans Twake Chat | Une lettre remplace la photo |
+| `Chat.ReadWrite` | Un message modifié ou supprimé dans Twake Chat l’est aussi dans Teams | Le message reste tel quel dans Teams, et le bot le dit à son auteur |
+
+Un administrateur qui refuse l’application d’onboarding sélectionne **Connecter sans la préparation**, puis prépare le tenant lui-même : le [guide de l’administrateur](https://github.com/linagora/twake-teams-connect/blob/main/docs/admin-guide/fr/README.md) décrit chaque écran.
+
+## Rôles Microsoft Entra
+
+| Pour | Rôle de l’administrateur du tenant |
+|---|---|
+| Ouvrir une URL de connexion ou de mise à jour | **Administrateur d’applications cloud** ou **Administrateur d’application** ; aucune licence Teams n’est nécessaire |
+| Inviter des comptes, si le tenant réserve les invitations à certains rôles | Le même rôle, plus **Inviteur d’invités** ou **Administrateur d’utilisateurs** |
+| Supprimer les comptes invités de personnes parties | Le même rôle, plus **Administrateur d’utilisateurs** ou **Administrateur d’authentification privilégiée** |
+
+Le rôle **Administrateur général** suffit à tout. Sans le bon rôle, Microsoft affiche « Approbation administrateur requise ». S’il manque un rôle en cours de route, la page s’intitule **Préparation à terminer** : elle nomme les rôles utiles et donne une nouvelle URL, à ouvrir une fois l’un d’eux ajouté.
+
+## Suivre la passerelle
+
+La section **Bridge Microsoft Teams** montre l’état de la passerelle et de ses tenants, puis :
+
+- **Liste d’autorisation** : la liaison de chaque personne dans chaque tenant, faite, non faite ou rompue depuis une date ;
+- **Trace** : douze mois de changements, avec leur auteur, leur date et leur résultat ;
+- **Relevés** : mois par mois, les personnes qui ont eu une liaison.
+
+![La liste d’autorisation : deux liaisons faites pour Claire Martin, une liaison rompue pour Inès Roche, une liaison non faite pour Paul Girard](./08-liste-autorisation.png "La liste d’autorisation et l’état des liaisons")
+
+## Mettre fin à un accès
+
+| Qui | Comment | Effet |
+|---|---|---|
+| La personne | Envoie `unlink` au bot de la passerelle | Ses liaisons prennent fin et elle quitte les salons concernés |
+| Vous | **Retirer** la personne de la liste d’autorisation, ou décocher un tenant avec **Modifier** | Ses liaisons prennent fin en quelques secondes, et le bot la prévient |
+| Vous | **Déconnecter** un tenant | Les liaisons faites dans ce tenant prennent fin ; pour le tenant d’accueil, toutes prennent fin et la passerelle s’arrête |
+| L’administrateur du tenant | Désactive le compte dans Microsoft Entra | La liaison se rompt au message suivant, ou en 45 minutes au plus |
+| LINAGORA | Retire la passerelle, à votre demande | Toutes les liaisons prennent fin ; les salons gardent leur historique |
+
+Déconnecter un tenant y laisse l’application, son consentement et les comptes invités : son administrateur les retire dans Microsoft Entra, après avoir vérifié qu’aucune autre organisation ne se sert de l’application.
+
+## Données et limites
+
+- **Aucun texte de message conservé** : la passerelle relaie les messages sans les enregistrer. Ses journaux contiennent des identifiants, jamais un message.
+- **Salons fermés, non chiffrés de bout en bout** : on n’y entre que sur invitation, et la passerelle doit lire ce qu’elle relaie.
+- **Règles de Microsoft inchangées** : l’authentification multifacteur, l’accès conditionnel et les restrictions d’invitation de chaque tenant restent en vigueur.
+- **Comptes invités** : ils ne demandent aucune licence Microsoft 365. Microsoft facture toutefois les invités par utilisateur actif mensuel, avec un niveau gratuit : le partenaire vérifie son contrat.
+- **Non couverts** : les canaux, les réunions et les appels de Teams.
+
+## Pour aller plus loin
+
+Le [guide de l’administrateur](https://github.com/linagora/twake-teams-connect/blob/main/docs/admin-guide/fr/README.md) détaille chaque étape. Il contient une page à remettre à l’administrateur du [tenant d’accueil](https://github.com/linagora/twake-teams-connect/blob/main/docs/admin-guide/fr/home-tenant.md) et une autre à celui d’un [tenant partenaire](https://github.com/linagora/twake-teams-connect/blob/main/docs/admin-guide/fr/partner-tenant.md).
