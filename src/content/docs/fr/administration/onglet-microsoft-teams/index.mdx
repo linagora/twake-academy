@@ -1,0 +1,89 @@
+---
+title: Twake Chat dans Microsoft Teams
+description: Autoriser l’application Twake Chat dans votre tenant Microsoft 365 et l’installer pour les personnes qui en ont besoin.
+audience: public
+sidebar:
+  order: 6
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import Essentiel from '../../../../../components/Essentiel.astro';
+
+:::note
+L’application est en cours de publication dans le magasin de Teams. En attendant qu’elle y figure, vous pouvez déjà demander à LINAGORA de relier votre tenant (étape 1).
+:::
+
+Des collègues travaillent dans Microsoft Teams, d’autres dans Twake Chat. L’application **Twake Chat** du magasin de Teams les réunit : ceux qui restent dans Teams y ouvrent leurs discussions Twake Chat, dans un onglet, et une notification s’affiche dans leur activité quand on leur écrit.
+
+Cette page s’adresse à l’administrateur du **tenant**, l’espace Microsoft 365 de votre organisation. Pour l’inverse, écrire à des utilisateurs de Teams depuis Twake Chat, voir [Bridge Microsoft Teams](/fr/administration/microsoft-teams/).
+
+**En bref** : LINAGORA relie votre tenant, vous autorisez l’application, vous l’installez.
+
+<Essentiel icones="batiment, utilisateurs, mains">
+
+- **Une organisation reliée** : LINAGORA associe votre tenant au Twake Chat de votre organisation. Avant cela, l’onglet affiche un écran de contact.
+- **Deux comptes par personne** : un compte professionnel ou scolaire dans Teams, et un compte Twake Chat, que votre organisation donne.
+- **Deux rôles Microsoft** : **Administrateur Teams** pour autoriser et installer l’application, **Administrateur général** pour donner le consentement de l’organisation.
+
+</Essentiel>
+
+## Mettre en place l’application
+
+Tout se passe dans le [Centre d’administration Teams](https://admin.teams.microsoft.com/), sauf la première étape. Ses libellés peuvent changer d’une langue à l’autre : le nom anglais est entre parenthèses.
+
+<Steps>
+
+1. **Faites relier votre tenant.** Relevez son identifiant dans le [centre d’administration Microsoft Entra](https://entra.microsoft.com/), page **Vue d’ensemble** (Overview), ligne **ID de tenant** (Tenant ID). [Envoyez-le à LINAGORA](https://twake.app/en/support/), avec le domaine de votre organisation dans Twake Chat, et attendez sa confirmation.
+
+2. **Autorisez l’application.** Ouvrez **Applications Teams** (Teams apps), puis **Gérer les applications** (Manage apps), et cherchez **Twake Chat**. Elle y apparaît comme bloquée par son éditeur (Blocked by publisher) : c’est voulu, pour que personne ne l’ouvre avant l’étape 1. Sélectionnez **Autoriser** (Allow).
+
+   Si l’application n’apparaît pas ou reste indisponible, ouvrez **Actions**, puis **Paramètres d’application à l’échelle de l’organisation** (Org-wide app settings) : les applications tierces doivent y être autorisées.
+
+3. **Donnez le consentement de l’organisation.** Sur la page de l’application, ouvrez l’onglet **Autorisations** (Permissions). Si un consentement y est demandé, lisez-le, puis sélectionnez **Accepter** (Accept). Sans lui, Teams le demande à chaque personne, sauf si votre tenant réserve ce choix à ses administrateurs : l’onglet ne s’ouvre alors pour personne.
+
+4. **Installez-la.** Toujours sur la page de l’application, ouvrez **Utilisateurs et groupes** (Users and groups), puis **Installations** (Installs) et **Installer l’application** (Install app). Choisissez les personnes ou les groupes, puis sélectionnez **Appliquer** (Apply). L’application apparaît chez eux parfois après quelques heures ; redémarrer Teams peut aider.
+
+5. **Prévenez les personnes.** À la première ouverture, chacune sélectionne **Se connecter avec Twake** et se connecte avec son compte Twake Chat, une seule fois.
+
+</Steps>
+
+## Ce que voit chaque personne
+
+- **Un onglet Discussions** : ses discussions Twake Chat, à deux ou en groupe, avec leurs fichiers et leurs réactions.
+- **Une notification dans son activité** : « Claire Martin vous a écrit dans Twake Chat ». Elle ouvre la discussion, sur l’ordinateur comme sur le téléphone. Elle donne le nom de la personne qui écrit, jamais le texte.
+- **Ses propres réglages** : une discussion mise en sourdine dans Twake Chat ne notifie que les mentions. Une personne reçoit dix notifications par minute au plus.
+- **Une déconnexion** : dans le menu de l’onglet, **Paramètres**, puis **Se déconnecter**. Elle quitte Twake Chat et reste connectée à Teams ; les notifications s’arrêtent.
+
+L’application existe en français et en anglais, selon la langue de Teams.
+
+## Ce que l’application demande à Microsoft
+
+| Permission | Pour quoi faire |
+|---|---|
+| `access_as_user`, la connexion à l’onglet | Savoir quel compte Teams ouvre l’onglet, et de quel tenant |
+| `TeamsActivity.Send.User`, l’envoi de notifications | Prévenir les personnes chez qui l’application est installée, et elles seules |
+
+Elle ne lit ni les discussions, ni les fichiers, ni l’annuaire de Teams.
+
+## Données conservées
+
+- **L’identifiant du compte Teams et celui du tenant**, rattachés au compte Twake Chat, tant que la personne reste connectée dans l’onglet. La déconnexion les efface, tout comme une année sans notification.
+- **Pour chaque notification** : le nom de la personne qui écrit et l’identifiant de la discussion, effacés dès l’envoi et au plus tard dix minutes après. Les identifiants du message et de son destinataire sont effacés après trois jours.
+- **Jamais le texte d’un message** : ni conservé, ni transmis à Microsoft.
+
+Les messages restent dans le Twake Chat de votre organisation.
+
+## Retirer l’application
+
+Sur la page de l’application, retirez l’installation des personnes concernées, ou bloquez l’application pour tout le tenant. Pour une fin définitive, demandez aussi à LINAGORA de retirer votre tenant : les données ci-dessus sont alors effacées. Les comptes et les discussions Twake Chat ne changent pas.
+
+## En cas de difficulté
+
+| Ce qui s’affiche | Que faire |
+|---|---|
+| « Votre organisation n’est pas encore reliée à Twake Chat » | Reprenez l’étape 1. LINAGORA a peut-être reçu l’identifiant d’un autre tenant |
+| « Teams n’a pas indiqué votre organisation » | Donnez le consentement de l’organisation, étape 3, puis **Vérifier à nouveau** |
+| L’application n’apparaît pas chez quelqu’un | Vérifiez son installation, étape 4, puis faites redémarrer Teams |
+| Aucune notification | Vérifiez que la personne s’est connectée une fois dans l’onglet, puis les réglages de notification de Teams pour Twake Chat |
+
+Une autre question ? [Contactez LINAGORA](https://twake.app/en/support/).
