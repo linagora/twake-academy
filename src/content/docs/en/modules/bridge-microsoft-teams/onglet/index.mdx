@@ -3,11 +3,11 @@ title: Twake Chat in Microsoft Teams
 description: Allow the Twake Chat app in your Microsoft 365 tenant and install it for the people who need it.
 audience: public
 sidebar:
-  order: 6
+  order: 4
 ---
 
 import { Steps } from '@astrojs/starlight/components';
-import Essentiel from '../../../../../components/Essentiel.astro';
+import Essentiel from '../../../../../../components/Essentiel.astro';
 
 :::note
 The app is on its way to the Teams Store. Until it shows there, you can already ask LINAGORA to connect your tenant (step 1).
@@ -15,7 +15,7 @@ The app is on its way to the Teams Store. Until it shows there, you can already 
 
 Some colleagues work in Microsoft Teams, others in Twake Chat. The **Twake Chat** app of the Teams Store brings them together: those who stay in Teams open their Twake Chat chats there, in a tab, and a notification shows in their activity feed when someone writes to them.
 
-This page is for the administrator of the **tenant**, your organization's Microsoft 365 space. For the other way round, writing to Teams users from Twake Chat, see [Microsoft Teams Bridge](/en/administration/microsoft-teams/).
+This page is for the administrator of the **tenant**, your organization's Microsoft 365 space. For the other way round, writing to Teams users from Twake Chat, see [Microsoft Teams Bridge](/en/modules/bridge-microsoft-teams/).
 
 **In short**: LINAGORA connects your tenant, you allow the app, you install it.
 
@@ -33,7 +33,7 @@ Everything happens in the [Teams admin center](https://admin.teams.microsoft.com
 
 <Steps>
 
-1. **Have your tenant connected.** Find its id in the [Microsoft Entra admin center](https://entra.microsoft.com/), on the **Overview** page, next to **Tenant ID**. [Send it to LINAGORA](/en/administration/onglet-microsoft-teams/assistance/#reach-linagora), with your organization's domain in Twake Chat, and wait for the confirmation.
+1. **Have your tenant connected.** Find its id in the [Microsoft Entra admin center](https://entra.microsoft.com/), on the **Overview** page, next to **Tenant ID**. [Send it to LINAGORA](/en/modules/bridge-microsoft-teams/onglet/assistance/#reach-linagora), with your organization's domain in Twake Chat, and wait for the confirmation.
 
 2. **Allow the app.** Open **Teams apps**, then **Manage apps**, and search for **Twake Chat**. It shows as **Blocked by publisher**. This is on purpose, so that nobody opens it before step 1. Select **Allow**.
 
@@ -43,7 +43,7 @@ Everything happens in the [Teams admin center](https://admin.teams.microsoft.com
 
 4. **Install it.** Still on the app's page, open **Users and groups**, then **Installs** and **Install app**. Choose the people or the groups, then select **Apply**. The app sometimes takes a few hours to show up for them; restarting Teams may help.
 
-5. **Tell people.** The first time, each person selects **Sign in with Twake** and signs in with their Twake Chat account, once. Give them the [support page](/en/administration/onglet-microsoft-teams/assistance/) too.
+5. **Tell people.** The first time, each person selects **Sign in with Twake** and signs in with their Twake Chat account, once. Give them the [support page](/en/modules/bridge-microsoft-teams/onglet/assistance/) too.
 
 </Steps>
 
@@ -71,7 +71,7 @@ It reads neither chats, nor files, nor the directory of Teams.
 - **For each notification**: the name of the person who writes and the id of the chat, erased as soon as it is sent and ten minutes later at most. The ids of the message and of the person who gets it are erased after three days.
 - **Never the text of a message**: neither kept, nor passed on to Microsoft.
 
-The messages stay in your organization's Twake Chat. The app's [privacy policy](/en/administration/onglet-microsoft-teams/confidentialite/) gives the details, beside its [terms of use](/en/administration/onglet-microsoft-teams/conditions/).
+The messages stay in your organization's Twake Chat. The app's [privacy policy](/en/modules/bridge-microsoft-teams/onglet/confidentialite/) gives the details, beside its [terms of use](/en/modules/bridge-microsoft-teams/onglet/conditions/).
 
 ## Remove the app
 
@@ -86,4 +86,4 @@ On the app's page, remove the installation for the people concerned, or block th
 | The app does not show for someone | Check its installation, step 4, then have them restart Teams |
 | No notification | Check that the person signed in once in the tab, then Teams' notification settings for Twake Chat |
 
-Another question? The app's [support page](/en/administration/onglet-microsoft-teams/assistance/) says how to reach LINAGORA.
+Another question? The app's [support page](/en/modules/bridge-microsoft-teams/onglet/assistance/) says how to reach LINAGORA.

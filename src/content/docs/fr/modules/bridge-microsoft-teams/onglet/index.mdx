@@ -3,11 +3,11 @@ title: Twake Chat dans Microsoft Teams
 description: Autoriser l’application Twake Chat dans votre tenant Microsoft 365 et l’installer pour les personnes qui en ont besoin.
 audience: public
 sidebar:
-  order: 6
+  order: 4
 ---
 
 import { Steps } from '@astrojs/starlight/components';
-import Essentiel from '../../../../../components/Essentiel.astro';
+import Essentiel from '../../../../../../components/Essentiel.astro';
 
 :::note
 L’application est en cours de publication dans le magasin de Teams. En attendant qu’elle y figure, vous pouvez déjà demander à LINAGORA de relier votre tenant (étape 1).
@@ -15,7 +15,7 @@ L’application est en cours de publication dans le magasin de Teams. En attenda
 
 Des collègues travaillent dans Microsoft Teams, d’autres dans Twake Chat. L’application **Twake Chat** du magasin de Teams les réunit : ceux qui restent dans Teams y ouvrent leurs discussions Twake Chat, dans un onglet, et une notification s’affiche dans leur activité quand on leur écrit.
 
-Cette page s’adresse à l’administrateur du **tenant**, l’espace Microsoft 365 de votre organisation. Pour l’inverse, écrire à des utilisateurs de Teams depuis Twake Chat, voir [Bridge Microsoft Teams](/fr/administration/microsoft-teams/).
+Cette page s’adresse à l’administrateur du **tenant**, l’espace Microsoft 365 de votre organisation. Pour l’inverse, écrire à des utilisateurs de Teams depuis Twake Chat, voir [Bridge Microsoft Teams](/fr/modules/bridge-microsoft-teams/).
 
 **En bref** : LINAGORA relie votre tenant, vous autorisez l’application, vous l’installez.
 
@@ -33,7 +33,7 @@ Tout se passe dans le [Centre d’administration Teams](https://admin.teams.micr
 
 <Steps>
 
-1. **Faites relier votre tenant.** Relevez son identifiant dans le [centre d’administration Microsoft Entra](https://entra.microsoft.com/), page **Vue d’ensemble** (Overview), ligne **ID de tenant** (Tenant ID). [Envoyez-le à LINAGORA](/fr/administration/onglet-microsoft-teams/assistance/#joindre-linagora), avec le domaine de votre organisation dans Twake Chat, et attendez sa confirmation.
+1. **Faites relier votre tenant.** Relevez son identifiant dans le [centre d’administration Microsoft Entra](https://entra.microsoft.com/), page **Vue d’ensemble** (Overview), ligne **ID de tenant** (Tenant ID). [Envoyez-le à LINAGORA](/fr/modules/bridge-microsoft-teams/onglet/assistance/#joindre-linagora), avec le domaine de votre organisation dans Twake Chat, et attendez sa confirmation.
 
 2. **Autorisez l’application.** Ouvrez **Applications Teams** (Teams apps), puis **Gérer les applications** (Manage apps), et cherchez **Twake Chat**. Elle y apparaît comme bloquée par son éditeur (Blocked by publisher) : c’est voulu, pour que personne ne l’ouvre avant l’étape 1. Sélectionnez **Autoriser** (Allow).
 
@@ -43,7 +43,7 @@ Tout se passe dans le [Centre d’administration Teams](https://admin.teams.micr
 
 4. **Installez-la.** Toujours sur la page de l’application, ouvrez **Utilisateurs et groupes** (Users and groups), puis **Installations** (Installs) et **Installer l’application** (Install app). Choisissez les personnes ou les groupes, puis sélectionnez **Appliquer** (Apply). L’application apparaît chez eux parfois après quelques heures ; redémarrer Teams peut aider.
 
-5. **Prévenez les personnes.** À la première ouverture, chacune sélectionne **Se connecter avec Twake** et se connecte avec son compte Twake Chat, une seule fois. Donnez-leur aussi la [page d’assistance](/fr/administration/onglet-microsoft-teams/assistance/).
+5. **Prévenez les personnes.** À la première ouverture, chacune sélectionne **Se connecter avec Twake** et se connecte avec son compte Twake Chat, une seule fois. Donnez-leur aussi la [page d’assistance](/fr/modules/bridge-microsoft-teams/onglet/assistance/).
 
 </Steps>
 
@@ -71,7 +71,7 @@ Elle ne lit ni les discussions, ni les fichiers, ni l’annuaire de Teams.
 - **Pour chaque notification** : le nom de la personne qui écrit et l’identifiant de la discussion, effacés dès l’envoi et au plus tard dix minutes après. Les identifiants du message et de son destinataire sont effacés après trois jours.
 - **Jamais le texte d’un message** : ni conservé, ni transmis à Microsoft.
 
-Les messages restent dans le Twake Chat de votre organisation. La [politique de confidentialité](/fr/administration/onglet-microsoft-teams/confidentialite/) de l’application donne le détail, à côté de ses [conditions d’utilisation](/fr/administration/onglet-microsoft-teams/conditions/).
+Les messages restent dans le Twake Chat de votre organisation. La [politique de confidentialité](/fr/modules/bridge-microsoft-teams/onglet/confidentialite/) de l’application donne le détail, à côté de ses [conditions d’utilisation](/fr/modules/bridge-microsoft-teams/onglet/conditions/).
 
 ## Retirer l’application
 
@@ -86,4 +86,4 @@ Sur la page de l’application, retirez l’installation des personnes concerné
 | L’application n’apparaît pas chez quelqu’un | Vérifiez son installation, étape 4, puis faites redémarrer Teams |
 | Aucune notification | Vérifiez que la personne s’est connectée une fois dans l’onglet, puis les réglages de notification de Teams pour Twake Chat |
 
-Une autre question ? La [page d’assistance](/fr/administration/onglet-microsoft-teams/assistance/) de l’application dit comment joindre LINAGORA.
+Une autre question ? La [page d’assistance](/fr/modules/bridge-microsoft-teams/onglet/assistance/) de l’application dit comment joindre LINAGORA.
