@@ -1,19 +1,19 @@
 ---
-title: Microsoft Teams Bridge
+title: Manage the Microsoft Teams bridge
 description: Connect Twake Chat to Microsoft Teams, choose the people allowed to use it and end an access.
 audience: public
 sidebar:
-  order: 5
+  order: 3
 ---
 
 import { Steps } from '@astrojs/starlight/components';
-import Essentiel from '../../../../../components/Essentiel.astro';
+import Essentiel from '../../../../../../components/Essentiel.astro';
 
 :::note
 The bridge is a proof of concept that LINAGORA opens one organization at a time. Some steps still go through LINAGORA: this page points them out.
 :::
 
-The bridge connects Twake Chat to Microsoft Teams. Your people write from Twake Chat to their colleagues and partners who stay on Teams, and who install nothing. For what the user does, see [chat with a Microsoft Teams user](/en/modules/chat/discuter-avec-teams/).
+The bridge connects Twake Chat to Microsoft Teams. Your people write from Twake Chat to their colleagues and partners who stay on Teams, and who install nothing. For what the user does, see [chat with a Microsoft Teams user](/en/modules/bridge-microsoft-teams/discuter-avec-teams/).
 
 Microsoft calls an organization's Microsoft 365 space a **tenant**. You connect tenants, then you choose people:
 
@@ -70,7 +70,7 @@ Microsoft calls an organization's Microsoft 365 space a **tenant**. You connect 
 
 </Steps>
 
-The bridge bot then writes to each person in Twake Chat, with their sign-in URLs. Tell them beforehand, by sending them [the page made for them](/en/modules/chat/discuter-avec-teams/).
+The bridge bot then writes to each person in Twake Chat, with their sign-in URLs. Tell them beforehand, by sending them [the page made for them](/en/modules/bridge-microsoft-teams/discuter-avec-teams/).
 
 Repeat the last step for each arrival and each departure. For a departure, the session takes the app away from the account. It only deletes a guest account if the tenant's administrator ticks the box for it.
 

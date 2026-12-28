@@ -121,6 +121,15 @@ export const MODULES: Module[] = [
 		icon: '<path d="M9 2v6M15 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0Z"/><path d="M12 18v4"/>',
 	},
 	{
+		key: 'bridge-microsoft-teams',
+		name: { fr: 'Bridge Microsoft Teams', en: 'Microsoft Teams Bridge' },
+		product: { fr: 'Bridge Microsoft Teams', en: 'Microsoft Teams Bridge' },
+		color: '#4F52B2',
+		tint: '#EEEFFB',
+		pill: '#D5D7F5',
+		icon: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+	},
+	{
 		key: 'docs',
 		name: { fr: 'Docs', en: 'Docs' },
 		product: { fr: 'Docs', en: 'Docs' },

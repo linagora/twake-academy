@@ -64,6 +64,19 @@ export default defineConfig({
 				])
 			)
 		),
+		// Pages de la passerelle Microsoft Teams, regroupées dans leur rubrique (2026-12-28).
+		...Object.fromEntries(
+			(client && !client.modules.includes('bridge-microsoft-teams') ? [] : ['fr', 'en']).flatMap((langue) =>
+				[
+					['administration/microsoft-teams', 'administrer'],
+					['modules/chat/discuter-avec-teams', 'discuter-avec-teams'],
+					['modules/chat/groupe-avec-teams', 'groupe-avec-teams'],
+				].map(([ancienne, nouvelle]) => [
+					`/${langue}/${ancienne}/`,
+					`${client ? `/${client.id}` : ''}/${langue}/modules/bridge-microsoft-teams/${nouvelle}/`,
+				])
+			)
+		),
 	},
 	markdown: {
 		// Retire les blocs <Interne> du build public avant toute compilation.

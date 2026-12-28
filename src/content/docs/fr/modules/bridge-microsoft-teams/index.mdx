@@ -1,0 +1,48 @@
+---
+title: Bridge Microsoft Teams
+description: Discuter depuis Twake Chat avec des collègues et des partenaires restés sur Microsoft Teams, sans rien leur faire installer.
+audience: public
+module: bridge-microsoft-teams
+tagline: Vous écrivez dans Twake Chat, vos interlocuteurs répondent dans Teams.
+tags: [Twake Chat, Microsoft 365, Preuve de concept]
+sidebar:
+  order: 11
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
+
+Le Bridge Microsoft Teams est la passerelle entre Twake Chat et Microsoft Teams. Chaque discussion Teams s’affiche dans Twake Chat comme un salon, et ce que vous y écrivez arrive dans Teams sous votre nom.
+
+:::note
+La passerelle est une preuve de concept, que LINAGORA ouvre organisation par organisation. Sa disponibilité générale est prévue au premier semestre 2027 : voir la [feuille de route](/fr/pourquoi-twake/feuille-de-route/#microsoft-teams--ce-qui-existe-aujourdhui).
+:::
+
+## L’essentiel
+
+<Essentiel icones="message, utilisateurs, mains, cadenas">
+
+- **Chacun garde son outil** : vos interlocuteurs répondent dans Teams, comme d’habitude, et n’installent rien.
+- **À deux ou en groupe** : le texte, les réponses, les réactions et les images passent dans les deux sens.
+- **Collègues et partenaires** : dans votre organisation, vous passez par votre compte Teams, sous licence ; chez un partenaire, par un compte invité, sans licence Microsoft 365.
+- **Les règles de Microsoft restent en vigueur** : authentification multifacteur, accès conditionnel, restrictions d’invitation. La passerelle relaie les messages sans les enregistrer.
+
+</Essentiel>
+
+![Une discussion Teams dans Twake Chat : une réponse qui cite un message, une image et une réaction, faites par Nina Keller dans Teams](./discuter-avec-teams/08-reponse-reaction-image.png "Une discussion Teams dans Twake Chat")
+
+## Que voulez-vous faire ?
+
+<ModuleActions module="bridge-microsoft-teams" />
+
+## La mise en place, en trois temps
+
+1. **L’administrateur Microsoft 365** de votre organisation, puis celui de chaque partenaire, connecte son espace Microsoft 365 à la passerelle.
+2. **L’administrateur de votre organisation dans Twake.ai** choisit les personnes autorisées.
+3. **Chaque personne** lie son compte Teams, une seule fois par organisation.
+
+## Ce que la passerelle ne couvre pas
+
+Les canaux, les réunions et les appels de Teams restent dans Teams. Un salon relié à Teams n’est pas chiffré de bout en bout : la passerelle doit lire les messages qu’elle relaie.
+
+Pour l’inverse, ouvrir Twake Chat dans Microsoft Teams, un onglet est prévu au premier semestre 2027. D’autres réponses sont dans les [questions fréquentes](/fr/faq/#twake-chat-et-microsoft-teams).

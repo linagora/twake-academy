@@ -11,7 +11,7 @@ const LECTURE_SEULE = { readOnlyHint: true, destructiveHint: false, idempotentHi
 
 const CONTENU =
 	'Twake Academy est la base de connaissance publique de Twake.ai, la suite collaborative souveraine et open source éditée par LINAGORA : ' +
-	'un module par application (Mail, Agenda, Contacts, Drive, Chat, Visio, Space, OnlyOffice, Docs, Notes, Grist, BigBlueButton, Twake AI, MCP, applications mobiles…) ' +
+	'un module par application (Mail, Agenda, Contacts, Drive, Chat, Visio, Space, OnlyOffice, Docs, Notes, Grist, BigBlueButton, Twake AI, MCP, Bridge Microsoft Teams, applications mobiles…) ' +
 	'avec ses pas-à-pas, une FAQ, et des pages sur la sécurité, l’administration, l’architecture, le déploiement et la migration, en français et en anglais.';
 
 export const INSTRUCTIONS =
