@@ -1,0 +1,86 @@
+---
+title: Politique de confidentialité de l’application Twake Chat pour Microsoft Teams
+description: Ce que l’application Twake Chat pour Microsoft Teams garde, combien de temps, ce qu’elle transmet à Microsoft, et comment faire effacer vos données.
+audience: public
+gabarit: legal
+sidebar:
+  hidden: true
+---
+
+Cette politique porte sur l’application **Twake Chat** du magasin de Microsoft Teams. L’application a deux parties : un **onglet**, qui ouvre vos discussions Twake Chat dans Teams, et un **service de notification**, qui vous prévient dans l’activité de Teams quand on vous écrit.
+
+En vigueur depuis le [À COMPLÉTER : date d’entrée en vigueur].
+
+## Qui traite vos données
+
+LINAGORA édite l’application et exploite son service de notification. LINAGORA est une société par actions simplifiée au capital de 1 552 980 euros, sise 37 rue Pierre Poli, CS 60238, 92441 Issy-les-Moulineaux Cedex, France, immatriculée au RCS de Nanterre (SIRET 431 473 669 00130).
+
+Votre organisation vous donne votre compte Twake Chat, demande à LINAGORA de relier son espace Microsoft 365 et choisit qui a l’application.
+
+[À COMPLÉTER : rôle de LINAGORA pour ce traitement, sous-traitant de votre organisation ou responsable du traitement, et base légale]
+
+## Ce que le service de notification garde
+
+- **Vos identifiants** : celui de votre compte Twake Chat, celui de votre compte Teams, celui de votre organisation dans Microsoft 365, et l’empreinte d’une clé propre à votre connexion. Ils disent à quel compte Teams adresser vos notifications. Ils sont effacés quand vous vous déconnectez de l’onglet, après un an sans aucun signal de Twake Chat pour cette connexion, ou quand Microsoft répond que votre compte Teams n’existe plus.
+- **Une notification qui attend son envoi** : le nom de la personne qui vous écrit ou vous invite, et l’identifiant de la discussion. Ils servent à composer la notification et à ouvrir la bonne discussion. Ils sont effacés dès l’envoi, et au plus tard dix minutes après l’arrivée du message.
+- **Une notification traitée** : l’identifiant du message, ceux de votre compte Teams, de votre organisation et de votre connexion, le type (message ou invitation), les dates et le résultat de l’envoi. Ils évitent de vous prévenir deux fois du même message et font respecter la limite de dix notifications par minute. Ils sont effacés après trois jours.
+- **Une connexion en cours** : l’identifiant de votre organisation et l’empreinte d’un code. Ils ouvrent la fenêtre de connexion sur le bon serveur Twake Chat. Ils sont effacés après dix minutes.
+- **Des journaux techniques** : les identifiants des requêtes, des messages, des discussions, des connexions et des organisations. Ils servent à trouver l’origine d’une panne. Ils ne contiennent ni message, ni nom, ni identifiant de votre compte, ni clé.
+
+[À COMPLÉTER : durée de conservation des journaux techniques, et journaux du serveur web, adresses IP comprises]
+
+## Ce qu’il ne garde jamais
+
+- **Le texte de vos messages** : quand une discussion n’est pas chiffrée, le serveur Twake Chat peut joindre ce texte au signal qu’il envoie au service. Le service l’écarte : il ne le lit pas, ne l’enregistre pas et ne le transmet pas.
+- **Vos mots de passe et vos jetons de connexion** : vous entrez votre mot de passe sur la page de connexion de Twake. Le service vérifie les jetons que l’onglet lui présente, sans les enregistrer.
+- **Vos discussions, vos fichiers et votre annuaire de Teams** : l’application n’a pas la permission de les lire. Elle n’en demande que deux : savoir quel compte Teams ouvre l’onglet, et prévenir les personnes chez qui elle est installée.
+
+## Ce qui est transmis à Microsoft
+
+Pour qu’une notification s’affiche dans Teams, le service envoie à Microsoft, par son interface Microsoft Graph :
+
+- le compte Teams à prévenir ;
+- le nom de la personne qui vous écrit ou vous invite, et s’il s’agit d’un message ou d’une invitation ;
+- un lien qui ouvre l’onglet sur la discussion, avec l’identifiant de cette discussion ;
+- un numéro technique propre à la notification.
+
+Teams affiche par exemple « Claire Martin vous a écrit dans Twake Chat ». Le texte du message n’est jamais transmis à Microsoft. Ce que Microsoft garde de ces notifications dépend de l’accord entre votre organisation et Microsoft.
+
+## Où sont vos messages
+
+Vos messages, vos fichiers et vos contacts restent sur le serveur Twake Chat de votre organisation. Ce serveur est exploité par LINAGORA ou par votre organisation. L’onglet s’y connecte directement : il n’enregistre rien de vos discussions chez Microsoft, ni dans le service de notification.
+
+Sur votre appareil, l’onglet garde votre connexion et des données de vos discussions, dans le stockage du navigateur ou de l’application Teams. Votre déconnexion les efface.
+
+## Mesure d’usage et rapports d’erreur
+
+L’onglet peut vous proposer de mesurer son usage, pour améliorer Twake Chat. Cette mesure ne commence qu’avec votre accord et ne contient ni votre nom, ni le contenu de vos messages. Vous pouvez changer d’avis dans les paramètres de l’onglet, sous **Mesure d’audience**.
+
+[À COMPLÉTER : rapports d’erreur techniques de l’onglet et du service de notification, envoyés ou non, avec quel outil et quel contenu]
+
+## Hébergement et prestataires
+
+[À COMPLÉTER : hébergeur et pays du service de notification et de l’onglet, et liste des autres prestataires qui traitent ces données]
+
+## Sécurité
+
+- **Des échanges chiffrés** : l’onglet, le service de notification et Microsoft communiquent en HTTPS.
+- **Deux preuves pour relier vos comptes** : un jeton signé par Microsoft et un jeton du serveur Twake Chat de votre organisation. Vos notifications n’arrivent donc que si vous êtes connecté à vos deux comptes.
+- **Des empreintes au lieu des secrets** : le service garde l’empreinte des clés et des codes, jamais les clés ni les codes.
+- **Un code public** : celui du [service de notification](https://github.com/linagora/twake-teams-connect) et celui de [Twake Chat](https://github.com/linagora/twake-space-chat) se lisent sur GitHub.
+
+## Vos droits
+
+**Effacer vos données vous-même** : dans le menu de l’onglet, ouvrez **Paramètres**, puis sélectionnez **Se déconnecter**. Vos identifiants et les notifications en attente sont effacés aussitôt ; les traces des notifications déjà traitées le sont après trois jours. Faites-le avant de désinstaller l’application : la désinstaller n’efface pas ces données.
+
+**Effacer les données de toute l’organisation** : l’administrateur de votre organisation demande à LINAGORA de la retirer. Tout ce que le service de notification garde pour elle est alors effacé, hors journaux techniques.
+
+**Exercer vos autres droits** : vous pouvez demander l’accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur portabilité, et vous opposer à leur traitement. Adressez-vous à votre organisation ou à LINAGORA. Vous pouvez aussi déposer une réclamation auprès de la [CNIL](https://www.cnil.fr/), l’autorité française de protection des données.
+
+## Nous contacter
+
+- **Protection des données** : [À COMPLÉTER : adresse électronique du délégué à la protection des données]
+- **Par courrier** : LINAGORA, 37 rue Pierre Poli, CS 60238, 92441 Issy-les-Moulineaux Cedex, France.
+- **Pour toute autre question** : la [page d’assistance](/fr/administration/onglet-microsoft-teams/assistance/) de l’application.
+
+Voir aussi les [conditions d’utilisation](/fr/administration/onglet-microsoft-teams/conditions/) de l’application.
