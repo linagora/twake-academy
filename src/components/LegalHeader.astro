@@ -1,0 +1,36 @@
+---
+/**
+ * En-tête des pages `gabarit: legal` : le logo et la langue, sans menu ni recherche.
+ * Le menu du site mène aux offres, et Microsoft n'admet aucun lien commercial sur les pages légales
+ * d'une application du magasin de Teams.
+ */
+import { BUILD_KIND } from '../config/site';
+import Brand from './Brand.astro';
+import InternalBanner from './InternalBanner.astro';
+import LanguageSwitch from './LanguageSwitch.astro';
+---
+
+{BUILD_KIND !== 'public' && <InternalBanner />}
+<div class="kb-legal-header">
+	<div class="kb-legal-header__inner">
+		<Brand />
+		<LanguageSwitch />
+	</div>
+</div>
+
+<style>
+	.kb-legal-header {
+		background: #fff;
+		border-bottom: 1px solid var(--kb-border);
+	}
+	.kb-legal-header__inner {
+		max-width: var(--kb-container);
+		height: var(--kb-header-height);
+		margin: 0 auto;
+		padding: 0 var(--kb-gutter);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+</style>

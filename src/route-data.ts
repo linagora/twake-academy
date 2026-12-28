@@ -1,6 +1,6 @@
 // Middleware de route Starlight.
 // 1. Menu (barre latérale et menu mobile) : modules renommés et rangés selon src/data/modules.ts ;
-//    « Précédent / Suivant » recalculés dans ce même ordre.
+//    « Précédent / Suivant » recalculés dans ce même ordre. Ni l'un ni l'autre au gabarit `legal`.
 // 2. Table des matières : ajoute « Démos vidéo » aux pages qui affichent <Videos /> (son titre
 //    est rendu par le composant, pas par le Markdown, donc Starlight ne le voit pas).
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
@@ -27,6 +27,11 @@ export const onRequest = defineRouteMiddleware(async (context) => {
 	// Libellés d'origine (titres des pages) pour « Précédent / Suivant ».
 	const titles = new Map(flattenLinks(route.sidebar).map((link) => [link.href, link.label]));
 	route.sidebar = pagesSeules(organizeModules(route.sidebar, moduleAt, context.locals.t('kb.sidebar.overview'), rankAt));
+	if (route.entry.data.gabarit === 'legal') {
+		route.sidebar = [];
+		route.hasSidebar = false;
+		route.pagination = { prev: undefined, next: undefined };
+	}
 	if (route.hasSidebar) {
 		const links = flattenLinks(route.sidebar).map((link) => ({ ...link, label: titles.get(link.href) ?? link.label }));
 		const current = links.findIndex((link) => link.isCurrent);
