@@ -1,19 +1,19 @@
 ---
-title: Bridge Microsoft Teams
+title: Administrer la passerelle Microsoft Teams
 description: Connecter Twake Chat à Microsoft Teams, choisir les personnes autorisées et mettre fin à un accès.
 audience: public
 sidebar:
-  order: 5
+  order: 3
 ---
 
 import { Steps } from '@astrojs/starlight/components';
-import Essentiel from '../../../../../components/Essentiel.astro';
+import Essentiel from '../../../../../../components/Essentiel.astro';
 
 :::note
 La passerelle est une preuve de concept, que LINAGORA ouvre organisation par organisation. Certaines étapes passent encore par LINAGORA : cette page les signale.
 :::
 
-La passerelle relie Twake Chat à Microsoft Teams. Vos collaborateurs écrivent depuis Twake Chat à leurs collègues et partenaires restés sur Teams, qui n’installent rien. Pour les gestes de l’utilisateur, voir [discuter avec un utilisateur de Microsoft Teams](/fr/modules/chat/discuter-avec-teams/).
+La passerelle relie Twake Chat à Microsoft Teams. Vos collaborateurs écrivent depuis Twake Chat à leurs collègues et partenaires restés sur Teams, qui n’installent rien. Pour les gestes de l’utilisateur, voir [discuter avec un utilisateur de Microsoft Teams](/fr/modules/bridge-microsoft-teams/discuter-avec-teams/).
 
 Microsoft appelle **tenant** l’espace Microsoft 365 d’une organisation. Vous connectez des tenants, puis vous choisissez des personnes :
 
@@ -70,7 +70,7 @@ Microsoft appelle **tenant** l’espace Microsoft 365 d’une organisation. Vous
 
 </Steps>
 
-Le bot de la passerelle écrit ensuite à chaque personne dans Twake Chat, avec ses adresses de connexion. Prévenez-les avant, en leur envoyant [la page qui leur est destinée](/fr/modules/chat/discuter-avec-teams/).
+Le bot de la passerelle écrit ensuite à chaque personne dans Twake Chat, avec ses adresses de connexion. Prévenez-les avant, en leur envoyant [la page qui leur est destinée](/fr/modules/bridge-microsoft-teams/discuter-avec-teams/).
 
 Reprenez la dernière étape à chaque arrivée et à chaque départ. Pour un départ, la session retire l’application au compte. Elle ne supprime un compte invité que si l’administrateur du tenant coche la case prévue.
 

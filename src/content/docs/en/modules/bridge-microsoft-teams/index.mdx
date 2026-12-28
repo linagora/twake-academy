@@ -1,0 +1,48 @@
+---
+title: Microsoft Teams Bridge
+description: Chat from Twake Chat with colleagues and partners who stay on Microsoft Teams, with nothing for them to install.
+audience: public
+module: bridge-microsoft-teams
+tagline: You write in Twake Chat; the people you chat with answer in Teams.
+tags: [Twake Chat, Microsoft 365, Proof of concept]
+sidebar:
+  order: 11
+---
+
+import Essentiel from '../../../../../components/Essentiel.astro';
+import ModuleActions from '../../../../../components/ModuleActions.astro';
+
+Microsoft Teams Bridge is the bridge between Twake Chat and Microsoft Teams. Each Teams chat shows in Twake Chat as a room, and what you write there reaches Teams under your name.
+
+:::note
+The bridge is a proof of concept that LINAGORA opens one organization at a time. Its general availability is planned for the first half of 2027: see the [roadmap](/en/pourquoi-twake/feuille-de-route/#microsoft-teams-what-exists-today).
+:::
+
+## Key points
+
+<Essentiel icones="message, utilisateurs, mains, cadenas">
+
+- **Everyone keeps their own tool**: the people you chat with answer in Teams, as usual, and install nothing.
+- **One-to-one or in a group**: text, replies, reactions and images go both ways.
+- **Colleagues and partners**: in your organization, you go through your licensed Teams account; at a partner, through a guest account, with no Microsoft 365 licence.
+- **Microsoft's rules still apply**: multifactor authentication, Conditional Access, limits on invitations. The bridge relays messages without storing them.
+
+</Essentiel>
+
+![A Teams chat in Twake Chat: a reply that quotes a message, an image and a reaction, all made by Nina Keller in Teams](./discuter-avec-teams/08-reponse-reaction-image.png "A Teams chat in Twake Chat")
+
+## What would you like to do?
+
+<ModuleActions module="bridge-microsoft-teams" />
+
+## Setting it up, in three stages
+
+1. **The Microsoft 365 administrator** of your organization, then each partner's, connects their Microsoft 365 space to the bridge.
+2. **Your organization's administrator in Twake.ai** chooses the people allowed to use it.
+3. **Each person** links their Teams account, once per organization.
+
+## What the bridge does not cover
+
+Teams channels, meetings and calls stay in Teams. A room bridged to Teams is not end-to-end encrypted: the bridge must read the messages it relays.
+
+For the other way round, opening Twake Chat inside Microsoft Teams, a tab is planned for the first half of 2027. More answers are in the [frequently asked questions](/en/faq/#twake-chat-and-microsoft-teams).

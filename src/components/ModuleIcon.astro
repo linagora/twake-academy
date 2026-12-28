@@ -1,12 +1,12 @@
 ---
 /**
  * Icône d'un module : l'icône réelle de l'application (src/assets/modules/<module>.svg, relevée dans le lanceur
- * d'applications de Twake), sinon un pictogramme dans un carré teinté.
+ * d'applications de Twake, ou .webp quand elle n'existe pas en SVG), sinon un pictogramme dans un carré teinté.
  */
 import type { ImageMetadata } from 'astro';
 import { getModule } from '../data/modules';
 
-const ICONES = import.meta.glob<{ default: ImageMetadata }>('../assets/modules/*.svg', { eager: true });
+const ICONES = import.meta.glob<{ default: ImageMetadata }>('../assets/modules/*.{svg,webp}', { eager: true });
 
 interface Props {
 	module: string;
@@ -19,7 +19,7 @@ const { module: key, size = 48, class: className } = Astro.props;
 const module = getModule(key);
 const iconSize = Math.round(size / 2);
 const radius = Math.round(size * 0.29);
-const icone = ICONES[`../assets/modules/${key}.svg`]?.default;
+const icone = (ICONES[`../assets/modules/${key}.svg`] ?? ICONES[`../assets/modules/${key}.webp`])?.default;
 ---
 
 {
