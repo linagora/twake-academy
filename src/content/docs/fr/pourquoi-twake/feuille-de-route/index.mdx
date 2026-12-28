@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import Bandeau from '../../../../../components/Bandeau.astro';
+import Essentiel from '../../../../../components/Essentiel.astro';
 import FeuilleDeRoute from '../../../../../components/roadmap/FeuilleDeRoute.astro';
 import Periode from '../../../../../components/roadmap/Periode.astro';
 import Livraison from '../../../../../components/roadmap/Livraison.astro';
@@ -16,6 +17,7 @@ Chaque livraison de 2027 cible un écart de la [couverture face à Microsoft 365
 <FeuilleDeRoute>
 <Periode titre="S1 2027" dates="janvier – juin">
 <Livraison titre="Téléphonie complète" theme="collaboration" ecart="Teams Phone" page="modules/softphone">La téléphonie sur ordinateur et sur mobile, intégrée à Twake.ai.</Livraison>
+<Livraison titre="Passerelle Microsoft Teams" theme="collaboration" ecart="Teams" page="modules/chat/discuter-avec-teams">Twake Chat échange avec les partenaires restés sur Teams, et s’ouvre dans un onglet de Teams.</Livraison>
 <Livraison titre="Signature électronique" theme="securite" ecart="DocuSign" page="modules/signature">Signer les documents dans la workplace.</Livraison>
 <Livraison titre="Harnais d’agents IA et MCP" theme="ia" page="modules/mcp">Agents et connecteurs (Model Context Protocol).</Livraison>
 <Livraison titre="Automatisation low-code et no-code" theme="collaboration" ecart="Power Automate">Des workflows construits par les métiers.</Livraison>
@@ -23,13 +25,21 @@ Chaque livraison de 2027 cible un écart de la [couverture face à Microsoft 365
 <Livraison titre="GraphRAG" theme="ia" page="modules/ia">La recherche par graphe de connaissances pour l’assistant.</Livraison>
 </Periode>
 <Periode titre="S2 2027" dates="juillet – décembre">
-<Livraison titre="Passerelle Microsoft Teams" theme="collaboration" ecart="Teams">Twake Chat échange avec les partenaires restés sur Teams.</Livraison>
 <Livraison titre="Sécurité centrée données, Zero Trust" theme="securite" ecart="Purview">Protection DCS et Zero Trust des documents et des mails.</Livraison>
 <Livraison titre="Prévention des fuites de données" theme="securite" ecart="Purview">Politiques DLP sur le mail, les fichiers et le chat.</Livraison>
 <Livraison titre="IA en périphérie, routage dynamique" theme="ia">Chaque requête IA routée vers le bon modèle.</Livraison>
 <Livraison titre="Gestion des terminaux mobiles" theme="terminaux" ecart="Intune">Enrôler et gérer téléphones et portables.</Livraison>
 </Periode>
 </FeuilleDeRoute>
+
+## Microsoft Teams : ce qui existe aujourd’hui
+
+<Essentiel icones="message, ecrans" colonnes={2}>
+
+- **Écrire à Teams depuis Twake Chat** : la [passerelle Microsoft Teams](/fr/modules/chat/discuter-avec-teams/) est une preuve de concept. Elle fonctionne sur la plateforme de développement de LINAGORA et a été essayée avec de vrais tenants Microsoft 365. LINAGORA l’ouvre organisation par organisation. Disponibilité générale : premier semestre 2027.
+- **Ouvrir Twake Chat dans Teams** : un onglet Twake Chat a réussi ses essais dans Teams sur le web, pour Mac, pour Android et pour iPhone, et ses notifications arrivent sur le téléphone. Livraison : premier semestre 2027.
+
+</Essentiel>
 
 <Bandeau>
 

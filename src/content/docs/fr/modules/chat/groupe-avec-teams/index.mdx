@@ -1,0 +1,51 @@
+---
+title: Créer un groupe avec des utilisateurs de Microsoft Teams
+description: Ouvrir depuis Twake Chat une discussion de groupe avec plusieurs personnes de Teams, et y ajouter quelqu’un plus tard.
+audience: public
+sidebar:
+  order: 10
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+:::note
+La passerelle entre Twake Chat et Microsoft Teams est une preuve de concept, que LINAGORA ouvre organisation par organisation. Liez d’abord votre compte : voir [discuter avec un utilisateur de Microsoft Teams](/fr/modules/chat/discuter-avec-teams/).
+:::
+
+**En bref** : discussion **Teamsbot** › `chat` et les adresses e-mail › salon du groupe · environ 1 minute.
+
+Un groupe créé dans Teams apparaît de lui-même dans Twake Chat, dès qu’un message y est envoyé. Vous pouvez aussi en ouvrir un depuis Twake Chat, par une commande envoyée au bot de la passerelle.
+
+## Ouvrir un groupe
+
+<Steps>
+
+1. Dans la discussion **Teamsbot**, envoyez `chat` suivi de l’adresse e-mail de chaque personne, avec une espace entre les adresses. Le bot répond que la discussion de groupe est prête.
+
+   ![La commande chat suivie de deux adresses, celles de Nina Keller et de Tom Lefort, et la réponse du bot : la discussion Teams de groupe est prête](./01-commande-chat.png "Une commande, plusieurs adresses")
+
+2. Dans la liste **Discussions**, ouvrez le salon qui porte leurs noms, puis écrivez votre message. Chaque personne vous répond depuis Teams.
+
+   ![Le salon « Nina Keller, Tom Lefort » : l’avis du bot, l’ordre du jour envoyé depuis Twake Chat, puis les réponses de Tom Lefort et de Nina Keller, suivies de « (Teams) »](./02-groupe.png "Le groupe dans Twake Chat")
+
+</Steps>
+
+Un même compte Teams doit permettre de joindre toutes les personnes : le vôtre dans votre organisation, ou votre compte invité chez un partenaire. Sinon, le bot vous le dit et ne crée rien.
+
+## Ajouter une personne à un groupe
+
+<Steps>
+
+1. Dans la discussion **Teamsbot**, envoyez `add` suivi de l’adresse e-mail de la personne.
+
+2. Si vous êtes dans plusieurs groupes, le bot en donne la liste. Répondez par le numéro du groupe, dans les 15 minutes. Le bot confirme l’ajout.
+
+   ![La commande add et l’adresse de Tom Lefort ; le bot demande à quel groupe l’ajouter, reçoit la réponse « 1 », puis confirme l’ajout au groupe « Lancement de juin »](./03-commande-add.png "Choisir le groupe par son numéro")
+
+</Steps>
+
+La personne voit les messages envoyés à partir de ce moment, pas les précédents.
+
+:::tip[Bon à savoir]
+La fenêtre **Ajouter des membres** de Twake Chat ne trouve pas les personnes de Teams : passez par `add`. Avec un compte invité, vous pouvez ajouter une personne, mais pas en retirer une : demandez-le, dans Teams, à un membre du groupe qui appartient à l’organisation partenaire.
+:::

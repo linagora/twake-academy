@@ -7,6 +7,7 @@ sidebar:
 ---
 
 import Bandeau from '../../../../../components/Bandeau.astro';
+import Essentiel from '../../../../../components/Essentiel.astro';
 import FeuilleDeRoute from '../../../../../components/roadmap/FeuilleDeRoute.astro';
 import Periode from '../../../../../components/roadmap/Periode.astro';
 import Livraison from '../../../../../components/roadmap/Livraison.astro';
@@ -16,6 +17,7 @@ Each 2027 delivery targets a gap in the [coverage against Microsoft 365](/en/pou
 <FeuilleDeRoute>
 <Periode titre="H1 2027" dates="January – June">
 <Livraison titre="Full telephony" theme="collaboration" ecart="Teams Phone" page="modules/softphone">Telephony on computer and mobile, built into Twake.ai.</Livraison>
+<Livraison titre="Microsoft Teams bridge" theme="collaboration" ecart="Teams" page="modules/chat/discuter-avec-teams">Twake Chat talks with partners still on Teams, and opens in a tab of Teams.</Livraison>
 <Livraison titre="Electronic signature" theme="securite" ecart="DocuSign" page="modules/signature">Sign documents in the workplace.</Livraison>
 <Livraison titre="AI agent harness and MCP" theme="ia" page="modules/mcp">Agents and connectors (Model Context Protocol).</Livraison>
 <Livraison titre="Low-code and no-code automation" theme="collaboration" ecart="Power Automate">Workflows built by business teams.</Livraison>
@@ -23,13 +25,21 @@ Each 2027 delivery targets a gap in the [coverage against Microsoft 365](/en/pou
 <Livraison titre="GraphRAG" theme="ia" page="modules/ia">Knowledge graph search for the assistant.</Livraison>
 </Periode>
 <Periode titre="H2 2027" dates="July – December">
-<Livraison titre="Microsoft Teams bridge" theme="collaboration" ecart="Teams">Twake Chat talks with partners still on Teams.</Livraison>
 <Livraison titre="Data-centric security, Zero Trust" theme="securite" ecart="Purview">DCS and Zero Trust protection of documents and mails.</Livraison>
 <Livraison titre="Data loss prevention" theme="securite" ecart="Purview">DLP policies on mail, files and chat.</Livraison>
 <Livraison titre="Edge AI, dynamic routing" theme="ia">Each AI request routed to the right model.</Livraison>
 <Livraison titre="Mobile device management" theme="terminaux" ecart="Intune">Enroll and manage phones and laptops.</Livraison>
 </Periode>
 </FeuilleDeRoute>
+
+## Microsoft Teams: what exists today
+
+<Essentiel icones="message, ecrans" colonnes={2}>
+
+- **Write to Teams from Twake Chat**: the [Microsoft Teams bridge](/en/modules/chat/discuter-avec-teams/) is a proof of concept. It runs on LINAGORA's development platform and has been tested with real Microsoft 365 tenants. LINAGORA opens it one organization at a time. General availability: first half of 2027.
+- **Open Twake Chat in Teams**: a Twake Chat tab has passed its trials in Teams on the web, for Mac, for Android and for iPhone, and its notifications reach the phone. Delivery: first half of 2027.
+
+</Essentiel>
 
 <Bandeau>
 

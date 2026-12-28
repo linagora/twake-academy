@@ -87,6 +87,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 - 📄 Chat sur mobile : page écrite, en brouillon jusqu'aux captures de la séance Pixel.
 - ✅ Pages publiées le 2026-11-29 (deuxième vague), captures FR et EN sur le compte de démo : Épingler un message et rechercher dans une conversation ; vidéos publiées le 2026-11-30.
 - ✅ Pages publiées le 2026-11-30 (troisième vague), captures FR et EN sur le compte de démo : Modifier ou supprimer un message · Régler ses notifications et mettre une conversation en sourdine. Vidéos FR et EN publiées le 2026-12-01.
+- 📄 Pages écrites le 2026-12-26, captures FR et EN sur un banc local, hors studio (voir `DECISIONS.md`) : Discuter avec un utilisateur de Microsoft Teams · Créer un groupe avec des utilisateurs de Microsoft Teams. Aucune vidéo prévue.
 
 ### Visio
 - 🎬 **Premiers pas : lancer une réunion depuis le navigateur** (prévue) ⓡ
@@ -126,6 +127,7 @@ Légende : ✅ publié · 🎬 vidéo · 📄 page action · ⓡ relevé dans l'
 ### Sécurité et Administration
 - ✅ Publiées le 2026-11-28, pages de référence sans mode opératoire (aucun accès administrateur), FR et EN : Sécurité (hébergement et certifications, authentification et accès, chiffrement, protection des données et RGPD, attaques et incidents, disponibilité et sauvegardes) et Administration (organisation et domaines, utilisateurs et équipes, administration de la messagerie, partages et traçabilité). Sources : V7, pages du site, business.support.twake.app, dépôts publics (tmail-backend, Twake Mail Admin, WebAdmin Proxy, Open Bastion), mémoire technique ECS (faits marqués « dans l'offre ECS »). Restent `[À COMPLÉTER]` : hébergeurs du SaaS hors ECS, sous-traitance (art. 28), boîtes chiffrées dans le SaaS, Open Bastion en production, audits des autres modules, journal des actions d'administration, captures de Twake Mail Admin.
 - 📄 Pages pratiques à faire avec un compte administrateur ⓡ : créer et inviter un utilisateur, changer un rôle, bloquer ou supprimer un membre, transférer la propriété, créer une équipe ; vérifier le domaine de l'organisation, configurer le domaine de messagerie (MX, SPF, DKIM, DMARC) et celui du chat ; Twake Mail Admin (quota, alias, boîte d'équipe, salle, message d'absence pour un utilisateur, restauration de mails, profil d'administrateur de domaine) ; partages du Drive, double authentification et règles d'accès dans LemonLDAP::NG, journal des actions.
+- 📄 Page écrite le 2026-12-26, captures FR et EN sur un aperçu local, hors studio (voir `DECISIONS.md`) : Bridge Microsoft Teams (tenants, liste d'autorisation, permissions, rôles, fin d'un accès). Publiée avant que la section du tableau de bord soit renommée : retirer ensuite la parenthèse qui donne l'ancien nom.
 
 ## Fonctionnalités illustrées et vidéos prévues (relevé du 2026-11-21)
 
