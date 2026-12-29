@@ -27,7 +27,7 @@ LINAGORA processes these data on behalf of your organization, as a processor wit
 - **A sign-in under way**: the id of your organization and the hash of a code. They open the sign-in window on the right Twake Chat server. They are erased after ten minutes.
 - **Technical logs**: the ids of requests, messages, chats, sessions and organizations. They serve to find the cause of a failure. They hold no message, no name, no id of your account and no key.
 
-[TO BE COMPLETED: how long the technical logs are kept, and the web server's logs, IP addresses included]
+These technical logs are kept for twelve months, as are the web server's, which also hold your IP address. The database is backed up: data that were erased stay in its backups for up to three months.
 
 ## What it never keeps
 
@@ -56,11 +56,11 @@ On your device, the tab keeps your session and data of your chats, in the storag
 
 The tab may ask you whether it can measure how it is used, to improve Twake Chat. This measurement starts only if you agree, and holds neither your name nor the content of your messages. You can change your mind in the tab's settings, under **Usage measurement**.
 
-[TO BE COMPLETED: technical error reports of the tab and of the notification service, sent or not, with which tool and which content]
+The tab and the notification service send no error report to a tracking tool. A failure leaves a trace in the technical logs alone.
 
 ## Hosting and providers
 
-[TO BE COMPLETED: host and country of the notification service and of the tab, and the list of the other providers that process these data]
+OVHcloud hosts the tab and the notification service, in France. No other provider processes these data.
 
 ## Security
 
@@ -73,7 +73,7 @@ The tab may ask you whether it can measure how it is used, to improve Twake Chat
 
 **Erase your data yourself**: in the tab's menu, open **Settings**, then select **Sign out**. Your identifiers and the notifications that wait are erased at once; the traces of the notifications already handled are erased after three days. Do this before you uninstall the app: uninstalling it does not erase these data.
 
-**Erase the data of the whole organization**: your organization's administrator asks LINAGORA to remove it. All that the notification service keeps for it is then erased, but for the technical logs.
+**Erase the data of the whole organization**: your organization's administrator asks LINAGORA to remove it. All that the notification service keeps for it is then erased, but for the technical logs and the backups.
 
 **Exercise your other rights**: you can ask for access to your data, for their correction, their erasure, the restriction of their processing or their portability, and object to their processing. Ask your organization or LINAGORA. You can also lodge a complaint with the [CNIL](https://www.cnil.fr/en), the French data protection authority.
 
