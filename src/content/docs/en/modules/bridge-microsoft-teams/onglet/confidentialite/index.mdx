@@ -1,0 +1,86 @@
+---
+title: Privacy policy of the Twake Chat app for Microsoft Teams
+description: What the Twake Chat app for Microsoft Teams keeps and for how long, what it passes on to Microsoft, and how to have your data erased.
+audience: public
+gabarit: legal
+sidebar:
+  hidden: true
+---
+
+This policy is about the **Twake Chat** app of the Microsoft Teams Store. The app has two parts: a **tab**, which opens your Twake Chat chats in Teams, and a **notification service**, which notifies you in the activity feed of Teams when someone writes to you.
+
+In force since [TO BE COMPLETED: effective date].
+
+## Who processes your data
+
+LINAGORA publishes the app and runs its notification service. LINAGORA is a French simplified joint-stock company (société par actions simplifiée) with a capital of 1,552,980 euros, whose head office is at 37 rue Pierre Poli, CS 60238, 92441 Issy-les-Moulineaux Cedex, France, registered in Nanterre (RCS Nanterre, SIRET 431 473 669 00130).
+
+Your organization gives you your Twake Chat account, asks LINAGORA to connect its Microsoft 365 space, and chooses who has the app.
+
+LINAGORA processes these data on behalf of your organization, as a processor within the meaning of Article 28 of the GDPR. Your organization is the controller and chooses the legal basis.
+
+## What the notification service keeps
+
+- **Your identifiers**: those of your Twake Chat account, of your Teams account and of your organization in Microsoft 365, and the hash of a key made for your session. They tell which Teams account your notifications go to. They are erased when you sign out of the tab, after a year without any signal from Twake Chat for that session, or when Microsoft answers that your Teams account no longer exists.
+- **A notification that waits to be sent**: the name of the person who writes to you or invites you, and the id of the chat. They serve to write the notification and to open the right chat. They are erased as soon as it is sent, and ten minutes after the message came at most.
+- **A notification that was handled**: the id of the message, the ids of your Teams account, of your organization and of your session, the type (message or invitation), the dates and the result of the sending. They keep you from being notified twice of the same message, and they enforce the limit of ten notifications a minute. They are erased after three days.
+- **A sign-in under way**: the id of your organization and the hash of a code. They open the sign-in window on the right Twake Chat server. They are erased after ten minutes.
+- **Technical logs**: the ids of requests, messages, chats, sessions and organizations. They serve to find the cause of a failure. They hold no message, no name, no id of your account and no key.
+
+These technical logs are kept for twelve months, as are the web server's, which also hold your IP address. The database is backed up: data that were erased stay in its backups for up to three months.
+
+## What it never keeps
+
+- **The text of your messages**: when a chat is not encrypted, the Twake Chat server may attach this text to the signal that it sends to the service. The service discards it: it does not read it, store it or pass it on.
+- **Your passwords and your sign-in tokens**: you enter your password on Twake's sign-in page. The service checks the tokens that the tab shows it, and does not store them.
+- **Your chats, your files and your directory of Teams**: the app has no permission to read them. It asks for two permissions only: to know which Teams account opens the tab, and to notify the people who have the app installed.
+
+## What goes to Microsoft
+
+For a notification to show in Teams, the service sends to Microsoft, through its Microsoft Graph interface:
+
+- the Teams account to notify;
+- the name of the person who writes to you or invites you, and whether it is a message or an invitation;
+- a link that opens the tab on the chat, with the id of this chat;
+- a technical number of the notification's own.
+
+Teams then shows, for example, "Claire Martin wrote to you in Twake Chat". The text of the message is never passed on to Microsoft. What Microsoft keeps of these notifications depends on the agreement between your organization and Microsoft.
+
+## Where your messages are
+
+Your messages, your files and your contacts stay on your organization's Twake Chat server. LINAGORA or your organization runs this server. The tab connects to it directly: it stores nothing of your chats at Microsoft, nor in the notification service.
+
+On your device, the tab keeps your session and data of your chats, in the storage of the browser or of the Teams app. Signing out erases them.
+
+## Usage measurement and error reports
+
+The tab may ask you whether it can measure how it is used, to improve Twake Chat. This measurement starts only if you agree, and holds neither your name nor the content of your messages. You can change your mind in the tab's settings, under **Usage measurement**.
+
+The tab and the notification service send no error report to a tracking tool. A failure leaves a trace in the technical logs alone.
+
+## Hosting and providers
+
+OVHcloud hosts the tab and the notification service, in France. No other provider processes these data.
+
+## Security
+
+- **Encrypted exchanges**: the tab, the notification service and Microsoft communicate over HTTPS.
+- **Two proofs to pair your accounts**: a token signed by Microsoft and a token of your organization's Twake Chat server. Your notifications therefore come only if you are signed in to both of your accounts.
+- **Hashes instead of secrets**: the service keeps the hash of the keys and of the codes, never the keys nor the codes.
+- **Public code**: anyone can read the code of the [notification service](https://github.com/linagora/twake-teams-connect) and of [Twake Chat](https://github.com/linagora/twake-space-chat) on GitHub.
+
+## Your rights
+
+**Erase your data yourself**: in the tab's menu, open **Settings**, then select **Sign out**. Your identifiers and the notifications that wait are erased at once; the traces of the notifications already handled are erased after three days. Do this before you uninstall the app: uninstalling it does not erase these data.
+
+**Erase the data of the whole organization**: your organization's administrator asks LINAGORA to remove it. All that the notification service keeps for it is then erased, but for the technical logs and the backups.
+
+**Exercise your other rights**: you can ask for access to your data, for their correction, their erasure, the restriction of their processing or their portability, and object to their processing. Ask your organization or LINAGORA. You can also lodge a complaint with the [CNIL](https://www.cnil.fr/en), the French data protection authority.
+
+## Contact us
+
+- **Data protection**: [info@linagora.com](mailto:info@linagora.com), LINAGORA's data protection officer.
+- **By post**: LINAGORA, 37 rue Pierre Poli, CS 60238, 92441 Issy-les-Moulineaux Cedex, France.
+- **For any other question**: the app's [support page](/en/modules/bridge-microsoft-teams/onglet/assistance/).
+
+See also the app's [terms of use](/en/modules/bridge-microsoft-teams/onglet/conditions/).

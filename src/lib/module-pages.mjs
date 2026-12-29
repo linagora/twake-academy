@@ -20,13 +20,13 @@ export function pageModuleKey(page) {
 
 /**
  * Pages d'action d'un module dans une langue (repli sur la langue par défaut),
- * hors page du module, triées par `sidebar.order` puis par chemin.
+ * hors page du module et pages absentes du menu (`sidebar.hidden`), triées par `sidebar.order` puis par chemin.
  */
 export function moduleActionPages(pages, locale, moduleKey) {
 	const byPath = new Map();
 	for (const page of pages) {
 		const { locale: pageLocale, path } = splitId(page.id);
-		if (moduleKeyOfPath(path) !== moduleKey || path === `modules/${moduleKey}`) continue;
+		if (moduleKeyOfPath(path) !== moduleKey || path === `modules/${moduleKey}` || page.data.sidebar?.hidden) continue;
 		if (pageLocale === locale || (pageLocale === DEFAULT_LOCALE && !byPath.has(path))) byPath.set(path, page);
 	}
 	return [...byPath.entries()]

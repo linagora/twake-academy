@@ -36,6 +36,14 @@ test('moduleActionPages : pages du dossier sauf la page du module, triées par o
 	);
 });
 
+test('moduleActionPages : une page absente du menu n’a pas de carte', () => {
+	const pages = [page('fr/modules/chat/salon'), page('fr/modules/chat/salon/conditions', { sidebar: { hidden: true } })];
+	assert.deepEqual(
+		moduleActionPages(pages, 'fr', 'chat').map((a) => a.path),
+		['modules/chat/salon']
+	);
+});
+
 test('moduleActionPages : traduction si elle existe, sinon page française, sans doublon', () => {
 	const pages = [
 		page('en/modules/mail/delegation', { title: 'Delegate' }),

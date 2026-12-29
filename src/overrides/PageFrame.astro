@@ -4,17 +4,20 @@
  * centrée « menu | contenu (+ table des matières) » comme dans les maquettes.
  * Pages sans menu (accueil, 404…) : pied de page LINAGORA. Captures agrandissables au clic (Agrandir.astro).
  * Pages `gabarit: faq` : styles et script des accordéons (Faq.astro).
+ * Pages `gabarit: legal` : en-tête réduit au logo et à la langue (LegalHeader.astro), pas de pied de page.
  */
 import Agrandir from '../components/Agrandir.astro';
 import Faq from '../components/Faq.astro';
+import LegalHeader from '../components/LegalHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 
 const { hasSidebar, entry } = Astro.locals.starlightRoute;
 const fullWidth = entry.data.fullWidth;
+const legal = entry.data.gabarit === 'legal';
 ---
 
 <div class="kb-page">
-	<header class="kb-page__header"><slot name="header" /></header>
+	<header class="kb-page__header">{legal ? <LegalHeader /> : <slot name="header" />}</header>
 	<div class:list={['kb-layout', { 'kb-layout--sidebar': hasSidebar, 'kb-layout--full': fullWidth }]}>
 		{
 			hasSidebar && (
@@ -27,7 +30,7 @@ const fullWidth = entry.data.fullWidth;
 		}
 		<div class="main-frame"><slot /></div>
 	</div>
-	{!hasSidebar && <SiteFooter />}
+	{!hasSidebar && !legal && <SiteFooter />}
 	<Agrandir />
 	{entry.data.gabarit === 'faq' && <Faq />}
 </div>

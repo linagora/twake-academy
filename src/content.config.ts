@@ -41,7 +41,9 @@ export const collections = {
 				diapos: diaposSchema.optional(),
 				// `faq` : « ## Thème », « ### Question », réponse → questions en accordéons, filtre et pastilles
 				// des thèmes (src/plugins/faq.mjs, src/components/Faq.astro).
-				gabarit: z.enum(['faq']).optional(),
+				// `legal` : pages légales d'une application publiée dans un magasin. Ni menu, ni rubriques, ni pied du site
+				// (src/components/LegalHeader.astro).
+				gabarit: z.enum(['faq', 'legal']).optional(),
 			}),
 		}),
 	}),
