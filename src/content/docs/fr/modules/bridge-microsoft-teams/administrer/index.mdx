@@ -20,7 +20,7 @@ Microsoft appelle **tenant** l’espace Microsoft 365 d’une organisation. Vous
 <Essentiel icones="batiment, mains, liste">
 
 - **Le tenant d’accueil** : celui de votre organisation. Vos collaborateurs y gardent leur compte Teams, sous licence.
-- **Les tenants partenaires** : ceux des organisations avec qui vous discutez. Vos collaborateurs y ont un compte invité, sans licence Microsoft 365.
+- **Les tenants partenaires** : ceux des organisations avec qui vous discutez. Vos collaborateurs y ont un compte invité.
 - **La liste d’autorisation** : les personnes qui peuvent lier leurs comptes, et dans quels tenants.
 
 </Essentiel>
@@ -127,10 +127,11 @@ Déconnecter un tenant y laisse l’application, son consentement et les comptes
 
 ## Données et limites
 
-- **Aucun texte de message conservé** : la passerelle relaie les messages sans les enregistrer. Ses journaux contiennent des identifiants, jamais un message.
+- **Messages copiés dans Twake Chat** : les messages des discussions reliées arrivent dans le Twake Chat de votre organisation, pour les seuls participants de chaque discussion. Un message supprimé dans Teams y est supprimé aussi.
+- **Aucun texte dans la passerelle** : elle ne garde le texte d’aucun message, et ses journaux ne contiennent que des identifiants.
 - **Salons fermés, non chiffrés de bout en bout** : on n’y entre que sur invitation, et la passerelle doit lire ce qu’elle relaie.
 - **Règles de Microsoft inchangées** : l’authentification multifacteur, l’accès conditionnel et les restrictions d’invitation de chaque tenant restent en vigueur.
-- **Comptes invités** : ils ne demandent aucune licence Microsoft 365. Microsoft facture toutefois les invités par utilisateur actif mensuel, avec un niveau gratuit : le partenaire vérifie son contrat.
+- **Comptes invités** : selon la [documentation de Microsoft](https://learn.microsoft.com/fr-fr/microsoftteams/guest-access), ils n’exigent pas de licence supplémentaire. Microsoft facture toutefois les invités par utilisateur actif mensuel, avec un niveau gratuit. Votre contrat avec Microsoft et celui du partenaire font foi.
 - **Non couverts** : les canaux, les réunions et les appels de Teams.
 
 ## Pour aller plus loin
