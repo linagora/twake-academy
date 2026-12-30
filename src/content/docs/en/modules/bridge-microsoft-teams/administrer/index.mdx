@@ -20,7 +20,7 @@ Microsoft calls an organization's Microsoft 365 space a **tenant**. You connect 
 <Essentiel icones="batiment, mains, liste">
 
 - **The home tenant**: your organization's own. Your people keep their licensed Teams account there.
-- **The partner tenants**: those of the organizations you chat with. Your people have a guest account there, with no Microsoft 365 licence.
+- **The partner tenants**: those of the organizations you chat with. Your people have a guest account there.
 - **The allowlist**: the people who can link their accounts, and in which tenants.
 
 </Essentiel>
@@ -127,10 +127,11 @@ Disconnecting a tenant leaves the app, its consent and the guest accounts there:
 
 ## Data and limits
 
-- **No message text kept**: the bridge relays messages without storing them. Its logs hold identifiers, never a message.
+- **Messages copied into Twake Chat**: the messages of the linked chats arrive in your organization's Twake Chat, for the members of each chat only. A message deleted in Teams is deleted there too.
+- **No text in the bridge**: it keeps the text of no message, and its logs hold identifiers only.
 - **Closed rooms, not end-to-end encrypted**: people join them by invitation only, and the bridge must read what it relays.
 - **Microsoft's rules unchanged**: each tenant's multifactor authentication, Conditional Access and invitation restrictions stay in force.
-- **Guest accounts**: they need no Microsoft 365 licence. Microsoft does bill guests per monthly active user, with a free tier: the partner checks its contract.
+- **Guest accounts**: according to [Microsoft's documentation](https://learn.microsoft.com/en-us/microsoftteams/guest-access), they need no extra licence. Microsoft does bill guests per monthly active user, with a free tier. Your contract with Microsoft and the partner's prevail.
 - **Not covered**: Teams channels, meetings and calls.
 
 ## Going further
