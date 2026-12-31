@@ -30,11 +30,13 @@ Microsoft appelle **tenant** l’espace Microsoft 365 d’une organisation. Vous
 | Qui | Ce que chacun fait |
 |---|---|
 | LINAGORA | Active la section du tableau de bord, crée la passerelle, fournit les URL de mise à jour |
-| Vous, administrateur de l’organisation | Demandez une URL de connexion par tenant, tenez la liste d’autorisation, prévenez les personnes |
+| Vous, administrateur de l’organisation | Acceptez l’accord avec LINAGORA, ou faites-le accepter ; demandez une URL de connexion par tenant, tenez la liste d’autorisation, prévenez les personnes |
 | L’administrateur de chaque tenant Microsoft 365 | Ouvre deux URL : la première connecte le tenant, la seconde prépare les comptes des personnes |
 | Chaque personne autorisée | Lie son compte Teams, une seule fois par tenant |
 
 ## Mettre en place la passerelle
+
+**L’accord d’abord.** Une personne qui peut engager votre organisation accepte l’accord avec LINAGORA. Il dit ce que l’organisation autorise, ce que deviennent les messages copiés et comment arrêter. Une seule fois suffit pour tous les tenants ; sans lui, aucune URL de connexion n’est donnée. Tant que le tableau de bord ne montre pas l’accord, LINAGORA vous l’envoie à signer.
 
 <Steps>
 
@@ -128,6 +130,7 @@ Déconnecter un tenant y laisse l’application, son consentement et les comptes
 ## Données et limites
 
 - **Messages copiés dans Twake Chat** : les messages des discussions reliées arrivent dans le Twake Chat de votre organisation, pour les seuls participants de chaque discussion. Un message supprimé dans Teams y est supprimé aussi.
+- **Fichiers envoyés vers Teams** : chacun y arrive sous la forme d’une adresse, valable sept jours sauf réglage différent, qui s’ouvre sans connexion. LINAGORA peut désactiver ces adresses pour votre organisation.
 - **Aucun texte dans la passerelle** : elle ne garde le texte d’aucun message, et ses journaux ne contiennent que des identifiants.
 - **Salons fermés, non chiffrés de bout en bout** : on n’y entre que sur invitation, et la passerelle doit lire ce qu’elle relaie.
 - **Règles de Microsoft inchangées** : l’authentification multifacteur, l’accès conditionnel et les restrictions d’invitation de chaque tenant restent en vigueur.
