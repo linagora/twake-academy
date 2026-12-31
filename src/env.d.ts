@@ -7,5 +7,10 @@ declare namespace StarlightApp {
 // Constantes injectées par astro.config.mjs (vite.define).
 declare const __KB_BUILD__: string;
 declare const __KB_CLIENT__: import('./config/site').ClientConfig | null;
+declare const __KB_CUSTOM_HOME__: Record<string, string> | null;
+declare module 'virtual:client-home-assets' {
+	const assets: Record<string, string>;
+	export default assets;
+}
 declare const __KB_SITE_URLS__: { public: string; interne: string };
 declare const __KB_STAFF_EMAIL_DOMAIN__: string;

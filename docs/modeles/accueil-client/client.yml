@@ -1,0 +1,59 @@
+# Modèle à adapter avant toute utilisation.
+nom:
+  fr: "[À COMPLÉTER]"
+  en: "[TO COMPLETE]"
+groupe: a-completer
+modules: [mail, chat, drive, agenda, visio]
+# À compléter avec les adresses HTTPS validées pour les modules souscrits.
+# instance:
+#   chat: https://adresse-a-completer
+#   drive: https://adresse-a-completer
+accueil:
+  fr: Communiquez et partagez les documents utiles pendant la crise.
+  en: Communicate and share useful documents during the crisis.
+# Ajouter brandLogo uniquement après avoir fourni le fichier du logo.
+homepage:
+  fr: homepage.fr.html
+  en: homepage.en.html
+  css: homepage.css
+cartes_modules:
+  mail:
+    description:
+      fr: Informer par écrit.
+      en: Inform in writing.
+    ressources:
+      - page: modules/mail/rediger-repondre-transferer
+      - page: modules/mail/boite-partagee
+      - page: modules/mail/message-absence
+  chat:
+    description:
+      fr: Alerter et échanger en temps réel.
+      en: Alert and talk in real time.
+    ressources:
+      - page: modules/chat/creer-un-salon
+      - page: modules/chat/epingler-rechercher
+      - page: modules/chat/reagir-repondre-thread
+  visio:
+    description:
+      fr: Tenir les points de situation.
+      en: Hold situation updates.
+    ressources:
+      - page: modules/visio/planifier-reunion
+      - page: modules/visio/inviter-participants
+      - page: modules/visio/partager-ecran
+  drive:
+    description:
+      fr: Partager les documents.
+      en: Share documents.
+    ressources:
+      - page: modules/drive/partager-dossier
+      - page: modules/drive/lien-securise
+      - page: modules/drive/versions
+  agenda:
+    description:
+      fr: Planifier les points de crise.
+      en: Plan crisis updates.
+    ressources:
+      - page: modules/agenda/rendez-vous-recurrent
+      - page: modules/agenda/reserver-salle
+      - page: modules/agenda/partager-agenda

@@ -1,0 +1,78 @@
+<section class="hero" aria-labelledby="titre-accueil">
+  <div class="container hero-grid">
+    <div class="hero-main">
+      <p class="demo">Démonstration · recette locale uniquement · espace {{ client.nom }}</p>
+      <p class="badge"><span class="dot" aria-hidden="true">●</span> Cellule de crise</p>
+      <h1 id="titre-accueil">Gérer la crise avec Twake.ai</h1>
+      <p class="lead">Gestes et guides pour gérer la crise avec une suite collaborative.</p>
+      <div class="hero-actions">
+        <span>[À COMPLÉTER : lien de connexion]</span>
+        <a class="secondary" href="{{ page:mon-espace/support }}">Contacter l’assistance <span aria-hidden="true">→</span></a>
+      </div>
+      <twake-search variant="hero"></twake-search>
+      <div class="popular"><span>Recherches fréquentes :</span><a href="{{ page:modules/chat/discuter-par-equipe }}">Envoyer un message instantané</a><a href="{{ page:modules/visio }}">Rejoindre une visio</a><a href="{{ page:modules/mail/rediger-repondre-transferer }}">Envoyer un e-mail</a><a href="{{ page:modules/drive/retrouver-fichier }}">Accéder aux documents partagés</a><a href="{{ page:mon-espace/connexion }}">Comment se connecter ?</a></div>
+    </div>
+    <aside class="info-panel" aria-labelledby="titre-infos">
+      <h2 id="titre-infos">Informations utiles</h2>
+      <h3>Canal de diffusion (à rejoindre après connexion)</h3>
+      <p class="panel-links"><a href="{{ instance:chat }}" data-twake-requires="instance:chat">Rejoindre le canal de crise</a> · <span>[À COMPLÉTER : lien de connexion]</span></p>
+      <h3>Documents de crise</h3>
+      <p class="panel-links"><a href="{{ instance:drive }}" data-twake-requires="instance:drive">Accéder aux documents de crise</a></p>
+    </aside>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="titre-gestes">
+  <div class="container">
+    <p class="eyebrow">PREMIERS GESTES</p>
+    <h2 id="titre-gestes">Opérationnel en trois étapes</h2>
+    <div class="steps">
+      <article>
+        <span class="num">1</span>
+        <h3>Se connecter à [À COMPLÉTER : nom du service]</h3>
+        <p>Accédez à votre espace de travail [À COMPLÉTER : nom du service] en vous identifiant [À COMPLÉTER : procédure de connexion].</p>
+        <span>[À COMPLÉTER : lien de connexion]</span>
+        <a class="step-guide" href="{{ page:mon-espace/connexion }}">Comment se connecter ? <span aria-hidden="true">→</span></a>
+      </article>
+      <article>
+        <span class="num">2</span>
+        <h3>Utiliser un canal de diffusion</h3>
+        <p>Rejoignez le canal de crise pour diffuser des points de situation, recevoir les informations importantes et les consignes.</p>
+        <a class="step-link" href="{{ instance:chat }}" data-twake-requires="instance:chat">Rejoindre le canal de crise <span aria-hidden="true">→</span></a>
+      </article>
+      <article>
+        <span class="num">3</span>
+        <h3>Retrouver les documents partagés pour la crise</h3>
+        <p>Retrouvez dans Drive les documents sur la communication et la coordination en situation de crise, les outils collaboratifs [À COMPLÉTER : nom du service] et les bons réflexes à adopter.</p>
+        <a class="step-link" href="{{ instance:drive }}" data-twake-requires="instance:drive">Accéder aux documents de crise <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section soft" aria-labelledby="titre-outils">
+  <div class="container">
+    <p class="eyebrow">PAR BESOIN</p>
+    <h2 id="titre-outils">Quel outil pour quel besoin ?</h2>
+    <twake-modules columns="5"></twake-modules>
+  </div>
+</section>
+
+<twake-home-videos title="Une minute pour s’y mettre"></twake-home-videos>
+
+<section class="help" aria-labelledby="titre-aide">
+  <div class="container help-grid">
+    <div>
+      <p class="help-label">ASSISTANCE</p>
+      <h2 id="titre-aide">Besoin d’aide ?</h2>
+      <p>Accès impossible, compte bloqué, question sur un outil : contactez l’assistance.</p>
+      <a class="help-link" href="{{ page:faq }}" data-twake-requires="page:faq">Questions fréquentes <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="contact">
+      <p class="contact-label">E-mail</p>
+      <span>[À COMPLÉTER : e-mail]</span>
+      <p class="contact-label">Téléphone</p>
+      <span>[À COMPLÉTER : téléphone]</span>
+    </div>
+  </div>
+</section>

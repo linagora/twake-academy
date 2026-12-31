@@ -9,17 +9,16 @@ import spaceScreenshot from '../../assets/space.jpg';
 import Icon from '../Icon.astro';
 import ModuleIcon from '../ModuleIcon.astro';
 import ModuleGrid from '../ModuleGrid.astro';
-import VideoThumb from '../VideoThumb.astro';
-import { HOME_VIDEOS, PATHS, POPULAR_SEARCHES } from '../../config/home';
+import HomeVideos from './HomeVideos.astro';
+import { PATHS, POPULAR_SEARCHES } from '../../config/home';
 import { BUILD_KIND, CLIENT } from '../../config/site';
 import { localized } from '../../data/modules';
 import { findPage, pageUrl, pagesById } from '../../lib/pages';
 import { moduleEntries } from '../../lib/navigation';
-import { allVideos, embedUrl, OVERVIEW_PATH } from '../../lib/videos';
+import CustomHome from '../custom-home/CustomHome.astro';
 
 const route = Astro.locals.starlightRoute;
 const locale = route.locale ?? 'fr';
-const lang = route.lang ?? locale;
 const t = Astro.locals.t;
 const pages = await pagesById();
 
@@ -31,26 +30,13 @@ const searches = (POPULAR_SEARCHES[locale] ?? POPULAR_SEARCHES.fr ?? []).filter(
 // Message d'accueil de l'espace client (clients/<id>/client.yml).
 const welcome = CLIENT?.accueil ? (CLIENT.accueil[locale] ?? CLIENT.accueil.fr) : undefined;
 
-// Vidéos mises en avant : la présentation générale, la première vidéo de chaque module choisi, puis les autres.
-const videos = await allVideos(locale);
-const overviewHref = pageUrl(locale, OVERVIEW_PATH);
-const featured = [
-	...videos.filter((video) => video.pageHref === overviewHref),
-	...HOME_VIDEOS.modules.flatMap((key) => videos.find((video) => video.module?.key === key) ?? []),
-	...videos,
-]
-	.filter((video, index, list) => list.findIndex((other) => other.key === video.key) === index)
-	.slice(0, HOME_VIDEOS.count)
-	.map((video) => ({ ...video, embed: video.youtube ? embedUrl({ youtube: video.youtube }, lang) : undefined }));
-const libraryHref = findPage(pages, locale, 'videos') ? pageUrl(locale, 'videos') : undefined;
-
 const paths = PATHS.map((item) => ({
 	...item,
 	href: findPage(pages, locale, item.path) ? pageUrl(locale, item.path) : undefined,
 }));
 ---
 
-<div class="kb-home not-content">
+{__KB_CUSTOM_HOME__ ? <CustomHome /> : <div class="kb-home not-content">
 	<section class="kb-hero" aria-labelledby="_top" data-pagefind-ignore>
 		<span class="kb-hero__circle kb-hero__circle--lg" aria-hidden="true"></span>
 		<span class="kb-hero__circle kb-hero__circle--sm" aria-hidden="true"></span>
@@ -137,75 +123,7 @@ const paths = PATHS.map((item) => ({
 		)
 	}
 
-	{
-		featured.length > 0 && (
-			<section class="kb-container kb-section kb-section--videos" aria-labelledby="kb-home-videos">
-				<div class="kb-section__head">
-					<div class="kb-section__titles">
-						<p class="kb-eyebrow-red">{t('kb.home.videosEyebrow')}</p>
-						<h2 id="kb-home-videos">{t('kb.home.videosHeading')}</h2>
-					</div>
-					{libraryHref && (
-						<a class="kb-section__more" href={libraryHref}>
-							{t('kb.home.videosAll')}
-							<Icon name="arrow-right" size={18} />
-						</a>
-					)}
-				</div>
-				<kb-video-player class="kb-featured" data-lang={lang}>
-					<div class="kb-featured__main">
-						<div class="kb-featured__stage" data-stage>
-							{featured.map((video, index) => (
-								<div data-for-index={index} hidden={index !== 0}>
-									<VideoThumb image={video.miniature}
-										variant="hero"
-										title={video.title}
-										module={video.module}
-										badge={video.product}
-										play="button"
-										available={Boolean(video.embed)}
-										index={index}
-										note={t('kb.home.videosNote')}
-									/>
-								</div>
-							))}
-						</div>
-						{featured.map((video, index) => (
-							<div class="kb-featured__text" data-for-index={index} hidden={index !== 0}>
-								<span hidden data-video={index} data-embed={video.embed} data-title={video.title} />
-								<h3>{video.title}</h3>
-								{video.description && <p>{video.description}</p>}
-								<a href={video.pageHref}>
-									{video.product}
-									<Icon name="arrow-right" size={16} />
-								</a>
-							</div>
-						))}
-					</div>
-					{featured.length > 1 && (
-						<ul class="kb-featured__list">
-							{featured.map((video, index) => (
-								<li>
-									<button type="button" class="kb-featured__item" data-select data-index={index} aria-current={index === 0 ? 'true' : undefined}>
-										<span class="kb-featured__mini">
-											<VideoThumb image={video.miniature} variant="mini" title={video.title} module={video.module} badge={video.module ? localized(video.module.name, locale) : undefined} play="icon" available={Boolean(video.embed)} decorative />
-										</span>
-										<span class="kb-featured__item-text">
-											<span class="kb-featured__item-title">{video.title}</span>
-											<span class="kb-featured__item-product">
-												{video.product}
-												{!video.embed && ` · ${t('kb.videos.soon')}`}
-											</span>
-										</span>
-									</button>
-								</li>
-							))}
-						</ul>
-					)}
-				</kb-video-player>
-			</section>
-		)
-	}
+	<HomeVideos />
 
 	<section class="kb-paths" aria-labelledby="kb-home-paths">
 		<div class="kb-container">
@@ -237,10 +155,9 @@ const paths = PATHS.map((item) => ({
 			</ul>
 		</div>
 	</section>
-</div>
+</div>}
 
 <script>
-	import '../../scripts/video-player';
 	import { bindSearchButtons } from '../../scripts/search';
 	bindSearchButtons();
 </script>
@@ -529,9 +446,6 @@ const paths = PATHS.map((item) => ({
 	.kb-section {
 		padding-block: var(--home-gap) 40px;
 	}
-	.kb-section--videos {
-		padding-block: 72px;
-	}
 	.kb-section__head {
 		display: flex;
 		justify-content: space-between;
@@ -570,107 +484,6 @@ const paths = PATHS.map((item) => ({
 	}
 	.kb-section__more:hover {
 		color: var(--kb-red);
-	}
-
-	/* Démos vidéo */
-	.kb-featured {
-		display: flex;
-		gap: 24px;
-		flex-wrap: wrap;
-	}
-	.kb-featured__main {
-		flex: 999 1 640px;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
-	.kb-featured__stage {
-		aspect-ratio: 16 / 9;
-		border-radius: 20px;
-		overflow: hidden;
-		background: var(--kb-navy);
-	}
-	.kb-featured__text {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-	}
-	.kb-featured__text[hidden] {
-		display: none;
-	}
-	.kb-featured__text h3 {
-		font-size: 22px;
-		color: var(--kb-navy);
-	}
-	.kb-featured__text p {
-		margin: 0;
-		font-size: 15px;
-		line-height: 1.6;
-		color: var(--kb-slate);
-	}
-	.kb-featured__text a {
-		align-self: flex-start;
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		min-height: 32px;
-		font-size: 14px;
-		font-weight: 600;
-		color: var(--kb-navy);
-		text-decoration: none;
-	}
-	.kb-featured__text a:hover {
-		color: var(--kb-red);
-	}
-	.kb-featured__list {
-		flex: 1 1 360px;
-		min-width: 0;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-	}
-	.kb-featured__item {
-		width: 100%;
-		display: flex;
-		gap: 16px;
-		align-items: center;
-		padding: 12px;
-		border-radius: 14px;
-		border: 1px solid var(--kb-border);
-		background: #fff;
-		font: inherit;
-		color: var(--kb-ink);
-		text-align: start;
-		cursor: pointer;
-	}
-	.kb-featured__item:hover {
-		border-color: var(--kb-navy);
-	}
-	.kb-featured__item[aria-current='true'] {
-		border-color: var(--kb-red);
-		box-shadow: inset 0 0 0 1px var(--kb-red);
-	}
-	.kb-featured__mini {
-		flex: 0 0 148px;
-	}
-	.kb-featured__item-text {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-	.kb-featured__item-title {
-		font-weight: 600;
-		font-size: 15px;
-		line-height: 1.35;
-		color: var(--kb-navy);
-	}
-	.kb-featured__item-product {
-		font-size: 13px;
-		color: var(--kb-muted);
 	}
 
 	/* Parcours */
@@ -885,26 +698,6 @@ const paths = PATHS.map((item) => ({
 		}
 		.kb-section__lead {
 			display: none;
-		}
-		.kb-section--videos {
-			padding-block: 36px 12px;
-		}
-		.kb-featured {
-			gap: 12px;
-		}
-		.kb-featured__main,
-		.kb-featured__list {
-			flex-basis: 100%;
-		}
-		.kb-featured__stage {
-			border-radius: 16px;
-		}
-		.kb-featured__mini {
-			flex-basis: 112px;
-		}
-		.kb-featured__item {
-			gap: 14px;
-			padding: 10px;
 		}
 		.kb-paths {
 			margin-top: 36px;

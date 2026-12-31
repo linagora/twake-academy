@@ -2,17 +2,27 @@
 /** Grille des modules : générée depuis les pages du build (frontmatter `module`, `title`, `description`). */
 import ModuleIcon from './ModuleIcon.astro';
 import { localized } from '../data/modules';
-import { pagesById } from '../lib/pages';
+import { findPage, pageUrl, pagesById } from '../lib/pages';
 import { moduleEntries } from '../lib/navigation';
+import type { ClientConfig } from '../config/site';
 
 interface Props {
 	/** Nombre de colonnes sur grand écran. */
 	columns?: number;
+	personalization?: ClientConfig['cartes_modules'];
 }
 
-const { columns = 5 } = Astro.props;
+const { columns = 5, personalization } = Astro.props;
 const locale = Astro.locals.starlightRoute.locale ?? 'fr';
-const modules = moduleEntries(await pagesById(), locale);
+const pages = await pagesById();
+const modules = moduleEntries(pages, locale).map((entry) => {
+	const card = personalization?.[entry.module.key];
+	const resources = (card?.ressources ?? []).flatMap(({ page: path }) => {
+		const page = findPage(pages, locale, path);
+		return page ? [{ href: pageUrl(locale, path), title: page.data.title }] : [];
+	});
+	return { ...entry, description: card?.description?.[locale as 'fr' | 'en'] ?? card?.description?.fr ?? entry.description, resources };
+});
 ---
 
 {
@@ -20,6 +30,17 @@ const modules = moduleEntries(await pagesById(), locale);
 		<ul class="kb-modules not-content" style={`--columns:${columns}`}>
 			{modules.map((entry) => (
 				<li>
+					{entry.resources.length > 0 ? (
+					<div class:list={['kb-module-card', 'kb-module-card--resources', { 'kb-module-card--bientot': entry.module.bientot }]}>
+						<ModuleIcon module={entry.module.key} size={48} class="kb-module-card__icon" />
+						<span class="kb-module-card__head">
+							<a class="kb-module-card__name" href={entry.href}>{localized(entry.module.name, locale)}</a>
+							{entry.module.bientot && <span class="kb-module-card__bientot">{Astro.locals.t('kb.module.bientot')}</span>}
+						</span>
+						{entry.description && <span class="kb-module-card__desc">{entry.description}</span>}
+						<ul class="kb-module-card__resources">{entry.resources.map((resource) => <li><a href={resource.href}>{resource.title}</a></li>)}</ul>
+					</div>
+					) : (
 					<a class:list={['kb-module-card', { 'kb-module-card--bientot': entry.module.bientot }]} href={entry.href}>
 						<ModuleIcon module={entry.module.key} size={48} class="kb-module-card__icon" />
 						<span class="kb-module-card__head">
@@ -28,6 +49,7 @@ const modules = moduleEntries(await pagesById(), locale);
 						</span>
 						{entry.description && <span class="kb-module-card__desc">{entry.description}</span>}
 					</a>
+					)}
 				</li>
 			))}
 		</ul>
@@ -89,6 +111,23 @@ const modules = moduleEntries(await pagesById(), locale);
 		line-height: 1.5;
 		color: var(--kb-slate);
 	}
+	.kb-module-card__resources {
+		margin: 0;
+		padding-left: 18px;
+		font-size: 14px;
+		line-height: 1.6;
+	}
+	.kb-module-card__resources a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--kb-navy);
+	}
+	.kb-module-card--resources .kb-module-card__name {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+	}
 	@media (max-width: 68.74rem) {
 		.kb-modules {
 			grid-template-columns: repeat(min(var(--columns), 3), minmax(0, 1fr));
@@ -107,6 +146,7 @@ const modules = moduleEntries(await pagesById(), locale);
 			padding: 14px;
 			border-radius: 14px;
 		}
+		.kb-module-card--resources { flex-direction: column; align-items: flex-start; }
 		.kb-module-card :global(.kb-module-card__icon) {
 			--size: 36px !important;
 			--radius: 10px !important;

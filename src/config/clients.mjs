@@ -7,6 +7,10 @@ import { slug as githubSlug } from 'github-slugger';
 import { parse as parseYaml } from 'yaml';
 import { LOCALES } from './locales.mjs';
 import { MODULES } from '../data/modules.ts';
+import { clientFile } from '../lib/custom-home/client-file.mjs';
+import { parseClientHtml } from '../lib/custom-home/html.mjs';
+import { isolateClientCss } from '../lib/custom-home/css.mjs';
+import { validateBrandLogo, validateRasterImage } from '../lib/custom-home/brand-logo.mjs';
 
 export const CLIENTS_DIR = 'clients';
 
@@ -16,14 +20,20 @@ export const CLIENT_PAGES_DIR = 'mon-espace';
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 /** Préfixes d'URL déjà pris à la racine du domaine des espaces clients. */
 const RESERVED_IDS = new Set([...Object.keys(LOCALES), 'oauth2', 'pagefind']);
-const FIELDS = new Set(['nom', 'groupe', 'modules', 'logo', 'instance', 'accueil', 'partenaire']);
+const FIELDS = new Set(['nom', 'groupe', 'modules', 'logo', 'instance', 'accueil', 'partenaire', 'homepage', 'brandLogo', 'cartes_modules']);
 const MODULE_KEYS = MODULES.map((module) => module.key);
+const LOCAL_EXAMPLES = new Set(['exemple-crise']);
+
+/** Exemples réservés au serveur local, même si leur marqueur est retiré par erreur. */
+export function isLocalExample(id, dir = CLIENTS_DIR) {
+	return LOCAL_EXAMPLES.has(id) || existsSync(join(dir, id, '.recette-locale'));
+}
 
 /** Identifiants des clients : sous-dossiers de clients/, triés (les noms en `_` ou `.` sont ignorés). */
 export function listClientIds(dir = CLIENTS_DIR) {
 	if (!existsSync(dir)) return [];
 	return readdirSync(dir)
-		.filter((name) => !/^[._]/.test(name) && statSync(join(dir, name)).isDirectory())
+		.filter((name) => !/^[._]/.test(name) && statSync(join(dir, name)).isDirectory() && !isLocalExample(name, dir))
 		.sort();
 }
 
@@ -75,13 +85,59 @@ export function loadClient(id, dir = CLIENTS_DIR) {
 	}
 
 	const accueil = data.accueil === undefined ? undefined : localized(data.accueil, 'accueil', fail);
+	let cartesModules;
+	if (data.cartes_modules !== undefined) {
+		if (!data.cartes_modules || typeof data.cartes_modules !== 'object' || Array.isArray(data.cartes_modules)) fail('champ « cartes_modules » : objet attendu.');
+		cartesModules = {};
+		for (const [key, card] of Object.entries(data.cartes_modules)) {
+			if (!modules.includes(key)) fail(`champ « cartes_modules.${key} » : module non souscrit.`);
+			if (!card || typeof card !== 'object' || Array.isArray(card)) fail(`champ « cartes_modules.${key} » : objet attendu.`);
+			for (const field of Object.keys(card)) if (!['description', 'ressources'].includes(field)) fail(`champ « cartes_modules.${key}.${field} » inconnu.`);
+			const description = card.description === undefined ? undefined : localized(card.description, `cartes_modules.${key}.description`, fail);
+			if (card.ressources !== undefined && (!Array.isArray(card.ressources) || card.ressources.some((item) => !item || typeof item !== 'object' || Array.isArray(item) || Object.keys(item).some((field) => field !== 'page') || typeof item.page !== 'string' || !/^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(item.page)))) fail(`champ « cartes_modules.${key}.ressources » : liste de pages attendue.`);
+			cartesModules[key] = { ...(description ? { description } : {}), ...(card.ressources ? { ressources: card.ressources } : {}) };
+		}
+	}
+	if (data.brandLogo !== undefined) {
+		if (!['brand-logo.svg', 'brand-logo.png', 'brand-logo.webp'].includes(data.brandLogo)) fail('champ « brandLogo » : nom de fichier non autorisé.');
+		try { validateBrandLogo(clientFile(join(dir, id), data.brandLogo, ['.svg', '.png', '.webp'])); }
+		catch (error) { fail(`champ « brandLogo » : ${error.message}`); }
+	}
+	let homepage;
+	if (data.homepage !== undefined) {
+		if (!data.homepage || typeof data.homepage !== 'object' || Array.isArray(data.homepage)) fail('champ « homepage » : objet attendu.');
+		homepage = {};
+		for (const [key, name] of Object.entries(data.homepage)) {
+			if (!(key in LOCALES) && key !== 'css') fail(`champ « homepage.${key} » inconnu.`);
+			try {
+				const path = clientFile(join(dir, id), name, key === 'css' ? ['.css'] : ['.html']);
+				const content = readFileSync(path, 'utf8');
+				if (key === 'css') isolateClientCss(content);
+				else {
+					const tree = parseClientHtml(content);
+					const checkImages = (node) => {
+						if (node.tagName === 'img') {
+							const src = node.attrs.find((attribute) => attribute.name === 'src')?.value;
+							if (!src?.startsWith('media/')) throw new Error('Une image doit provenir du dossier media du client.');
+							validateRasterImage(clientFile(join(dir, id), src, ['.png', '.jpg', '.jpeg', '.webp', '.gif']));
+							if (!node.attrs.some((attribute) => attribute.name === 'alt')) throw new Error('Une image doit posséder un texte alternatif.');
+						}
+						for (const child of node.childNodes ?? []) checkImages(child);
+					};
+					checkImages(tree);
+				}
+				homepage[key] = name;
+			} catch (error) { fail(`champ « homepage.${key} » : ${error.message}`); }
+		}
+		if (!homepage.fr) fail('champ « homepage.fr » : fichier français attendu.');
+	}
 
 	// Pages publiques qui citent le client comme partenaire (chemin sans la langue : « deployer/ecs »).
 	const partenaire = data.partenaire ?? [];
 	if (!Array.isArray(partenaire) || !partenaire.every((path) => typeof path === 'string' && /^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(path))) {
 		fail('champ « partenaire » : liste de chemins de pages sans la langue attendue, par exemple [deployer/ecs].');
 	}
-	return { id, nom, groupe: data.groupe, modules: [...modules], logo: data.logo, instance: { ...instance }, accueil, partenaire: [...partenaire] };
+	return { id, nom, groupe: data.groupe, modules: [...modules], logo: data.logo, instance: { ...instance }, accueil, partenaire: [...partenaire], ...(homepage ? { homepage } : {}), ...(data.brandLogo ? { brandLogo: data.brandLogo } : {}), ...(cartesModules ? { cartes_modules: cartesModules } : {}) };
 }
 
 /**

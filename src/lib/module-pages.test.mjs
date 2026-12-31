@@ -12,8 +12,14 @@ test('splitId sépare la langue du chemin', () => {
 test('moduleKeyOfPath lit le dossier modules/<clé>/', () => {
 	assert.equal(moduleKeyOfPath('modules/mail/message-absence'), 'mail');
 	assert.equal(moduleKeyOfPath('modules/mail'), 'mail');
+	assert.equal(moduleKeyOfPath('modules/bureautique/coediter'), 'office');
 	assert.equal(moduleKeyOfPath('modules'), undefined);
 	assert.equal(moduleKeyOfPath('guides/mail'), undefined);
+});
+
+test('moduleActionPages retrouve les guides OnlyOffice dans le dossier bureautique', () => {
+	const pages = [page('fr/modules/bureautique', { module: 'office' }), page('fr/modules/bureautique/coediter')];
+	assert.deepEqual(moduleActionPages(pages, 'fr', 'office').map((item) => item.path), ['modules/bureautique/coediter']);
 });
 
 test('pageModuleKey : frontmatter d’abord, dossier ensuite', () => {

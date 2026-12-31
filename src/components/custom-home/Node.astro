@@ -1,0 +1,57 @@
+---
+import Node from './Node.astro';
+import ModuleGrid from '../ModuleGrid.astro';
+import HomeVideos from '../home/HomeVideos.astro';
+import ModuleIcon from '../ModuleIcon.astro';
+import ModuleActions from '../ModuleActions.astro';
+import { getModule } from '../../data/modules';
+import SearchTrigger from '../SearchTrigger.astro';
+import { Image } from 'astro:assets';
+
+const { node, context } = Astro.props;
+const Tag = node.tagName;
+const { client, locale, page } = context;
+const logos = import.meta.glob<{ default: ImageMetadata }>('@client/logo.{svg,png}', { eager: true });
+const logo = Object.values(logos)[0]?.default;
+const attributes = Object.fromEntries((node.attrs ?? []).map(({ name, value }: any) => [name, value])) as Record<string, string>;
+const resolve = (token: string) => {
+	if (token === 'client.nom') return client?.nom[locale] ?? client?.nom.fr ?? '';
+	if (token === 'client.accueil') return client?.accueil?.[locale] ?? client?.accueil?.fr ?? '';
+	if (token === 'langue') return locale;
+	if (token.startsWith('instance:')) {
+		const key = token.slice(9);
+		return client?.modules.includes(key) ? client.instance[key] : undefined;
+	}
+	if (token.startsWith('page:')) return page(token.slice(5));
+	throw new Error(`Balise dynamique inconnue : ${token}`);
+};
+const replace = (text: string) => text.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_: string, token: string) => resolve(token) ?? '');
+const requirement = attributes['data-twake-requires'];
+const [kind, value] = requirement?.split(':', 2) ?? [];
+if (requirement && (!value || !['instance', 'module', 'page'].includes(kind))) throw new Error(`Condition inconnue : ${requirement}`);
+const allowed = !requirement || (kind === 'module' ? client?.modules.includes(value) : Boolean(resolve(`${kind}:${value}`)));
+const hrefToken = attributes.href?.match(/^\{\{\s*([^{}]+?)\s*\}\}$/)?.[1];
+const linkAvailable = !hrefToken || Boolean(resolve(hrefToken));
+delete attributes['data-twake-requires'];
+for (const [key, value] of Object.entries(attributes)) attributes[key] = replace(value);
+if (Tag === 'img') attributes.src = context.assets[attributes.src];
+if (attributes.target === '_blank') attributes.rel = 'noopener noreferrer';
+const columns = Number(attributes.columns ?? 5);
+const iconSize = Number(attributes.size ?? 48);
+if ((Tag === 'twake-module-icon' || Tag === 'twake-module-actions') && !getModule(attributes.module)) throw new Error(`Module inconnu : ${attributes.module ?? ''}`);
+if (Tag === 'twake-modules' && (!Number.isInteger(columns) || columns < 1 || columns > 5)) throw new Error('Nombre de colonnes invalide.');
+if (Tag === 'twake-module-icon' && (!Number.isInteger(iconSize) || iconSize < 16 || iconSize > 128)) throw new Error('Taille d’icône invalide.');
+if (Tag === 'twake-search' && attributes.variant && !['field', 'hero'].includes(attributes.variant)) throw new Error('Variante de recherche invalide.');
+---
+
+{allowed && linkAvailable && (
+	node.nodeName === '#text' ? replace(node.value) :
+	node.nodeName === '#comment' ? null :
+	Tag === 'twake-home-videos' ? <HomeVideos title={attributes.title} /> :
+	Tag === 'twake-modules' ? <ModuleGrid columns={columns} personalization={client?.cartes_modules} /> :
+	Tag === 'twake-search' ? <SearchTrigger variant={attributes.variant === 'hero' ? 'hero' : 'field'} /> :
+	Tag === 'twake-module-icon' ? (client?.modules.includes(attributes.module) && <ModuleIcon module={attributes.module} size={iconSize} />) :
+	Tag === 'twake-module-actions' ? (client?.modules.includes(attributes.module) && <ModuleActions module={attributes.module} />) :
+	Tag === 'twake-client-logo' ? (logo ? <Image src={logo} alt={client?.nom[locale] ?? client?.nom.fr ?? ''} /> : <span>{client?.nom[locale] ?? client?.nom.fr}</span>) :
+	<Tag {...attributes}>{node.childNodes?.map((child: any) => <Node node={child} context={context} />)}</Tag>
+)}

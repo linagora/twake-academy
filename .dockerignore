@@ -13,3 +13,4 @@ studio
 clients/*/invites.local.yml
 clients/*/mots-de-passe.local.txt
 .claude/worktrees
+clients/exemple-crise

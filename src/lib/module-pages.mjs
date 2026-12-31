@@ -10,7 +10,8 @@ export function splitId(id) {
 
 /** Clé du module d'un chemin `modules/<clé>[/…]`. */
 export function moduleKeyOfPath(path) {
-	return /^modules\/([^/]+)(?:\/|$)/.exec(path)?.[1];
+	const folder = /^modules\/([^/]+)(?:\/|$)/.exec(path)?.[1];
+	return folder === 'bureautique' ? 'office' : folder;
 }
 
 /** Module d'une page : son frontmatter, sinon le dossier où elle est rangée. */
@@ -26,7 +27,7 @@ export function moduleActionPages(pages, locale, moduleKey) {
 	const byPath = new Map();
 	for (const page of pages) {
 		const { locale: pageLocale, path } = splitId(page.id);
-		if (moduleKeyOfPath(path) !== moduleKey || path === `modules/${moduleKey}`) continue;
+		if (moduleKeyOfPath(path) !== moduleKey || /^modules\/[^/]+$/.test(path)) continue;
 		if (pageLocale === locale || (pageLocale === DEFAULT_LOCALE && !byPath.has(path))) byPath.set(path, page);
 	}
 	return [...byPath.entries()]

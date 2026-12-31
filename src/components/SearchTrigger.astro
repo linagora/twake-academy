@@ -7,15 +7,23 @@ import Icon from './Icon.astro';
 import { BUILD } from '../config/site';
 
 interface Props {
-	variant: 'field' | 'icon';
+	variant: 'field' | 'icon' | 'hero';
 }
 const { variant } = Astro.props;
 const t = Astro.locals.t;
 const placeholder = t(BUILD === 'interne' ? 'kb.search.placeholderInterne' : 'kb.search.placeholder');
+const locale = Astro.locals.starlightRoute.locale ?? 'fr';
 ---
 
 {
-	variant === 'field' ? (
+	variant === 'hero' ? (
+		<button type="button" class="kb-search-hero" data-kb-search>
+			<Icon name="search" size={22} />
+			<span class="kb-search-hero__placeholder">{locale === 'fr' ? 'Rechercher un guide, une fonctionnalité, une procédure…' : 'Search for a guide, feature or procedure…'}</span>
+			<kbd class="kb-search-field__kbd" aria-hidden="true">Ctrl K</kbd>
+			<span class="kb-search-hero__submit">{locale === 'fr' ? 'Rechercher' : 'Search'}</span>
+		</button>
+	) : variant === 'field' ? (
 		<button type="button" class="kb-search-field" data-kb-search>
 			<Icon name="search" size={18} />
 			<span class="kb-search-field__placeholder">{placeholder}</span>
@@ -37,6 +45,12 @@ const placeholder = t(BUILD === 'interne' ? 'kb.search.placeholderInterne' : 'kb
 </script>
 
 <style>
+	.kb-search-hero { margin-top: 12px; max-width: 760px; width: 100%; min-width: 0; display: flex; align-items: center; gap: 14px; background: #fff; border: 0; border-radius: 16px; padding: 8px 8px 8px 22px; font: inherit; color: var(--kb-slate); text-align: start; cursor: pointer; }
+	.kb-search-hero__placeholder { flex: 1; min-width: 0; font-size: 17px; color: var(--kb-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 48px; }
+	.kb-search-hero__submit { height: 52px; padding: 0 26px; border-radius: 12px; background: var(--kb-red); color: #fff; font-weight: 600; font-size: 15px; display: flex; align-items: center; }
+	.kb-search-hero:hover .kb-search-hero__submit { background: var(--kb-red-dark); }
+	.kb-search-hero:focus-visible { outline: 3px solid #82b4ff; outline-offset: 3px; }
+	@media (max-width: 40rem) { .kb-search-hero { gap: 8px; padding-left: 14px; } .kb-search-hero__placeholder { font-size: 14px; } .kb-search-hero__submit { padding: 0 12px; } .kb-search-hero .kb-search-field__kbd { display: none; } }
 	.kb-search-field {
 		flex: 1 1 320px;
 		max-width: 520px;

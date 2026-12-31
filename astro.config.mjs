@@ -3,8 +3,10 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { clientIdOf, currentBuild } from './src/config/audiences.mjs';
-import { listClientIds, loadClient } from './src/config/clients.mjs';
+import { isLocalExample, listClientIds, loadClient } from './src/config/clients.mjs';
 import { DEFAULT_LOCALE, LOCALES } from './src/config/locales.mjs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { audienceBlocksPlugin } from './src/plugins/audience-blocks.mjs';
@@ -13,12 +15,39 @@ import { figureCaptionsPlugin } from './src/plugins/figure-captions.mjs';
 import { internalLinksPlugin } from './src/plugins/internal-links.mjs';
 import { publishedIds } from './scripts/lib/content.mjs';
 import { videoPlaceholderWarnings } from './src/plugins/video-placeholders.mjs';
+import { clientFile } from './src/lib/custom-home/client-file.mjs';
+import { isolateClientCss } from './src/lib/custom-home/css.mjs';
+import { parseClientHtml } from './src/lib/custom-home/html.mjs';
 
 const build = currentBuild();
 
 // Espace client (KB_CLIENT) : seule la configuration de ce client est lue.
 const clientId = clientIdOf(build);
 const client = clientId ? loadClient(clientId) : undefined;
+const customHome = client?.homepage ? Object.fromEntries(Object.entries(client.homepage).map(([key, name]) => {
+	const source = readFileSync(clientFile(join('clients', client.id), name, key === 'css' ? ['.css'] : ['.html']), 'utf8');
+	return [key, key === 'css' ? isolateClientCss(source) : source];
+})) : null;
+const homeImages = new Set();
+for (const [key, html] of Object.entries(customHome ?? {})) {
+	if (key === 'css') continue;
+	const visit = (/** @type {any} */ node) => {
+		if (node.tagName === 'img') homeImages.add(node.attrs.find((/** @type {{name: string}} */ attr) => attr.name === 'src').value);
+		for (const child of node.childNodes ?? []) visit(child);
+	};
+	visit(parseClientHtml(html));
+}
+const homeAssetsPlugin = {
+	name: 'client-home-assets',
+	resolveId(/** @type {string} */ id) { return id === 'virtual:client-home-assets' ? '\0client-home-assets' : undefined; },
+	load(/** @type {string} */ id) {
+		if (id !== '\0client-home-assets') return;
+		const assets = [...homeImages];
+		if (assets.length && !client) throw new Error('Ressource client sans espace client.');
+		const imports = assets.map((name, i) => `import image${i} from ${JSON.stringify(`${clientFile(join('clients', client?.id ?? ''), name, ['.png', '.jpg', '.jpeg', '.webp', '.gif'])}?url`)};`).join('\n');
+		return `${imports}\nexport default {${assets.map((name, i) => `${JSON.stringify(name)}: image${i}`).join(',')}};`;
+	},
+};
 const CLIENTS_SITE_URL = process.env.CLIENTS_SITE_URL || 'https://academy-clients.twake.example';
 // Espace client : préfixe des liens et pages publiées (liens Markdown, liens ajoutés par le gabarit FAQ).
 const clientLinks = client ? { base: `/${client.id}`, published: publishedIds(build, client) } : {};
@@ -94,16 +123,18 @@ export default defineConfig({
 		}),
 	},
 	vite: {
+		plugins: [homeAssetsPlugin],
 		// Constantes de build dédiées : Astro remplace import.meta.env.* par les variables
 		// d'environnement, même vides, ce qui écraserait les valeurs par défaut.
 		define: {
+			__KB_CUSTOM_HOME__: JSON.stringify(customHome),
 			__KB_BUILD__: JSON.stringify(build),
 			__KB_SITE_URLS__: JSON.stringify({ public: PUBLIC_SITE_URL, interne: INTERNAL_SITE_URL }),
 			__KB_STAFF_EMAIL_DOMAIN__: JSON.stringify(process.env.STAFF_EMAIL_DOMAIN || 'linagora.com'),
 			// Client de l'espace courant (sans son groupe), `null` hors espace client.
 			__KB_CLIENT__: JSON.stringify(
 				client
-					? { id: client.id, nom: client.nom, modules: client.modules, instance: client.instance, accueil: client.accueil ?? null }
+					? { id: client.id, nom: client.nom, modules: client.modules, instance: client.instance, accueil: client.accueil ?? null, brandLogo: client.brandLogo, cartes_modules: client.cartes_modules }
 					: null
 			),
 		},
@@ -115,6 +146,16 @@ export default defineConfig({
 		},
 	},
 	integrations: [
+		{
+			name: 'exclusion-recette-locale',
+			hooks: {
+				'astro:config:setup': ({ command }) => {
+					if (client && command === 'build' && isLocalExample(client.id)) {
+						throw new Error('Cet espace de recette locale ne peut pas être compilé pour la production.');
+					}
+				},
+			},
+		},
 		starlight({
 			title: 'Twake Academy',
 			// 404 personnalisée dans src/pages/404.astro (une entrée de contenu « 404 » entre en conflit de route).

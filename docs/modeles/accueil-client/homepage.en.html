@@ -1,0 +1,78 @@
+<section class="hero" aria-labelledby="titre-accueil">
+  <div class="container hero-grid">
+    <div class="hero-main">
+      <p class="demo">Demo · local testing only · {{ client.nom }} space</p>
+      <p class="badge"><span class="dot" aria-hidden="true">●</span> Crisis unit</p>
+      <h1 id="titre-accueil">Manage the crisis with Twake.ai</h1>
+      <p class="lead">Actions and guides for managing the crisis with a collaborative suite.</p>
+      <div class="hero-actions">
+        <span>[TO COMPLETE: sign-in link]</span>
+        <a class="secondary" href="{{ page:mon-espace/support }}">Contact support <span aria-hidden="true">→</span></a>
+      </div>
+      <twake-search variant="hero"></twake-search>
+      <div class="popular"><span>Popular searches:</span><a href="{{ page:modules/chat/discuter-par-equipe }}">Send an instant message</a><a href="{{ page:modules/visio }}">Join a video meeting</a><a href="{{ page:modules/mail/rediger-repondre-transferer }}">Send an email</a><a href="{{ page:modules/drive/retrouver-fichier }}">Access shared documents</a><a href="{{ page:mon-espace/connexion }}">How do I sign in?</a></div>
+    </div>
+    <aside class="info-panel" aria-labelledby="titre-infos">
+      <h2 id="titre-infos">Useful information</h2>
+      <h3>Broadcast channel (join after signing in)</h3>
+      <p class="panel-links"><a href="{{ instance:chat }}" data-twake-requires="instance:chat">Join the crisis channel</a> · <span>[TO COMPLETE: sign-in link]</span></p>
+      <h3>Crisis documents</h3>
+      <p class="panel-links"><a href="{{ instance:drive }}" data-twake-requires="instance:drive">Access crisis documents</a></p>
+    </aside>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="titre-gestes">
+  <div class="container">
+    <p class="eyebrow">GET STARTED</p>
+    <h2 id="titre-gestes">Get started in three steps</h2>
+    <div class="steps">
+      <article>
+        <span class="num">1</span>
+        <h3>Sign in to [TO COMPLETE: service name]</h3>
+        <p>Access your [TO COMPLETE: service name] workspace by signing in [TO COMPLETE: sign-in procedure].</p>
+        <span>[TO COMPLETE: sign-in link]</span>
+        <a class="step-guide" href="{{ page:mon-espace/connexion }}">How to sign in <span aria-hidden="true">→</span></a>
+      </article>
+      <article>
+        <span class="num">2</span>
+        <h3>Use a broadcast channel</h3>
+        <p>Join the crisis channel to share situation updates and receive important information and instructions.</p>
+        <a class="step-link" href="{{ instance:chat }}" data-twake-requires="instance:chat">Join the crisis channel <span aria-hidden="true">→</span></a>
+      </article>
+      <article>
+        <span class="num">3</span>
+        <h3>Find shared crisis documents</h3>
+        <p>Find documents in Drive about crisis communication and coordination, [TO COMPLETE: service name] collaborative tools and recommended practices.</p>
+        <a class="step-link" href="{{ instance:drive }}" data-twake-requires="instance:drive">Access crisis documents <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section soft" aria-labelledby="titre-outils">
+  <div class="container">
+    <p class="eyebrow">BY NEED</p>
+    <h2 id="titre-outils">Which tool for which need?</h2>
+    <twake-modules columns="5"></twake-modules>
+  </div>
+</section>
+
+<twake-home-videos title="A minute to get started"></twake-home-videos>
+
+<section class="help" aria-labelledby="titre-aide">
+  <div class="container help-grid">
+    <div>
+      <p class="help-label">SUPPORT</p>
+      <h2 id="titre-aide">Need help?</h2>
+      <p>Unable to sign in, locked out or a question about a tool: contact support.</p>
+      <a class="help-link" href="{{ page:faq }}" data-twake-requires="page:faq">Frequently asked questions <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="contact">
+      <p class="contact-label">Email</p>
+      <span>[TO COMPLETE: email]</span>
+      <p class="contact-label">Telephone</p>
+      <span>[TO COMPLETE: telephone]</span>
+    </div>
+  </div>
+</section>
