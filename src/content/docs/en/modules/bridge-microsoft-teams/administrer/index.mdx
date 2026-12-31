@@ -30,11 +30,13 @@ Microsoft calls an organization's Microsoft 365 space a **tenant**. You connect 
 | Who | What they do |
 |---|---|
 | LINAGORA | Turns on the section of the dashboard, creates the bridge, provides the update URLs |
-| You, the organization's administrator | Ask for one connection URL per tenant, keep the allowlist, tell the people |
+| You, the organization's administrator | Accept the agreement with LINAGORA, or have it accepted; ask for one connection URL per tenant, keep the allowlist, tell the people |
 | The administrator of each Microsoft 365 tenant | Opens two URLs: the first connects the tenant, the second prepares the people's accounts |
 | Each person on the allowlist | Links their Teams account, once per tenant |
 
 ## Set up the bridge
+
+**The agreement first.** A person who may commit your organization accepts the agreement with LINAGORA. It says what the organization authorizes, what becomes of the copied messages, and how to stop. Once is enough for every tenant; without it, no connection URL is given. As long as the dashboard does not show the agreement, LINAGORA sends it to you to sign.
 
 <Steps>
 
@@ -128,6 +130,7 @@ Disconnecting a tenant leaves the app, its consent and the guest accounts there:
 ## Data and limits
 
 - **Messages copied into Twake Chat**: the messages of the linked chats arrive in your organization's Twake Chat, for the members of each chat only. A message deleted in Teams is deleted there too.
+- **Files sent to Teams**: each arrives there as a URL, valid for seven days unless set otherwise, which opens without signing in. LINAGORA can turn these URLs off for your organization.
 - **No text in the bridge**: it keeps the text of no message, and its logs hold identifiers only.
 - **Closed rooms, not end-to-end encrypted**: people join them by invitation only, and the bridge must read what it relays.
 - **Microsoft's rules unchanged**: each tenant's multifactor authentication, Conditional Access and invitation restrictions stay in force.
